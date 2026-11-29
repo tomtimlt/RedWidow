@@ -2,6 +2,24 @@
   "name": "warband",
   "private": true,
   "license": "MIT",
+  "description": "RedWidow : orchestration d'agents IA dans des conteneurs Kali/Exegol, avec gate d'approbation, journal d'événements et graphe de kill chain.",
+  "homepage": "https://github.com/tomtimlt/RedWidow#readme",
+  "bugs": "https://github.com/tomtimlt/RedWidow/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomtimlt/RedWidow.git"
+  },
+  "keywords": [
+    "pentest",
+    "red-team",
+    "docker",
+    "kali",
+    "exegol",
+    "ai-agents",
+    "llm",
+    "vscode-extension",
+    "security-tools"
+  ],
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
