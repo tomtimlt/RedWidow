@@ -1,0 +1,39 @@
+name: Bug / Bug report
+description: Signaler un défaut / Report a defect
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Vulnérabilité de sécurité ?** Ne la publiez pas ici : voir [SECURITY.md](../blob/main/SECURITY.md).
+        Ne collez ni jeton, ni clé, ni cible réelle.
+  - type: input
+    id: version
+    attributes:
+      label: Version de RedWidow
+      placeholder: "1.0.9"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Système
+      options: [Windows, Linux, macOS]
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Fournisseur de modèle (OpenCode, Claude, OpenAI…)
+  - type: textarea
+    id: repro
+    attributes:
+      label: Étapes pour reproduire
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu et observé
+    validations:
+      required: true
