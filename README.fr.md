@@ -12,6 +12,7 @@ n’exécute que ce que vous autorisez.
 <br>
 
 [![Version 1.0, bêta publique](https://img.shields.io/badge/version-1.0%20b%C3%AAta%20publique-E5132B?style=flat-square)](https://github.com/tomtimlt/RedWidow/releases)
+[![CI](https://github.com/tomtimlt/RedWidow/actions/workflows/ci.yml/badge.svg)](https://github.com/tomtimlt/RedWidow/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-E5132B?style=flat-square)](LICENSE)
 ![VS Code 1.90+](https://img.shields.io/badge/VS%20Code-1.90%2B-606168?style=flat-square)
 ![Windows et Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-606168?style=flat-square)
@@ -137,6 +138,25 @@ le jeu par défaut.
 
 <br>
 
+## Architecture
+
+Le schéma Mermaid est dans le [README anglais](README.md#architecture). En bref : l'extension VS Code pilote le moteur (`packages/core`), dont la **gate d'approbation** est l'unique autorité sur chaque appel d'outil, quel que soit l'adaptateur d'agent (`agent-sdk` pour Claude, `agent-opencode` pour OpenCode). Seuls les appels approuvés atteignent Docker, donc vos conteneurs Kali ou Exegol. Le recorder masque les secrets avant le journal JSONL, d'où sont tirés le graphe de kill chain, l'export HTML et l'audit. Les choix structurants sont dans les [ADR](docs/adr/README.md).
+
+## Usage responsable
+
+RedWidow est conçu pour les **tests de sécurité autorisés** : CTF, labs, bug bounty dans le respect de leurs règles, missions avec périmètre signé.
+
+- Ne testez que des systèmes qui vous appartiennent ou pour lesquels vous avez une **autorisation écrite**, dans le périmètre et la période convenus.
+- Ne visez jamais des tiers ; ne l'utilisez pas pour nuire, harceler ou extorquer.
+- Vous êtes responsable de ce que l'agent fait en votre nom. Lisez chaque carte d'approbation ; n'utilisez **Bypass** que sur des cibles et pour des durées que vous maîtrisez.
+- Un modèle peut se tromper : continuez de lire ce qu'il demande d'exécuter.
+
+Une vulnérabilité dans RedWidow ? Voir [SECURITY.md](SECURITY.md).
+
+## Par rapport à Exegol
+
+[Exegol](https://exegol.com/) est un environnement de conteneurs de pentest mature, porté par sa communauté, avec une large boîte à outils. RedWidow ne le remplace pas : il **utilise des conteneurs Exegol (ou Kali)** et ajoute par-dessus une couche d'agent IA (approbations, Monitor, kill chain, audit) dans VS Code. Pour la seule boîte à outils, Exegol suffit ; pour la faire piloter par un agent sous votre contrôle, c'est le rôle de RedWidow.
+
 ## Installation
 
 **Prérequis :** VS Code 1.90 ou plus, Docker démarré, un conteneur Exegol ou Kali
@@ -166,6 +186,18 @@ Sous macOS, Docker Desktop doit être démarré. RedWidow cherche `docker` dans 
 4. Dans le chat, **Configurer** : choisissez le fournisseur, le modèle et le niveau d’encadrement.
 5. Donnez-lui une cible, par exemple *« scanne 10.10.11.42 et résume les services exposés »*.
 
+### Construire depuis les sources
+
+Node.js 22.12+ et pnpm (version épinglée dans `package.json`).
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node packages/cli/dist/main.js --help
+```
+
+`pnpm check` lance lint, types et tests (comme la CI). Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Limites connues
 
 - **Bêta publique.** RedWidow est utilisable au quotidien mais jeune : des défauts d’interface sont possibles, [signalez-les](https://github.com/tomtimlt/RedWidow/issues).
@@ -173,6 +205,17 @@ Sous macOS, Docker Desktop doit être démarré. RedWidow cherche `docker` dans 
 - Windows et Linux sont testés. **Les versions macOS existent mais n’ont pas encore été testées sur un vrai Mac** : signalez ce que vous constatez.
 - Les résultats dépendent du modèle : un modèle gratuit trouve moins qu’un modèle de pointe, et RedWidow ne promet aucun résultat.
 - La relance automatique du niveau Acharné fonctionne avec OpenCode.
+
+## Feuille de route
+
+Liste honnête tirée de [`docs/architecture-issues.md`](docs/architecture-issues.md), sans promesse de date :
+
+- Valider macOS sur du vrai matériel, et les ajouts récents dans l'hôte VS Code réel et en remote.
+- Support de podman (Docker uniquement aujourd'hui).
+- Nettoyer les conteneurs quand le client Docker est tué par SIGKILL.
+- Rotation des journaux (seul un plafond d'octets existe).
+- Export HTML : recherche, pagination, repli de sous-arbres.
+- Décider d'une publication npm des paquets.
 
 ## Licence et mentions
 

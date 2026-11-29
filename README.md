@@ -11,6 +11,7 @@ matrix and reports in one place,<br>with an AI agent that runs only what you app
 <br>
 
 [![Version 1.0, public beta](https://img.shields.io/badge/version-1.0%20public%20beta-E5132B?style=flat-square)](https://github.com/tomtimlt/RedWidow/releases)
+[![CI](https://github.com/tomtimlt/RedWidow/actions/workflows/ci.yml/badge.svg)](https://github.com/tomtimlt/RedWidow/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-E5132B?style=flat-square)](LICENSE)
 ![VS Code 1.90+](https://img.shields.io/badge/VS%20Code-1.90%2B-606168?style=flat-square)
 ![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-606168?style=flat-square)
@@ -37,6 +38,14 @@ matrix and reports in one place,<br>with an AI agent that runs only what you app
 > **For authorized testing only: CTFs, labs and scoped engagements.**
 > Only test systems you own or have written permission to test. You are
 > responsible for what the agent does on your behalf.
+
+## Why RedWidow
+
+A pentest or CTF session means dozens of terminals, scans and notes, and letting
+an AI agent run offensive tools is risky when nothing stands between its
+suggestions and your shell. RedWidow runs the agent's tools **inside your
+Exegol or Kali containers**, behind an **approval gate** that you control, and
+records every command in an audit trail you can replay.
 
 ## Weave. Watch. Strike. Wrap.
 
@@ -132,6 +141,56 @@ every view at once. Widow, deep black and crimson, is the default.
 
 <br>
 
+## Architecture
+
+```mermaid
+flowchart LR
+    You([Operator]) --> UI["VS Code extension<br/>chat · cockpit · Monitor · kill chain"]
+    UI --> Core
+    subgraph Core["Engine (packages/core)"]
+        Gate["Approval gate<br/>policy · queue · Bypass"]
+        Rec["Recorder<br/>masks secrets"]
+        Jrn["JSONL journal"]
+        Graph["Kill chain graph"]
+        Gate --> Rec --> Jrn --> Graph
+    end
+    Core --> A1["agent-sdk<br/>Claude Agent SDK"]
+    Core --> A2["agent-opencode<br/>OpenCode"]
+    A1 --> LLM[(Model provider)]
+    A2 --> LLM
+    Gate -->|approved tool calls only| Docker["Docker"]
+    Docker --> C1["Kali container<br/>(mcp-kali-server)"]
+    Docker --> C2["Exegol container"]
+    Jrn --> Export["export-html · audit ZIP · trace CLI"]
+```
+
+The gate is the single authority: every tool call from either agent adapter
+goes through it before anything runs in a container. The core has no
+dependency on an agent SDK. Design decisions are recorded as
+[ADRs](docs/adr/README.md); the repository policy is applied only after you
+approve its fingerprint, and Bash on the host is disabled by default.
+
+## Responsible use
+
+RedWidow is built for **authorized security testing**: CTFs, labs, bug bounty
+programs within their rules, and engagements with a signed scope.
+
+- Only test systems you own or have **written permission** to test, within the agreed scope and time window.
+- Never point it at third parties, and do not use it to harm, harass or extort.
+- You are responsible for what the agent does on your behalf. Review each approval card; use **Bypass** only on targets and for durations you control.
+- Bug bounty and Red Team profiles ask for a program or engagement sheet so the agent respects scope, exclusions and pace. A model can make mistakes, so keep reading what it asks to run.
+
+Found a vulnerability in RedWidow itself? See [SECURITY.md](SECURITY.md).
+
+## Compared with Exegol
+
+[Exegol](https://exegol.com/) is a mature, community-driven pentest container
+environment with a large curated toolset. RedWidow does not replace it: it
+**uses Exegol (or Kali) containers** and adds an AI-agent layer on top, with
+approvals, a live Monitor, a kill chain and an audit trail inside VS Code. If you
+only need the toolbox, Exegol alone is the right choice. If you want an agent
+to drive that toolbox under your control, that is what RedWidow is for.
+
 ## Install
 
 **Requirements:** VS Code 1.90+, Docker running, an Exegol or Kali container
@@ -161,6 +220,19 @@ On macOS, Docker Desktop must be running. RedWidow looks for `docker` in your
 4. In the chat, **Configure**: pick the provider, the model and the supervision level.
 5. Give it a target, for example *“scan 10.10.11.42 and summarize the exposed services”*.
 
+### Build from source
+
+Needs Node.js 22.12+ and pnpm (version pinned in `package.json`).
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node packages/cli/dist/main.js --help
+```
+
+`pnpm check` runs lint, type checks and the test suite (what CI runs). See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Known limits
 
 - **Public beta.** RedWidow is usable day to day but young: interface defects are possible, please [report them](https://github.com/tomtimlt/RedWidow/issues).
@@ -168,6 +240,19 @@ On macOS, Docker Desktop must be running. RedWidow looks for `docker` in your
 - Windows and Linux are tested. **macOS builds exist but have not been tested on real hardware yet**: please report what you find.
 - Results depend on the model: a free model finds less than a frontier model, and RedWidow promises no result.
 - Automatic nudging at the Relentless level works with OpenCode.
+
+## Roadmap
+
+Honest list, drawn from [`docs/architecture-issues.md`](docs/architecture-issues.md), not a promise of dates:
+
+- Validate macOS on real hardware, and recent additions in the real VS Code host and in remote setups.
+- Podman support (Docker only today).
+- Clean up containers when the Docker client is killed by SIGKILL.
+- Journal rotation (only a size cap exists).
+- HTML export: search, pagination, collapsible subtrees.
+- Decide whether to publish the packages to npm.
+
+Ideas and discussions are welcome in the [issues](https://github.com/tomtimlt/RedWidow/issues).
 
 ## License and credits
 
