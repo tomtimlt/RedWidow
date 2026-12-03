@@ -7,7 +7,7 @@ Extension privée (ADR 0004, lots E3 + E4) : chat d'agent dans VS Code, avec une
 ```
 pnpm install --frozen-lockfile
 pnpm build
-pnpm --filter @warband/vscode package        # cible win32-x64 par défaut
+pnpm --filter @redwidow/vscode package        # cible win32-x64 par défaut
 code --install-extension packages/vscode/redwidow-<version>-win32-x64.vsix
 ```
 
@@ -23,11 +23,11 @@ Pousser un tag `vX.Y.Z` égal à la version de `packages/vscode/extension.manife
 
 ## Interface et palettes (0.3.53)
 
-La commande **RedWidow : choisir une palette** (`warband.choosePalette`) propose
+La commande **RedWidow : choisir une palette** (`redwidow.choosePalette`) propose
 Widow (défaut), Sentinelle, Braise, Venin, Arctique, Spectre, Ultraviolet,
 Tactique, puis des couleurs franches (rouge, orange, jaune, vert, bleu, rose,
 blanc), des dégradés, Multicolore et l'accent du thème VS Code. La liste complète
-est dans **Réglages → Global → Apparence**. Le réglage `warband.palette` (scope
+est dans **Réglages → Global → Apparence**. Le réglage `redwidow.palette` (scope
 fenêtre) s’applique aux vues ouvertes sans rechargement. Les polices sont locales ; le
 code conserve la police de l’éditeur. Les thèmes clair, sombre et contrasté et
 le mouvement réduit sont respectés.
@@ -125,7 +125,7 @@ pas l’historique.
 ## Premier run
 
 1. Ouvrir un **dossier approuvé** (l'extension est inerte dans un espace non approuvé ou virtuel).
-2. Dans **Configurer**, choisir **Claude**, **OpenAI** ou **OpenCode**, puis **Ajouter un fournisseur** ou la commande **RedWidow : définir le jeton**. Pour Claude, choisir le jeton d'abonnement (`claude setup-token`) ou la clé API. Pour OpenAI, choisir **Abonnement ChatGPT** (connexion OAuth Codex dans le terminal OpenCode embarqué) ou **Clé API OpenAI** (saisie masquée, stockage `SecretStorage` de VS Code). Terminer la connexion OAuth dans le terminal puis le fermer, ou actualiser les modèles. Le mode abonnement écarte la clé API ; le mode API isole le cache OAuth pour éviter une utilisation involontaire de l'abonnement. Le fournisseur OpenCode utilise sa connexion gérée par `auth login`. Aucun message ne part quand la connexion requise manque. **RedWidow : effacer le jeton** désactive la connexion OpenAI dans Warband et supprime sa clé ; son cache OAuth reste géré par OpenCode (`auth logout`).
+2. Dans **Configurer**, choisir **Claude**, **OpenAI** ou **OpenCode**, puis **Ajouter un fournisseur** ou la commande **RedWidow : définir le jeton**. Pour Claude, choisir le jeton d'abonnement (`claude setup-token`) ou la clé API. Pour OpenAI, choisir **Abonnement ChatGPT** (connexion OAuth Codex dans le terminal OpenCode embarqué) ou **Clé API OpenAI** (saisie masquée, stockage `SecretStorage` de VS Code). Terminer la connexion OAuth dans le terminal puis le fermer, ou actualiser les modèles. Le mode abonnement écarte la clé API ; le mode API isole le cache OAuth pour éviter une utilisation involontaire de l'abonnement. Le fournisseur OpenCode utilise sa connexion gérée par `auth login`. Aucun message ne part quand la connexion requise manque. **RedWidow : effacer le jeton** désactive la connexion OpenAI dans RedWidow et supprime sa clé ; son cache OAuth reste géré par OpenCode (`auth logout`).
 3. **RedWidow : ouvrir un chat** (ou l'icône RedWidow de la barre d'activité). Saisir une consigne, `Ctrl+Entrée` ou « Envoyer ».
 4. Le fil affiche le texte de l'agent en Markdown sûr (paragraphes, code en ligne et en bloc avec bouton Copier, gras, italique, listes, titres ; liens et HTML restent du texte), et une ligne compacte par appel d'outil (icône d'état, nom lisible, résumé) dont les détails (entrée et sortie, plafonds selon l’outil ; sorties Kali normalisées jusqu’à 12 000 caractères) sont repliés ; un indicateur signale que l'agent travaille. **Stop** annule le run ; le message suivant relance un moteur en reprenant la session. **Nouvelle conversation** repart de zéro.
 
@@ -157,9 +157,9 @@ Dans la barre d'outils du composer : une **pastille de modèle** et, sous « Con
 - Le sélecteur regroupe les modèles par fournisseur annoncé dans leur identifiant et affiche cet identifiant sous le nom. Deux modèles de même nom restent ainsi distinguables. Le badge **Gratuit** reprend uniquement une indication explicite « Free » du catalogue ; les autres modèles n’ont pas de prix présumé. Le filtre accepte aussi le fournisseur et « gratuit ».
 - Pour **OpenAI/OpenCode**, le réglage d’effort propose uniquement les **variantes exactes annoncées au runtime par le modèle réellement choisi**. Aucun alias de niveau Claude ni préréglage Ultracode n’est envoyé. **Auto** omet la variante ; sans variante annoncée, aucun effort explicite n’est transmis. Le moteur vérifie à nouveau la variante avant le tour.
 - Changer de **fournisseur** conserve la **même conversation**, son projet, son fil et ses identifiants de run. Chaque changement crée une **nouvelle session SDK**, y compris un retour A → B → A. Seuls les messages utilisateur/assistant du fil courant sont transférés, après masquage des secrets : au plus **80 messages**, **80 000 caractères** au total et **8 000 caractères par message**. Un contexte partiel est signalé au modèle. Les appels d’outils, résultats et verdicts ne sont pas rejoués ; les mentions anciennes ne peuvent pas autoriser une cible. **Nouvelle conversation** conserve son sens : repartir de zéro, sans les autres fils.
-- Les choix de modèle et d’effort s'appliquent au **message suivant** (gelés pendant un tour) : le moteur inactif est remplacé par un nouveau qui reprend la même session (`resume`), sans perdre le fil. Ils sont persistés dans `globalState` (jamais dans l'espace de travail). Le modèle par défaut reste le réglage machine `warband.model`.
+- Les choix de modèle et d’effort s'appliquent au **message suivant** (gelés pendant un tour) : le moteur inactif est remplacé par un nouveau qui reprend la même session (`resume`), sans perdre le fil. Ils sont persistés dans `globalState` (jamais dans l'espace de travail). Le modèle par défaut reste le réglage machine `redwidow.model`.
 - L'extension **revalide** tout choix venu de la webview : identifiant de la liste (ou bien formé en saisie libre), niveau d'effort Claude dans l'énumération, ou variante exacte du modèle OpenAI/OpenCode.
-- **Ultracode** (fournisseur Claude seulement, grisé si le modèle ne supporte pas `max`) est ici un **préréglage honnête** : effort `max` + plafonds de tours et de dépense issus des réglages `warband.ultracode.maxTurns` et `warband.ultracode.maxBudgetUsd` (0 : pas de plafond ; `warband.ultracode.maxTurns` remplace `warband.maxTurns` quand Ultracode est choisi). Il ne change PAS ce que raisonne le modèle (même capacité que Max) ; l'infobulle affiche les valeurs en vigueur. Le SDK connaît un vrai « ultracode » (réglage de session `ultracode` + mot-clé de prompt, qui orchestrent l'outil `Workflow` et des sous-agents) : il n'est volontairement pas branché, voir la décision en attente dans le rapport (ADR 0005, Q1).
+- **Ultracode** (fournisseur Claude seulement, grisé si le modèle ne supporte pas `max`) est ici un **préréglage honnête** : effort `max` + plafonds de tours et de dépense issus des réglages `redwidow.ultracode.maxTurns` et `redwidow.ultracode.maxBudgetUsd` (0 : pas de plafond ; `redwidow.ultracode.maxTurns` remplace `redwidow.maxTurns` quand Ultracode est choisi). Il ne change PAS ce que raisonne le modèle (même capacité que Max) ; l'infobulle affiche les valeurs en vigueur. Le SDK connaît un vrai « ultracode » (réglage de session `ultracode` + mot-clé de prompt, qui orchestrent l'outil `Workflow` et des sous-agents) : il n'est volontairement pas branché, voir la décision en attente dans le rapport (ADR 0005, Q1).
 
 Le transfert du fil constitue une donnée de contexte, pas une nouvelle consigne :
 `onPrompt`, la résolution des mentions et l’événement `user.message` du journal
@@ -170,10 +170,10 @@ responsable de chaque nouvelle action, sous la politique actuelle.
 
 Bouton **Historique** de l’en-tête. L'historique est commun à tous les projets et à toutes les fenêtres (ADR 0049, historique global entre projets). Filtre par projet (dont « Tous les projets » et conversations sans projet), puis liste des conversations (titre = première consigne tronquée, date, nombre d'outils, fournisseur et modèle). Actions : **ouvrir** (le fil est reconstruit depuis les journaux, en **lecture seule** : aucune carte d'approbation, saisie désactivée), **Reprendre**, **Renommer**, **Supprimer**, **Tout effacer** (confirmation modale native).
 
-- Les journaux sont écrits **hors du dépôt**, dans le stockage global de l'extension (`globalStorageUri/runs/<runId>.jsonl`), jamais dans `.warband/runs/`. L'index est dans `globalState`. Les anciens journaux d'un projet restent lisibles à leur emplacement d'origine. Le moteur consigne chaque consigne de l'utilisateur dans un événement `user.message`.
+- Les journaux sont écrits **hors du dépôt**, dans le stockage global de l'extension (`globalStorageUri/runs/<runId>.jsonl`), jamais dans `.redwidow/runs/`. L'index est dans `globalState`. Les anciens journaux d'un projet restent lisibles à leur emplacement d'origine. Le moteur consigne chaque consigne de l'utilisateur dans un événement `user.message`.
 - **Reprendre** une conversation du projet actif lance un nouveau message avec `resume`, sous la politique **actuelle**. Pour une conversation d'un **autre projet**, un avertissement nomme ce projet ; si vous confirmez, RedWidow change de projet (mêmes refus qu'un changement depuis les réglages : impossible pendant un tour actif, Bypass coupé, dossier du projet ouvert), puis rouvre la conversation en lecture seule dans cette fenêtre. Vous la reprenez de là, sous la politique de ce projet.
 - Le lien au projet est fixé à la création et n'est pas réécrit. L’envoi est bloqué si le projet actif diffère de celui de la conversation. Aucun projet n’est activé automatiquement.
-- **Ancien identifiant** (ADR 0051, reprise de l'historique de l'ancien identifiant) : l'extension s'appelait `warband.warband`. Au premier démarrage, elle relit en lecture seule l'historique laissé sous cet identifiant, sans rien y modifier. Si l'index est illisible, il est reconstruit depuis les journaux (conversations « Sans projet »).
+- **Ancien identifiant d’extension** (ADR 0051) : pour relire son historique, configurer `REDWIDOW_PREVIOUS_EXTENSION_ID` dans l’environnement de l’hôte. La lecture laisse les données d’origine en place. Si l’index est illisible, il est reconstruit depuis les journaux, sans association à un projet.
 - Rétention : 100 conversations ou 200 Mio ; les plus anciennes sont purgées (la conversation en cours est conservée).
 - Un journal relu est une **entrée non fiable** : nom de fichier formé seulement d'un `runId` UUID validé, 16 Mio et 50 000 lignes au plus (lignes de plus de 1 Mo ignorées), `validateEvent` sur chaque ligne (invalides ignorées et comptées dans la bannière), événements d'un autre run ignorés, texte passé par `stripControl`, rendu par les mêmes chemins sûrs que le chat.
 
@@ -183,7 +183,7 @@ Chaque demande de la gate d'approbation devient une carte : outil, entrée (neut
 
 - **Autoriser une fois** ;
 - **Refuser** ;
-- **Toujours** : proposé seulement si le verdict est mémorisable (prédicat `isRememberable` du cœur : jamais pour un `deny`, un chemin sensible ou hors espace de travail, un accès hôte ou un danger shell). Exige une **confirmation modale native** de VS Code, hors webview. Effet actuel : autorisation **pour la durée de la conversation**. La persistance dans la politique utilisateur sur disque, comme `warband run` le fait, n'est pas encore branchée.
+- **Toujours** : proposé seulement si le verdict est mémorisable (prédicat `isRememberable` du cœur : jamais pour un `deny`, un chemin sensible ou hors espace de travail, un accès hôte ou un danger shell). Exige une **confirmation modale native** de VS Code, hors webview. Effet actuel : autorisation **pour la durée de la conversation**. La persistance dans la politique utilisateur sur disque, comme `redwidow run` le fait, n'est pas encore branchée.
 
 Hors Bypass, la gate applique la politique et la webview relaie les réponses.
 Le **Bypass** (ADR 0017) autorise temporairement les verdicts `ask` et `deny`,
@@ -210,16 +210,16 @@ humaine par empreinte.
 
 L'arrêt est enregistré sur disque pour le projet : il survit à la fermeture de VS Code.
 
-## Réglages (`Fichier > Préférences > Paramètres`, section Warband)
+## Réglages (`Fichier > Préférences > Paramètres`, section RedWidow)
 
-Tous en scope **machine** : la valeur posée dans `.vscode/settings.json` d'un dépôt est ignorée (le code relit uniquement la valeur utilisateur ou le défaut). Exception : `warband.palette` est en scope **fenêtre**.
+Tous en scope **machine** : la valeur posée dans `.vscode/settings.json` d'un dépôt est ignorée (le code relit uniquement la valeur utilisateur ou le défaut). Exception : `redwidow.palette` est en scope **fenêtre**.
 
 | Réglage | Rôle |
 |---|---|
-| `warband.model` | Modèle, texte libre. Vide : défaut du SDK. |
-| `warband.maxTurns` | Plafond de tours (0 : aucun). |
-| `warband.ultracode.maxTurns` | Plafond de tours du préréglage Ultracode (0 : aucun). |
-| `warband.ultracode.maxBudgetUsd` | Plafond de dépense (USD) du préréglage Ultracode (0 : aucun). |
+| `redwidow.model` | Modèle, texte libre. Vide : défaut du SDK. |
+| `redwidow.maxTurns` | Plafond de tours (0 : aucun). |
+| `redwidow.ultracode.maxTurns` | Plafond de tours du préréglage Ultracode (0 : aucun). |
+| `redwidow.ultracode.maxBudgetUsd` | Plafond de dépense (USD) du préréglage Ultracode (0 : aucun). |
 
 Les réglages sont lus au démarrage du moteur : pour les appliquer, **Nouvelle conversation**.
 
@@ -231,21 +231,21 @@ Les réglages sont lus au démarrage du moteur : pour les appliquer, **Nouvelle 
 
 Restent sur le disque, à supprimer à la main si vous le souhaitez :
 
-- la configuration : `%APPDATA%\warband` sous Windows, `~/.config/warband` ailleurs (`XDG_CONFIG_HOME` est respecté) ;
-- les dossiers des conteneurs : un dossier par conteneur sous la racine des conteneurs (réglage `warband.containers.root`), qui contient `RedWidow/` et les projets de ce conteneur (les projets anciens peuvent rester ailleurs, signalés « non associés ») ;
+- la configuration : `%APPDATA%\redwidow` sous Windows, `~/.config/redwidow` ailleurs (`XDG_CONFIG_HOME` est respecté) ;
+- les dossiers des conteneurs : un dossier par conteneur sous la racine des conteneurs (réglage `redwidow.containers.root`), qui contient `RedWidow/` et les projets de ce conteneur (les projets anciens peuvent rester ailleurs, signalés « non associés ») ;
 - le stockage de l'extension dans VS Code (historique, caches) ;
 - les images et volumes Docker.
 
 ## Politique du dépôt
 
 Une politique placée dans le dépôt n'est appliquée qu'après approbation de son
-empreinte. En ligne de commande, `warband policy trust` approuve l'empreinte de la
+empreinte. En ligne de commande, `redwidow policy trust` approuve l'empreinte de la
 politique du dépôt courant.
 
 ## Ancien bac à sable
 
 Le bac à sable supplémentaire a été abandonné le 22 octobre 2026 (ADR 0003).
-Les options `--sandbox*` et réglages `warband.sandbox.*` n’existent plus.
+Les options `--sandbox*` et réglages `redwidow.sandbox.*` n’existent plus.
 Les conteneurs Exegol/Kali associés au projet constituent le cadre de travail.
 L’ADR conserve la décision historique ; ses anciennes commandes ne sont pas
 une procédure d’installation actuelle.
@@ -257,7 +257,7 @@ une procédure d’installation actuelle.
 - Kill chain affiche le graphe des trouvailles, avec minimap ; ce graphe est distinct du graphe causal des événements exporté par la CLI. Pas de commande d’approbation de la politique du dépôt (la politique du dépôt n'est appliquée qu'après approbation de son empreinte, comme dans la CLI ; sans approbation elle est inerte et un avertissement est affiché).
 - « Toujours » ne persiste pas sur disque (voir plus haut).
 - Une seule demande de tour à la fois ; l'historique affiché est limité aux 300 derniers éléments.
-- Les journaux de l'extension sont dans le stockage de VS Code (l'historique ne survit pas à sa suppression) ; la CLI garde `.warband/runs/`.
+- Les journaux de l'extension sont dans le stockage de VS Code (l'historique ne survit pas à sa suppression) ; la CLI garde `.redwidow/runs/`.
 - Réglages en scope machine : comportement en remote (SSH/WSL) à valider.
 - Les gardes de changement de projet protègent le parcours UI, sans verrouiller
   les écritures externes dans les fichiers de projet pendant un tour.
@@ -280,7 +280,7 @@ présents. Les dépendances restent installées après arrêt/redémarrage du m�
 conteneur. Chaque nouveau conteneur est préparé séparément.
 
 En cas d’échec, le conteneur est conservé et les détails sont dans la sortie
-**Warband**. Corriger l’accès aux dépôts ou l’image, puis utiliser Démarrer ou
+**RedWidow**. Corriger l’accès aux dépôts ou l’image, puis utiliser Démarrer ou
 Lier pour retenter. Le démarrage depuis Docker Desktop seul n’exécute pas cette
 préparation du cockpit. Les appels de l’agent n’installent aucun paquet.
 Le serveur reste dans le conteneur, sur `127.0.0.1:5000`, sans port publié.
@@ -391,7 +391,7 @@ et de l’affichage se règle explicitement. La journalisation est activée par
 défaut avec `--log`, et la méthode `script` quand la CLI la propose.
 Une option indisponible produit une erreur explicite.
 
-**Kali complet** : Warband construit localement `warband/kali:complete-1`
+**Kali complet** : RedWidow construit localement `redwidow/kali:complete-1`
 sur `kalilinux/kali-rolling:latest`, avec `kali-linux-headless`, Python,
 `mcp-kali-server`, `subfinder`, `httpx-toolkit` et `nuclei`, sans paquets
 recommandés. Ce nom désigne une image locale construite, pas une image
@@ -513,7 +513,7 @@ sans shell implicite, et s’exécute depuis `/workspace`. Les approbations et
 l’allowlist restent applicables ; le mode Apprentissage ne reçoit pas ces outils.
 
 Chaque tâche conserve `stdout.txt`, `stderr.txt` et, en fin normale du
-superviseur, `result.json` sous `/workspace/outputs/warband-task-<identifiant>`.
+superviseur, `result.json` sous `/workspace/outputs/redwidow-task-<identifiant>`.
 Sur Linux, les nouveaux fichiers de résultats reprennent le propriétaire du
 dossier monté lorsque le superviseur est root. Le suivi est séparé par projet
 et par conteneur ; aucune ancienne conversation n’est injectée.
@@ -585,7 +585,7 @@ Le serveur OpenCode de l'extension utilise une configuration temporaire séparé
 pour le catalogue et les conversations. Les plugins, hooks, agents et fournisseurs
 personnalisés de la configuration globale ne sont pas importés. Les connexions du
 magasin d'authentification (dont Zen) restent accessibles ; aucun fichier personnel
-n'est modifié. Les permissions imposées par Warband restent vérifiées. Les
+n'est modifié. Les permissions imposées par RedWidow restent vérifiées. Les
 fournisseurs intégrés connectés restent découverts au runtime.
 
 ## Attente fournisseur — 0.3.49
@@ -677,7 +677,7 @@ exposés par le système : coller un chemin comme texte ne lit aucun fichier hô
 Dans **Réglages → Projet → Choisir un projet**, sélectionner une fiche, puis
 **Renommer…** ou **Supprimer…**. Il n’est pas nécessaire d’activer son dossier.
 Le renommage change le nom affiché et garde les données et les conversations.
-La suppression demande une confirmation et retire uniquement la fiche Warband :
+La suppression demande une confirmation et retire uniquement la fiche RedWidow :
 dossier, conteneurs, notes, trouvailles et journaux restent sur disque. Supprimer
 le projet actif n’en active aucun autre et ne ferme pas le dossier VS Code.
 Les conversations conservées ne sont pas transférées à un autre projet.
@@ -686,7 +686,7 @@ Terminer ou arrêter les tours en cours avant ces modifications.
 ## Burp Suite MCP — 0.3.61
 
 1. Installer l’[extension MCP officielle PortSwigger](https://github.com/PortSwigger/mcp-server)
-   dans Burp Suite et activer son serveur dans l’onglet **MCP**. Warband ne fournit
+   dans Burp Suite et activer son serveur dans l’onglet **MCP**. RedWidow ne fournit
    ni Burp ni sa licence, et ne lance aucun proxy Java.
 2. Ouvrir **Réglages → Contrôle système → Burp Suite MCP → Configurer…**, ou la
    commande **RedWidow : configurer Burp Suite MCP**. Choisir le port affiché par
@@ -701,10 +701,10 @@ les outils avec `mcp__burp__list_tools`, puis utilise `mcp__burp__call_tool` ave
 nom et les arguments exacts du catalogue. Les appels sont soumis à la gate et ne
 proposent pas « Toujours » ; le Bypass garde son fonctionnement habituel. Le mode
 Apprentissage n’expose pas Burp. Vérifier séparément le projet et les cibles
-ouverts dans Burp : Warband n’effectue pas cette association automatiquement.
+ouverts dans Burp : RedWidow n’effectue pas cette association automatiquement.
 
 Désactivée par défaut, la connexion n’utilise que les réglages utilisateur machine
-`warband.burp.enabled`, `warband.burp.port` et `warband.burp.transport`. Les réglages
+`redwidow.burp.enabled`, `redwidow.burp.port` et `redwidow.burp.transport`. Les réglages
 du dépôt sont ignorés. Désactiver la connexion arrête un tour actif ; les consignes
 suivantes utilisent un moteur sans Burp. Les autres changements s’appliquent au
 prochain tour. Les réponses textuelles sont bornées à 32 Kio et leur troncature

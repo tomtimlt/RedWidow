@@ -15,7 +15,7 @@ import {
   type RunInput,
   type RunSummary,
   type SubagentBoard,
-} from "@warband/core";
+} from "@redwidow/core";
 import type {
   ClientInit,
   OpencodeApi,
@@ -33,7 +33,7 @@ export async function fakeDocker(): Promise<{
   argsPrefix: string[];
   calls: () => Promise<string[]>;
 }> {
-  const dir = await mkdtemp(join(realpathSync.native(tmpdir()), "warband-fake-docker-"));
+  const dir = await mkdtemp(join(realpathSync.native(tmpdir()), "redwidow-fake-docker-"));
   const script = join(dir, "docker.mjs");
   const log = join(dir, "calls.log");
   await writeFile(

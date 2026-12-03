@@ -10,7 +10,7 @@ import {
   REDWIDOW_DIR,
   reserveContainerFolder,
   validateProjectFolder,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Nom proposé pour la racine des conteneurs, sous le dossier personnel (ADR 0053, point 1). */
 export const DEFAULT_ROOT_NAME = "RedWidow-conteneurs";
@@ -19,7 +19,7 @@ export const DEFAULT_ROOT_NAME = "RedWidow-conteneurs";
 const CREATE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 
 export interface RootDeps {
-  /** Réglage machine `warband.containers.root` (vide ou absent : jamais configuré). */
+  /** Réglage machine `redwidow.containers.root` (vide ou absent : jamais configuré). */
   readSetting(): string | undefined;
   saveSetting(path: string): Promise<void>;
   home(): string;

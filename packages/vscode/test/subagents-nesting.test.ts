@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { type EngineEvent, reason } from "@warband/core";
-import { createUiTranslator, type Locale } from "@warband/messages";
+import { type EngineEvent, reason } from "@redwidow/core";
+import { createUiTranslator, type Locale } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { type ApprovalCard, toCard } from "../src/logic/approval.js";
 import { type ChatItem, createChatState, MAX_ITEMS } from "../src/logic/chat.js";
@@ -329,7 +329,7 @@ describe("rendu du fil : imbrication, en-tête du Task, carte, compteur (comport
         node.setAttribute(attribute, paint(value)),
       $: (id: string) => (id === "subagents-count" ? countNode : new Node("div")),
       UI: { toolIcon: () => "tool" },
-      WarbandIcons: { create: (name: string) => new Node(`svg:${name}`) },
+      RedWidowIcons: { create: (name: string) => new Node(`svg:${name}`) },
       vscode: { postMessage: () => undefined },
       seenCards: new Set(),
       copy: () => undefined,

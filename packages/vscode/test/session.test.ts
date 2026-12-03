@@ -4,7 +4,7 @@ import type {
   ModelOption,
   PendingApproval,
   ProviderOption,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { createBypassHost } from "../src/logic/bypass.js";
 import type { ChatView } from "../src/logic/chat.js";
@@ -585,7 +585,7 @@ describe("modèle et effort (F2/F3)", () => {
     f.setModels([mk()]);
     await session.loadModels();
     expect(view().controls?.models?.map((m) => m.value)).toEqual(["a"]);
-    expect(store.m.get("warband.models")).toMatchObject({ sdk: "1.0.0" });
+    expect(store.m.get("redwidow.models")).toMatchObject({ sdk: "1.0.0" });
   });
 
   it("sondage en échec : repli en saisie libre", async () => {
@@ -618,7 +618,7 @@ describe("modèle et effort (F2/F3)", () => {
   });
 
   it("recharge les comptes au prochain message sans changer de conversation", async () => {
-    const accounts: import("@warband/core").TestAccount[] = [];
+    const accounts: import("@redwidow/core").TestAccount[] = [];
     const { f, session } = setup({ getTestAccounts: async () => [...accounts] });
     await session.send("un");
     f.handlers.onEvent?.(ev({ kind: "session.started", sessionId: "S1" }));
@@ -709,7 +709,7 @@ describe("effort par défaut et Ultracode", () => {
     expect(f.starts[1]).not.toHaveProperty("effort");
   });
 
-  it("Ultracode : effort max + plafonds des réglages warband.ultracode.* (jamais 'ultracode' transmis)", async () => {
+  it("Ultracode : effort max + plafonds des réglages redwidow.ultracode.* (jamais 'ultracode' transmis)", async () => {
     const t = setup({
       settings: { maxTurns: 5, ultracode: { maxTurns: 120, maxBudgetUsd: 7 } },
     });
@@ -744,7 +744,7 @@ describe("historique (F4)", () => {
       ...payload,
     });
   function withHistory(
-    key = "warband.history",
+    key = "redwidow.history",
     readHistoryProjects?: () => Promise<import("../src/logic/history.js").HistoryProjects>,
   ) {
     const stored = new Map<string, unknown>();
@@ -803,7 +803,7 @@ describe("historique (F4)", () => {
       const projects = new Promise<import("../src/logic/history.js").HistoryProjects>((done) => {
         resolve = done;
       });
-      const h = withHistory("warband.history", () => projects);
+      const h = withHistory("redwidow.history", () => projects);
       const sending = h.session.send("ne doit pas partir");
       h.session[action]();
       resolve({ activeId: null, projects: [] });
@@ -819,7 +819,7 @@ describe("historique (F4)", () => {
     type Projects = import("../src/logic/history.js").HistoryProjects;
     let pending: Promise<Projects> | undefined;
     const h = withHistory(
-      "warband.history",
+      "redwidow.history",
       () => pending ?? Promise.resolve({ activeId: null, projects: [] }),
     );
     await h.session.send("conversation");
@@ -860,7 +860,7 @@ describe("historique (F4)", () => {
     const b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     let activeId = a;
     let name = "Alpha";
-    const h = withHistory("warband.history", async () => ({
+    const h = withHistory("redwidow.history", async () => ({
       activeId,
       projects: [
         { id: a, name },
@@ -871,13 +871,13 @@ describe("historique (F4)", () => {
     h.f.handlers.onStarted?.({ runId: RUN1, policySource: null });
     h.f.handlers.onEnded?.({ sessionId: "S1" } as never);
     const id = h.view().history[0]?.id;
-    expect(h.stored.get("warband.history")).toMatchObject([{ projectId: a }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ projectId: a }]);
     activeId = b;
     const calls = h.f.calls.length;
     await h.session.send("ne doit pas partir");
     expect(h.f.calls).toHaveLength(calls);
     expect(h.view().busy).toBe(false);
-    expect(h.stored.get("warband.history")).toMatchObject([{ projectId: a }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ projectId: a }]);
     await h.session.openConversation(id);
     await h.session.resumeConversation();
     expect(h.view().readonly).not.toBeNull();
@@ -887,13 +887,13 @@ describe("historique (F4)", () => {
     expect(h.view().history[0]?.projectLabel).toBe(name);
     await h.session.resumeConversation();
     expect(h.view().readonly).toBeNull();
-    expect(h.stored.get("warband.history")).toMatchObject([{ projectId: a }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ projectId: a }]);
   });
 
   it("sans projet puis projet actif : refuse de réattribuer la conversation ; lecture en erreur bloque aussi", async () => {
     let activeId: string | null = null;
     let broken = false;
-    const h = withHistory("warband.history", async () => {
+    const h = withHistory("redwidow.history", async () => {
       if (broken) throw new Error("lecture");
       return { activeId, projects: [] };
     });
@@ -909,9 +909,9 @@ describe("historique (F4)", () => {
     await h.session.send("lecture ratée");
     expect(h.f.calls).toHaveLength(calls);
     expect(h.view().busy).toBe(false);
-    expect(h.stored.get("warband.history")).toMatchObject([{ title: "sans projet" }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ title: "sans projet" }]);
     expect(
-      (h.stored.get("warband.history") as { projectId?: string }[])[0]?.projectId,
+      (h.stored.get("redwidow.history") as { projectId?: string }[])[0]?.projectId,
     ).toBeUndefined();
   });
 
@@ -994,7 +994,7 @@ describe("historique (F4)", () => {
     "conserve conversation, projet et contexte via %s",
     async (provider) => {
       const projectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-      const h = withHistory("warband.history", async () => ({
+      const h = withHistory("redwidow.history", async () => ({
         activeId: projectId,
         projects: [{ id: projectId, name: "Courant" }],
       }));
@@ -1007,7 +1007,7 @@ describe("historique (F4)", () => {
       const old = h.f.handlers;
       await h.session.setProvider(provider);
       old.onEvent?.(ev({ kind: "session.started", sessionId: "TARDIF" }));
-      expect(h.stored.get("warband.history")).toMatchObject([
+      expect(h.stored.get("redwidow.history")).toMatchObject([
         { id, projectId, provider, sessionId: null, runIds: [RUN1] },
       ]);
       expect(
@@ -1038,7 +1038,7 @@ describe("historique (F4)", () => {
       ]);
       expect(h.view().history).toHaveLength(1);
       expect(h.view().history[0]?.id).toBe(id);
-      expect(h.stored.get("warband.history")).toMatchObject([{ projectId, provider: "claude" }]);
+      expect(h.stored.get("redwidow.history")).toMatchObject([{ projectId, provider: "claude" }]);
     },
   );
 
@@ -1055,7 +1055,7 @@ describe("historique (F4)", () => {
       const failed = h.f.handlers;
       if (failure === "sdk-error" || failure === "ended-error") {
         failed.onEvent?.(ev({ kind: "session.started", sessionId: "PARTIEL" }));
-        expect(h.stored.get("warband.history")).toMatchObject([{ sessionId: null }]);
+        expect(h.stored.get("redwidow.history")).toMatchObject([{ sessionId: null }]);
       }
       if (failure === "exit") failed.onExit?.({ code: 1, signal: null });
       else if (failure === "event-error")
@@ -1063,7 +1063,7 @@ describe("historique (F4)", () => {
       else if (failure === "ended-error")
         failed.onEnded?.({ status: "error", sessionId: "PARTIEL" } as never);
       else failed.onError?.({ code: "error.unknown" } as never);
-      expect(h.stored.get("warband.history")).toMatchObject([{ sessionId: null }]);
+      expect(h.stored.get("redwidow.history")).toMatchObject([{ sessionId: null }]);
       failed.onEvent?.(ev({ kind: "session.started", sessionId: "TARDIF" }));
       await h.session.send("réessai OpenAI");
       expect(h.f.starts).toHaveLength(3);
@@ -1083,9 +1083,9 @@ describe("historique (F4)", () => {
     await h.session.setProvider("openai");
     await h.session.send("premier OpenAI");
     h.f.handlers.onEvent?.(ev({ kind: "session.started", sessionId: "OPENAI-S" }));
-    expect(h.stored.get("warband.history")).toMatchObject([{ sessionId: null }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ sessionId: null }]);
     h.f.handlers.onEvent?.(ev({ kind: "turn.finished", status: "success" }));
-    expect(h.stored.get("warband.history")).toMatchObject([{ sessionId: "OPENAI-S" }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ sessionId: "OPENAI-S" }]);
     await h.session.send("deuxième OpenAI");
     expect(h.f.starts).toHaveLength(2);
     expect(h.f.calls.filter((call) => call[0] === "prompt")).toEqual([
@@ -1095,7 +1095,7 @@ describe("historique (F4)", () => {
     ]);
     h.f.handlers.onError?.({ code: "error.unknown" } as never);
     h.f.handlers.onExit?.({ code: 1, signal: null });
-    expect(h.stored.get("warband.history")).toMatchObject([{ sessionId: "OPENAI-S" }]);
+    expect(h.stored.get("redwidow.history")).toMatchObject([{ sessionId: "OPENAI-S" }]);
     await h.session.send("troisième OpenAI");
     expect(h.f.started).toMatchObject({ resume: "OPENAI-S" });
     expect(h.f.started).not.toHaveProperty("conversationContext");
@@ -1334,10 +1334,10 @@ describe("historique (F4)", () => {
   });
 
   it("écrit l'index sous la clé du chat", async () => {
-    const h = withHistory("warband.history.c2");
+    const h = withHistory("redwidow.history.c2");
     await h.session.send("une consigne pour ce chat");
     h.f.handlers.onStarted?.({ runId: RUN1, policySource: null });
-    expect([...h.stored.keys()]).toEqual(["warband.history.c2"]);
+    expect([...h.stored.keys()]).toEqual(["redwidow.history.c2"]);
   });
 });
 
@@ -1523,8 +1523,8 @@ describe("deux chats (ADR 0008)", () => {
       });
       return { f, session };
     };
-    const a = make("warband.history.a");
-    const b = make("warband.history.b");
+    const a = make("redwidow.history.a");
+    const b = make("redwidow.history.b");
     host.request(true, true);
     await a.session.send("chat a");
     const stateA = a.f.calls.find((c) => c[0] === "bypass")?.[1] as BypassState;
@@ -1549,7 +1549,7 @@ describe("deux chats (ADR 0008)", () => {
 
 describe("isolation des chats", () => {
   it("les préférences et le mode apprentissage ne contaminent ni les autres chats ni la migration", async () => {
-    const data = new Map<string, unknown>([["warband.prefs", { provider: "claude" }]]);
+    const data = new Map<string, unknown>([["redwidow.prefs", { provider: "claude" }]]);
     const store = {
       get: (key: string) => data.get(key),
       set: (key: string, value: unknown) => void data.set(key, value),
@@ -1562,7 +1562,7 @@ describe("isolation des chats", () => {
     expect(b.session.view().controls?.learning).toBe(false);
     const c = setup({ store, prefsKey: "prefs.c", learningKey: "learning.c" });
     expect(c.session.getProvider()).toBe("claude");
-    expect(data.get("warband.prefs")).toEqual({ provider: "claude" });
+    expect(data.get("redwidow.prefs")).toEqual({ provider: "claude" });
     expect(setup({ store, prefsKey: "prefs.a" }).session.getProvider()).toBe("openai");
     a.session.dispose();
     b.session.dispose();
@@ -1614,7 +1614,7 @@ describe("isolation des chats", () => {
   });
 
   it("la variante d’un chat ne devient pas le choix d’un autre", async () => {
-    const data = new Map<string, unknown>([["warband.prefs", { provider: "opencode" }]]);
+    const data = new Map<string, unknown>([["redwidow.prefs", { provider: "opencode" }]]);
     const store = {
       get: (key: string) => data.get(key),
       set: (key: string, value: unknown) => void data.set(key, value),
@@ -1693,14 +1693,14 @@ describe("mode apprentissage (ADR 0010)", () => {
   };
 
   it("désactivé par défaut : start sans mode", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     expect(t.session.view().controls?.learning).toBe(false);
     await t.session.send("un");
     expect(t.f.started).not.toHaveProperty("mode");
   });
 
   it("activé : start porte mode learning et jamais systemPrompt", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     t.session.setLearning(true);
     expect(t.view().controls?.learning).toBe(true);
     await t.session.send("un");
@@ -1708,19 +1708,19 @@ describe("mode apprentissage (ADR 0010)", () => {
     expect(t.f.started).not.toHaveProperty("systemPrompt");
   });
 
-  it("persisté par chat, relu en booléen strict, sans toucher warband.prefs", async () => {
+  it("persisté par chat, relu en booléen strict, sans toucher redwidow.prefs", async () => {
     const m = memory();
-    const a = setup({ store: m.store, learningKey: "warband.learning.a" });
+    const a = setup({ store: m.store, learningKey: "redwidow.learning.a" });
     a.session.setLearning(true);
-    expect(m.data.get("warband.learning.a")).toBe(true);
-    expect(m.data.has("warband.prefs")).toBe(false);
+    expect(m.data.get("redwidow.learning.a")).toBe(true);
+    expect(m.data.has("redwidow.prefs")).toBe(false);
     // Rechargement du même chat.
-    const again = setup({ store: m.store, learningKey: "warband.learning.a" });
+    const again = setup({ store: m.store, learningKey: "redwidow.learning.a" });
     again.session.view();
     await again.session.send("x");
     expect(again.f.started).toMatchObject({ mode: "learning" });
     // Autre chat : non concerné.
-    const b = setup({ store: m.store, learningKey: "warband.learning.b" });
+    const b = setup({ store: m.store, learningKey: "redwidow.learning.b" });
     await b.session.send("x");
     expect(b.f.started).not.toHaveProperty("mode");
   });
@@ -1728,15 +1728,15 @@ describe("mode apprentissage (ADR 0010)", () => {
   it("valeur stockée non booléenne : mode inactif", async () => {
     for (const bad of ["true", 1, {}, null]) {
       const m = memory();
-      m.data.set("warband.learning.a", bad);
-      const t = setup({ store: m.store, learningKey: "warband.learning.a" });
+      m.data.set("redwidow.learning.a", bad);
+      const t = setup({ store: m.store, learningKey: "redwidow.learning.a" });
       await t.session.send("x");
       expect(t.f.started).not.toHaveProperty("mode");
     }
   });
 
   it("refuse un non-booléen venu de la webview", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     t.session.setLearning("true");
     t.session.setLearning(1);
     t.session.setLearning({ enabled: true });
@@ -1745,14 +1745,14 @@ describe("mode apprentissage (ADR 0010)", () => {
   });
 
   it("gelé pendant un tour", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     await t.session.send("x");
     t.session.setLearning(true);
     expect(t.view().controls?.learning).toBe(false);
   });
 
   it("bascule sur une conversation commencée : moteur remplacé, même session reprise", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     await t.session.send("un");
     t.f.handlers.onEvent?.(ev({ kind: "session.started", sessionId: "S1" }));
     t.f.handlers.onEnded?.({ sessionId: "S1" } as never);
@@ -1768,7 +1768,7 @@ describe("mode apprentissage (ADR 0010)", () => {
   });
 
   it("sans bascule : le moteur est réutilisé", async () => {
-    const t = setup({ learningKey: "warband.learning.a" });
+    const t = setup({ learningKey: "redwidow.learning.a" });
     t.session.setLearning(true);
     await t.session.send("un");
     t.f.handlers.onEnded?.({ sessionId: "S1" } as never);
@@ -1862,7 +1862,7 @@ describe("sélection du fournisseur", () => {
             }
           : undefined,
       store: {
-        get: (key) => (key === "warband.prefs" ? { provider: "openai" } : undefined),
+        get: (key) => (key === "redwidow.prefs" ? { provider: "openai" } : undefined),
         set: () => {},
       },
       confirmAlways: async () => false,
@@ -1897,9 +1897,9 @@ describe("sélection du fournisseur", () => {
 
   it("sépare les caches et refuse les fournisseurs inconnus", async () => {
     const values = new Map<string, unknown>([
-      ["warband.prefs", { provider: "openai" }],
+      ["redwidow.prefs", { provider: "openai" }],
       [
-        "warband.models",
+        "redwidow.models",
         { sdk: "1.0.0", models: [{ value: "claude-cache", displayName: "Claude" }] },
       ],
     ]);
@@ -1911,10 +1911,10 @@ describe("sélection du fournisseur", () => {
     expect(t.session.getProvider()).toBe("openai");
     t.f.setModels([{ value: "openai-cache", displayName: "OpenAI" }]);
     await t.session.loadModels();
-    expect(values.get("warband.models.openai")).toMatchObject({
+    expect(values.get("redwidow.models.openai")).toMatchObject({
       models: [{ value: "openai-cache" }],
     });
-    expect(values.get("warband.models")).toMatchObject({ models: [{ value: "claude-cache" }] });
+    expect(values.get("redwidow.models")).toMatchObject({ models: [{ value: "claude-cache" }] });
   });
 
   it("ignore un sondage ancien et transmet fournisseur et auth sans secret", async () => {
@@ -2113,7 +2113,7 @@ describe("cycle de chargement des modèles", () => {
     await flush();
     expect(t.logs).not.toHaveBeenCalled();
     expect(t.session.view().controls?.models).toMatchObject([{ value: "nouveau" }]);
-    expect(t.values.get("warband.models")).toMatchObject({ models: [{ value: "nouveau" }] });
+    expect(t.values.get("redwidow.models")).toMatchObject({ models: [{ value: "nouveau" }] });
   });
 
   it("un changement d’authentification tue le sondage actif avant de relancer la découverte", async () => {
@@ -2198,7 +2198,7 @@ it.each(["claude", "openai", "opencode"] as const)(
   "transmet les endpoints seulement au moteur %s",
   async (provider) => {
     const opencodeProviders = {
-      "venator-local": {
+      "redwidow-local": {
         npm: "@ai-sdk/openai-compatible",
         options: { baseURL: "http://localhost:11434/v1" },
         models: { m: {} },
@@ -2459,7 +2459,7 @@ describe("mode Sous-agents (ADR 0054, webview → session)", () => {
   });
 
   it("toujours inactif en mode apprentissage, sans perdre la préférence", async () => {
-    const t = await ready(setup({ learningKey: "warband.learning.a" }));
+    const t = await ready(setup({ learningKey: "redwidow.learning.a" }));
     t.session.setSubagents(true);
     t.session.setLearning(true);
     expect(t.view().controls?.subagents).toBe(false);

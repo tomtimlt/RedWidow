@@ -11,7 +11,7 @@ Exposer `task_start`, `task_list`, `task_status` et `task_cancel` dans les
 toolsets Kali et Exegol, pour les trois fournisseurs. Un superviseur Python 3
 dans le conteneur lance un argv sans shell implicite, puis rend immédiatement
 un identifiant. Les appels suivants sont courts ; ils ne relancent pas la commande.
-Python 3 est déjà un prérequis de l’image Kali Warband et d’Exegol.
+Python 3 est déjà un prérequis de l’image Kali RedWidow et d’Exegol.
 
 La cible et le projet sont revérifiés à chaque appel ; le projet ne vient
 jamais du modèle. L’état autoritaire est privé au conteneur, séparé par une

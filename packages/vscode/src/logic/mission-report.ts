@@ -1,5 +1,5 @@
-import { type Finding, stripControl } from "@warband/core";
-import { createUiTranslator, getUiLocale, type Locale } from "@warband/messages";
+import { type Finding, stripControl } from "@redwidow/core";
+import { createUiTranslator, getUiLocale, type Locale } from "@redwidow/messages";
 import type { MissionSnapshot } from "./mission-snapshot.js";
 
 const TYPES = {

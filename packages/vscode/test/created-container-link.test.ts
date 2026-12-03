@@ -1,4 +1,4 @@
-import type { LabelPrefixContainer } from "@warband/core";
+import type { LabelPrefixContainer } from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import { awaitCreatedContainer } from "../src/logic/created-container-link.js";
 

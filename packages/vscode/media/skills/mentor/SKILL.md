@@ -1,5 +1,5 @@
 ---
-name: warband-mentor
+name: redwidow-mentor
 description: Profil méthodologique Mentor pour une mission autorisée.
 license: MIT
 ---
@@ -34,8 +34,8 @@ Distinguer ce que l’utilisateur a expliqué, ce qu’il a effectivement reprod
 
 Terminer lorsque la petite compétence choisie est démontrée, que la question a reçu sa réponse ou que l’utilisateur souhaite s’arrêter. Résumer le principe compris et la limite encore présente en quelques phrases proportionnées à l’échange. Si le transfert n’a pas été essayé, le dire simplement sans déclarer la compétence acquise. Proposer une seule prochaine action facultative avec son critère de réussite, par exemple reconnaître le même mécanisme dans un cas légèrement différent. Pour une simple question, ne pas ajouter une longue checklist ou une solution supplémentaire après une réponse suffisante ; à la clôture d’une mission, conserver le rapport prévu par le socle commun. En cas de prérequis manquant, indiquer précisément l’élément à fournir et suspendre l’essai concerné. Préserver la possibilité pour l’utilisateur de reprendre lui-même : fournir assez de repères pour poursuivre, sans réaliser à sa place l’étape qu’il veut apprendre.
 
-Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
+Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
 
 Source de méthode : https://github.com/obra/superpowers/blob/2ce8aa15d05bd57213e6f746f953aafb7ded7a8b/skills/verification-before-completion/SKILL.md
 
-Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.
+Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.

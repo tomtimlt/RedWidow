@@ -15,7 +15,7 @@ import {
   type Policy,
   type RunContext,
   SUBAGENTS_GUIDANCE,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type EngineChannel, MountIssueError, runEngine } from "../src/engine/engine.js";
 import { SCAN_OUTPUT_GUIDANCE } from "../src/engine/scan-guidance.js";
@@ -58,7 +58,7 @@ const idleRunner: AgentRunner = {
 
 let cwd: string;
 beforeAll(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "warband-engine-"));
+  cwd = await mkdtemp(join(tmpdir(), "redwidow-engine-"));
 });
 afterAll(() => rm(cwd, { recursive: true, force: true }));
 
@@ -107,7 +107,7 @@ describe("moteur : validation des messages reçus", () => {
     const done = runEngine({
       channel: t.channel,
       createRunner: async () => {
-        const { CodedError } = await import("@warband/core");
+        const { CodedError } = await import("@redwidow/core");
         throw new CodedError("extension.binaryMismatch");
       },
     });
@@ -281,8 +281,8 @@ describe("moteur : journal de l'extension (F4)", () => {
 
   it("écrit dans journalDir (hors du dépôt) et consigne chaque consigne en user.message", async () => {
     const { readFile, readdir } = await import("node:fs/promises");
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-journal-"));
-    const repo = await mkdtemp(join(tmpdir(), "warband-repo-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-journal-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-repo-"));
     try {
       const t = fakeChannel();
       const done = runEngine({ channel: t.channel, createRunner: () => idleRunner });
@@ -300,7 +300,7 @@ describe("moteur : journal de l'extension (F4)", () => {
       expect(files).toHaveLength(1);
       expect(files[0]).toMatch(/^[0-9a-f-]{36}\.jsonl$/);
       // Rien n'a été écrit dans le dépôt.
-      await expect(readdir(join(repo, ".warband"))).rejects.toThrow();
+      await expect(readdir(join(repo, ".redwidow"))).rejects.toThrow();
     } finally {
       await rm(journalDir, { recursive: true, force: true });
       await rm(repo, { recursive: true, force: true });
@@ -338,7 +338,7 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
       outside: {
         toolUseId: "outside",
         tool: "Write",
-        input: { file_path: "/etc/warband-bypass-test", content: "x" },
+        input: { file_path: "/etc/redwidow-bypass-test", content: "x" },
       },
       lsok: { toolUseId: "lsok", tool: "Bash", input: { command: "ls" } },
       // Deux segments : verdict de la règle `ls`, refus par le garde multi-segments.
@@ -403,8 +403,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   const acks = (sent: FromEngine[]) => sent.flatMap((m) => (m.type === "bypassAck" ? [m] : []));
 
   it("journalise les transitions sans décision et à l'arrêt du moteur", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const t = fakeChannel();
       const done = runEngine({ channel: t.channel, createRunner: () => idleRunner });
@@ -427,8 +427,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   });
 
   it("(q) accusé = état retenu ; rejeu et seq non croissant ignorés sans accusé", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const t = fakeChannel();
       const done = runEngine({ channel: t.channel, createRunner: () => idleRunner });
@@ -455,8 +455,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   });
 
   it("(p) message forgé rejeté : erreur, et un Bypass déjà actif passe à « off »", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const t = fakeChannel();
       const box = { outcomes: new Map<string, ApprovalOutcome>() };
@@ -512,8 +512,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   });
 
   it("(s) coupure du canal : le Bypass s'éteint avant l'annulation, aucune décision « bypass » ensuite", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const t = fakeChannel();
       const box = { outcomes: new Map<string, ApprovalOutcome>() } as {
@@ -549,8 +549,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   });
 
   it("(u) bout à bout avec la gate réelle : le Bypass universel lève aussi les refus durs (ADR 0017)", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const requests = requestsFor(repo);
       const box = { outcomes: new Map<string, ApprovalOutcome>() };
@@ -614,8 +614,8 @@ describe("moteur : Bypass (ADR 0006, pont hôte → moteur)", () => {
   });
 
   it("(v) expiration à l'horloge du moteur : plus de décision « bypass » après l'échéance, sans nouveau message", async () => {
-    const repo = await mkdtemp(join(tmpdir(), "warband-bp-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-bp-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-bp-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-bp-j-"));
     try {
       const requests = requestsFor(repo);
       requests.ok2 = { ...requests.ok, toolUseId: "ok2" } as ApprovalRequest;
@@ -692,8 +692,8 @@ describe("moteur : mode apprentissage (ADR 0010)", () => {
   });
 
   const prep = async () => ({
-    repo: await mkdtemp(join(tmpdir(), "warband-lr-")),
-    journalDir: await mkdtemp(join(tmpdir(), "warband-lr-j-")),
+    repo: await mkdtemp(join(tmpdir(), "redwidow-lr-")),
+    journalDir: await mkdtemp(join(tmpdir(), "redwidow-lr-j-")),
   });
 
   it("(f)(i) Bypass actif : tout refusé par la politique sauf cours ; sans politique chargée", async () => {
@@ -843,9 +843,9 @@ describe("moteur : mode apprentissage (ADR 0010)", () => {
 
 describe("moteur : dossier effectif du run", () => {
   const prep = async () => ({
-    repo: await mkdtemp(join(tmpdir(), "warband-cwd-")),
-    workspace: await mkdtemp(join(tmpdir(), "warband-ws-")),
-    journalDir: await mkdtemp(join(tmpdir(), "warband-cwd-j-")),
+    repo: await mkdtemp(join(tmpdir(), "redwidow-cwd-")),
+    workspace: await mkdtemp(join(tmpdir(), "redwidow-ws-")),
+    journalDir: await mkdtemp(join(tmpdir(), "redwidow-cwd-j-")),
   });
 
   const policyAt = (seen: string[]) =>
@@ -885,7 +885,7 @@ describe("moteur : dossier effectif du run", () => {
       expect(seen).toEqual([workspace]);
       expect(runCwd).toBe(workspace);
       expect(await readdir(journalDir)).toHaveLength(1);
-      await expect(readdir(join(workspace, ".warband"))).rejects.toThrow();
+      await expect(readdir(join(workspace, ".redwidow"))).rejects.toThrow();
     } finally {
       await rm(repo, { recursive: true, force: true });
       await rm(workspace, { recursive: true, force: true });
@@ -960,8 +960,8 @@ describe("moteur : dossier effectif du run", () => {
 
 describe("moteur : conversations sans injection de mémoire du projet", () => {
   async function run(start: Record<string, unknown>): Promise<string | undefined> {
-    const repo = await mkdtemp(join(tmpdir(), "warband-sm-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-sm-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-sm-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-sm-j-"));
     try {
       let prompt: string | undefined;
       const runner: AgentRunner = {
@@ -1016,7 +1016,7 @@ it.each([undefined, "learning"] as const)(
   async (mode) => {
     const t = fakeChannel();
     const opencodeProviders = {
-      "venator-local": {
+      "redwidow-local": {
         npm: "@ai-sdk/openai-compatible" as const,
         options: { baseURL: "http://localhost:11434/v1" },
         models: { m: {} },
@@ -1053,7 +1053,7 @@ it.each([undefined, "learning"] as const)(
 it("transmet les endpoints validés au catalogue éphémère", async () => {
   const t = fakeChannel();
   const opencodeProviders = {
-    "venator-local": {
+    "redwidow-local": {
       npm: "@ai-sdk/openai-compatible" as const,
       options: { baseURL: "http://localhost:11434/v1" },
       models: { m: {} },
@@ -1203,7 +1203,7 @@ describe("moteur : engagement, arrêt d'urgence et campagne transmis au runner (
   };
 
   it("le runner relit l'engagement et l'arrêt à chaque appel, et reçoit le port de campagne", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-engine-campaign-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-engine-campaign-"));
     let halted = false;
     const campaign = createCampaignPort(dir, () => ID);
     const ctx = await run({
@@ -1219,7 +1219,7 @@ describe("moteur : engagement, arrêt d'urgence et campagne transmis au runner (
   });
 
   it("sans projet actif, record_step et record_teardown échouent en project.absent", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-engine-campaign-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-engine-campaign-"));
     const ctx = await run({ campaign: createCampaignPort(dir, () => null) });
     // Le port refuse tout de suite (levée synchrone) : on l'observe comme un rejet.
     await expect(
@@ -1232,7 +1232,7 @@ describe("moteur : engagement, arrêt d'urgence et campagne transmis au runner (
   });
 
   it("avec un projet actif mais sans plan approuvé, record_step est refusé", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-engine-campaign-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-engine-campaign-"));
     const ctx = await run({ campaign: createCampaignPort(dir, () => ID) });
     await expect(
       ctx?.campaign?.recordStep({ stepId: "s1", result: "success" }),
@@ -1283,8 +1283,8 @@ describe("moteur : sous-agents proposés par l'agent (ADR 0054)", () => {
   }
 
   async function start(startParams: Record<string, unknown> = {}) {
-    const repo = await mkdtemp(join(tmpdir(), "warband-sub-"));
-    const journalDir = await mkdtemp(join(tmpdir(), "warband-sub-j-"));
+    const repo = await mkdtemp(join(tmpdir(), "redwidow-sub-"));
+    const journalDir = await mkdtemp(join(tmpdir(), "redwidow-sub-j-"));
     const box: { ctx?: RunContext; system?: string | undefined; prompts: string[] } = {
       prompts: [],
     };

@@ -14,14 +14,14 @@
  * (étiquettes, compteurs, horloges) et pour le code, les commandes et les sorties.
  */
 @font-face {
-  font-family: "Warband Geist";
+  font-family: "RedWidow Geist";
   src: url("../fonts/geist-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "Warband JetBrains Mono";
+  font-family: "RedWidow JetBrains Mono";
   src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
@@ -101,9 +101,9 @@ body {
     0 1px 2px color-mix(in srgb, var(--vscode-widget-shadow, #0005) 60%, transparent),
     0 8px 24px var(--vscode-widget-shadow, #0004);
   /* Typographie */
-  --jn-font: "Warband Geist", var(--vscode-font-family, system-ui, sans-serif);
-  --jn-mono: "Warband JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
-  --jn-code: "Warband JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
+  --jn-font: "RedWidow Geist", var(--vscode-font-family, system-ui, sans-serif);
+  --jn-mono: "RedWidow JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
+  --jn-code: "RedWidow JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
   --jn-fs-2xs: 10.5px;
   --jn-fs-xs: 11px;
   --jn-fs-sm: 12px;

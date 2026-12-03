@@ -10,7 +10,7 @@ import {
   SUBAGENT_DESCRIPTION,
   SUBAGENT_PROMPT,
   type SubagentBoard,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   assertSafeConfig,

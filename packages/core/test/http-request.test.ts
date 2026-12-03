@@ -191,7 +191,7 @@ describe("http_request : fiche et en-têtes", () => {
       headers: { Host: "evil.example", "Content-Length": "1", "X-Test": "1" },
       body: "a=1",
     });
-    expect(f.calls[0]?.init.userAgent).toBe("Warband/0.3 (http_request)");
+    expect(f.calls[0]?.init.userAgent).toBe("RedWidow/0.3 (http_request)");
     expect(f.calls[0]?.init.headers).toEqual({ "x-test": "1" });
     expect(f.calls[0]?.init.body).toBe("a=1");
   });
@@ -386,7 +386,7 @@ describe("registre de contrôleurs", () => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
   });
   const setup = () => {
-    const configDir = mkdtempSync(join(tmpdir(), "warband-pace-"));
+    const configDir = mkdtempSync(join(tmpdir(), "redwidow-pace-"));
     dirs.push(configDir);
     const projectId = randomUUID();
     let t = 1_000_000;
@@ -711,7 +711,7 @@ it("sauvegarde 200 Kio minifiés et read_output trouve une chaîne au milieu", a
     });
     f.program.outputRoot = () => root;
     const result = JSON.parse(await f.http({ method: "GET", url: URL_OK }));
-    expect(result.bodyFile).toMatch(/warband-http-.*body.txt$/);
+    expect(result.bodyFile).toMatch(/redwidow-http-.*body.txt$/);
     expect(result.note).toContain("read_output");
     expect(result.truncated).toBe(true);
     expect(result.body).toContain("TAIL_END");

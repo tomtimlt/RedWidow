@@ -1,4 +1,4 @@
-# Venator Ops 0.3.68 — interface FR/EN et menu des ressources
+# RedWidow 0.3.68 — interface FR/EN et menu des ressources
 
 L’interface utilise l’anglais par défaut. Le sélecteur EN/FR des Réglages traduit
 les webviews, dialogues, statuts et exports produit ; les données des utilisateurs,
@@ -39,7 +39,7 @@ aucun gain de qualité des modèles n’est annoncé comme mesuré.
 
 Livraison locale Linux x64 et Windows x64 : deux VSIX, leurs SHA-256, sources
 exactes, patch, notes et journaux. Brouillon GitHub sur le commit compilé et
-copie privée dans Warband sur Drive. La publication finale reste manuelle.
+copie privée dans RedWidow sur Drive. La publication finale reste manuelle.
 
 ## Publier manuellement
 

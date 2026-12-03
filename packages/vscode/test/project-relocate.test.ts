@@ -2,13 +2,13 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createProject, type LabelPrefixContainer, readProjects } from "@warband/core";
+import { createProject, type LabelPrefixContainer, readProjects } from "@redwidow/core";
 import { afterEach, expect, it, vi } from "vitest";
 import { relocateProject } from "../src/logic/project-relocate.js";
 
 const dirs: string[] = [];
 const temp = async () => {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), "warband-relocate-")));
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "redwidow-relocate-")));
   dirs.push(dir);
   return dir;
 };

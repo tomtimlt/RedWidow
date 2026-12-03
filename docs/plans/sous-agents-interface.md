@@ -32,7 +32,7 @@ Cadrage produit de l'ADR 0054 (sous-agents proposés par l'agent, validés par l
 - **Libellés.** Chaque libellé existe en fr et en en :
   - `html.ts` : `localized("…", locale)` + `data-i18n` ;
   - `chat.js` : `t(…)` ;
-  - `logic/*.ts` : `t` de `@warband/messages`.
+  - `logic/*.ts` : `t` de `@redwidow/messages`.
   - Les entrées en vont dans le domaine `packages/messages/src/ui-domains/` qui contient déjà les libellés voisins (`chat.ts` pour la webview, `logic.ts` pour `logic/`).
 - **Rendu.** Construction par `el()` / `textContent` uniquement. Pas de `innerHTML`, pas d'`insertAdjacentHTML`, pas de gabarit avec une donnée venue du modèle.
 - **Validation.** `pnpm check` entièrement vert.
@@ -173,7 +173,7 @@ Cadrage produit de l'ADR 0054 (sous-agents proposés par l'agent, validés par l
    - `toCard` recopie `pending.agentId` (neutralisé) dans un champ `agentId?` de la carte. Ce champ ne sert qu'à la résolution ci-dessous.
    - `view()`, dans `chat.ts`, ajoute `agent?: string` en résolvant le nom par `agentNames`. Comme la résolution se fait à chaque vue, l'ordre d'arrivée entre `tool.requested` et la demande d'autorisation est sans importance.
    - Une carte venant d'un sous-agent dont le nom est inconnu reçoit `agent: ""`. L'affichage est alors générique.
-4. **`chat.ts`, compteur.** `view()` ajoute `subagents?: { running: number; max: 4 }` quand `controls.subagents` est vrai. `running` compte les éléments `tool` qui vérifient tout ceci : outil `Task` ou `Agent` (même liste que `present.ts:22-23`), sans `parentToolUseId`, `decision === "allow"`, `status === "pending"`. Le 4 reprend la constante exportée par `@warband/core` si elle l'est. Ne pas la redéfinir ailleurs que dans `chat.ts`.
+4. **`chat.ts`, compteur.** `view()` ajoute `subagents?: { running: number; max: 4 }` quand `controls.subagents` est vrai. `running` compte les éléments `tool` qui vérifient tout ceci : outil `Task` ou `Agent` (même liste que `present.ts:22-23`), sans `parentToolUseId`, `decision === "allow"`, `status === "pending"`. Le 4 reprend la constante exportée par `@redwidow/core` si elle l'est. Ne pas la redéfinir ailleurs que dans `chat.ts`.
 5. **`chat.js`, imbrication.** Dans `renderItems`, un élément dont le `parentToolUseId` correspond à un `Task` présent dans la fenêtre est rendu dans un conteneur `div.subagent-calls` du nœud de ce `Task`. Le conteneur est un `<details>` replié par défaut, dont le résumé est « n actions » / « n actions ». L'état ouvert ou fermé est gardé entre rendus, comme `openTools`. Un élément dont le parent est hors fenêtre reste à plat, avec un préfixe « Sous-agent » / « Subagent ».
 6. **`chat.js`, en-tête du `Task`.** Le nom du sous-agent (`item.agent`) et un état :
    - `pending` + `allow` : « en cours » / « running » ;

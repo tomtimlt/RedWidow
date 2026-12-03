@@ -1,4 +1,4 @@
-import type { AgentPrompt, EngineEvent, MissionDesk, RunContext } from "@warband/core";
+import type { AgentPrompt, EngineEvent, MissionDesk, RunContext } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createOpencodeRunner, deskToolset, type OpencodeToolset } from "../src/index.js";
 import {

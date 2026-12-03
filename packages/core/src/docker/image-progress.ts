@@ -6,11 +6,11 @@ import { CodedError } from "../reason.js";
 import type { Recorder } from "../recorder.js";
 import { assertBinary, assertOperand, type DockerError, dockerFailure } from "./client.js";
 
-export const WARBAND_KALI_IMAGE = "warband/kali:complete-1";
+export const REDWIDOW_KALI_IMAGE = "redwidow/kali:complete-1";
 export const KALI_BASE_IMAGE = "kalilinux/kali-rolling:latest";
-export const WARBAND_KALI_DOCKERFILE = `FROM ${KALI_BASE_IMAGE}
+export const REDWIDOW_KALI_DOCKERFILE = `FROM ${KALI_BASE_IMAGE}
 WORKDIR /workspace
-RUN printf 'Acquire::Retries "2";\\nAcquire::http::Timeout "30";\\nAcquire::https::Timeout "30";\\n' > /etc/apt/apt.conf.d/80warband-network \\
+RUN printf 'Acquire::Retries "2";\\nAcquire::http::Timeout "30";\\nAcquire::https::Timeout "30";\\n' > /etc/apt/apt.conf.d/80redwidow-network \\
     && for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do \\
         if [ -f "$source" ]; then sed -i 's|://http\\.kali\\.org/kali|://kali.download/kali|g' "$source"; fi; \\
     done \\
@@ -242,18 +242,18 @@ export async function pullDockerImage(image: string, options: DockerImageOptions
 }
 
 /** Prépare uniquement l'image locale ; aucune publication de registre. */
-export async function ensureWarbandKaliImage(options: DockerImageOptions): Promise<string> {
-  const existing = await command(["image", "inspect", WARBAND_KALI_IMAGE], options);
-  if (existing.code === 0) return WARBAND_KALI_IMAGE;
+export async function ensureRedWidowKaliImage(options: DockerImageOptions): Promise<string> {
+  const existing = await command(["image", "inspect", REDWIDOW_KALI_IMAGE], options);
+  if (existing.code === 0) return REDWIDOW_KALI_IMAGE;
   await pullDockerImage(KALI_BASE_IMAGE, options);
   abort(options.signal);
   options.onProgress?.({ stage: "build", status: "build", layers: [], complete: false });
   const result = await command(
-    ["build", "--progress", "plain", "--pull=false", "-t", WARBAND_KALI_IMAGE, "-"],
+    ["build", "--progress", "plain", "--pull=false", "-t", REDWIDOW_KALI_IMAGE, "-"],
     options,
-    WARBAND_KALI_DOCKERFILE,
+    REDWIDOW_KALI_DOCKERFILE,
   );
   if (result.code !== 0) throw failed("build", result, options);
   options.onProgress?.({ stage: "build", status: "complete", layers: [], complete: true });
-  return WARBAND_KALI_IMAGE;
+  return REDWIDOW_KALI_IMAGE;
 }

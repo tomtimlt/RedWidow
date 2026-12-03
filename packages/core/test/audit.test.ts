@@ -27,7 +27,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 async function fixture(max?: number) {
-  const root = await mkdtemp(join(tmpdir(), "venator-audit-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-audit-"));
   roots.push(root);
   return { root, store: new AuditStore(root, max), project: randomUUID() };
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { EXEGOL_EXEC_TOOL } from "@warband/core";
-import { createUiTranslator, type Locale } from "@warband/messages";
+import { EXEGOL_EXEC_TOOL } from "@redwidow/core";
+import { createUiTranslator, type Locale } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { MAX_EXPORT_TEXT_CHARS, parseWebviewMessage } from "../src/logic/approval.js";
 import { type ViewerKind, viewerHtml } from "../src/logic/html.js";
@@ -143,8 +143,8 @@ function mount(kind: ViewerKind, saved?: unknown) {
       },
     },
     navigator: { clipboard: { writeText: async (text: string) => void copied.push(text) } },
-    WarbandIcons: { create: () => new Stub("svg") },
-    WarbandI18n: {
+    RedWidowIcons: { create: () => new Stub("svg") },
+    RedWidowI18n: {
       t: createUiTranslator(() => locale),
       getLocale: () => locale,
       setLocale: (value: Locale) => {

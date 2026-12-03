@@ -53,7 +53,7 @@
   "config.palette.enum.4": "Glacier blue: cool, sharp, defensive",
   "config.model": "Model to use (free text). Empty: SDK default. Ignored when set at workspace level. Default value: chosen in the chat model selector.",
   "config.maxTurns": "Maximum number of agent turns per conversation. 0: no limit. Global default, set in Settings › Global › System.",
-  "config.ultracode.maxTurns": "Turn limit for the **Ultracode** preset (Max effort + long limits). 0: no turn limit. Overrides `warband.maxTurns` when Ultracode is selected. Global default, set in Settings › Global › System.",
+  "config.ultracode.maxTurns": "Turn limit for the **Ultracode** preset (Max effort + long limits). 0: no turn limit. Overrides `redwidow.maxTurns` when Ultracode is selected. Global default, set in Settings › Global › System.",
   "config.ultracode.maxBudgetUsd": "Spending limit (USD) for the **Ultracode** preset. 0: no spending limit. Global default, set in Settings › Global › System.",
   "config.language": "RedWidow interface language. Native menus and settings follow the VS Code language. Set in Settings › Global › Appearance.",
   "config.language.enum.0": "French",

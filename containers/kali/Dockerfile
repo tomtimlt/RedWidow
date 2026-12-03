@@ -1,6 +1,6 @@
 FROM kalilinux/kali-rolling:latest
 WORKDIR /workspace
-RUN printf 'Acquire::Retries "2";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' > /etc/apt/apt.conf.d/80warband-network \
+RUN printf 'Acquire::Retries "2";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' > /etc/apt/apt.conf.d/80redwidow-network \
     && for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do \
         if [ -f "$source" ]; then sed -i 's|://http\.kali\.org/kali|://kali.download/kali|g' "$source"; fi; \
     done \

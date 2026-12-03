@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type PendingApproval, reason } from "@warband/core";
+import { type PendingApproval, reason } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { toCard } from "../src/logic/approval.js";
 import { createChatState } from "../src/logic/chat.js";

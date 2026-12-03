@@ -22,7 +22,7 @@ describe("réglage de langue pendant la mise à jour du registre VS Code", () =>
         registered: true,
         update: async () => {
           throw Error(
-            "Unable to write to User Settings because warband.language is not a registered configuration.",
+            "Unable to write to User Settings because redwidow.language is not a registered configuration.",
           );
         },
         fallback: async (value) => {

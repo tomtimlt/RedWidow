@@ -43,7 +43,7 @@ process.exitCode = Number(code ?? 0);
 }
 
 async function execTool(root: string | undefined, mode: string, code = "0") {
-  const dir = await mkdtemp(join(tmpdir(), "warband-fake-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-fake-"));
   const real = await fakeDocker(dir);
   const targets = createExegolTargets({ outputRoot: () => root });
   targets.note("go @lab", ["lab"], "11111111-1111-4111-8111-111111111111");
@@ -62,16 +62,16 @@ const dirs = async (root: string) => readdir(root).catch(() => [] as string[]);
 
 describe("exec : sortie complète sauvegardée", () => {
   it("sortie courte inchangée : texte seul, aucun fichier conservé", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     expect(await execTool(root, "short")).toBe("ligne 1\nligne 2\nligne 3");
     expect(await dirs(root)).toEqual([]);
   });
 
   it("sortie longue : tête, queue, marqueur, fichier identique à la sortie réelle", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const text = await execTool(root, "long");
     const marker = new RegExp(
-      `… ${1000 - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES} lignes omises ; sortie complète : (/workspace/outputs/warband-exec-[0-9a-f]{32}/stdout\\.txt)`,
+      `… ${1000 - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES} lignes omises ; sortie complète : (/workspace/outputs/redwidow-exec-[0-9a-f]{32}/stdout\\.txt)`,
     );
     const found = marker.exec(text);
     expect(found).not.toBeNull();
@@ -90,7 +90,7 @@ describe("exec : sortie complète sauvegardée", () => {
   });
 
   it("stderr volumineux ne chasse pas stdout", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const text = await execTool(root, "noisy");
     for (let i = 1; i <= 10; i++) expect(text).toContain(`out ${i}\n`);
     expect(text).toContain("stderr (");
@@ -98,7 +98,7 @@ describe("exec : sortie complète sauvegardée", () => {
   });
 
   it("code ≠ 0 : stdout conservé avec stderr, code et tailles", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const text = await execTool(root, "fail", "3");
     expect(text).toContain("code de sortie : 3");
     expect(text).toContain("stdout (");
@@ -108,7 +108,7 @@ describe("exec : sortie complète sauvegardée", () => {
   });
 
   it("code ≠ 0 avec stdout long : l'extrait de stdout reste présent", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const text = await execTool(root, "failLong", "1");
     expect(text).toContain("code de sortie : 1");
     expect(text).toContain("out 900\n");
@@ -124,7 +124,7 @@ describe("exec : sortie complète sauvegardée", () => {
 
 describe("capture : plafond et sécurité", () => {
   it("plafond de sécurité : fichier limité, extrait indiqué", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const capture = createOutputCapture(root, { maxBytes: 100 });
     for (let i = 0; i < 50; i++) capture.write("stdout", `ligne numéro ${i}\n`);
     const out = capture.finish();
@@ -135,7 +135,7 @@ describe("capture : plafond et sécurité", () => {
   });
 
   it("dossier outputs lien symbolique : rien n'est écrit, extrait seulement", async () => {
-    const base = await mkdtemp(join(tmpdir(), "warband-out-"));
+    const base = await mkdtemp(join(tmpdir(), "redwidow-out-"));
     const target = join(base, "ailleurs");
     await mkdir(target);
     await symlink(target, join(base, "outputs"));
@@ -156,7 +156,7 @@ describe("outils Kali : réponse JSON", () => {
   });
 
   it("réponse longue : JSON valide, extrait, marqueur et corps complet sauvegardé", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const stdout = Array.from({ length: 5000 }, (_, i) => `hit ${i + 1}`).join("\n");
     const rendered = renderKaliResponse(big(stdout), root);
     const parsed = JSON.parse(rendered) as Record<string, unknown>;
@@ -170,11 +170,11 @@ describe("outils Kali : réponse JSON", () => {
   });
 
   it("JSON coupé : texte explicite, corps sauvegardé", async () => {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const raw = `{"stdout":"${"x".repeat(40_000)}`;
     const rendered = renderKaliResponse(raw, root);
     expect(rendered).toContain("JSON invalide ou coupé");
-    expect(rendered).toContain("corps complet : /workspace/outputs/warband-exec-");
+    expect(rendered).toContain("corps complet : /workspace/outputs/redwidow-exec-");
     const [dir] = await dirs(root);
     expect(await readFile(join(root, dir ?? "", "stdout.txt"), "utf8")).toBe(raw);
   });
@@ -182,13 +182,13 @@ describe("outils Kali : réponse JSON", () => {
 
 describe("read_output", () => {
   async function setup() {
-    const root = join(await mkdtemp(join(tmpdir(), "warband-out-")), "outputs");
-    await mkdir(join(root, "warband-exec-a"), { recursive: true });
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
+    await mkdir(join(root, "redwidow-exec-a"), { recursive: true });
     const lines = Array.from(
       { length: 1000 },
       (_, i) => `ligne ${i + 1}${i === 499 ? " SECRET" : ""}`,
     );
-    await writeFile(join(root, "warband-exec-a", "stdout.txt"), `${lines.join("\n")}\n`);
+    await writeFile(join(root, "redwidow-exec-a", "stdout.txt"), `${lines.join("\n")}\n`);
     const tool = outputFileSpecs(() => root)[0];
     if (!tool) throw Error("read_output absent");
     const call = async (args: object) =>
@@ -202,7 +202,7 @@ describe("read_output", () => {
 
   it("tranche d'octets avec nextOffset", async () => {
     const { call } = await setup();
-    const r = await call({ path: "warband-exec-a/stdout.txt", offset: 0, length: 20 });
+    const r = await call({ path: "redwidow-exec-a/stdout.txt", offset: 0, length: 20 });
     expect(r.text).toBe("ligne 1\nligne 2\nlign");
     expect(r.nextOffset).toBe(20);
     expect(typeof r.totalBytes).toBe("number");
@@ -211,7 +211,7 @@ describe("read_output", () => {
   it("accepte le chemin /workspace/outputs/… cité au modèle", async () => {
     const { call } = await setup();
     const r = await call({
-      path: "/workspace/outputs/warband-exec-a/stdout.txt",
+      path: "/workspace/outputs/redwidow-exec-a/stdout.txt",
       startLine: 500,
       lineCount: 2,
     });
@@ -222,27 +222,27 @@ describe("read_output", () => {
   it("plafonne la longueur et les lignes", async () => {
     const { tool } = await setup();
     await expect(
-      tool.run({ path: "warband-exec-a/stdout.txt", length: 40_000 }, ctx),
+      tool.run({ path: "redwidow-exec-a/stdout.txt", length: 40_000 }, ctx),
     ).rejects.toThrow();
     await expect(
-      tool.run({ path: "warband-exec-a/stdout.txt", startLine: 1, lineCount: 401 }, ctx),
+      tool.run({ path: "redwidow-exec-a/stdout.txt", startLine: 1, lineCount: 401 }, ctx),
     ).rejects.toThrow();
     await expect(
-      tool.run({ path: "warband-exec-a/stdout.txt", pattern: "x", maxMatches: 51 }, ctx),
+      tool.run({ path: "redwidow-exec-a/stdout.txt", pattern: "x", maxMatches: 51 }, ctx),
     ).rejects.toThrow();
   });
 
   it("recherche avec contexte et plafond de correspondances", async () => {
     const { call } = await setup();
     const r = (await call({
-      path: "warband-exec-a/stdout.txt",
+      path: "redwidow-exec-a/stdout.txt",
       pattern: "SECRET",
       context: 1,
     })) as { matches: { line: number; before: string[]; after: string[] }[] };
     expect(r.matches).toHaveLength(1);
     expect(r.matches[0]).toMatchObject({ line: 500, before: ["ligne 499"], after: ["ligne 501"] });
     const many = (await call({
-      path: "warband-exec-a/stdout.txt",
+      path: "redwidow-exec-a/stdout.txt",
       pattern: "ligne",
       maxMatches: 3,
       context: 0,
@@ -250,7 +250,7 @@ describe("read_output", () => {
     expect(many.matches).toHaveLength(3);
     expect(many.truncated).toBe(true);
     const re = (await call({
-      path: "warband-exec-a/stdout.txt",
+      path: "redwidow-exec-a/stdout.txt",
       pattern: "^ligne 99\\d$",
       regex: true,
       context: 0,
@@ -261,10 +261,10 @@ describe("read_output", () => {
   it("refuse les motifs dangereux ou invalides", async () => {
     const { tool } = await setup();
     await expect(
-      tool.run({ path: "warband-exec-a/stdout.txt", pattern: "(a+)+$", regex: true }, ctx),
+      tool.run({ path: "redwidow-exec-a/stdout.txt", pattern: "(a+)+$", regex: true }, ctx),
     ).rejects.toMatchObject({ code: "output.patternInvalid" });
     await expect(
-      tool.run({ path: "warband-exec-a/stdout.txt", pattern: "(", regex: true }, ctx),
+      tool.run({ path: "redwidow-exec-a/stdout.txt", pattern: "(", regex: true }, ctx),
     ).rejects.toMatchObject({ code: "output.patternInvalid" });
   });
 
@@ -275,7 +275,7 @@ describe("read_output", () => {
     await symlink(join(root, ".."), join(root, "dossier-lien"));
     for (const path of [
       "../secret.txt",
-      "warband-exec-a/../../secret.txt",
+      "redwidow-exec-a/../../secret.txt",
       "/etc/passwd",
       "/workspace/outputs/../secret.txt",
       "C:\\Windows\\win.ini",
@@ -286,7 +286,7 @@ describe("read_output", () => {
         code: expect.stringMatching(/^output\.(invalidPath|notFound)$/),
       });
     }
-    await expect(tool.run({ path: "warband-exec-a" }, ctx)).rejects.toMatchObject({
+    await expect(tool.run({ path: "redwidow-exec-a" }, ctx)).rejects.toMatchObject({
       code: "output.notFound",
     });
   });

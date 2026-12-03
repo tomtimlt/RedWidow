@@ -10,8 +10,8 @@ import {
   projectsParent,
   readProjects,
   setPrimaryContainer,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { projectInSharedFolder } from "./shared-folder.js";
 
 /** Dépendances de la relocalisation d'un projet « non associé », simulables en test. */

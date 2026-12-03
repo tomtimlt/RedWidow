@@ -10,7 +10,7 @@ import {
   setActiveProject,
   USER_PROJECT_FILE,
   updateFinding,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteSelectedFinding, FindingDeleteChangedError } from "../src/logic/finding-delete.js";
 import { parseStudioMessage } from "../src/logic/studio.js";
@@ -60,7 +60,7 @@ describe("message de suppression", () => {
 });
 
 async function fixture() {
-  const dir = await mkdtemp(join(tmpdir(), "warband-finding-delete-ui-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-finding-delete-ui-"));
   dirs.push(dir);
   const project = await createProject(dir, {
     containers: ["kali-1"],

@@ -5,7 +5,7 @@ import {
   createRedactor,
   type EngineEvent,
   secretsFromEnv,
-} from "@warband/core";
+} from "@redwidow/core";
 import { readableTerminal, TERMINAL_TAIL_RAW } from "./termlog.js";
 
 export interface AuditShell {

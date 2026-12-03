@@ -1,4 +1,4 @@
-import { CodedError, SUBAGENT_DESCRIPTION, SUBAGENT_PROMPT, SUBAGENT_TYPE } from "@warband/core";
+import { CodedError, SUBAGENT_DESCRIPTION, SUBAGENT_PROMPT, SUBAGENT_TYPE } from "@redwidow/core";
 import { KNOWN_NATIVE_TOOLS } from "./names.js";
 
 type Obj = Record<string, unknown>;

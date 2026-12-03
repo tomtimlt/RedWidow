@@ -1,7 +1,7 @@
 import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { resolveBinary } from "@warband/core";
+import { resolveBinary } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   assertSafeConfig,

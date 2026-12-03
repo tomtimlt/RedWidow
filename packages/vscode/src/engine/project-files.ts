@@ -5,7 +5,7 @@ import {
   type DockerToolSpec,
   PROJECT_WORKSPACE_FOLDERS,
   prepareProjectWorkspace,
-} from "@warband/core";
+} from "@redwidow/core";
 import { z } from "zod";
 /** Lecture bornée des preuves du projet, sans index global ni chargement du fichier complet. */
 export function projectFileSpecs(root: string): DockerToolSpec[] {

@@ -17,7 +17,7 @@ import {
   type EngineEvent,
   type Policy,
   type SubagentBoard,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import {
   createSdkRunner,
@@ -593,8 +593,8 @@ describe("garde PreToolUse", () => {
       yield toolUse("t1", "Bash", { command: "rm -rf /" });
       const r = await guarded(spy)("Bash", { command: "rm -rf /" }, permit("t1"));
       expect(r.behavior).toBe("deny");
-      // Le texte renvoyé au modèle est libellé en français par @warband/messages.
-      expect(r).toMatchObject({ message: "Refusé par warband : règle #10 deny Bash(rm *)" });
+      // Le texte renvoyé au modèle est libellé en français par @redwidow/messages.
+      expect(r).toMatchObject({ message: "Refusé par RedWidow : règle #10 deny Bash(rm *)" });
       yield result({});
     };
     await runAgent({ prompt: "x", recorder, gate, query });
@@ -625,7 +625,7 @@ describe("garde PreToolUse", () => {
       );
       expect(r).toMatchObject({
         behavior: "deny",
-        message: expect.stringContaining("Refusé par warband : appel non routé par la garde"),
+        message: expect.stringContaining("Refusé par RedWidow : appel non routé par la garde"),
       });
       yield result({});
     };

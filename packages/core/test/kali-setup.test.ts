@@ -24,7 +24,7 @@ async function fixture(
     | "invalid-health"
     | "nmap-fail",
 ) {
-  const dir = await mkdtemp(join(tmpdir(), "warband-kali-setup-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-setup-"));
   dirs.push(dir);
   const log = join(dir, "log");
   const script = join(dir, "docker.mjs");

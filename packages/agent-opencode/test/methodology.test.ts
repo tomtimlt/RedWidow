@@ -1,6 +1,6 @@
 import { access, readFile, stat } from "node:fs/promises";
 import { dirname } from "node:path";
-import { AGENT_METHODOLOGY, LEARNING_SYSTEM_PROMPT } from "@warband/core";
+import { AGENT_METHODOLOGY, LEARNING_SYSTEM_PROMPT } from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import * as apiModule from "../src/api.js";
 import { createOpencodeRunner } from "../src/index.js";

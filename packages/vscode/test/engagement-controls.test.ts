@@ -12,7 +12,7 @@ import {
   readCampaign,
   readEngagement,
   writeStepProgress,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   buildEngagementView,
@@ -65,7 +65,7 @@ const plan = (over: Record<string, unknown> = {}) => ({
 });
 
 const setup = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "warband-ectl-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-ectl-"));
   const events: EventPayload[] = [];
   const controls = createEngagementControls(dir, ID, { emit: (e) => events.push(e) });
   return { dir, controls, events };
@@ -186,7 +186,7 @@ describe("contrôles de l'engagement : arrêt d'urgence", () => {
   });
 
   it("un échec du journal ne bloque pas le geste", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-ectl-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-ectl-"));
     const controls = createEngagementControls(dir, ID, {
       emit: () => {
         throw new Error("journal fermé");

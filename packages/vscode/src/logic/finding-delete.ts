@@ -9,8 +9,8 @@ import {
   readFindings,
   readProjects,
   USER_PROJECT_FILE,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 export interface FindingDeleteConfirmation {
   projectName: string;

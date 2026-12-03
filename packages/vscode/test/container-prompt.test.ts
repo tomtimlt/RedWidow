@@ -1,4 +1,4 @@
-import type { LabelPrefixContainer } from "@warband/core";
+import type { LabelPrefixContainer } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { enrichContainerPrompt } from "../src/engine/container-prompt.js";
 

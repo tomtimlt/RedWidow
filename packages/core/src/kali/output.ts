@@ -12,7 +12,7 @@ const lineCount = (text: string) => (text === "" ? 0 : text.split("\n").length);
 
 /**
  * Réponse d'un outil Kali pour le modèle. Une réponse courte reste telle quelle. Une réponse
- * longue est sauvegardée (stdout.txt, stderr.txt sous `outputs/warband-exec-<id>/`) et rendue en
+ * longue est sauvegardée (stdout.txt, stderr.txt sous `outputs/redwidow-exec-<id>/`) et rendue en
  * JSON valide : stdout et stderr en extrait tête + marqueur + queue, avec tailles et chemins.
  * Une réponse non analysable (coupée, autre forme) devient un texte explicite, jamais un JSON
  * tronqué présenté comme valide.

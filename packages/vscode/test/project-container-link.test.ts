@@ -8,7 +8,7 @@ import {
   resolveExegolContainer,
   resolveKaliContainer,
   type StoredProject,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import {

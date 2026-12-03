@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AuditView, Evidence, Finding } from "@warband/core";
+import type { AuditView, Evidence, Finding } from "@redwidow/core";
 
 /** Coupe bornée et identifiée des notes et contrôles disponibles au moment de l'export. */
 export function missionSnapshot(

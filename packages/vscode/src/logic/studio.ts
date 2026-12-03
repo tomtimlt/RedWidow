@@ -5,8 +5,8 @@ import {
   type EngineEvent,
   type TestAccount,
   testAccountSchema,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { isCapabilityId } from "./chat-capabilities.js";
 import { type FreeGuideKey, isFreeGuideKey } from "./free-guide.js";
 import { isPalette, type Palette } from "./palette.js";

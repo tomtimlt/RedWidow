@@ -4,8 +4,8 @@ import {
   isSubagentTool,
   KALI_TOOL_PREFIX,
   SUBAGENTS_MAX_RUNNING,
-} from "@warband/core";
-import { formatError, formatReason, getUiLocale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, formatReason, getUiLocale, t } from "@redwidow/messages";
 import { type ApprovalCard, cleanText, describeInput } from "./approval.js";
 import type { ChatControls } from "./controls.js";
 import { type Block, parseMarkdown } from "./markdown.js";

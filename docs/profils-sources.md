@@ -34,7 +34,7 @@ L’absence de signal ne constitue pas à elle seule une preuve négative.
 
 Les propositions de corpus d’entraînement ou de mémoire inter-épisodes ne sont
 pas mises en œuvre. Les travaux de recherche cités motivent des pistes de
-conception ; leurs scores ne démontrent pas les performances de Venator Ops.
+conception ; leurs scores ne démontrent pas les performances de RedWidow.
 Le profil n’ajoute ni outils, ni permissions, ni intégration CALDERA, ni collecte
 automatique de cours ou de writeups. Une ressource consultable publiquement n’est
 pas nécessairement redistribuable ni intégralement gratuite.

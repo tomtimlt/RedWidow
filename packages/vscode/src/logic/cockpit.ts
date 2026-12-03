@@ -26,8 +26,8 @@ import {
   runProcess,
   setPrimaryContainer,
   shortContainerName,
-} from "@warband/core";
-import { formatError, getUiLocale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, getUiLocale, t } from "@redwidow/messages";
 import { PRODUCT_NAME, productTitleSuffix } from "./brand.js";
 import { listFolderNames, suggestName } from "./container-root.js";
 import { projectInSharedFolder } from "./shared-folder.js";
@@ -704,7 +704,7 @@ export async function listCockpitImages(
     });
   return [
     ...new Set([
-      "warband/kali:complete-1",
+      "redwidow/kali:complete-1",
       "kalilinux/kali-rolling:latest",
       ...imageRefs(await docker.images()),
     ]),
