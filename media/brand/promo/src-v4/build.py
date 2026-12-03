@@ -1,7 +1,7 @@
 # RedWidow promo V4 : temps absolus, calés sur une grille de 120 BPM.
 import os
 H = os.path.dirname(os.path.abspath(__file__))
-K = '/home/user/warband/media/brand/video-kit/html/'
+K = '/home/user/redwidow/media/brand/video-kit/html/'
 def comp(path):
     s = open(path).read()
     return s[s.index('<!-- component:start -->') + 24:s.index('<!-- component:end -->')]
@@ -75,7 +75,7 @@ body = ''.join(f'<section class="scene" id="{i}" data-in="{a}" data-out="{b}">{h
 html = f'''<!doctype html><html><head><meta charset="utf-8"><title>RedWidow promo V4</title>
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 </head><body><div id="stage">{body}</div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(H + '/film.html', 'w').write(html)
 print(len(html))

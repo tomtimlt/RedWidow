@@ -126,15 +126,15 @@ test("le pont VS Code ouvre les vues et transmet les interactions de la simulati
   sidebar.send({ type: "setPalette", palette: "multi" });
   sidebar.send({ type: "setPalette", palette: "\"><script>" });
   assert.deepEqual(updates, [["palette", "multi"]]);
-  configChanged({ affectsConfiguration: (key) => key === "warbandDesign.palette" });
+  configChanged({ affectsConfiguration: (key) => key === "redwidowDesign.palette" });
   assert.ok(sidebar.messages.some((m) => m.type === "palette" && m.palette === "widow"));
-  commands.get("warbandDesign.settings")();
+  commands.get("redwidowDesign.settings")();
   const settings = panels.at(-1);
   settings.send({ type: "open", page: "appearance" });
   assert.ok(settings.messages.some((m) => m.type === "view" && m.page === "appearance"));
-  commands.get("warbandDesign.graph")();
+  commands.get("redwidowDesign.graph")();
   assert.ok(panels.some((panel) => panel.webview.html.includes("graph-full")));
-  await commands.get("warbandDesign.scenario")();
+  await commands.get("redwidowDesign.scenario")();
   assert.ok(sidebar.messages.some((m) => m.type === "view" && m.view.approvals.length === 1));
   sidebar.send({ type: "approve", toolUseId: "task-6", choice: "once" });
   assert.equal(sidebar.messages.filter((m) => m.type === "view").at(-1).view.busy, false);
@@ -145,7 +145,7 @@ test("les pictogrammes viennent d'une source unique et la palette est validée",
   const names = new Set();
   const fakeWindow = {};
   new Function("window", "document", source)(fakeWindow, { querySelectorAll: () => [] });
-  for (const name of fakeWindow.WarbandIcons.names) names.add(name);
+  for (const name of fakeWindow.RedWidowIcons.names) names.add(name);
   const options = { nonce: "testNonce123", cspSource: "https://local.invalid", scriptUri: "https://local.invalid/media/chat.js", uiUri: "https://local.invalid/media/ui.js", styleUri: "https://local.invalid/media/chat.css" };
   for (const view of [chatHtml, graphHtml, studioHtml]) {
     const html = view({ ...options, palette: "\"><script>" });
@@ -154,7 +154,7 @@ test("les pictogrammes viennent d'une source unique et la palette est validée",
     assert.match(view({ ...options, palette: "spectre" }), /data-palette="spectre"/);
   }
   const studio = await readFile(new URL("../media/studio.js", import.meta.url), "utf8");
-  for (const [, name] of studio.matchAll(/WarbandIcons\.create\("([a-zA-Z]+)"/g)) assert.ok(names.has(name), name);
+  for (const [, name] of studio.matchAll(/RedWidowIcons\.create\("([a-zA-Z]+)"/g)) assert.ok(names.has(name), name);
 });
 test("les vingt-trois jeux de couleurs sont identiques dans la page Apparence, le réglage et le CSS", async () => {
   const studio = await readFile(new URL("../media/studio.js", import.meta.url), "utf8");
@@ -164,7 +164,7 @@ test("les vingt-trois jeux de couleurs sont identiques dans la page Apparence, l
   assert.equal(ids.length, 23);
   assert.ok(ids.includes("multi"));
   const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
-  assert.deepEqual(manifest.contributes.configuration.properties["warbandDesign.palette"].enum, ids);
+  assert.deepEqual(manifest.contributes.configuration.properties["redwidowDesign.palette"].enum, ids);
   const css = await readFile(new URL("../media/chat.css", import.meta.url), "utf8");
   for (const id of ids.filter((id) => id !== "widow")) assert.ok(css.includes(`[data-palette="${id}"]`), id);
   assert.ok(!css.includes("bastion"));

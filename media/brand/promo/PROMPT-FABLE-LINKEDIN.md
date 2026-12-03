@@ -175,7 +175,7 @@ rapport de constats), `chat-learning`, `welcome` et `welcome-learning`
 (l'araignée qui se déploie ou qui étudie), `monitor`, `killchain`, `configure`
 (curseur d'effort au maximum), `appearance` (palettes), `terminal` (session
 kali-1, ligne `sudo -l` soulignée). Avec `html/css/redwidow-ui.css` (polices
-déclarées « Warband Geist » et « Warband JetBrains Mono ») et
+déclarées « RedWidow Geist » et « RedWidow JetBrains Mono ») et
 `html/redwidow-ui.js` (`RedWidowUI.effort`, `.palette`, `.learning`, `.bypass`,
 `.running`, `.restore`). `html/README.md` donne tailles, sélecteurs et règles.
 Tout plan d'interface se construit avec ces composants : on n'en change aucun
@@ -193,7 +193,7 @@ Si `BRIEF.md` contredit ce prompt (tempo, ton, badge), ce prompt l'emporte.
 **La marque** — `media/brand/redwidow/` : `redwidow.svg` en calques (pattes,
 pédipalpes, cerveau, yeux, viseur), `redwidow-intro.html` et `.mp4`
 (animation de 8 s : pattes qui jaillissent, cerveau, viseur qui se verrouille),
-viseur en SVG et PNG. `media/spider.js` (`WarbandSpider.create` et
+viseur en SVG et PNG. `media/spider.js` (`RedWidowSpider.create` et
 `createMini`), `media/logo.svg`, `media/icons.js` (pictogrammes),
 `media/fonts/`. `DESIGN.md`, sections « Logo », « Marque RedWidow » et
 « Palettes », fixe l'identité.
@@ -209,7 +209,7 @@ viseur en SVG et PNG. `media/spider.js` (`WarbandSpider.create` et
 légers dans `docs/readme-main/docs/video/`.
 
 **À ne pas utiliser** — `media/brand/linkedin-carousel-*` : ancienne identité
-(Venator Ops).
+(RedWidow).
 
 **Copie sur Google Drive** (si tu y as accès) : dossier « RedWidow promo »
 (`1Dvcsl4_nJ8se5WfJj-4H3MQibcr1Bke2`), sous-dossiers V7

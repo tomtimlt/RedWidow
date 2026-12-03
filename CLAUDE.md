@@ -1,4 +1,4 @@
-# Warband UI — atelier de présentation
+# RedWidow UI — atelier de présentation
 
 @AGENTS.md
 @DESIGN.md

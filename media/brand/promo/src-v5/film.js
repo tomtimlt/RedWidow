@@ -14,7 +14,7 @@
 
   // Toute l'interface en palette « Toxique » (vert) pour la pub
   $$('.vo-ui').forEach((u) => u.setAttribute('data-palette', 'toxic'));
-  const mk = (slot) => { const s = WarbandSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
+  const mk = (slot) => { const s = RedWidowSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
   const lockSp = mk('#lock-slot'), endSp = mk('#end-slot');
   const legsOf = (s) => ['l1', 'r1', 'l2', 'r2', 'l3', 'r3', 'l4', 'r4'].map((k) => $('.rw-leg-' + k, s));
 

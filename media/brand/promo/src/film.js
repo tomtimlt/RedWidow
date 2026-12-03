@@ -10,11 +10,11 @@
   const show = (el, on) => { if (el) el.style.display = on ? '' : 'none'; };
 
   // Araignées (calques de media/spider.js)
-  const mk = (slot, mini) => { const s = mini ? WarbandSpider.createMini('rw-spider hero-spider') : WarbandSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
+  const mk = (slot, mini) => { const s = mini ? RedWidowSpider.createMini('rw-spider hero-spider') : RedWidowSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
   const hero = mk('#hero-slot'), lockSp = mk('#lock-slot'), endSp = mk('#end-slot');
   const legsOf = (s) => ['l1', 'r1', 'l2', 'r2', 'l3', 'r3', 'l4', 'r4'].map((k) => $('.rw-leg-' + k, s));
   // Petite araignée qui parcourt la kill chain
-  const walker = WarbandSpider.createMini('rw-spider hero-spider walker');
+  const walker = RedWidowSpider.createMini('rw-spider hero-spider walker');
   $('#w-kc .cv').append(walker);
 
   // Captions : apparition par montée, sortie franche

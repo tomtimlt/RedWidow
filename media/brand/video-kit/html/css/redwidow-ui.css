@@ -67,14 +67,14 @@
  * (étiquettes, compteurs, horloges) et pour le code, les commandes et les sorties.
  */
 @font-face {
-  font-family: "Warband Geist";
+  font-family: "RedWidow Geist";
   src: url("fonts/geist-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "Warband JetBrains Mono";
+  font-family: "RedWidow JetBrains Mono";
   src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
@@ -146,9 +146,9 @@
     0 1px 2px color-mix(in srgb, var(--vscode-widget-shadow, #0005) 60%, transparent),
     0 8px 24px var(--vscode-widget-shadow, #0004);
   /* Typographie */
-  --jn-font: "Warband Geist", var(--vscode-font-family, system-ui, sans-serif);
-  --jn-mono: "Warband JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
-  --jn-code: "Warband JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
+  --jn-font: "RedWidow Geist", var(--vscode-font-family, system-ui, sans-serif);
+  --jn-mono: "RedWidow JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
+  --jn-code: "RedWidow JetBrains Mono", var(--vscode-editor-font-family, ui-monospace, monospace);
   --jn-fs-2xs: 10.5px;
   --jn-fs-xs: 11px;
   --jn-fs-sm: 12px;
@@ -7541,7 +7541,7 @@ select.studio-project-control {
 .vo-ui { position: relative; overflow: hidden; transform: translateZ(0); background: var(--vscode-editor-background); }
 
 /* Terminal component (VS Code terminal look, Kali prompt). */
-.vo-term { position: relative; overflow: hidden; background: #1f1f1f; color: #cccccc; font: 16px/1.62 "Warband JetBrains Mono", ui-monospace, monospace; white-space: pre; padding: 18px 0; }
+.vo-term { position: relative; overflow: hidden; background: #1f1f1f; color: #cccccc; font: 16px/1.62 "RedWidow JetBrains Mono", ui-monospace, monospace; white-space: pre; padding: 18px 0; }
 .vo-term .ln { padding: 0 18px; }
 .vo-term .ln.hl { background: rgba(229, 19, 43, 0.14); box-shadow: inset 2px 0 0 #e5132b; color: #e8eaed; }
 .vo-term .kb { color: #4f9cff; } .vo-term .ku { color: #4f9cff; font-weight: 700; } .vo-term .kp { color: #e8eaed; font-weight: 700; }

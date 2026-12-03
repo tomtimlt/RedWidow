@@ -175,5 +175,5 @@
     return fill(svg, name);
   };
   for (const slot of document.querySelectorAll("svg[data-icon]")) fill(slot, slot.dataset.icon);
-  window.WarbandIcons = Object.freeze({ create, createBrand, names: Object.freeze([...Object.keys(paths), ...Object.keys(filled)]) });
+  window.RedWidowIcons = Object.freeze({ create, createBrand, names: Object.freeze([...Object.keys(paths), ...Object.keys(filled)]) });
 })();

@@ -1,9 +1,9 @@
 {
-  "name": "warband-ui-design",
+  "name": "redwidow-ui-design",
   "displayName": "RedWidow · Design",
   "description": "Atelier de design VS Code avec chat, activités, graphe et données de démonstration.",
   "version": "0.0.1",
-  "publisher": "warband",
+  "publisher": "redwidow",
   "private": true,
   "license": "MIT",
   "engines": {
@@ -23,49 +23,49 @@
     "virtualWorkspaces": true
   },
   "activationEvents": [
-    "onView:warbandDesign.chat"
+    "onView:redwidowDesign.chat"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "warbandDesign.chat",
+        "command": "redwidowDesign.chat",
         "title": "RedWidow : ouvrir le chat"
       },
       {
-        "command": "warbandDesign.graph",
+        "command": "redwidowDesign.graph",
         "title": "RedWidow : ouvrir le graphe"
       },
       {
-        "command": "warbandDesign.monitor",
+        "command": "redwidowDesign.monitor",
         "title": "RedWidow : ouvrir le Monitor"
       },
       {
-        "command": "warbandDesign.settings",
+        "command": "redwidowDesign.settings",
         "title": "RedWidow : ouvrir les réglages"
       },
       {
-        "command": "warbandDesign.scenario",
+        "command": "redwidowDesign.scenario",
         "title": "RedWidow : choisir un scénario"
       },
       {
-        "command": "warbandDesign.palette",
+        "command": "redwidowDesign.palette",
         "title": "RedWidow : choisir une palette"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "warbandDesign",
+          "id": "redwidowDesign",
           "title": "RedWidow",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "warbandDesign": [
+      "redwidowDesign": [
         {
           "type": "webview",
-          "id": "warbandDesign.chat",
+          "id": "redwidowDesign.chat",
           "name": "Chat · Démonstration"
         }
       ]
@@ -73,7 +73,7 @@
     "configuration": {
       "title": "RedWidow",
       "properties": {
-        "warbandDesign.palette": {
+        "redwidowDesign.palette": {
           "type": "string",
           "default": "widow",
           "enum": [

@@ -1,6 +1,6 @@
 import os, re
 H=os.path.dirname(os.path.abspath(__file__))
-K='/home/user/warband/media/brand/video-kit/html/'
+K='/home/user/redwidow/media/brand/video-kit/html/'
 def comp(path):
     s=open(path).read()
     return s[s.index('<!-- component:start -->')+24:s.index('<!-- component:end -->')]
@@ -68,13 +68,13 @@ scenes.append(('s7b',34.5,36,f'''
 scenes.append(('s8',36,39,f'''<div class="cap left" style="top:250px">{L(36.0,'big','All of this.')}{L(37.0,'big','Open source.')}{L(38.0,'giant r','Free.')}</div>'''))
 scenes.append(('s9',39,42.5,f'''
 <div class="lock end" style="top:250px"><div id="end-slot" class="spslot" style="width:300px;height:377px"></div>
-<div><div class="wm slam" data-t="39.0"><b>RED</b>WIDOW</div><div class="mono scr" data-t="39.5" data-d="0.6">github.com/tomtimlt/warband</div></div></div>
+<div><div class="wm slam" data-t="39.0"><b>RED</b>WIDOW</div><div class="mono scr" data-t="39.5" data-d="0.6">github.com/tomtimlt/redwidow</div></div></div>
 <div class="legal cl" data-t="39.8">For authorized testing only.</div>'''))
 body=''.join(f'<section class="scene" id="{i}" data-in="{a}" data-out="{b}">{h}</section>' for i,a,b,h in scenes)
 html=f'''<!doctype html><html><head><meta charset="utf-8"><title>RedWidow promo</title>
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 </head><body><div id="stage">{body}</div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(H+'/film.html','w').write(html)
 print(len(html))

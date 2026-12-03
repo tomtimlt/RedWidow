@@ -3,8 +3,8 @@
 # Pré-requis : captures anglaises du lab (cap_en.cjs : lab-chat, lab-graph, lab-monitor, lab-learn-term, lab-learn-chat).
 import math, os
 here = os.path.dirname(os.path.abspath(__file__)) + '/'
-fonts = 'file:///home/user/warband/media/fonts/'
-logo = 'file:///home/user/warband/media/logo.svg'
+fonts = 'file:///home/user/redwidow/media/fonts/'
+logo = 'file:///home/user/redwidow/media/logo.svg'
 RED = '#E5132B'
 
 css = f'''@font-face{{font-family:Geist;src:url({fonts}geist-latin.woff2) format("woff2");font-weight:100 900}}

@@ -7,7 +7,7 @@ exports.activate = async function activate(context) {
   const mounted = new Set();
   const panels = new Map();
   const demo = createDemo({onChange:()=>{for(const record of mounted)redraw(record);},onOpen:(kind,page)=>open(kind,page),onInfo:text=>vscode.window.showInformationMessage(text)});
-  const palette=()=>vscode.workspace?.getConfiguration?.('warbandDesign').get('palette','widow');
+  const palette=()=>vscode.workspace?.getConfiguration?.('redwidowDesign').get('palette','widow');
   function render(record) {
     const {webview,kind}=record;
     const uri=name=>webview.asWebviewUri(vscode.Uri.joinPath(media,name)).toString();
@@ -28,7 +28,7 @@ exports.activate = async function activate(context) {
       if(message.type==='watch'){open('monitor');return;}
       if(message.type==='setPalette'){
         // Le choix passe par le réglage ; le changement de configuration prévient toutes les vues.
-        if(typeof message.palette==='string'&&PALETTES.some(([id])=>id===message.palette))void vscode.workspace?.getConfiguration?.('warbandDesign')?.update?.('palette',message.palette,vscode.ConfigurationTarget?.Global);
+        if(typeof message.palette==='string'&&PALETTES.some(([id])=>id===message.palette))void vscode.workspace?.getConfiguration?.('redwidowDesign')?.update?.('palette',message.palette,vscode.ConfigurationTarget?.Global);
         return;
       }
       if(message.type==='ready'){
@@ -45,22 +45,22 @@ exports.activate = async function activate(context) {
     if(existing){existing.reveal();const record=[...mounted].find(r=>r.webview===existing.webview);if(record){record.page=page;redraw(record);}return;}
     const titles={chat:'Conversation · Démo',graph:'Graphe · Démo',monitor:'Monitor · Démo',settings:'Réglages · Démo'};
     if(!Object.hasOwn(titles,kind))return;
-    const panel=vscode.window.createWebviewPanel(`warbandDesign.${kind}`,titles[kind],vscode.ViewColumn.One,{enableScripts:true,enableCommandUris:false,localResourceRoots:[media]});
+    const panel=vscode.window.createWebviewPanel(`redwidowDesign.${kind}`,titles[kind],vscode.ViewColumn.One,{enableScripts:true,enableCommandUris:false,localResourceRoots:[media]});
     panels.set(kind,panel);panel.iconPath=vscode.Uri.joinPath(media,'logo-small.svg');
     mount(panel.webview,kind,panel,page);panel.onDidDispose(()=>panels.delete(kind));
   }
-  context.subscriptions.push(vscode.window.registerWebviewViewProvider('warbandDesign.chat',{resolveWebviewView:view=>mount(view.webview,'chat',view)}));
-  for(const kind of ['chat','graph','monitor','settings'])context.subscriptions.push(vscode.commands.registerCommand(`warbandDesign.${kind}`,()=>open(kind)));
-  context.subscriptions.push(vscode.commands.registerCommand('warbandDesign.scenario',async()=>{
+  context.subscriptions.push(vscode.window.registerWebviewViewProvider('redwidowDesign.chat',{resolveWebviewView:view=>mount(view.webview,'chat',view)}));
+  for(const kind of ['chat','graph','monitor','settings'])context.subscriptions.push(vscode.commands.registerCommand(`redwidowDesign.${kind}`,()=>open(kind)));
+  context.subscriptions.push(vscode.commands.registerCommand('redwidowDesign.scenario',async()=>{
     const selected=await vscode.window.showQuickPick(SCENARIOS.map(([value,label])=>({label,value})),{title:'Scénario de démonstration'});
     if(selected)demo.selectScenario(selected.value);
   }));
-  context.subscriptions.push(vscode.commands.registerCommand('warbandDesign.palette',async()=>{
+  context.subscriptions.push(vscode.commands.registerCommand('redwidowDesign.palette',async()=>{
     const selected=await vscode.window.showQuickPick(PALETTES.map(([value,label,detail])=>({label,detail,value})),{title:'Palette RedWidow'});
-    if(selected)await vscode.workspace.getConfiguration('warbandDesign').update('palette',selected.value,vscode.ConfigurationTarget.Global);
+    if(selected)await vscode.workspace.getConfiguration('redwidowDesign').update('palette',selected.value,vscode.ConfigurationTarget.Global);
   }));
   if(vscode.workspace?.onDidChangeConfiguration)context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event=>{
-    if(event.affectsConfiguration('warbandDesign.palette'))for(const record of mounted)void record.webview.postMessage({type:'palette',palette:palette()});
+    if(event.affectsConfiguration('redwidowDesign.palette'))for(const record of mounted)void record.webview.postMessage({type:'palette',palette:palette()});
   }));
   context.subscriptions.push({dispose:()=>{demo.dispose();for(const panel of panels.values())panel.dispose();mounted.clear();panels.clear();}});
 };

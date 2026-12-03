@@ -44,7 +44,7 @@ Le graphe doit rester agréable à parcourir au clavier, à la souris et au zoom
 ## Logo
 
 **Petite taille (interface)** : l’icône RedWidow, céphalothorax au cerveau,
-yeux rouges et quatre pattes (`WarbandSpider.createMini`, calques `rw-brain`,
+yeux rouges et quatre pattes (`RedWidowSpider.createMini`, calques `rw-brain`,
 `rw-eyes`, `rw-leg-l3`, `-r3`, `-l4`, `-r4` de `media/spider.js`, viewBox
 `165 450 925 771`), sans abdomen ni viseur. Elle remplace le viseur dans
 l’en-tête (26 px), l’indicateur de réflexion et l’avatar des réponses (22 px)
@@ -59,7 +59,7 @@ classes `.brand-*`) reste le logo de secours sans script. `media/logo.svg`,
 monochrome par masque, détails du cerveau en creux) en sont les versions fixes.
 
 **Grande taille (accueil)** : l’araignée complète en calques, construite par
-`media/spider.js` (`WarbandSpider.create`, sans innerHTML, généré depuis
+`media/spider.js` (`RedWidowSpider.create`, sans innerHTML, généré depuis
 `media/brand/redwidow/redwidow.svg`), 120 px. Acier de la marque ; yeux,
 viseur et couverture du livre en signature. À l’arrivée, les pattes se
 déploient deux par deux avec un rebond, les pédipalpes suivent, le cerveau
@@ -77,7 +77,7 @@ signature (en dégradé selon la palette), toujours affiché en entier.
 ## Marque RedWidow
 
 Nouveau nom retenu : **RedWidow** (la veuve noire version red team), qui
-remplace Venator Ops. **Le projet est et restera open source** : la
+remplace RedWidow. **Le projet est et restera open source** : la
 communication vise la croissance comme un produit : adoption, étoiles GitHub,
 visibilité dans la communauté cyber et valeur sur le CV de l’auteur ; il n’y a
 ni prix ni version payante (code public, licence open source). Palette par défaut : Widow (noir profond,
@@ -113,7 +113,7 @@ la même structure avec ses propres visuels (`*-fr.png`, `hero-fr.png`,
 `preview-fr.gif`, film français) : plaques en français dans la voix des pubs
 (« Donne-lui une cible. »), fenêtres du kit traduites avec les libellés réels du
 produit (`cap_fr.cjs` et `fr-map.json`), texte en vouvoiement comme celui de `main`. Ordre des conteneurs dans la communication : Exegol
-puis Kali, comme dans la 1.0. Reste sous le nom Venator Ops : la section suivante (archive)
+puis Kali, comme dans la 1.0. Reste sous le nom RedWidow : la section suivante (archive)
 et le carrousel LinkedIn, à refaire avec la nouvelle identité.
 
 Fil rouge de la communication : **Weave. Watch. Strike. Wrap.** (Tisse. Guette.
@@ -122,21 +122,21 @@ rail de mission (Repérage, Analyse, Action, Rapport) ; accroche « Your target 
 already in the web. » (cible verrouillée dans la toile). Les publicités V7 et V8
 sont décrites dans `media/brand/promo/README.md`.
 
-## Marque Venator Ops (ancienne identité)
+## Marque RedWidow (ancienne identité)
 
-Nom retenu : **Venator Ops** (*venator*, « le chasseur » en latin ; aussi un
+Nom retenu : **RedWidow** (*redwidow*, « le chasseur » en latin ; aussi un
 genre d’araignées-loups et un clin d’œil aux destroyers de Star Wars). Slogan :
 *Pentest in VS Code, with AI on call* (« on call » : l’IA est d’astreinte,
 disponible quand on l’appelle, jamais aux commandes). C’est d’abord un espace de
 travail : conteneurs Docker Kali puis Exegol (dans cet ordre), terminaux,
 Monitor, kill chain et rapports, utilisables entièrement sans IA ; l’agent est
 une option. Ne pas le présenter comme un agent autonome de plus. Le nom visible change ; les identifiants
-internes (`warbandDesign.*`, commandes, réglages, classes, globales
-`WarbandUI` / `WarbandIcons`) restent pour ne casser ni les réglages
+internes (`redwidowDesign.*`, commandes, réglages, classes, globales
+`RedWidowUI` / `RedWidowIcons`) restent pour ne casser ni les réglages
 existants ni la réintégration.
 
 Le logo reste celui de l’interface (`media/logo.svg`) ; le mot-symbole
-« VENATOR OPS » est resserré (espace réduit avant « OPS »). Bannières dans
+« REDWIDOW » est resserré (espace réduit avant « OPS »). Bannières dans
 `media/brand/` : `banner-github.png` (1280 × 640, aperçu social du dépôt),
 `banner-github@2x.png` (README) et `banner-linkedin.png` (1584 × 396 en 2x,
 texte décalé hors de la photo de profil, accroche « YOUR PENTEST. / ONE COCKPIT. /
@@ -204,12 +204,12 @@ l’activité. `HYPERFRAMES-PROMPT.md` (v3) : prompt pour Sonnet, vidéo de 60 s
 avec le plugin HyperFrames, qui anime ces composants (jamais de PNG zoomés).
 Règles : lab fictif uniquement, aucune fonction inventée, l’IA reste un appui.
 
-README de la branche `main` pour les utilisateurs de Venator Ops (pas pour les
+README de la branche `main` pour les utilisateurs de RedWidow (pas pour les
 développeurs), rédigé en anglais comme tous les visuels de la marque :
 `docs/readme-main/README.md` et ses images `docs/readme-main/docs/img/`.
 Le dossier reproduit l’arborescence de la racine : le copier tel quel sur la
 racine de `main` (le `README.md` remplace l’ancien, les images vont dans
-`docs/img/`). Il décrit le produit sous le nom Venator Ops ; les noms de
+`docs/img/`). Il décrit le produit sous le nom RedWidow ; les noms de
 commandes, du `.vsix` et du dépôt doivent être alignés côté `main`. Le README
 de cette branche (atelier) reste celui des développeurs de l’atelier.
 
@@ -218,7 +218,7 @@ captures sont en anglais (public international) ; les captures traduisent à la
 prise de vue tout le texte visible, interface comprise, alors que l’interface
 réelle est aujourd’hui en français. Le README de `main` montre donc une
 interface anglaise qui n’existe pas encore : à traduire dans l’extension ou à
-signaler. Les captures du README (`venator-ops-chat.png` en paysage,
+signaler. Les captures du README (`redwidow-chat.png` en paysage,
 980 × 640) sont tirées de l’aperçu. La documentation de l’atelier (ce fichier,
 AGENTS.md) reste en français.
 
@@ -297,7 +297,7 @@ niveau le plus proche avec un rebond ; le clavier passe de niveau en niveau.
 
 Vingt-trois jeux de couleurs, au choix dans **Réglages › Apparence** (icône palette,
 groupe « Interface »), par la commande **RedWidow : choisir une palette** ou
-par le réglage `warbandDesign.palette`. Le choix s’applique aussitôt à toutes
+par le réglage `redwidowDesign.palette`. Le choix s’applique aussitôt à toutes
 les vues, sans rechargement, et l’aperçu navigateur le garde d’une vue à
 l’autre. Chaque jeu a un ton pour les thèmes sombres et un ton plus foncé pour
 les thèmes clairs, et un texte posé sur la signature (`--jn-on-brand`) :

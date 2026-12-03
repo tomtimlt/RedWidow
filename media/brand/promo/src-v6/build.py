@@ -1,7 +1,7 @@
 # RedWidow promo V6 : la V5 en palette rouge Widow, 110 BPM, temps en temps (beats).
 import os, json, math
 H = os.path.dirname(os.path.abspath(__file__))
-K = '/home/user/warband/media/brand/video-kit/html/'
+K = '/home/user/redwidow/media/brand/video-kit/html/'
 BPM = 110
 def B(n): return round((n + (1 if n >= 6 else 0)) * 60 / BPM, 4)
 def comp(path):
@@ -118,7 +118,7 @@ body = ''.join(f'<section class="scene" id="{i}" data-in="{a}" data-out="{b}">{h
 html = f'''<!doctype html><html><head><meta charset="utf-8"><title>RedWidow promo V6</title>
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 <script>window.TL = {json.dumps(TL)};</script>
 </head><body><div id="stage">{web()}{body}{rail}<div id="wipe"></div></div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(H + '/film.html', 'w').write(html)

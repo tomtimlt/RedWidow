@@ -140,7 +140,7 @@ Calm, confident, low-key; one speaker; no hype words.
 
 ## Status to keep in mind
 
-The extension interface currently ships in French and is still named Warband
+The extension interface currently ships in French and is still named RedWidow
 in the published repository; the components were translated to English and
 rebranded for this campaign. Distribution is a manual `.vsix` from the GitHub
 releases, not the VS Code Marketplace: do not say “available on the

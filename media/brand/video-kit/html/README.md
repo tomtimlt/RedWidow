@@ -10,7 +10,7 @@ play by themselves.
 
 1. Link the stylesheet once: `<link rel="stylesheet" href="html/css/redwidow-ui.css">`
    (fonts load from `html/css/fonts/`: Geist and JetBrains Mono, OFL; the CSS
-   declares them as “Warband Geist” and “Warband JetBrains Mono”).
+   declares them as “RedWidow Geist” and “RedWidow JetBrains Mono”).
 2. Copy the markup between `<!-- component:start -->` and `<!-- component:end -->`
    of a component into your scene. Each component is one root element with a
    fixed `width`/`height` (`.vo-ui` for app views, `.vo-term` for the terminal).

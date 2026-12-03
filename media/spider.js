@@ -49,5 +49,5 @@
     }
     return svg;
   };
-  window.WarbandSpider = Object.freeze({ create, createMini });
+  window.RedWidowSpider = Object.freeze({ create, createMini });
 })();

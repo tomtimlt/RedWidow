@@ -1,7 +1,7 @@
 # RedWidow promo V2 : assemble film.html à partir des composants du kit.
 import os
 H = os.path.dirname(os.path.abspath(__file__))
-K = '/home/user/warband/media/brand/video-kit/html/'
+K = '/home/user/redwidow/media/brand/video-kit/html/'
 def comp(path):
     s = open(path).read()
     return s[s.index('<!-- component:start -->') + 24:s.index('<!-- component:end -->')]
@@ -68,13 +68,13 @@ S.append(('g2', 30.5, 32.5, f'''
 S.append(('h1', 32.5, 35.5, f'''<div class="cap left" style="top:250px">{L(32.5, 'big', 'All of this.')}{L(33.5, 'big', 'Open source.')}{L(34.5, 'giant r', 'Free.')}</div>'''))
 S.append(('h2', 35.5, 39.5, f'''
 <div class="lock end" style="top:250px"><div id="end-slot" class="spslot" style="width:300px;height:377px"></div>
-<div><div class="wm slam" data-t="35.5"><b>RED</b>WIDOW</div><div class="mono scr" data-t="36.0" data-d="0.6">github.com/tomtimlt/warband</div></div></div>
+<div><div class="wm slam" data-t="35.5"><b>RED</b>WIDOW</div><div class="mono scr" data-t="36.0" data-d="0.6">github.com/tomtimlt/redwidow</div></div></div>
 <div class="legal cl" data-t="36.3">For authorized testing only.</div>'''))
 body = ''.join(f'<section class="scene" id="{i}" data-in="{a}" data-out="{b}">{h}</section>' for i, a, b, h in S)
 html = f'''<!doctype html><html><head><meta charset="utf-8"><title>RedWidow promo V2</title>
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 </head><body><div id="stage">{body}</div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(H + '/film.html', 'w').write(html)
 print(len(html))

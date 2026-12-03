@@ -52,7 +52,7 @@ Learning mode only reads and explains. Open source.
    the only glows are the UI's own (bypass aura, effort wave).
 5. **Type** for titles: Geist 800 uppercase, letter-spacing −0.03em; sublines
    Geist 500; labels JetBrains Mono 700 caps, letter-spacing 0.16em. Fonts are
-   in `html/css/fonts/` (declared as “Warband Geist” and “Warband JetBrains
+   in `html/css/fonts/` (declared as “RedWidow Geist” and “RedWidow JetBrains
    Mono” in the UI CSS; reuse those family names).
 6. **Color**: text `#eef1f4`, muted `#a3a6ad`, crimson `#E5132B` for “RED” of the
    wordmark, the last line of a hook and small accents. Steel `#B0B1B8`.

@@ -7,7 +7,7 @@
   const input = $("input");
   const send = $("send");
   const stop = $("stop");
-  const UI = globalThis.WarbandUI;
+  const UI = globalThis.RedWidowUI;
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -17,7 +17,7 @@
   const EXAMPLES = ["Prépare une maquette pour le projet", "Améliore la navigation de cet espace", "Propose une palette plus lisible"];
   const STATUS = { pending: "en cours", ok: "réussi", error: "erreur", denied: "refusé" };
   const ICON = { pending: "clock", ok: "check", error: "close", denied: "ban" };
-  const svg = (name, className) => globalThis.WarbandIcons.create(name, className);
+  const svg = (name, className) => globalThis.RedWidowIcons.create(name, className);
   function inline(parent, nodes) {
     for (const n of nodes) {
       if (n.t === "text") parent.append(document.createTextNode(n.v));
@@ -156,7 +156,7 @@
   }
   // Logo : la petite icône RedWidow (tête au cerveau et quatre pattes, media/spider.js)
   // remplace le viseur de secours dans l'en-tête et l'indicateur de réflexion.
-  const spiderMark = (className) => globalThis.WarbandSpider?.createMini(`brand rw-spider rw-mini ${className}`) ?? null;
+  const spiderMark = (className) => globalThis.RedWidowSpider?.createMini(`brand rw-spider rw-mini ${className}`) ?? null;
   for (const [selector, className] of [["#title .brand", "rw-title"], ["#thinking .thinking-mark", "thinking-mark"]]) {
     const old = document.querySelector(selector);
     const mark = old && spiderMark(className);
@@ -294,7 +294,7 @@
   function welcome(sandbox) {
     const box = el("div", "welcome");
     // Accueil : l'araignée RedWidow en calques (media/spider.js), sinon le viseur.
-    const spider = window.WarbandSpider?.create("rw-spider welcome-spider");
+    const spider = window.RedWidowSpider?.create("rw-spider welcome-spider");
     const mark = spider ? null : document.querySelector("#title .brand")?.cloneNode(true);
     if (spider) {
       box.append(spider);
@@ -470,7 +470,7 @@
     {
       value: null,
       label: "Modèle par défaut",
-      description: "Réglage warband.model, sinon le modèle du binaire."
+      description: "Réglage redwidow.model, sinon le modèle du binaire."
     },
     ...ctl?.models ?? []
   ];

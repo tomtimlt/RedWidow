@@ -9,10 +9,10 @@
   const back = (x, k = 2.2) => 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2);
   const show = (el, on) => { if (el) el.style.display = on ? '' : 'none'; };
 
-  const mk = (slot) => { const s = WarbandSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
+  const mk = (slot) => { const s = RedWidowSpider.create('rw-spider hero-spider'); $(slot).append(s); return s; };
   const lockSp = mk('#lock-slot'), endSp = mk('#end-slot');
   const legsOf = (s) => ['l1', 'r1', 'l2', 'r2', 'l3', 'r3', 'l4', 'r4'].map((k) => $('.rw-leg-' + k, s));
-  const walker = WarbandSpider.createMini('rw-spider hero-spider walker');
+  const walker = RedWidowSpider.createMini('rw-spider hero-spider walker');
   $('#w-kc .cv').append(walker);
 
   // Légendes

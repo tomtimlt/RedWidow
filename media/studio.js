@@ -280,7 +280,7 @@ function graphMinimapRecenter(minimap, viewport, view, px, py) {
     ty: viewport.height / 2 - cy * view.scale
   };
 }
-globalThis.WarbandStudio = {
+globalThis.RedWidowStudio = {
   STUDIO_GROUPS,
   WORKFLOW_PHASES,
   KC,
@@ -386,7 +386,7 @@ function start() {
         if (item.current) b.setAttribute("aria-current", "page");
         b.dataset.page = item.id;
         b.append(
-          window.WarbandIcons.create(item.icon, { className: "ico" }),
+          window.RedWidowIcons.create(item.icon, { className: "ico" }),
           el("span", "btn-text", item.label)
         );
         if (item.count !== void 0) {
@@ -435,7 +435,7 @@ function start() {
       card.type = "button";
       card.dataset.palette = id;
       card.setAttribute("role", "radio");
-      const logo = window.WarbandSpider?.createMini("brand rw-spider rw-mini pal-logo") ?? window.WarbandIcons.createBrand("brand pal-logo");
+      const logo = window.RedWidowSpider?.createMini("brand rw-spider rw-mini pal-logo") ?? window.RedWidowIcons.createBrand("brand pal-logo");
       const swatches = el("span", "pal-sw");
       swatches.setAttribute("aria-hidden", "true");
       for (let i = 0; i < 6; i++) swatches.append(el("i"));
@@ -449,7 +449,7 @@ function start() {
       const text = el("span", "pal-text");
       text.append(el("span", "pal-name", label), el("span", "pal-desc", detail));
       const check = decorative(el("span", "pal-check"));
-      check.append(window.WarbandIcons.create("check"));
+      check.append(window.RedWidowIcons.create("check"));
       card.append(preview, text, check);
       return card;
     });
@@ -535,20 +535,20 @@ function start() {
     const fit = el("button", "ghost kc-btn");
     fit.type = "button";
     fit.title = "Ajuster le graphe à la fenêtre (0)";
-    fit.append(window.WarbandIcons.create("fit"), el("span", "btn-text", "Ajuster"));
+    fit.append(window.RedWidowIcons.create("fit"), el("span", "btn-text", "Ajuster"));
     const zoomOut = el("button", "ghost kc-btn kc-zoom");
     zoomOut.type = "button";
     zoomOut.title = "Dézoomer (−)";
     zoomOut.setAttribute("aria-label", "Dézoomer");
-    zoomOut.append(window.WarbandIcons.create("minus"));
+    zoomOut.append(window.RedWidowIcons.create("minus"));
     const zoomIn = el("button", "ghost kc-btn kc-zoom");
     zoomIn.type = "button";
     zoomIn.title = "Zoomer (+)";
     zoomIn.setAttribute("aria-label", "Zoomer");
-    zoomIn.append(window.WarbandIcons.create("plus"));
+    zoomIn.append(window.RedWidowIcons.create("plus"));
     bar.append(fit, zoomOut, zoomIn);
     const report = el("button", "ghost kc-btn kc-report");
-    report.append(window.WarbandIcons.create("file"), el("span", "btn-text", "Exporter le brouillon"));
+    report.append(window.RedWidowIcons.create("file"), el("span", "btn-text", "Exporter le brouillon"));
     report.type = "button";
     report.title = "Rapport Markdown du projet, identifiants et result exclus";
     report.disabled = typeof projectId !== "string";
@@ -557,7 +557,7 @@ function start() {
     });
     bar.append(report);
     const image = el("button", "ghost kc-btn kc-image");
-    image.append(window.WarbandIcons.create("image"), el("span", "btn-text", "Exporter l’image"));
+    image.append(window.RedWidowIcons.create("image"), el("span", "btn-text", "Exporter l’image"));
     image.type = "button";
     image.title = "Image SVG de tous les éléments, noms complets et liens (sans filtre ni cadrage)";
     image.disabled = typeof projectId !== "string";
@@ -599,7 +599,7 @@ function start() {
     replay.type = "button";
     replay.title = "Rejouer le chemin retenu, étape par étape";
     replay.setAttribute("aria-pressed", "false");
-    replay.append(window.WarbandIcons.create("play"), el("span", "btn-text", "Rejouer"));
+    replay.append(window.RedWidowIcons.create("play"), el("span", "btn-text", "Rejouer"));
     image.after(replay);
     const replayStatus = el("span", "kc-replay-status");
     replayStatus.setAttribute("role", "status");
@@ -788,7 +788,7 @@ function start() {
       for (const { path } of edgeElements) path.classList.remove("is-lit");
       viewport.classList.remove("is-replaying");
       replay.setAttribute("aria-pressed", "false");
-      replay.firstChild.replaceWith(window.WarbandIcons.create("play"));
+      replay.firstChild.replaceWith(window.RedWidowIcons.create("play"));
       replay.lastChild.textContent = "Rejouer";
     };
     const replayStep = (index) => {
@@ -821,7 +821,7 @@ function start() {
       clearSelection();
       viewport.classList.add("is-replaying");
       replay.setAttribute("aria-pressed", "true");
-      replay.firstChild.replaceWith(window.WarbandIcons.create("stop"));
+      replay.firstChild.replaceWith(window.RedWidowIcons.create("stop"));
       replay.lastChild.textContent = "Arrêter";
       replayStep(0);
     });
@@ -831,7 +831,7 @@ function start() {
     const legendToggle = el("button", "ghost kc-legend-toggle");
     legendToggle.type = "button";
     legendToggle.setAttribute("aria-controls", "kc-legend-body");
-    legendToggle.append(el("span", "btn-text", "Légende"), window.WarbandIcons.create("caret", "caret"));
+    legendToggle.append(el("span", "btn-text", "Légende"), window.RedWidowIcons.create("caret", "caret"));
     legendHead.append(legendToggle);
     const legendBody = el("div", "kc-legend-body");
     legendBody.id = "kc-legend-body";
@@ -1350,7 +1350,7 @@ function start() {
         const manage = el("button", "secondary");
         manage.type = "button";
         manage.append(
-          window.WarbandIcons.create("sliders"),
+          window.RedWidowIcons.create("sliders"),
           el("span", "btn-text", "Gérer les espaces")
         );
         manage.addEventListener("click", () => vscode.postMessage({ type: "openCockpit" }));
@@ -1362,7 +1362,7 @@ function start() {
       const row = (k, v, tone, icon) => {
         const tile = el("div", `studio-tile tone-${tone}`);
         const head = el("dt", "studio-tile-label");
-        head.append(window.WarbandIcons.create(icon, "ico studio-tile-ico"), el("span", "", k));
+        head.append(window.RedWidowIcons.create(icon, "ico studio-tile-ico"), el("span", "", k));
         const value = el("dd", "studio-tile-value");
         value.append(decorative(el("span", "dot")), el("span", "", v));
         tile.append(head, value);
@@ -1389,7 +1389,7 @@ function start() {
         for (const c of view.spaces ?? []) {
           const li = el("li", `studio-row studio-space ${c.state === "running" ? "is-running" : "is-stopped"}`);
           li.append(
-            window.WarbandIcons.create("space", "ico studio-space-ico"),
+            window.RedWidowIcons.create("space", "ico studio-space-ico"),
             el("span", "studio-ellipsis", c.name),
             el("span", "studio-state", c.state === "running" ? "en cours" : "arrêté")
           );

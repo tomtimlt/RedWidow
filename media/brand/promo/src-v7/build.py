@@ -2,7 +2,7 @@
 # Usage : python3 build.py 16x9|9x16 [fr]  → film-16x9.html / film-9x16.html (film-16x9-fr.html en français) + timeline.json
 import os, sys, json, math
 H = os.path.dirname(os.path.abspath(__file__))
-K = '/home/user/warband/media/brand/video-kit/html/'
+K = '/home/user/redwidow/media/brand/video-kit/html/'
 FMT = sys.argv[1] if len(sys.argv) > 1 else '16x9'
 V = FMT == '9x16'
 LANG = sys.argv[2] if len(sys.argv) > 2 else 'en'; FR = LANG == 'fr'
@@ -116,7 +116,7 @@ html = f'''<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><title
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
 {'<link rel="stylesheet" href="file://' + H + '/film-9x16.css">' if V else ''}
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 <script>window.TL = {json.dumps(TL)}; window.FMT = "{FMT}"; window.LANG = "{LANG}";</script>
 </head><body class="fmt-{FMT}"><div id="stage">{web()}{body}{rail}<div id="wipe"></div></div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(f'{H}/film-{FMT}{"-fr" if FR else ""}.html', 'w').write(html)

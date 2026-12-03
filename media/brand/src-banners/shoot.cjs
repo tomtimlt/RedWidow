@@ -1,7 +1,7 @@
 // node shoot.cjs : photographie les pages de gen.py et capture le terminal et le chat d'Apprentissage du kit.
 const { chromium } = require('playwright');
 const path = __dirname + '/';
-const KIT = 'file:///home/user/warband/media/brand/video-kit/html/';
+const KIT = 'file:///home/user/redwidow/media/brand/video-kit/html/';
 const JOBS = [
   ['banner-github', 1280, 640, 1], ['banner-github', 1280, 640, 2, 'banner-github@2x'],
   ['banner-linkedin', 1584, 396, 2], ['banner-github-learning', 1280, 640, 1], ['banner-github-strip', 1280, 320, 2],

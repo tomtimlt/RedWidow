@@ -17,7 +17,7 @@ fictifs. Les interactions modifient uniquement l’état de démonstration en m�
 4. Utiliser **RedWidow : choisir un scénario** pour passer entre accueil,
    conversation, activité, validation, indisponibilité et historique long.
 5. **Réglages › Apparence** (ou **RedWidow : choisir une palette**, ou le
-   réglage `warbandDesign.palette`) change le jeu de couleurs parmi vingt-trois :
+   réglage `redwidowDesign.palette`) change le jeu de couleurs parmi vingt-trois :
    unis (Widow par défaut, Sentinelle, Braise, Venin, Arctique, Spectre, Ultraviolet,
    Tactique), classiques (Rouge, Orange, Jaune, Vert, Bleu, Rose, Blanc), en dégradé (Aurore, Synthwave, Toxique, Lune de sang, Abysse,
    Nébuleuse), Multicolore et Éditeur.
@@ -53,7 +53,7 @@ avec F5. `PORT=4174 npm run preview` permet de choisir un autre port.
 npm run check
 ```
 
-Le prototype possède un manifeste distinct (`warband-ui-design`, version 0.0.1).
+Le prototype possède un manifeste distinct (`redwidow-ui-design`, version 0.0.1).
 Ses changements sont destinés à une revue graphique avant réintégration dans
 l’application. Les instructions de design sont dans [DESIGN.md](DESIGN.md).
 

@@ -4,7 +4,7 @@
 import math, os
 H = os.path.dirname(os.path.abspath(__file__)) + '/'
 R0 = H + '../'  # captures du lab (cap_en.cjs) : lab-chat-wide, lab-graph, lab-monitor, lab-learn-*
-fonts = 'file:///home/user/warband/media/fonts/'
+fonts = 'file:///home/user/redwidow/media/fonts/'
 RED = '#E5132B'
 W_, H_ = 1600, 800
 

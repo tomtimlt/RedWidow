@@ -40,7 +40,7 @@ const PALETTES = [["widow", "Widow"], ["sentinelle", "Sentinelle"], ["braise", "
 // Le choix de l'atelier survit au changement de vue : il est gardé dans le navigateur.
 const stored = () => {
   try {
-    return localStorage.getItem("warband-palette");
+    return localStorage.getItem("redwidow-palette");
   } catch {
     return null;
   }
@@ -52,7 +52,7 @@ const applyPalette = (value) => {
   query.set("palette", value);
   history.replaceState(null, "", "?" + query.toString());
   try {
-    localStorage.setItem("warband-palette", value);
+    localStorage.setItem("redwidow-palette", value);
   } catch {
   }
 };

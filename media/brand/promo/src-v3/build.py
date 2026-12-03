@@ -1,7 +1,7 @@
 # RedWidow promo V3 : ouverture qui respire, puis le montage de la V2 décalé de D secondes.
 import os
 H = os.path.dirname(os.path.abspath(__file__))
-K = '/home/user/warband/media/brand/video-kit/html/'
+K = '/home/user/redwidow/media/brand/video-kit/html/'
 D = 2.5
 def T(x): return round(x + D, 3)
 def comp(path):
@@ -75,7 +75,7 @@ body = ''.join(f'<section class="scene" id="{i}" data-in="{a}" data-out="{b}">{h
 html = f'''<!doctype html><html><head><meta charset="utf-8"><title>RedWidow promo V3</title>
 <link rel="stylesheet" href="file://{K}css/redwidow-ui.css">
 <link rel="stylesheet" href="file://{H}/film.css">
-<script src="file:///home/user/warband/media/spider.js"></script>
+<script src="file:///home/user/redwidow/media/spider.js"></script>
 </head><body><div id="stage">{body}</div><div id="flash"></div><script src="file://{H}/film.js"></script></body></html>'''
 open(H + '/film.html', 'w').write(html)
 print(len(html))
