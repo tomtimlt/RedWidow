@@ -148,7 +148,7 @@ function resetScreens() {
   installing = false;
   imagesState = {
     docker: { present: true, daemon: true },
-    kali: { image: "warband/kali:complete-1", installed: false },
+    kali: { image: "redwidow/kali:complete-1", installed: false },
     exegol: {
       cli: true,
       eulaAccepted: false,
@@ -317,11 +317,11 @@ function resetFs() {
     fsTree.set(p, { kind: "file", text, ver: 1, mtime: 1, ...extra });
   dir("");
   dir("cours");
-  dir(".warband");
+  dir(".redwidow");
   file("README.md", "# RedWidow\n\nProjet de test.\n");
   file("cours/notes.md", NOTES_MD);
   file("cours/tp1.py", "def hello():\n    return 'salut'\n");
-  file(".warband/policy.json", '{ "version": 1 }\n');
+  file(".redwidow/policy.json", '{ "version": 1 }\n');
   file("logo.png", null, { base64: FS_PNG_1X1 });
   file("data.bin", null, { binary: true });
   file("gros.log", "début du journal volumineux\n", { truncated: true });
@@ -417,7 +417,7 @@ function onFs(ws, msg) {
         etag: fsEtag(next),
         size: msg.text.length,
       });
-      if (msg.path === ".warband/policy.json") shellAll({ type: "policyChanged" });
+      if (msg.path === ".redwidow/policy.json") shellAll({ type: "policyChanged" });
       return undefined;
     }
     case "fsMkdir":
@@ -4121,7 +4121,7 @@ async function filesScenario(name, viewport) {
   await until(() => row("README.md").isVisible(), "arborescence : README.md affiché");
   // Pleine taille : les captures montrent l'éditeur à côté de l'arborescence.
   await win("native:files").locator(".wm-max").click();
-  check((await row(".warband").count()) === 1, ".warband visible dans l'arborescence");
+  check((await row(".redwidow").count()) === 1, ".redwidow visible dans l'arborescence");
   check((await row(".git").count()) === 0, ".git absent");
   check(fsSent("fsList")[0]?.path === "", "fsList de la racine envoyé");
   await page.keyboard.press("Alt+KeyJ");

@@ -1,5 +1,5 @@
 // Bundle déterministe de CodeMirror 6 vers `web/vendor/` (lot P2 de l'interface web : fenêtre Fichiers).
-// Usage : node scripts/vendor-codemirror.mjs   (`pnpm --filter @warband/server vendor:codemirror`)
+// Usage : node scripts/vendor-codemirror.mjs   (`pnpm --filter @redwidow/server vendor:codemirror`)
 //
 // Un seul fichier ESM `codemirror.js` (esbuild, minifié, sans carte de sources) réexporte l'API utile à
 // l'éditeur : état, vue, commandes, recherche, langages (markdown, JSON, YAML, XML, HTML, JavaScript,

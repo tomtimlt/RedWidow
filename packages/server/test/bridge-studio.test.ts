@@ -1,8 +1,8 @@
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { policyDigest, readProjects } from "@warband/core";
-import { setUiLocale } from "@warband/messages";
-import { repoPolicyPath } from "@warband/vscode/logic/repo-policy";
+import { policyDigest, readProjects } from "@redwidow/core";
+import { setUiLocale } from "@redwidow/messages";
+import { repoPolicyPath } from "@redwidow/vscode/logic/repo-policy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tokenSecretKey } from "../src/bridge/deps.js";
 import { isOpenWindowMessage, openWindowMessage } from "../src/bridge/shell-messages.js";
@@ -26,7 +26,7 @@ const KALIS: FakeContainer[] = ["kali1", "kali2"].map((name, i) => ({
   name,
   image: "redwidow-kali:local",
   running: i === 0,
-  labels: { "io.warband.runtime": "kali", "io.warband.workspace": name },
+  labels: { "io.redwidow.runtime": "kali", "io.redwidow.workspace": name },
 }));
 let docker: Awaited<ReturnType<typeof fakeDocker>>;
 beforeEach(async () => {
@@ -122,7 +122,7 @@ describe("vue studio : projets", () => {
     await create(t, s, "Deux");
     const [a, b] = (await projects(t))?.projects ?? [];
     expect((await projects(t))?.activeId).toBe(b?.id);
-    await mkdir(join(a?.workspace ?? "", ".warband"), { recursive: true });
+    await mkdir(join(a?.workspace ?? "", ".redwidow"), { recursive: true });
     await writeFile(
       repoPolicyPath(a?.workspace ?? ""),
       JSON.stringify({ default: "allow", rules: [] }),
@@ -419,7 +419,7 @@ describe("vue studio : politique du dépôt", () => {
   async function withPolicy(t: T, s: FakeSocket) {
     await create(t, s, "Un");
     const workspace = (await projects(t))?.projects[0]?.workspace ?? "";
-    await mkdir(join(workspace, ".warband"), { recursive: true });
+    await mkdir(join(workspace, ".redwidow"), { recursive: true });
     const text = JSON.stringify({ default: "deny", rules: [] });
     await writeFile(repoPolicyPath(workspace), text);
     s.say("studio", "st", { type: "refresh" });

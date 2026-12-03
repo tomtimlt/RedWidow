@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { CodedError, errorInfo } from "@warband/core";
-import { formatReason } from "@warband/messages";
+import { CodedError, errorInfo } from "@redwidow/core";
+import { formatReason } from "@redwidow/messages";
 import { loadPasswordHash } from "./auth/password.js";
 import { runSetPassword, type SetPasswordIo } from "./auth/set-password.js";
 import { parseChatDefaults } from "./bridge/defaults.js";

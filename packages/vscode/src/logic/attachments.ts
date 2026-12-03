@@ -1,5 +1,5 @@
-import { type PromptImage, parsePromptImages } from "@warband/core";
-import { t } from "@warband/messages";
+import { type PromptImage, parsePromptImages } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { MAX_PROMPT_CHARS } from "./protocol.js";
 
 export const MAX_ATTACHMENTS = 10;

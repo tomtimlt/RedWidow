@@ -7,7 +7,7 @@ import {
   createProject,
   readFindings,
   setActiveProject,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { exportFilename } from "../src/bridge/killchain.js";
 import {
@@ -399,7 +399,7 @@ describe("vue killchain : exports", () => {
     expect(file.mime).toBe("application/json");
     expect(filename).toMatch(/^attack-flow-.*\.json$/);
     const json = JSON.parse(text) as Msg;
-    expect(json.x_venator_snapshot).toMatch(/^[0-9a-f]{64}$/);
+    expect(json.x_redwidow_snapshot).toMatch(/^[0-9a-f]{64}$/);
     expect(text).toContain("Pivot confirmé");
     expect(text).not.toContain(SECRET_LABEL);
   });

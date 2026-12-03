@@ -29,10 +29,10 @@ importers:
       '@opencode-ai/sdk':
         specifier: 1.19.0
         version: 1.19.0
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
       zod:
@@ -50,10 +50,10 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
         version: 1.32.1(zod@4.6.7)
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
       zod:
@@ -62,19 +62,19 @@ importers:
 
   packages/cli:
     dependencies:
-      '@warband/agent-opencode':
+      '@redwidow/agent-opencode':
         specifier: workspace:*
         version: link:../agent-opencode
-      '@warband/agent-sdk':
+      '@redwidow/agent-sdk':
         specifier: workspace:*
         version: link:../agent-sdk
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/export-html':
+      '@redwidow/export-html':
         specifier: workspace:*
         version: link:../export-html
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
       commander:
@@ -102,28 +102,28 @@ importers:
 
   packages/export-html:
     dependencies:
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
 
   packages/messages:
     dependencies:
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
 
   packages/server:
     dependencies:
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
-      '@warband/vscode':
+      '@redwidow/vscode':
         specifier: workspace:*
         version: link:../vscode
       '@xterm/addon-fit':
@@ -199,16 +199,16 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
         version: 1.32.1(zod@4.6.7)
-      '@warband/agent-opencode':
+      '@redwidow/agent-opencode':
         specifier: workspace:*
         version: link:../agent-opencode
-      '@warband/agent-sdk':
+      '@redwidow/agent-sdk':
         specifier: workspace:*
         version: link:../agent-sdk
-      '@warband/core':
+      '@redwidow/core':
         specifier: workspace:*
         version: link:../core
-      '@warband/messages':
+      '@redwidow/messages':
         specifier: workspace:*
         version: link:../messages
       yazl:

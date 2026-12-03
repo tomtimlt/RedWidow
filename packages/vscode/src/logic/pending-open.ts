@@ -1,11 +1,11 @@
-import { t } from "@warband/messages";
+import { t } from "@redwidow/messages";
 import { isConversationId } from "./history.js";
 
 /**
  * Reprise d'une conversation d'un autre projet (ADR 0049) : après confirmation, le projet change, puis la
  * conversation est rouverte EN LECTURE SEULE dans la fenêtre du projet. Aucune reprise automatique.
  */
-export const PENDING_OPEN_KEY = "warband.history.pendingOpen";
+export const PENDING_OPEN_KEY = "redwidow.history.pendingOpen";
 /** Au-delà, la demande est périmée : l'utilisateur n'a plus ce contexte en tête. */
 export const PENDING_OPEN_TTL_MS = 5 * 60_000;
 

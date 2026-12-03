@@ -23,7 +23,7 @@ export const FIXTURES: FakeContainer[] = [
     name: "kali1",
     image: "redwidow-kali:local",
     running: true,
-    labels: { "io.warband.runtime": "kali" },
+    labels: { "io.redwidow.runtime": "kali" },
   },
   {
     id: "b".repeat(64),
@@ -39,7 +39,7 @@ export const FIXTURES: FakeContainer[] = [
     name: "redwidow-server",
     image: "kali-based-server",
     running: true,
-    labels: { "io.warband.runtime": "kali" },
+    labels: { "io.redwidow.runtime": "kali" },
   },
 ];
 
@@ -51,7 +51,7 @@ export interface FakeImage {
 
 /** Images présentes par défaut : celle de Kali du serveur et Exegol `free` (les tests de création n'installent rien). */
 export const DEFAULT_IMAGES: FakeImage[] = [
-  { tags: ["warband/kali:complete-1"], size: 5_000_000_000 },
+  { tags: ["redwidow/kali:complete-1"], size: 5_000_000_000 },
   { tags: ["nwodtuhs/exegol:free"], size: 12_000_000_000 },
 ];
 

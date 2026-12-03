@@ -9,7 +9,7 @@ import { parseContainers } from "./containers.js";
 const BANNER =
   "Session journalisée intégralement : tout ce qui est saisi et affiché est enregistré, y compris un mot de passe tapé à la main.";
 const HALT_TEXT = "Arrêt d'urgence actif : les agents sont arrêtés, ce terminal reste ouvert.";
-const FONT = '"Warband JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace';
+const FONT = '"RedWidow JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace';
 /** Variable CSS de la charte → clé du thème xterm (les valeurs viennent de theme.css, rien en dur ici). */
 const THEME_VARS = {
   background: "--rw-surface",

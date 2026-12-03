@@ -17,15 +17,15 @@ afterEach(() => rm(dir, { recursive: true, force: true }));
 describe("coffre de secrets", () => {
   it("aller-retour, persistance, suppression, noms seulement", async () => {
     const s = await createSecretStore(file, KEY);
-    await s.set("warband.token", "sk-valeur-secrete");
+    await s.set("redwidow.token", "sk-valeur-secrete");
     await s.set("autre", "x");
-    expect(await s.get("warband.token")).toBe("sk-valeur-secrete");
-    expect(s.keys().sort()).toEqual(["autre", "warband.token"]);
+    expect(await s.get("redwidow.token")).toBe("sk-valeur-secrete");
+    expect(s.keys().sort()).toEqual(["autre", "redwidow.token"]);
     const t = await createSecretStore(file, KEY);
-    expect(await t.get("warband.token")).toBe("sk-valeur-secrete");
+    expect(await t.get("redwidow.token")).toBe("sk-valeur-secrete");
     await t.delete("autre");
     expect(await t.get("autre")).toBeUndefined();
-    expect(t.keys()).toEqual(["warband.token"]);
+    expect(t.keys()).toEqual(["redwidow.token"]);
   });
 
   it("n'écrit jamais la valeur en clair", async () => {

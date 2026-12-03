@@ -1,14 +1,14 @@
-import { type EngineEvent, type ProviderOption, readProjects } from "@warband/core";
-import type { BypassEngineLink, BypassSend } from "@warband/vscode/logic/bypass";
-import type { ChatView } from "@warband/vscode/logic/chat";
-import { capabilitySettings } from "@warband/vscode/logic/chat-capabilities";
-import type { EngineController, EngineControllerOptions } from "@warband/vscode/logic/controller";
-import type { Provider } from "@warband/vscode/logic/effort";
-import type { HistoryProjects } from "@warband/vscode/logic/history";
-import { createJournalFiles } from "@warband/vscode/logic/historyStore";
-import type { ChatSessionDeps, TokenChoice } from "@warband/vscode/logic/session";
-import type { ChatSettings } from "@warband/vscode/logic/settings";
-import { resolveSettings } from "@warband/vscode/logic/settings";
+import { type EngineEvent, type ProviderOption, readProjects } from "@redwidow/core";
+import type { BypassEngineLink, BypassSend } from "@redwidow/vscode/logic/bypass";
+import type { ChatView } from "@redwidow/vscode/logic/chat";
+import { capabilitySettings } from "@redwidow/vscode/logic/chat-capabilities";
+import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
+import type { Provider } from "@redwidow/vscode/logic/effort";
+import type { HistoryProjects } from "@redwidow/vscode/logic/history";
+import { createJournalFiles } from "@redwidow/vscode/logic/historyStore";
+import type { ChatSessionDeps, TokenChoice } from "@redwidow/vscode/logic/session";
+import type { ChatSettings } from "@redwidow/vscode/logic/settings";
+import { resolveSettings } from "@redwidow/vscode/logic/settings";
 import type { ServerStorage } from "../storage/index.js";
 import { isPoolProvider, type PoolProvider } from "./rotation.js";
 
@@ -16,7 +16,7 @@ import { isPoolProvider, type PoolProvider } from "./rotation.js";
 export const HISTORY_INDEX_KEY = "history.index";
 /** Préfixe des préférences des chats dans l'état. */
 export const PREFS_PREFIX = "prefs.";
-/** Réglages machine (objet `{ clé: valeur }`, mêmes clés que `warband.*` dans VS Code). */
+/** Réglages machine (objet `{ clé: valeur }`, mêmes clés que `redwidow.*` dans VS Code). */
 export const SETTINGS_KEY = "settings";
 /** Catalogue des fournisseurs OpenCode (état serveur) : même clé que la vue studio (`studio.providerCatalog`). */
 export const PROVIDER_CATALOG_KEY = "studio.providerCatalog";

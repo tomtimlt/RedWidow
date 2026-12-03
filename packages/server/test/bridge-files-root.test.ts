@@ -5,7 +5,7 @@
  */
 import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createProject } from "@warband/core";
+import { createProject } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { removeAsContainerRoot } from "../src/bridge/rootfs.js";
 import { moveProjectIntoFolder } from "../src/bridge/workspaces.js";
@@ -35,7 +35,7 @@ const box = (running: boolean) => ({
   name: "box",
   image: "redwidow-kali:local",
   running,
-  labels: { "io.warband.runtime": "kali", "io.warband.workspace": "box" },
+  labels: { "io.redwidow.runtime": "kali", "io.redwidow.workspace": "box" },
 });
 
 /** Projet « Mission » dans le dossier partagé `box`, avec `scans/out2/sub/a.txt` (propriété de root, simulée). */

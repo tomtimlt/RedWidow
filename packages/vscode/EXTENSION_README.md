@@ -6,7 +6,7 @@ Kali · Exegol · Terminals · Kill chain · Optional AI agent
 
 A workspace for your CTFs, labs and authorized pentests. Prepare containers, open terminals and bring your findings together. Work by hand or call an agent when you need one.
 
-**Previously Venator Ops / Warband.** The update keeps your projects, conversation history and settings.
+The update keeps your projects, conversation history and settings.
 
 ## Your workspace in one place
 
@@ -66,11 +66,11 @@ Run **RedWidow: Open the engagement** to import and validate the engagement shee
 
 ## History
 
-History is shared by all projects. It is read-only; resuming a conversation from another project asks you to switch to that project first. History left under the former `warband.warband` identifier is picked up automatically. **Clear all** empties it.
+History is shared by all projects. It is read-only; resuming a conversation from another project asks you to switch to that project first. To read history stored under a former extension ID, set `REDWIDOW_PREVIOUS_EXTENSION_ID` for the extension host. **Clear all** empties it.
 
 ## Uninstall
 
-Run **RedWidow: Clear token**, delete your containers in the Cockpit, then uninstall the extension. Some data stays on disk: `%APPDATA%\warband` or `~/.config/warband` (`XDG_CONFIG_HOME` is honored), the project folders (`~/.exegol/workspaces` or `warband.projects.workspaceRoot`) and the extension's VS Code storage.
+Run **RedWidow: Clear token**, delete your containers in the Cockpit, then uninstall the extension. Some data stays on disk: `%APPDATA%\redwidow` or `~/.config/redwidow` (`XDG_CONFIG_HOME` is honored), the project folders (`~/.exegol/workspaces` or `redwidow.projects.workspaceRoot`) and the extension's VS Code storage.
 
 ## More
 

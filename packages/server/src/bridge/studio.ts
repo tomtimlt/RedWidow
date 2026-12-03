@@ -23,38 +23,38 @@ import {
   type ProviderOption,
   readFindings,
   readProjects,
-} from "@warband/core";
-import { formatError, getUiLocale, setUiLocale, t } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
-import { capabilitySettings, providerChoices } from "@warband/vscode/logic/chat-capabilities";
-import type { CockpitViewPayload } from "@warband/vscode/logic/cockpit";
+} from "@redwidow/core";
+import { formatError, getUiLocale, setUiLocale, t } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
+import { capabilitySettings, providerChoices } from "@redwidow/vscode/logic/chat-capabilities";
+import type { CockpitViewPayload } from "@redwidow/vscode/logic/cockpit";
 import type {
   EngineAuth,
   EngineController,
   EngineHandlers,
-} from "@warband/vscode/logic/controller";
-import { ModelProbeError } from "@warband/vscode/logic/model-load-error";
-import { paletteOf } from "@warband/vscode/logic/palette";
+} from "@redwidow/vscode/logic/controller";
+import { ModelProbeError } from "@redwidow/vscode/logic/model-load-error";
+import { paletteOf } from "@redwidow/vscode/logic/palette";
 import {
   activateSelectedProject,
   manageSelectedProject,
   readProjectChoices,
-} from "@warband/vscode/logic/project-controls";
-import { readProjectSummary, saveProjectSummary } from "@warband/vscode/logic/project-summary";
-import { probeProviderConnection } from "@warband/vscode/logic/provider-connection";
+} from "@redwidow/vscode/logic/project-controls";
+import { readProjectSummary, saveProjectSummary } from "@redwidow/vscode/logic/project-summary";
+import { probeProviderConnection } from "@redwidow/vscode/logic/provider-connection";
 import {
   repoPolicyPath,
   repoPolicyState,
   trustRepoPolicy,
-} from "@warband/vscode/logic/repo-policy";
-import type { TokenChoice } from "@warband/vscode/logic/session";
-import { type ChatSettings, resolveSettings } from "@warband/vscode/logic/settings";
+} from "@redwidow/vscode/logic/repo-policy";
+import type { TokenChoice } from "@redwidow/vscode/logic/session";
+import { type ChatSettings, resolveSettings } from "@redwidow/vscode/logic/settings";
 import {
   parseStudioMessage,
   type StudioMessage,
   type StudioPage,
-} from "@warband/vscode/logic/studio";
-import { terminalPromptOf } from "@warband/vscode/logic/terminal-prompt";
+} from "@redwidow/vscode/logic/studio";
+import { terminalPromptOf } from "@redwidow/vscode/logic/terminal-prompt";
 import type { AccountStore } from "./accounts.js";
 import {
   addPoolKey,
@@ -1001,7 +1001,7 @@ export class StudioHost {
         });
         switch (result.status) {
           case "absent":
-            projectError = t("Aucune politique du dépôt (.warband/policy.json).");
+            projectError = t("Aucune politique du dépôt (.redwidow/policy.json).");
             break;
           case "invalid":
             projectError = t`Politique du dépôt invalide, rien n'a été approuvé : ${cleanText(result.message, 300)}`;

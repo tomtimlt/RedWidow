@@ -1,6 +1,6 @@
 import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { appendFinding, createProject, readFindings } from "@warband/core";
+import { appendFinding, createProject, readFindings } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { SETTINGS_KEY } from "../src/bridge/deps.js";
 import { isOpenWindowMessage, openWindowMessage } from "../src/bridge/shell-messages.js";
@@ -69,7 +69,7 @@ describe("studio partie B : forme et refus sans humain", () => {
     await settle();
     expect(settings()).not.toContain("profile");
     expect(settings()).not.toContain("burp");
-    expect(settings()).not.toContain("venator-");
+    expect(settings()).not.toContain("redwidow-");
     expect(t.audit.filter((e) => e.kind === "settings.set" || e.kind === "provider.add")).toEqual(
       [],
     );
@@ -247,7 +247,7 @@ describe("studio partie B : comptes de test, audit", () => {
     say(s, { type: "exportAudit", projectId: project.id });
     await vi.waitFor(() => expect(s.of("shell", "download")).toHaveLength(1));
     const d = s.of("shell", "download")[0]?.msg as { id: string; filename: string };
-    expect(d.filename).toMatch(/^venator-audit-.*\.zip$/);
+    expect(d.filename).toMatch(/^redwidow-audit-.*\.zip$/);
     const file = t.hub.context.downloads.take(d.id);
     expect(file?.mime).toBe("application/zip");
     expect(file?.body.toString("latin1")).not.toContain(SECRET);
@@ -317,7 +317,7 @@ describe("studio partie B : fournisseur personnalisé", () => {
     const t = setupX();
     const s = studio(t);
     await add(s, "https://api.exemple.test/v1", SECRET);
-    await vi.waitFor(() => expect(settings()).toContain("venator-mon-llm"));
+    await vi.waitFor(() => expect(settings()).toContain("redwidow-mon-llm"));
     expect(settings()).not.toContain(SECRET);
     await settle();
     expect(sent(s)).not.toContain(SECRET);
@@ -331,17 +331,17 @@ describe("studio partie B : fournisseur personnalisé", () => {
     const s = studio(t);
     await add(s, "http://api.distante.test/v1", "");
     await settle();
-    expect(settings()).not.toContain("venator-");
+    expect(settings()).not.toContain("redwidow-");
     expect(s.of("shell", "dialog")).toHaveLength(2);
     const t2 = setupX();
     const s2 = studio(t2);
     await add(s2, "https://u:p@api.exemple.test/v1", "");
     await settle();
-    expect(settings()).not.toContain("venator-");
+    expect(settings()).not.toContain("redwidow-");
     const t3 = setupX();
     const s3 = studio(t3);
     await add(s3, "http://localhost:11434/v1", "");
-    await vi.waitFor(() => expect(settings()).toContain("venator-mon-llm"));
+    await vi.waitFor(() => expect(settings()).toContain("redwidow-mon-llm"));
   });
 });
 

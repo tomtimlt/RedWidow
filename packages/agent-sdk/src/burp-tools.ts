@@ -7,7 +7,7 @@ import {
   INTEGRATION_GUIDANCE,
   type IntegrationConfig,
   integrationToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { createSpecTools } from "./docker-tools.js";
 import type { Toolset } from "./toolset.js";
 

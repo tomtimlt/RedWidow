@@ -100,8 +100,8 @@ export const hostEn: Record<string, string> = {
   "Aucun dossier ouvert : pas de politique du dépôt.": "No folder open: no repository policy.",
   "Approuvez d'abord ce dossier (Workspace Trust) pour approuver sa politique.":
     "Trust this folder first (Workspace Trust) to approve its policy.",
-  "Aucune politique du dépôt (.warband/policy.json).":
-    "No repository policy (.warband/policy.json).",
+  "Aucune politique du dépôt (.redwidow/policy.json).":
+    "No repository policy (.redwidow/policy.json).",
   "Politique du dépôt invalide, rien n'a été approuvé : {0}":
     "Invalid repository policy, nothing was approved: {0}",
   "La politique a changé avant l'approbation : rien n'a été approuvé. Relisez-la.":
@@ -210,8 +210,8 @@ export const hostEn: Record<string, string> = {
   "Choisissez un projet avant de configurer ses services MCP.":
     "Choose a project before configuring its MCP services.",
   "Le projet a changé pendant la configuration.": "The project changed during configuration.",
-  "Configuration des intégrations invalide. Corrigez le réglage utilisateur warband.integrationsByProject.":
-    "Invalid integration configuration. Fix the warband.integrationsByProject user setting.",
+  "Configuration des intégrations invalide. Corrigez le réglage utilisateur redwidow.integrationsByProject.":
+    "Invalid integration configuration. Fix the redwidow.integrationsByProject user setting.",
   configuré: "configured",
   "non configuré": "not configured",
   "Catalogue MCP — services externes locaux": "MCP catalog — local external services",

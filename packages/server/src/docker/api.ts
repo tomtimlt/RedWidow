@@ -6,7 +6,7 @@
  */
 import { request } from "node:http";
 import type { Duplex } from "node:stream";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 
 /** Chemin par défaut du socket du démon, monté dans le conteneur du serveur. */
 export const DEFAULT_DOCKER_SOCKET = "/var/run/docker.sock";

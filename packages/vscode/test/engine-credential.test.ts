@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createSdkRunner, deskToolset, type QueryFn } from "@warband/agent-sdk";
-import { CREDENTIAL_TOOL, DEFAULT_POLICY } from "@warband/core";
+import { createSdkRunner, deskToolset, type QueryFn } from "@redwidow/agent-sdk";
+import { CREDENTIAL_TOOL, DEFAULT_POLICY } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type EngineChannel, runEngine } from "../src/engine/engine.js";
 import type { FromEngine } from "../src/logic/protocol.js";
@@ -115,7 +115,7 @@ function setup(order: Order, observed: { toolResult?: string }) {
 
 let dir: string;
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "warband-credential-"));
+  dir = await mkdtemp(join(tmpdir(), "redwidow-credential-"));
 });
 afterEach(() => rm(dir, { recursive: true, force: true }));
 

@@ -444,7 +444,7 @@ describe("readActiveProjectForPrompt (ADR 0015, onPrompt)", () => {
 
 describe("docker execWorkspace", () => {
   it("lance un argv figé dans /workspace", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-exec-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-exec-"));
     const script = join(dir, "docker.mjs");
     const log = join(dir, "calls.log");
     await writeFile(

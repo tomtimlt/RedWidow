@@ -5,22 +5,23 @@ import {
   collectLegacyConversations,
   findLegacyStores,
   type LegacyImportDeps,
+  type LegacySource,
   type LegacyStores,
 } from "./legacy-extension.js";
 
 /** Index global (`globalState`) : commun à toutes les fenêtres et à tous les projets (ADR 0049). */
-export const GLOBAL_HISTORY_KEY = "warband.history.global.v1";
+export const GLOBAL_HISTORY_KEY = "redwidow.history.global.v1";
 /** Ancien index de la fenêtre (`workspaceState`) : lu pour la migration, jamais effacé. */
-export const WORKSPACE_HISTORY_KEY = "warband.history.shared.v1";
+export const WORKSPACE_HISTORY_KEY = "redwidow.history.shared.v1";
 /** Clé de l'index tel que les sessions le désignent (l'index ignore la clé : un seul index). */
 export const SHARED_HISTORY_KEY = GLOBAL_HISTORY_KEY;
 /** Marqueur posé dans l'ancien hôte : sa migration est faite, une suppression ne ressuscite plus. */
-const MIGRATED_KEY = "warband.history.global-migrated.v1";
+const MIGRATED_KEY = "redwidow.history.global-migrated.v1";
 /** Marqueur (`globalState`) : la reprise de l'ancien identifiant d'extension est faite (ADR 0051). */
-export const LEGACY_EXTENSION_IMPORTED_KEY = "warband.history.legacy-extension-imported.v1";
+export const LEGACY_EXTENSION_IMPORTED_KEY = "redwidow.history.legacy-extension-imported.v1";
 export const SHARED_HISTORY_MAX_ENTRIES = 2000;
 const CHAT = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
-const LEGACY_PREFIX = "warband.history.";
+const LEGACY_PREFIX = "redwidow.history.";
 export interface SharedIndexHost {
   get(key: string): unknown;
   set(key: string, value: unknown): unknown;
@@ -58,7 +59,7 @@ export function createSharedHistoryIndex(
 ) {
   const keys = (legacy?.keys() ?? []).filter(
     (key) =>
-      key === "warband.history" ||
+      key === "redwidow.history" ||
       (key.startsWith(LEGACY_PREFIX) && CHAT.test(key.slice(LEGACY_PREFIX.length))),
   );
   const legacyChats = keys
@@ -76,7 +77,7 @@ export function createSharedHistoryIndex(
       mergeRows(merged, parseIndex(workspace, SHARED_HISTORY_MAX_ENTRIES));
     else
       for (const key of keys) {
-        const owner = key === "warband.history" ? "sidebar" : key.slice(LEGACY_PREFIX.length);
+        const owner = key === "redwidow.history" ? "sidebar" : key.slice(LEGACY_PREFIX.length);
         mergeRows(merged, parseIndex(legacy.get(key)), owner);
       }
     rows = sortRecent([...merged.values()]);
@@ -212,21 +213,22 @@ export async function importLegacyExtensionHistory(options: {
   host: SharedIndexHost;
   index: ReturnType<typeof createSharedHistoryIndex>["index"];
   files: { addReadOnlyRoots(dirs: readonly string[]): void };
-  roots: { globalStorage: string; workspaceStorage: string };
+  roots: LegacySource;
   onError?: (error: unknown) => void;
   deps?: LegacyImportDeps;
-  find?: (roots: { globalStorage: string; workspaceStorage: string }) => Promise<LegacyStores>;
+  find?: (roots: LegacySource) => Promise<LegacyStores>;
 }): Promise<void> {
   const { host, index, files, roots, onError = () => {} } = options;
   try {
-    if (host.get(LEGACY_EXTENSION_IMPORTED_KEY) === true) {
+    const importKey = `${LEGACY_EXTENSION_IMPORTED_KEY}.${roots.extensionId}`;
+    if (host.get(importKey) === true) {
       // Reprise déjà faite : les journaux restent à lire, mais rien n'est ré-importé.
       files.addReadOnlyRoots((await (options.find ?? findLegacyStores)(roots)).runDirs);
       return;
     }
     const stores = await (options.find ?? findLegacyStores)(roots);
     files.addReadOnlyRoots(stores.runDirs);
-    const found = await collectLegacyConversations(stores, options.deps);
+    const found = await collectLegacyConversations(stores, roots.extensionId, options.deps);
     if (found.length > 0)
       await index.update(SHARED_HISTORY_KEY, (current) => {
         const merged = new Map(
@@ -235,7 +237,7 @@ export async function importLegacyExtensionHistory(options: {
         mergeRows(merged, found);
         return sortRecent([...merged.values()]).slice(0, SHARED_HISTORY_MAX_ENTRIES);
       });
-    await host.set(LEGACY_EXTENSION_IMPORTED_KEY, true);
+    await host.set(importKey, true);
   } catch (error) {
     onError(error);
   }

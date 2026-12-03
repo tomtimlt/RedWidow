@@ -5,9 +5,9 @@
  * humain (`ui.confirm` ne rend `true` que sur sa réponse).
  */
 import { randomBytes } from "node:crypto";
-import { t } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
-import { programDraftPrompt } from "@warband/vscode/logic/program-controls";
+import { t } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
+import { programDraftPrompt } from "@redwidow/vscode/logic/program-controls";
 import { MAX_DRAFT } from "./shell-messages.js";
 
 export interface Confirmation {

@@ -5,7 +5,7 @@
  * Chaque Kali créé reçoit son dossier partagé `<données>/containers/<nom>` (ADR 0056). Exegol : sa création
  * passe par la CLI Exegol (voir `cockpit.ts`), avec le même dossier.
  */
-import { CodedError, errorInfo, type StoredProject } from "@warband/core";
+import { CodedError, errorInfo, type StoredProject } from "@redwidow/core";
 import type { DockerApi } from "../docker/api.js";
 import {
   type ContainerKind,

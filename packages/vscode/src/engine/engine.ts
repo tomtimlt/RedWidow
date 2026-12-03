@@ -6,7 +6,7 @@ import type {
   EngagementView,
   ProgramStatus,
   PromptImage,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type AgentRunner,
   type ApprovalGate,
@@ -31,7 +31,7 @@ import {
   openJournal,
   secretsFromEnv,
   type TestAccounts,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type ConversationContext,
   formatConversationContext,
@@ -183,7 +183,7 @@ export function runEngine({
   let accounts: TestAccounts | undefined;
   // Secrets d'identifiants enregistrés par l'agent pendant la session : masqués dès l'envoi à l'hôte.
   const learned = createSecretMasker();
-  const redact: import("@warband/core").Redactor = <T>(value: T): T =>
+  const redact: import("@redwidow/core").Redactor = <T>(value: T): T =>
     learned.redact(baseRedact(accounts ? accounts.redact(value) : value));
   /** Demandes `credential` en attente de leur `credentialAck`. */
   const credentialWaits = new Map<string, (result: CredentialResult) => void>();
@@ -272,7 +272,7 @@ export function runEngine({
       const journal = await openJournal(
         params.journalDir !== undefined
           ? join(params.journalDir, `${recorder.runId}.jsonl`)
-          : join(params.cwd, ".warband", "runs", `${recorder.runId}.jsonl`),
+          : join(params.cwd, ".redwidow", "runs", `${recorder.runId}.jsonl`),
       );
       try {
         // Mode apprentissage (ADR 0010) : politique dédiée figée, aucune politique lue ni approuvée.
@@ -389,7 +389,7 @@ export function runEngine({
               }),
             ...(!learning && campaign !== undefined && { campaign }),
             ...(!learning && {
-              onMissionContext: (snapshot: import("@warband/core").MissionContext) => {
+              onMissionContext: (snapshot: import("@redwidow/core").MissionContext) => {
                 send({
                   v: PROTOCOL_VERSION,
                   type: "missionContext",

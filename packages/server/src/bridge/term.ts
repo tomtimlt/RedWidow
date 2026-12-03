@@ -18,7 +18,7 @@ import {
   type Recorder,
   type Redactor,
   secretsFromEnv,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { DockerApi } from "../docker/api.js";
 import { findManaged, isContainerRef, type ManagedContainer } from "../docker/containers.js";
 import { type ExecShell, startShell } from "../docker/exec.js";

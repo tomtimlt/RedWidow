@@ -29,16 +29,16 @@ import {
   type StoredProject,
   safeEnv,
   secretsFromEnv,
-} from "@warband/core";
-import { formatError, t } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
-import { exportAuditBundle } from "@warband/vscode/logic/audit-export";
-import { reviewAuditTest } from "@warband/vscode/logic/audit-review";
-import { FREE_GUIDE_LINKS } from "@warband/vscode/logic/free-guide";
-import { parseOpencodeProviders } from "@warband/vscode/logic/opencode-providers";
-import { integrationMap } from "@warband/vscode/logic/project-integrations";
-import { type ChatSettings, parseConfiguredIntegrations } from "@warband/vscode/logic/settings";
-import type { StudioMessage } from "@warband/vscode/logic/studio";
+} from "@redwidow/core";
+import { formatError, t } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
+import { exportAuditBundle } from "@redwidow/vscode/logic/audit-export";
+import { reviewAuditTest } from "@redwidow/vscode/logic/audit-review";
+import { FREE_GUIDE_LINKS } from "@redwidow/vscode/logic/free-guide";
+import { parseOpencodeProviders } from "@redwidow/vscode/logic/opencode-providers";
+import { integrationMap } from "@redwidow/vscode/logic/project-integrations";
+import { type ChatSettings, parseConfiguredIntegrations } from "@redwidow/vscode/logic/settings";
+import type { StudioMessage } from "@redwidow/vscode/logic/studio";
 import type { AccountStore } from "./accounts.js";
 import { addPoolKey, applySettingsPatch } from "./config.js";
 import type { BridgeContext } from "./hostui.js";
@@ -414,7 +414,7 @@ export class StudioExtra {
     try {
       const backend =
         this.deps.burpBackend?.(config) ??
-        (await import("@warband/vscode/engine/burp-client")).createBurpBackend(config);
+        (await import("@redwidow/vscode/engine/burp-client")).createBurpBackend(config);
       const result = await this.listWithin(
         backend,
         this.deps.burpTestMs ?? BURP_TEST_MS,
@@ -581,7 +581,7 @@ export class StudioExtra {
       try {
         const backend =
           this.deps.integrationBackend?.(existing) ??
-          (await import("@warband/vscode/engine/integration-client")).createIntegrationBackend(
+          (await import("@redwidow/vscode/engine/integration-client")).createIntegrationBackend(
             existing,
           );
         const result = await this.listWithin(
@@ -809,7 +809,7 @@ export class StudioExtra {
       });
       if ((await stat(destination)).size > MAX_ZIP_BYTES) throw new Error("download");
       const id = await this.deps.ctx.downloads.offer({
-        filename: `venator-audit-${project.id.slice(0, MAX_ZIP_NAME)}.zip`,
+        filename: `redwidow-audit-${project.id.slice(0, MAX_ZIP_NAME)}.zip`,
         mime: "application/zip",
         body: await readFile(destination),
         to: sink,
@@ -942,7 +942,7 @@ export class StudioExtra {
     const secret = key === null ? "" : key.trim();
     if (secret !== "" && (secret.length > 8192 || /\s/.test(secret) || hasControl(secret)))
       return fail(t("Clé invalide : rien n'a été enregistré."));
-    const id = `venator-${label
+    const id = `redwidow-${label
       .toLowerCase()
       .replace(/[^a-z0-9_-]/g, "-")
       .slice(0, 40)}`;

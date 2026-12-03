@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appendFinding, createProject, type EngineEvent } from "@warband/core";
+import { appendFinding, createProject, type EngineEvent } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { HISTORY_INDEX_KEY } from "../src/bridge/deps.js";
 import { MAX_REPLAY_EVENTS, parseViewerMessage } from "../src/bridge/viewer.js";
@@ -299,8 +299,8 @@ describe("vue viewer : exportText", () => {
   it("offre le texte en téléchargement à l'émetteur (nom selon le mode)", async () => {
     const t = setupViewer();
     for (const [mode, name] of [
-      ["monitor", "monitor-warband.txt"],
-      ["watch", "sortie-warband.txt"],
+      ["monitor", "monitor-redwidow.txt"],
+      ["watch", "sortie-redwidow.txt"],
     ] as const) {
       const s = viewerOf(t, "f1", mode);
       await vi.waitFor(() => expect(viewers(s)).toHaveLength(1));

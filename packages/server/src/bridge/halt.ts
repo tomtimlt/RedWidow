@@ -4,7 +4,7 @@
  * sur chaque projet connu, car le moteur relit l'arrêt du projet actif à chaque décision de la gate.
  * Seul un geste humain (`shell/resume`) le lève ; le Bypass ne le contourne jamais.
  */
-import { clearHalt, isHalted, readProjects, setHalt } from "@warband/core";
+import { clearHalt, isHalted, readProjects, setHalt } from "@redwidow/core";
 import type { ServerStorage } from "../storage/index.js";
 
 export const HALT_KEY = "halt";

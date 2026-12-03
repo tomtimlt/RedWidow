@@ -12,11 +12,11 @@ import {
   listEvidence,
   readFindings,
   readProjects,
-} from "@warband/core";
-import type { Locale } from "@warband/messages";
-import { deleteSelectedFinding } from "@warband/vscode/logic/finding-delete";
-import { missionReport } from "@warband/vscode/logic/mission-report";
-import { missionSnapshot } from "@warband/vscode/logic/mission-snapshot";
+} from "@redwidow/core";
+import type { Locale } from "@redwidow/messages";
+import { deleteSelectedFinding } from "@redwidow/vscode/logic/finding-delete";
+import { missionReport } from "@redwidow/vscode/logic/mission-report";
+import { missionSnapshot } from "@redwidow/vscode/logic/mission-snapshot";
 
 /** Texte de preuve renvoyé dans le détail d'une trouvaille (par preuve, en caractères). */
 export const MAX_EVIDENCE_TEXT = 4000;

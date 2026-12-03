@@ -7,8 +7,8 @@ import {
 } from "node:http";
 import { extname, isAbsolute, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CodedError, defaultConfigDir, type Reason, reason } from "@warband/core";
-import { isLocale } from "@warband/messages";
+import { CodedError, defaultConfigDir, type Reason, reason } from "@redwidow/core";
+import { isLocale } from "@redwidow/messages";
 import { buildCsp, injectNonce, makeNonce } from "./auth/csp.js";
 import { LoginLimiter } from "./auth/limiter.js";
 import { originAllowed } from "./auth/origin.js";
@@ -116,7 +116,7 @@ export interface ServerOptions {
   storage?: import("./storage/index.js").ServerStorage;
   /** Dossier `media` de l'extension, servi en lecture seule sous `/media/` (défaut : `packages/vscode/media`). */
   mediaDir?: string;
-  /** Dossier de configuration des projets (défaut : celui du moteur, `XDG_CONFIG_HOME/warband`). */
+  /** Dossier de configuration des projets (défaut : celui du moteur, `XDG_CONFIG_HOME/redwidow`). */
   configDir?: string;
   /** Dialogues, téléversements et téléchargements (`hub.context`, ADR 0055). Absent : routes `/api/upload` et `/api/download` fermées. */
   files?: Pick<BridgeContext, "ui" | "uploads" | "downloads">;
@@ -151,7 +151,7 @@ function json(
   );
 }
 
-/** Erreur d'API : `{ error: Reason }`, le client affiche le libellé via `@warband/messages`. */
+/** Erreur d'API : `{ error: Reason }`, le client affiche le libellé via `@redwidow/messages`. */
 const apiError = (
   res: ServerResponse,
   status: number,

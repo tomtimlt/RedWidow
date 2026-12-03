@@ -1,5 +1,5 @@
 // Copie déterministe d'xterm.js vers `web/vendor/` (lot 5 de l'interface web, ADR 0053).
-// Usage : node scripts/vendor-xterm.mjs   (`pnpm --filter @warband/server vendor:xterm`)
+// Usage : node scripts/vendor-xterm.mjs   (`pnpm --filter @redwidow/server vendor:xterm`)
 //
 // Pourquoi un correctif : xterm.js crée des éléments `<style>` par script (rendu DOM et barre de
 // défilement). La CSP du serveur (`style-src 'self'`, sans 'unsafe-inline') les bloque. Le correctif

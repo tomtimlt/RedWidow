@@ -22,16 +22,19 @@ import {
   resolveBinary,
   runProcess,
   secretsFromEnv,
-} from "@warband/core";
-import { formatError, t } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
+} from "@redwidow/core";
+import { formatError, t } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
 import {
   type CockpitMessage,
   linkedTerminalChoices,
   parseCockpitMessage,
-} from "@warband/vscode/logic/cockpit";
-import { type ExegolCreateOptions, prepareExegolCreate } from "@warband/vscode/logic/exegol-create";
-import { validateSharedFolder } from "@warband/vscode/logic/shared-folder";
+} from "@redwidow/vscode/logic/cockpit";
+import {
+  type ExegolCreateOptions,
+  prepareExegolCreate,
+} from "@redwidow/vscode/logic/exegol-create";
+import { validateSharedFolder } from "@redwidow/vscode/logic/shared-folder";
 import { isContainerRef } from "../docker/containers.js";
 import type { ContainerHost } from "./containers.js";
 import type { BridgeContext } from "./hostui.js";

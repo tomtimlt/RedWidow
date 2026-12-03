@@ -34,7 +34,7 @@ const setup = async () => {
   const fake = await fakeDocker();
   const recorder = createRecorder({ runId: "r" });
   const docker = createDockerClient({ recorder, binary: fake.bin, argsPrefix: fake.argsPrefix });
-  const configDir = await mkdtemp(join(tmpdir(), "warband-project-"));
+  const configDir = await mkdtemp(join(tmpdir(), "redwidow-project-"));
   return { fake, docker, configDir };
 };
 
@@ -639,7 +639,7 @@ describe("link erreurs typées", () => {
 });
 
 describe("résumé de session", () => {
-  const dirOf = async () => mkdtemp(join(tmpdir(), "warband-summary-"));
+  const dirOf = async () => mkdtemp(join(tmpdir(), "redwidow-summary-"));
 
   it("fichier absent → chaîne vide", async () => {
     const configDir = await dirOf();

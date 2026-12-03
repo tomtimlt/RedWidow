@@ -8,7 +8,7 @@ import {
   studioHtml,
   type ViewerKind,
   viewerHtml,
-} from "@warband/vscode/logic/html";
+} from "@redwidow/vscode/logic/html";
 
 /** Liste fermée des vues servies sous `/view/<nom>` (une page par cadre `iframe` de la coquille). */
 export const VIEW_PAGES = [

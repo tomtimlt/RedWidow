@@ -1,5 +1,5 @@
 import type { SdkMcpToolDefinition } from "@anthropic-ai/claude-agent-sdk";
-import type { Correlation, MissionDesk, Recorder } from "@warband/core";
+import type { Correlation, MissionDesk, Recorder } from "@redwidow/core";
 
 /** Définition d'outil MCP quelconque (le schéma zod varie d'un outil à l'autre). */
 // biome-ignore lint/suspicious/noExplicitAny: le SDK type `tools` avec `SdkMcpToolDefinition<any>[]`.
@@ -15,7 +15,7 @@ export interface ResolvedCall {
 
 /** Contexte fourni à un toolset à chaque run. */
 export interface ToolContext {
-  accounts?: import("@warband/core").TestAccounts;
+  accounts?: import("@redwidow/core").TestAccounts;
   recorder: Recorder;
   missionDesk?: MissionDesk;
   /**

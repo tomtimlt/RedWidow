@@ -15,5 +15,5 @@ En mission, l'agent découvre des identifiants (jeton, mot de passe d'un compte 
 
 ## Conséquences
 - Les secrets de moins de 6 caractères sont stockés mais pas masquables (règle de l'ADR 0043).
-- La transcription interne du binaire de l'agent, hors du journal warband, peut garder le secret.
+- La transcription interne du binaire de l'agent, hors du journal redwidow, peut garder le secret.
 - Les terminaux déjà ouverts ne masquent pas un secret ajouté après leur ouverture ; les nouveaux le masquent.

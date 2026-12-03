@@ -1,6 +1,6 @@
-import { CodedError } from "@warband/core";
-import type { EngagementPageView } from "@warband/vscode/logic/engagement-controls";
-import type { ProgramView } from "@warband/vscode/logic/program-controls";
+import { CodedError } from "@redwidow/core";
+import type { EngagementPageView } from "@redwidow/vscode/logic/engagement-controls";
+import type { ProgramView } from "@redwidow/vscode/logic/program-controls";
 import { describe, expect, it, vi } from "vitest";
 import { isOpenWindowMessage } from "../src/bridge/shell-messages.js";
 import {

@@ -23,15 +23,15 @@ import {
   type StoredProject,
   secretsFromEnv,
   shortContainerName,
-} from "@warband/core";
-import { formatReason, t } from "@warband/messages";
-import type { WebviewMessage } from "@warband/vscode/logic/approval";
-import type { ChatView } from "@warband/vscode/logic/chat";
-import { applyCapabilityToggle, providerChoices } from "@warband/vscode/logic/chat-capabilities";
-import { containerMentions } from "@warband/vscode/logic/cockpit";
-import { killchainSummary, lastToolOutput } from "@warband/vscode/logic/mentions";
-import { unlinkedContainerMentions } from "@warband/vscode/logic/project-container-link";
-import type { ChatSession } from "@warband/vscode/logic/session";
+} from "@redwidow/core";
+import { formatReason, t } from "@redwidow/messages";
+import type { WebviewMessage } from "@redwidow/vscode/logic/approval";
+import type { ChatView } from "@redwidow/vscode/logic/chat";
+import { applyCapabilityToggle, providerChoices } from "@redwidow/vscode/logic/chat-capabilities";
+import { containerMentions } from "@redwidow/vscode/logic/cockpit";
+import { killchainSummary, lastToolOutput } from "@redwidow/vscode/logic/mentions";
+import { unlinkedContainerMentions } from "@redwidow/vscode/logic/project-container-link";
+import type { ChatSession } from "@redwidow/vscode/logic/session";
 import {
   classifyMessageHashes,
   lastCommand,
@@ -40,7 +40,7 @@ import {
   shellToken,
   TERMINAL_TAIL_CHARS,
   withTerminalContext,
-} from "@warband/vscode/logic/termlog";
+} from "@redwidow/vscode/logic/termlog";
 import { pickAttachment } from "./attachments.js";
 import { buildChatExport, type ChatExportDeps, ChatExportError } from "./chat-export.js";
 import { applySettingsPatch } from "./config.js";

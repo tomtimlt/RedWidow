@@ -9,12 +9,12 @@
  * PDF : accepté nulle part. `parseAttachments` refuse les PDF (pas de lecture de contenu binaire).
  */
 import { readFile } from "node:fs/promises";
-import { MAX_IMAGE_BYTES, type PromptImage, parsePromptImages } from "@warband/core";
+import { MAX_IMAGE_BYTES, type PromptImage, parsePromptImages } from "@redwidow/core";
 import {
   type Attachment,
   MAX_ATTACHMENT_BYTES,
   parseAttachments,
-} from "@warband/vscode/logic/attachments";
+} from "@redwidow/vscode/logic/attachments";
 import type { BridgeContext } from "./hostui.js";
 import type { Sink } from "./hub.js";
 

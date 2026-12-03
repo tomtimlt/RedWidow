@@ -7,7 +7,7 @@ const reasons = await load("../web/lib/reasons.js");
 
 const ready = {
   docker: { present: true, daemon: true },
-  kali: { image: "warband/kali:complete-1", installed: false },
+  kali: { image: "redwidow/kali:complete-1", installed: false },
   exegol: { cli: true, eulaAccepted: true, installed: [], available: ["free", "full"] },
 };
 

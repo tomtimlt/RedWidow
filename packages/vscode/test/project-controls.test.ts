@@ -9,7 +9,7 @@ import {
   renameProject,
   USER_PROJECT_FILE,
   writeSummary,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterEach, expect, it } from "vitest";
 import {
   activateSelectedProject,
@@ -21,7 +21,7 @@ import {
 
 const dirs: string[] = [];
 const temp = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "warband-project-ui-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-project-ui-"));
   dirs.push(dir);
   return dir;
 };

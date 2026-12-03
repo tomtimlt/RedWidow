@@ -9,8 +9,8 @@ import {
   type ProgramStatus,
   readProgram,
   suspendProgram,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import type { ChatSettings } from "./settings.js";
 
 /**

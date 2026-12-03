@@ -18,13 +18,19 @@
  */
 import { lstat, open } from "node:fs/promises";
 import { join } from "node:path";
-import type { EngineEvent } from "@warband/core";
-import { activeProject, CodedError, parseJournal, readFindings, readProjects } from "@warband/core";
-import type { Locale } from "@warband/messages";
-import { MAX_EXPORT_TEXT_CHARS } from "@warband/vscode/logic/approval";
-import { type ChatView, createChatState, monitorChatView } from "@warband/vscode/logic/chat";
-import { isRunId, parseIndex } from "@warband/vscode/logic/history";
-import { missionReportPreview } from "@warband/vscode/logic/mission-report";
+import type { EngineEvent } from "@redwidow/core";
+import {
+  activeProject,
+  CodedError,
+  parseJournal,
+  readFindings,
+  readProjects,
+} from "@redwidow/core";
+import type { Locale } from "@redwidow/messages";
+import { MAX_EXPORT_TEXT_CHARS } from "@redwidow/vscode/logic/approval";
+import { type ChatView, createChatState, monitorChatView } from "@redwidow/vscode/logic/chat";
+import { isRunId, parseIndex } from "@redwidow/vscode/logic/history";
+import { missionReportPreview } from "@redwidow/vscode/logic/mission-report";
 import { buildMissionReport } from "./findings.js";
 import type { BridgeContext } from "./hostui.js";
 import type { Sink } from "./hub.js";
@@ -189,7 +195,7 @@ export class ViewerHost {
         if (sub.mode === "report") return false;
         return this.offer(
           {
-            filename: sub.mode === "monitor" ? "monitor-warband.txt" : "sortie-warband.txt",
+            filename: sub.mode === "monitor" ? "monitor-redwidow.txt" : "sortie-redwidow.txt",
             mime: "text/plain",
             body: m.text,
           },

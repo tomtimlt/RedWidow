@@ -1,11 +1,11 @@
 /**
  * Conteneurs gérés par RedWidow, vus par l'API Engine (ADR 0053). Convention « géré » reprise du cœur
  * (`DOCKER_LABEL_PREFIX_INSPECT_FORMAT`, core/src/docker/client.ts) : étiquette `org.exegol.*` (Exegol),
- * étiquette `io.warband.runtime=kali` (Kali créé par RedWidow) ou image dont le nom contient `kali`.
+ * étiquette `io.redwidow.runtime=kali` (Kali créé par RedWidow) ou image dont le nom contient `kali`.
  * Tout le reste, y compris le conteneur du serveur lui-même, est invisible et refusé.
  */
 import { dirname } from "node:path";
-import { CodedError, WARBAND_KALI_IMAGE } from "@warband/core";
+import { CodedError, REDWIDOW_KALI_IMAGE } from "@redwidow/core";
 import type { DockerApi } from "./api.js";
 
 export type ContainerKind = "kali" | "exegol" | "autre";
@@ -21,19 +21,19 @@ export interface ManagedContainer {
 }
 
 /** Étiquette posée à la création d'un Kali par RedWidow (même convention que le cœur). */
-export const RUNTIME_LABEL = "io.warband.runtime";
+export const RUNTIME_LABEL = "io.redwidow.runtime";
 export const RUNTIME_KALI = "kali";
 /** Étiquette du dossier partagé (nom sous `<données>/containers`) posée à la création d'un Kali (ADR 0056). */
-export const WORKSPACE_LABEL = "io.warband.workspace";
+export const WORKSPACE_LABEL = "io.redwidow.workspace";
 /** Point de montage du dossier partagé dans le conteneur (convention Exegol). */
 export const WORKSPACE_MOUNT = "/workspace";
 const EXEGOL_PREFIX = "org.exegol.";
 
 /**
- * Image Kali par défaut : celle de l'extension (`warband/kali:complete-1`, Dockerfile du cœur), installable
+ * Image Kali par défaut : celle de l'extension (`redwidow/kali:complete-1`, Dockerfile du cœur), installable
  * depuis le web (ADR 0057) ; surchargeable par `REDWIDOW_KALI_IMAGE`.
  */
-export const DEFAULT_KALI_IMAGE = WARBAND_KALI_IMAGE;
+export const DEFAULT_KALI_IMAGE = REDWIDOW_KALI_IMAGE;
 
 /** Nom ou identifiant accepté : mêmes bornes que l'opérande Docker du cœur, sans tiret initial. */
 export const CONTAINER_REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
@@ -52,7 +52,7 @@ export function classify(
 }
 
 /**
- * Dossier partagé d'un conteneur : l'étiquette `io.warband.workspace` (Kali créé ici) ou, à défaut, la source du
+ * Dossier partagé d'un conteneur : l'étiquette `io.redwidow.workspace` (Kali créé ici) ou, à défaut, la source du
  * montage `/workspace` quand elle est directement sous la racine des conteneurs (Exegol créé ici). Autrement
  * (conteneur antérieur à l'ADR 0056, montage ailleurs) : `undefined`.
  */

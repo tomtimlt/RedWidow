@@ -25,7 +25,7 @@ Repères : `packages/vscode/src/logic/exegol-create.ts`,
   optionnel au loopback (6080 par défaut). Rendre explicites les partages et
   activer `--log`, avec méthode `script` si disponible. Refuser les options
   impossibles plutôt que lancer une configuration différente.
-- Construire localement `warband/kali:complete-1` depuis
+- Construire localement `redwidow/kali:complete-1` depuis
   `kalilinux/kali-rolling:latest`, avec `kali-linux-headless`, Python,
   `mcp-kali-server`, subfinder/httpx/nuclei et les utilitaires nécessaires,
   sans recommandations APT. Le tag local n’est pas une image publiée.

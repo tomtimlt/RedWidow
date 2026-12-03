@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { writeFileAtomic } from "./paths.js";
 
 /** Longueur minimale de `REDWIDOW_SECRET_KEY`. */

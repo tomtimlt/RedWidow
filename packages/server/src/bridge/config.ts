@@ -4,11 +4,11 @@
  * présence et leur type sortent d'ici, jamais la valeur. Rien de secret n'est journalisé.
  */
 import { randomUUID } from "node:crypto";
-import { CodedError } from "@warband/core";
-import { capabilitySettings, isCapabilityId } from "@warband/vscode/logic/chat-capabilities";
-import { isPalette } from "@warband/vscode/logic/palette";
-import { resolveSettings } from "@warband/vscode/logic/settings";
-import { isTerminalPrompt } from "@warband/vscode/logic/terminal-prompt";
+import { CodedError } from "@redwidow/core";
+import { capabilitySettings, isCapabilityId } from "@redwidow/vscode/logic/chat-capabilities";
+import { isPalette } from "@redwidow/vscode/logic/palette";
+import { resolveSettings } from "@redwidow/vscode/logic/settings";
+import { isTerminalPrompt } from "@redwidow/vscode/logic/terminal-prompt";
 import type { ServerStorage } from "../storage/index.js";
 import { SETTINGS_KEY, tokenKindKey, tokenSecretKey } from "./deps.js";
 import { isLayoutName, type Layout, MAX_SAVED_LAYOUTS } from "./layout.js";

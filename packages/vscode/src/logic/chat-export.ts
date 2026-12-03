@@ -1,4 +1,4 @@
-import { capOutput, createRedactor, type EngineEvent } from "@warband/core";
+import { capOutput, createRedactor, type EngineEvent } from "@redwidow/core";
 
 /** Exporte uniquement les événements du journal masqué, dans leur ordre de lecture. */
 export function exportChat(

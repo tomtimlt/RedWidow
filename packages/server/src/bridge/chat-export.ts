@@ -10,12 +10,12 @@ import {
   type EngineEvent,
   readProjects,
   secretsFromEnv,
-} from "@warband/core";
-import type { ChatView } from "@warband/vscode/logic/chat";
-import { exportChat } from "@warband/vscode/logic/chat-export";
-import { isRunId, parseIndex } from "@warband/vscode/logic/history";
-import { createJournalFiles } from "@warband/vscode/logic/historyStore";
-import { SHARED_HISTORY_MAX_ENTRIES } from "@warband/vscode/logic/shared-history";
+} from "@redwidow/core";
+import type { ChatView } from "@redwidow/vscode/logic/chat";
+import { exportChat } from "@redwidow/vscode/logic/chat-export";
+import { isRunId, parseIndex } from "@redwidow/vscode/logic/history";
+import { createJournalFiles } from "@redwidow/vscode/logic/historyStore";
+import { SHARED_HISTORY_MAX_ENTRIES } from "@redwidow/vscode/logic/shared-history";
 
 /** Événements relus au plus pour un export (au-delà, le fil est tronqué et le fichier le dit). */
 export const MAX_EXPORT_EVENTS = 50_000;

@@ -14,7 +14,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
-import { createProject, readProjects } from "@warband/core";
+import { createProject, readProjects } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { locate, moveProjectIntoFolder } from "../src/bridge/workspaces.js";
 import {
@@ -42,14 +42,14 @@ const FIXTURES: FakeContainer[] = [
     name,
     image: "redwidow-kali:local",
     running: i === 0,
-    labels: { "io.warband.runtime": "kali", "io.warband.workspace": name },
+    labels: { "io.redwidow.runtime": "kali", "io.redwidow.workspace": name },
   })),
   {
     id: "9".repeat(64),
     name: "ancien",
     image: "redwidow-kali:local",
     running: true,
-    labels: { "io.warband.runtime": "kali" },
+    labels: { "io.redwidow.runtime": "kali" },
   },
 ];
 

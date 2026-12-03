@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { ModelProbeError } from "../src/logic/model-load-error.js";
 import { probeProviderConnection } from "../src/logic/provider-connection.js";

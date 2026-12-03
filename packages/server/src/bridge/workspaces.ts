@@ -29,7 +29,7 @@ import {
   removeProject,
   type StoredProject,
   USER_PROJECT_FILE,
-} from "@warband/core";
+} from "@redwidow/core";
 import { isContainerRef } from "../docker/containers.js";
 import { containerFolder, writeFileAtomic } from "../storage/paths.js";
 

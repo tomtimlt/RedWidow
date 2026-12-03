@@ -1,4 +1,4 @@
-import { type EngineEvent, promptForTargets } from "@warband/core";
+import { type EngineEvent, promptForTargets } from "@redwidow/core";
 import { createChatState } from "./chat.js";
 import { parseUntrustedJournal } from "./history.js";
 import type { JournalFiles } from "./historyStore.js";

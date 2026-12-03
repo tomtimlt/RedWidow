@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { appendFinding, createProject, readFindings, setActiveProject } from "@warband/core";
+import { appendFinding, createProject, readFindings, setActiveProject } from "@redwidow/core";
 import { afterEach, expect, it } from "vitest";
 import { setSelectedPathEdge } from "../src/logic/killchain-path.js";
 import { parseStudioMessage } from "../src/logic/studio.js";
@@ -30,7 +30,7 @@ it("valide le projet, les identifiants et le booléen sans accepter un chemin ou
     expect(parseStudioMessage(raw)).toBeNull();
 });
 it("partage le marquage avec l'agent, refuse un panneau périmé et un autre projet", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "warband-ui-path-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-ui-path-"));
   dirs.push(dir);
   const first = await createProject(dir, { name: "A", workspace: dir });
   const a = await appendFinding(dir, first.id, { kind: "host", label: "A", state: "confirmed" });

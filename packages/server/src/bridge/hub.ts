@@ -11,24 +11,24 @@ import {
   errorInfo,
   readProjects,
   secretsFromEnv,
-} from "@warband/core";
-import { formatError } from "@warband/messages";
-import type { Choice, WebviewMessage } from "@warband/vscode/logic/approval";
+} from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
+import type { Choice, WebviewMessage } from "@redwidow/vscode/logic/approval";
 import {
   attachmentMessage,
   type TextAttachment,
   withAttachments,
-} from "@warband/vscode/logic/attachments";
-import { type BypassHost, createBypassHost } from "@warband/vscode/logic/bypass";
-import type { ChatView } from "@warband/vscode/logic/chat";
+} from "@redwidow/vscode/logic/attachments";
+import { type BypassHost, createBypassHost } from "@redwidow/vscode/logic/bypass";
+import type { ChatView } from "@redwidow/vscode/logic/chat";
 import {
   createEngineController,
   type EngineController,
   type EngineControllerOptions,
-} from "@warband/vscode/logic/controller";
-import { DEFAULT_PREFS } from "@warband/vscode/logic/controls";
-import { readProjectChoices } from "@warband/vscode/logic/project-controls";
-import { type ChatSession, createChatSession } from "@warband/vscode/logic/session";
+} from "@redwidow/vscode/logic/controller";
+import { DEFAULT_PREFS } from "@redwidow/vscode/logic/controls";
+import { readProjectChoices } from "@redwidow/vscode/logic/project-controls";
+import { type ChatSession, createChatSession } from "@redwidow/vscode/logic/session";
 import { createDockerApi, type DockerApi, dockerSocketPath } from "../docker/api.js";
 import { DownloadStore } from "../downloads.js";
 import type { ServerStorage } from "../storage/index.js";

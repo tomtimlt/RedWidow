@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { relative, resolve } from "node:path";
-import { t } from "@warband/messages";
+import { t } from "@redwidow/messages";
 import { readProjectChoices } from "./project-controls.js";
 
 export interface ProjectWorkspaceHost {

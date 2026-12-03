@@ -9,7 +9,7 @@
 > Push, tag et publication attendent la décision utilisateur. Les statuts 0.3.62
 > ci-dessous restent le relevé historique, pas une publication de la 0.3.63.
 
-# Warband — parcours, état actuel et reprise
+# RedWidow — parcours, état actuel et reprise
 
 État inspecté le 28 octobre 2026 pour la version 0.3.62. Ce document sert de point d'entrée produit ;
 les ADR expliquent les décisions, les idées restent une réserve.
@@ -29,7 +29,7 @@ parcours distinct, en lecture seule sur les cours.
 La version du manifeste est **0.3.62**. Les paragraphes
 0.3.19 à 0.3.29 ci-dessous sont des relevés historiques, pas les preuves de
 validation de ce lot. Les artefacts publiés sont accessibles dans les
-[releases GitHub](https://github.com/tomtimlt/warband/releases).
+[releases GitHub](https://github.com/tomtimlt/RedWidow/releases).
 
 ## Lot 0.3.62 — atelier de mission et bureau agent (poussé, publication bloquée)
 
@@ -57,10 +57,10 @@ générique est testé avec des serveurs MCP factices SSE/HTTP et les limites de
 chemin, configuration et droits sont vérifiées. Les packagings locaux Linux et
 Windows ont réussi ; leurs VSIX, manifestes, médias, binaires et fichiers SHA-256
 ont été vérifiés. Les quatre fichiers sont conservés dans le dossier local de
-livraison `/workspace/work/warband-release-0.3.62`, sans ajout au dépôt.
+livraison `/workspace/work/redwidow-release-0.3.62`, sans ajout au dépôt.
 
 Le commit **fe29abe** et le tag **v0.3.62** sont poussés sous `tomtimlt`.
-Le [workflow 40780315709](https://github.com/tomtimlt/warband/actions/runs/40780315709)
+Le [workflow 40780315709](https://github.com/tomtimlt/RedWidow/actions/runs/40780315709)
 a été bloqué avant toute étape : GitHub signale des paiements récents échoués
 ou un plafond de dépenses à augmenter dans « Billing & plans ». Aucune release
 0.3.62 ni aucun asset public n’ont été publiés par ce workflow. La dernière
@@ -68,7 +68,7 @@ release publiée et vérifiée reste **0.3.61**. Aucun réglage de facturation n
 été modifié et aucune publication manuelle n’a contourné ce blocage.
 
 Après résolution de la facturation par le titulaire du compte, relancer le
-même workflow avec `gh run rerun 40780315709 --repo tomtimlt/warband`, sans
+même workflow avec `gh run rerun 40780315709 --repo tomtimlt/RedWidow`, sans
 déplacer le tag. Suivre son exécution, puis télécharger et vérifier les deux
 VSIX distants et leurs fichiers SHA-256 avant d’annoncer la release disponible.
 
@@ -104,9 +104,9 @@ thèmes sombre, clair et contraste élevé. Le test d’architecture du cœur re
 inchangé et passe : aucun SDK MCP ou agent dans ses dépendances. Les essais du
 transport MCP utilisent des serveurs factices SSE/HTTP, sans appel au modèle.
 Le packaging Linux local a réussi. Le commit **93bb465**, poussé sous `tomtimlt`,
-est marqué **v0.3.61**. Le [workflow 40770806950](https://github.com/tomtimlt/warband/actions/runs/40770806950)
+est marqué **v0.3.61**. Le [workflow 40770806950](https://github.com/tomtimlt/RedWidow/actions/runs/40770806950)
 a réussi dès sa première exécution. Les quatre assets de la
-[release 0.3.61](https://github.com/tomtimlt/warband/releases/tag/v0.3.61) ont été
+[release 0.3.61](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.61) ont été
 téléchargés et vérifiés : SHA-256 GitHub et fichiers conformes, ZIP intègres,
 manifeste 0.3.61, binaires natifs et empreintes embarquées conformes, code de
 gestion des projets et client MCP présents, médias identiques aux sources.
@@ -138,9 +138,9 @@ restreint ; l’exécution avec processus et serveurs locaux autorisés a réuss
 Aucun appel payant effectué. Voir ADR 0029.
 
 Le commit **ec490ed**, poussé sous `tomtimlt`, est marqué **v0.3.60**. Le
-[workflow 40703480393](https://github.com/tomtimlt/warband/actions/runs/40703480393)
+[workflow 40703480393](https://github.com/tomtimlt/RedWidow/actions/runs/40703480393)
 a réussi dès sa première exécution. Les quatre assets de la
-[release 0.3.60](https://github.com/tomtimlt/warband/releases/tag/v0.3.60) ont été
+[release 0.3.60](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.60) ont été
 téléchargés puis vérifiés : SHA-256 GitHub et fichiers conformes, archives
 intègres, manifeste 0.3.60, binaires Linux/Windows et empreintes embarquées
 conformes, présence des pièces jointes et correspondance des médias aux sources.
@@ -163,12 +163,12 @@ minimum/maximum, variantes OpenCode, mouvement réduit, couleurs forcées, vue
 masquée et six pastilles. Diff relu ; aucun appel payant lancé.
 
 Le commit **264d46b**, poussé sous `tomtimlt`, est marqué **v0.3.59**. Le
-[workflow 40691312127](https://github.com/tomtimlt/warband/actions/runs/40691312127)
+[workflow 40691312127](https://github.com/tomtimlt/RedWidow/actions/runs/40691312127)
 a réussi après relance identique. La première tentative s’était arrêtée sur le
 test Linux de huit tâches concurrentes : état encore `starting` au contrôle au
 lieu de `running`. Aucun code de superviseur ni assertion n’a été modifié ; la
 suite complète passe à la relance, suivie du build et des deux packagings.
-Les quatre assets de la [release 0.3.59](https://github.com/tomtimlt/warband/releases/tag/v0.3.59)
+Les quatre assets de la [release 0.3.59](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.59)
 ont été téléchargés et vérifiés : deux VSIX et leurs SHA-256, digests GitHub
 conformes, ZIP intègres, manifeste 0.3.59, binaires natifs conformes à leurs
 empreintes et médias identiques au commit validé. Six teintes, six pastilles et
@@ -178,7 +178,7 @@ La vérification native Windows des certificats système reste ouverte.
 ## Lot 0.3.58 — Apparence et Multicolore (publié)
 
 Les trois commits jusqu’à `834cff1` de `design/ui-vscode` sont examinés. Apparence
-est raccordée au vrai réglage `warband.palette` : cinq cartes, clavier, aperçus
+est raccordée au vrai réglage `redwidow.palette` : cinq cartes, clavier, aperçus
 indépendants, validation stricte, enregistrement confirmé et propagation sans
 rechargement. Multicolore répartit huit teintes ; Bastion se replie sur Sentinelle.
 La cascade et les contrastes du prototype sont corrigés ; états et contraste
@@ -195,8 +195,8 @@ complémentaires valident le cycle des liserés sur les conteneurs réels du cha
 Captures et diff relus ; aucun appel payant lancé.
 
 Le commit **54d7b2b**, poussé sous `tomtimlt`, est marqué **v0.3.58**. Le
-[workflow 40687792826](https://github.com/tomtimlt/warband/actions/runs/40687792826)
-a réussi. Les quatre assets de la [release 0.3.58](https://github.com/tomtimlt/warband/releases/tag/v0.3.58)
+[workflow 40687792826](https://github.com/tomtimlt/RedWidow/actions/runs/40687792826)
+a réussi. Les quatre assets de la [release 0.3.58](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.58)
 ont été téléchargés et vérifiés : deux VSIX et leurs SHA-256, digests GitHub
 conformes, ZIP intègres, manifeste 0.3.58, binaires natifs conformes à leurs
 empreintes et médias identiques au commit validé. Apparence, la liste blanche,
@@ -221,8 +221,8 @@ n’est lancé. Validation locale : **1 979 tests réussis, 14 ignorés**, typag
 build réussis. Les tests des adaptateurs vérifient l’injection de la constante
 commune, les reprises, l’apprentissage et le hook des sous-agents Claude.
 Diff relu. Le commit **52f0b14**, poussé sous `tomtimlt`, est marqué **v0.3.57**.
-Le [workflow 40667425123](https://github.com/tomtimlt/warband/actions/runs/40667425123)
-a réussi. Les quatre assets de la [release 0.3.57](https://github.com/tomtimlt/warband/releases/tag/v0.3.57)
+Le [workflow 40667425123](https://github.com/tomtimlt/RedWidow/actions/runs/40667425123)
+a réussi. Les quatre assets de la [release 0.3.57](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.57)
 ont été téléchargés et vérifiés : deux VSIX et leurs SHA-256, digests GitHub
 conformes, ZIP intègres, manifeste 0.3.57, binaires natifs conformes à leurs
 empreintes et présence des deux contrats obligatoires dans le moteur distribué.
@@ -253,8 +253,8 @@ sans doublon et 18 reprises de carte après annulation simulée. Captures et dif
 relus ; aucun appel payant lancé.
 
 Le commit **53ae824**, poussé sous `tomtimlt`, est marqué **v0.3.56**. Le
-[workflow 40653406286](https://github.com/tomtimlt/warband/actions/runs/40653406286)
-a réussi. Les quatre assets de la [release 0.3.56](https://github.com/tomtimlt/warband/releases/tag/v0.3.56)
+[workflow 40653406286](https://github.com/tomtimlt/RedWidow/actions/runs/40653406286)
+a réussi. Les quatre assets de la [release 0.3.56](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.56)
 ont été téléchargés et vérifiés : deux VSIX et leurs SHA-256, digests GitHub
 conformes, ZIP intègres, manifeste 0.3.56 et binaires natifs conformes à leurs
 empreintes embarquées. Les médias sont identiques au commit validé ; menu
@@ -287,8 +287,8 @@ couvrent trois thèmes et trois largeurs : états réels, échéance, un seul
 minuteur, masquage, apprentissage, mouvement réduit, focus clavier et repli sans
 perte du brouillon. Captures relues et diff vérifié. Aucun appel payant lancé.
 Le commit **4445a94**, poussé sous `tomtimlt`, est marqué **v0.3.55**. Le
-[workflow 40649885839](https://github.com/tomtimlt/warband/actions/runs/40649885839)
-a réussi. Les quatre assets de la [release 0.3.55](https://github.com/tomtimlt/warband/releases/tag/v0.3.55)
+[workflow 40649885839](https://github.com/tomtimlt/RedWidow/actions/runs/40649885839)
+a réussi. Les quatre assets de la [release 0.3.55](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.55)
 ont été téléchargés et vérifiés : deux VSIX et leurs SHA-256, digests GitHub
 conformes, ZIP intègres, manifeste 0.3.55, binaires natifs des deux cibles
 conformes à leurs empreintes embarquées. Les médias distribués sont identiques
@@ -312,8 +312,8 @@ Chromium** couvrent les trois choix au clic ou au clavier, sur trois thèmes,
 avec l’ancien réglage actif ou inactif : aucune attente et une seule réponse
 par carte. Le réglage n’apparaît plus. Diff relu ; aucun appel payant lancé.
 Le commit **5ad13af**, poussé sous `tomtimlt`, est marqué **v0.3.54**. Le
-[workflow 40647064593](https://github.com/tomtimlt/warband/actions/runs/40647064593)
-a réussi. Les quatre assets de la [release 0.3.54](https://github.com/tomtimlt/warband/releases/tag/v0.3.54)
+[workflow 40647064593](https://github.com/tomtimlt/RedWidow/actions/runs/40647064593)
+a réussi. Les quatre assets de la [release 0.3.54](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.54)
 ont été téléchargés : deux VSIX et leurs SHA-256 conformes aux digests GitHub,
 ZIP intègres, manifeste 0.3.54 et binaires natifs conformes à leurs empreintes.
 Les médias sont identiques au commit validé ; réglage, code et styles du
@@ -342,9 +342,9 @@ les tests des protocoles, de la CSP et des contrôles de projet sont conservés.
 Les **51 parcours Chromium** couvrent cinq vues, trois thèmes, trois largeurs et les
 interactions de production ; aucun appel payant n’a été lancé. Diff relu.
 Le commit **6ef6880**, sous `tomtimlt`, est poussé sur `main` et marqué
-**v0.3.53**. Le [workflow 40607740766](https://github.com/tomtimlt/warband/actions/runs/40607740766)
+**v0.3.53**. Le [workflow 40607740766](https://github.com/tomtimlt/RedWidow/actions/runs/40607740766)
 a réussi : contrôles, build et packaging Linux/Windows. Les quatre assets de la
-[release 0.3.53](https://github.com/tomtimlt/warband/releases/tag/v0.3.53) ont été
+[release 0.3.53](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.53) ont été
 téléchargés et vérifiés : deux VSIX et leurs SHA-256, empreintes conformes aux
 digests GitHub, ZIP intègres, manifeste 0.3.53, binaires natifs des deux cibles
 conformes à leurs empreintes embarquées. Les médias de la refonte sont identiques
@@ -359,7 +359,7 @@ utilisateur ; cette refonte ne constitue pas une preuve de résolution TLS.
 
 ## Lot 0.3.52 — image complète et archives par pages (publié)
 
-**Exporter l’image** et la commande `warband.exportKillchain` produisent un SVG
+**Exporter l’image** et la commande `redwidow.exportKillchain` produisent un SVG
 complet, avec noms entiers sur plusieurs lignes, tous les types et états et le
 chemin vert persisté. Ni le cadrage ni les filtres ne retranchent d’élément.
 L’hôte génère le XML échappé depuis les trouvailles du projet actif ; aucun SVG
@@ -400,9 +400,9 @@ tous les liens et aucun texte hors cadre). Diff relu. Un test de processus a
 suite complète exécutée seule passe sans modification de ses assertions.
 
 Le commit **b1abd63**, sous `tomtimlt`, est poussé sur `main` et marqué
-**v0.3.52**. Le [workflow 40552923476](https://github.com/tomtimlt/warband/actions/runs/40552923476)
+**v0.3.52**. Le [workflow 40552923476](https://github.com/tomtimlt/RedWidow/actions/runs/40552923476)
 a réussi : contrôles, build et packaging Linux/Windows. Les quatre assets de la
-[release 0.3.52](https://github.com/tomtimlt/warband/releases/tag/v0.3.52) ont été
+[release 0.3.52](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.52) ont été
 téléchargés et vérifiés : deux VSIX et leurs fichiers SHA-256, empreintes
 conformes aux digests GitHub, ZIP intègres, manifeste 0.3.52 et présence du
 lecteur paginé, de l’export SVG et des scripts finaux. Les confirmations Windows
@@ -419,9 +419,9 @@ Les 18 parcours Chromium (Monitor/suivi, trois thèmes et trois largeurs)
 vérifient le suivi, le clavier, l'absence de texte visible et la conservation
 de l'icône après bascule. Diff relu.
 Le commit **18e88a0**, sous `tomtimlt`, est poussé et marqué **v0.3.51**.
-Le [workflow 40518939581](https://github.com/tomtimlt/warband/actions/runs/40518939581)
+Le [workflow 40518939581](https://github.com/tomtimlt/RedWidow/actions/runs/40518939581)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.51](https://github.com/tomtimlt/warband/releases/tag/v0.3.51)
+[release 0.3.51](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.51)
 ont été téléchargés : empreintes conformes aux fichiers SHA et digests GitHub,
 ZIP intègres, version et flèche vérifiées. Le script embarqué conserve l'icône
 lors des bascules du suivi.
@@ -446,7 +446,7 @@ n'est encore installée. Les fichiers non enregistrés ne sont pas écrasés.
 Ghostwriter est une alternative DOCX. Le MCP officiel Burp 1.3.0 a été compilé
 et ses **97 tests ont réussi**, dont initialisation/listage MCP sur serveur
 réel avec API Montoya simulée. Un vrai Burp Windows et un raccordement de ses
-outils à la gate Warband restent à tester. La modularité MCP/harnais reste dans
+outils à la gate RedWidow restent à tester. La modularité MCP/harnais reste dans
 la feuille de route ; aucun serveur MCP arbitraire n'est branché dans ce lot.
 
 Validation : suite complète **2 013 tests réussis, 14 ignorés**, typage et build
@@ -458,10 +458,10 @@ Le jeton GitHub du terminal fonctionne à nouveau sous `tomtimlt` au contrôle
 préalable. Diff relu.
 
 Le commit **669dec0**, sous `tomtimlt`, est poussé et marqué **v0.3.50**.
-Le [workflow 40511870286](https://github.com/tomtimlt/warband/actions/runs/40511870286)
+Le [workflow 40511870286](https://github.com/tomtimlt/RedWidow/actions/runs/40511870286)
 a réussi avec **2 014 tests réussis, 14 ignorés** dans sa suite complète.
 Les deux VSIX et leurs SHA-256 de la
-[release 0.3.50](https://github.com/tomtimlt/warband/releases/tag/v0.3.50)
+[release 0.3.50](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.50)
 ont été téléchargés : quatre assets publiés, empreintes conformes aux fichiers
 SHA et digests GitHub, ZIP intègres, version, outil autonome, données de chemin,
 filtres, repli de légende et export vérifiés dans les bundles. Aucun binaire,
@@ -498,9 +498,9 @@ repassent. Le jeton GitHub du terminal répond 401 ; les connexions GitHub de
 l'application et Composio sont confirmées sous `tomtimlt` pour la livraison.
 Diff relu. Le commit **a1729eb** a été transféré à l'identique par API (arbre,
 auteur et empreinte identiques au commit local) et marqué **v0.3.49** sous
-`tomtimlt`. Le [workflow 40502029090](https://github.com/tomtimlt/warband/actions/runs/40502029090)
+`tomtimlt`. Le [workflow 40502029090](https://github.com/tomtimlt/RedWidow/actions/runs/40502029090)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.49](https://github.com/tomtimlt/warband/releases/tag/v0.3.49)
+[release 0.3.49](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.49)
 ont été téléchargés par l'API authentifiée du dépôt privé : empreintes conformes
 aux fichiers SHA et digests GitHub, ZIP intègres, version, gestion des quotas,
 attentes longues et libellé du fournisseur vérifiés. Aucun jeton GitHub n'a
@@ -525,9 +525,9 @@ Les 19 tests ciblés réussissent, dont les 7 contrats avec le vrai binaire
 OpenCode et un fournisseur simulé local. Catalogue, conversation, isolation
 des plugins/agents personnels et fichiers auth/config inchangés sont vérifiés.
 Diff relu. Le commit **a41dc5b**, sous `tomtimlt`, est poussé et marqué
-**v0.3.48**. Le [workflow 40499184539](https://github.com/tomtimlt/warband/actions/runs/40499184539)
+**v0.3.48**. Le [workflow 40499184539](https://github.com/tomtimlt/RedWidow/actions/runs/40499184539)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.48](https://github.com/tomtimlt/warband/releases/tag/v0.3.48)
+[release 0.3.48](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.48)
 ont été téléchargés et vérifiés : quatre assets publiés, empreintes conformes
 aux fichiers SHA et digests GitHub, ZIP intègres, version et activation de
 l'isolation présentes dans les bundles. Confirmation sur le PC personnel attendue.
@@ -556,9 +556,9 @@ une seule fois chacun. Aucun appel d'inférence facturé ni benchmark HTB n'a
 été lancé. Diff relu.
 
 Le commit **9b48e67**, sous `tomtimlt`, est poussé et marqué **v0.3.47**.
-Le [workflow 40480457214](https://github.com/tomtimlt/warband/actions/runs/40480457214)
+Le [workflow 40480457214](https://github.com/tomtimlt/RedWidow/actions/runs/40480457214)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.47](https://github.com/tomtimlt/warband/releases/tag/v0.3.47)
+[release 0.3.47](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.47)
 ont été téléchargés et vérifiés : quatre assets publiés, empreintes des fichiers
 et digests GitHub conformes, ZIP intègres, version et injections du skill
 présentes dans les bundles.
@@ -573,7 +573,7 @@ pas encore connu. Aucun contrôle de configuration n'est relâché.
 Le sondage du catalogue reçoit désormais le même délai de 45 secondes que
 l'interface, au lieu du délai implicite de 30 secondes du contrôleur. Les
 erreurs structurées du moteur ne sont plus réduites à une exception générique.
-Le bandeau et Sortie → warband distinguent démarrage OpenCode, code de sortie,
+Le bandeau et Sortie → RedWidow distinguent démarrage OpenCode, code de sortie,
 intégrité du binaire, refus de configuration, statut HTTP et dépassement de délai.
 Une liste fermée de diagnostics exclut les messages bruts, sorties du serveur,
 corps HTTP, URL et identifiants secrets. Les erreurs inconnues restent génériques.
@@ -589,9 +589,9 @@ Les tests couvrent le diagnostic IPC réel, les refus HTTP locaux, le code de
 sortie Windows, le délai transmis et l'absence de secrets dans la vue et les logs.
 
 Le commit **298cf70**, sous `tomtimlt`, est poussé et marqué **v0.3.46**.
-Le [workflow 40469595071](https://github.com/tomtimlt/warband/actions/runs/40469595071)
+Le [workflow 40469595071](https://github.com/tomtimlt/RedWidow/actions/runs/40469595071)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.46](https://github.com/tomtimlt/warband/releases/tag/v0.3.46)
+[release 0.3.46](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.46)
 ont été téléchargés : empreintes conformes, ZIP intègres, version, délai et
 diagnostic vérifiés dans les bundles. L'essai sur le PC personnel de
 l'utilisateur reste attendu ; la publication ne clôt pas ce signalement.
@@ -614,9 +614,9 @@ des outils Kali, des tâches et du moteur réussissent.
 Validation complète : **1 978 tests réussis, 12 ignorés**, typage et build réussis.
 
 Publication vérifiée : commit **3c01c54** attribué à `tomtimlt`, tag **v0.3.45**,
-[workflow 40411696951](https://github.com/tomtimlt/warband/actions/runs/40411696951)
+[workflow 40411696951](https://github.com/tomtimlt/RedWidow/actions/runs/40411696951)
 réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.45](https://github.com/tomtimlt/warband/releases/tag/v0.3.45)
+[release 0.3.45](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.45)
 ont été téléchargés : empreintes conformes, archives intègres, version et
 garde-fou présents dans les bundles. Le changement de chat ne tue pas les
 anciens processus synchrones ni les tâches supervisées encore actives.
@@ -640,9 +640,9 @@ Validation locale : **1 971 tests réussis, 12 ignorés**, typage et build réus
 
 Le commit **6b791da**, attribué à `tomtimlt`, est poussé sur `main` et marqué
 **v0.3.44**. Le
-[workflow 40407538702](https://github.com/tomtimlt/warband/actions/runs/40407538702)
+[workflow 40407538702](https://github.com/tomtimlt/RedWidow/actions/runs/40407538702)
 a réussi. Les deux VSIX et leurs SHA-256 de la
-[release 0.3.44](https://github.com/tomtimlt/warband/releases/tag/v0.3.44)
+[release 0.3.44](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.44)
 ont été téléchargés : empreintes conformes, archives intègres, version et
 présence du correctif HTTP vérifiées. TLS strict, autorités système, bouton
 Monitor et restauration du dossier sont également présents dans les bundles.
@@ -662,8 +662,8 @@ L'essai de `search_web` et `read_url` avec les certificats système sur le poste
 Windows reste ouvert, de même que l'essai natif de restauration du dossier.
 
 Publication vérifiée : commit **f33d904** attribué à `tomtimlt`, tag **v0.3.43**,
-[workflow 40406107262](https://github.com/tomtimlt/warband/actions/runs/40406107262)
-réussi et [release 0.3.43](https://github.com/tomtimlt/warband/releases/tag/v0.3.43)
+[workflow 40406107262](https://github.com/tomtimlt/RedWidow/actions/runs/40406107262)
+réussi et [release 0.3.43](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.43)
 disponible. Les VSIX Linux et Windows et leurs SHA-256 ont été téléchargés :
 empreintes conformes, archives intègres, version 0.3.43 et bouton présents.
 
@@ -695,9 +695,9 @@ tests de fusion et de repli restent multiplateformes.
 
 L'authentification GitHub fonctionne. Le tag distant **v0.3.41**, absent lors de
 la reprise, a été créé sur **5fabef5**. Le workflow
-[Release 40398961001](https://github.com/tomtimlt/warband/actions/runs/40398961001)
+[Release 40398961001](https://github.com/tomtimlt/RedWidow/actions/runs/40398961001)
 a réussi le 26 octobre 2026. La
-[release 0.3.41](https://github.com/tomtimlt/warband/releases/tag/v0.3.41)
+[release 0.3.41](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.41)
 contient les VSIX **linux-x64** et **win32-x64** et leurs deux fichiers SHA-256.
 Les quatre fichiers publiés ont été téléchargés : les deux empreintes sont
 conformes, les archives ZIP sont intègres et leurs manifestes portent 0.3.41.
@@ -724,9 +724,9 @@ les documents modifiés, les erreurs de lecture et d'ouverture, l'absence de
 boucle et le refus d'exécution depuis le dossier d'un autre projet.
 
 Le commit **188c114** a été poussé sur `main`, puis le tag **v0.3.42** a déclenché
-[Release 40404551736](https://github.com/tomtimlt/warband/actions/runs/40404551736),
+[Release 40404551736](https://github.com/tomtimlt/RedWidow/actions/runs/40404551736),
 terminé avec succès. La
-[release 0.3.42](https://github.com/tomtimlt/warband/releases/tag/v0.3.42)
+[release 0.3.42](https://github.com/tomtimlt/RedWidow/releases/tag/v0.3.42)
 contient les deux VSIX **linux-x64** et **win32-x64** et leurs fichiers SHA-256.
 Les quatre fichiers ont été téléchargés et comparés aux empreintes GitHub ;
 les empreintes des deux VSIX correspondent aussi aux fichiers SHA-256 publiés.
@@ -905,7 +905,7 @@ le parcours dans VS Code sur le poste utilisateur reste à effectuer.
   web loopback 6080, ressources et `--log`/`script`. Suppression humaine par
   ID Docker après confirmation et revérification ; volumes, images et
   dossiers hôtes conservés, associations de projets nettoyées.
-- **Kali complet** : image locale `warband/kali:complete-1`, construite depuis
+- **Kali complet** : image locale `redwidow/kali:complete-1`, construite depuis
   Kali rolling avec `kali-linux-headless`, MCP et subfinder/httpx/nuclei.
   Pull avec progression par couche, vitesse et annulation ; rotation des
   logs des nouveaux Kali : `json-file`, 10 Mio × 3.
@@ -1122,7 +1122,7 @@ existants ne sont pas reconfigurés : créer un nouveau nom avec le même dossie
 permet de conserver l’ancien conteneur pendant la vérification.
 
 Validation : 1 639 tests réussis, 12 ignorés. Essai Docker réel avec Alpine
-à shell : ancien mode arrêté code 0 ; création via le client Warband corrigé
+à shell : ancien mode arrêté code 0 ; création via le client RedWidow corrigé
 active, dossier monté lisible, arrêt/redémarrage réussi. Cet essai ne valide
 pas les services spécifiques à l’image Kali du propriétaire.
 
@@ -1131,7 +1131,7 @@ pas les services spécifiques à l’image Kali du propriétaire.
 Créer, Démarrer et Lier depuis le cockpit préparent désormais le serveur Kali :
 vérification des binaires, installation conditionnelle sur Kali/APT, puis
 contrôle de santé. Une progression est affichée ; l’échec conserve le conteneur
-et ouvre la sortie Warband. Aucun paquet n’est installé depuis un outil agent.
+et ouvre la sortie RedWidow. Aucun paquet n’est installé depuis un outil agent.
 L’installation ne prend pas les paquets recommandés et ne se répète pas si les
 prérequis existent. Les commandes de l’API s’exécutent depuis `/workspace`.
 Décision : ADR 0018.

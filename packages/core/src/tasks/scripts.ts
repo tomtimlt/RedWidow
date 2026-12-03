@@ -2,7 +2,7 @@
 const COMMON = String.raw`
 import os, sys, json, time, uuid, stat, signal, subprocess, fcntl
 WORKSPACE = "/workspace"
-REGISTRY = "/tmp/warband-long-tasks-v1"
+REGISTRY = "/tmp/redwidow-long-tasks-v1"
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 LIMIT = 32 * 1024 * 1024
 
@@ -55,7 +55,7 @@ def outputs(task_id, create=False):
     workspace = directory(WORKSPACE)
     try: root = directory("outputs", workspace, create=create, shared=True)
     finally: os.close(workspace)
-    try: return directory("warband-task-" + task_id, root, create=create, shared=True)
+    try: return directory("redwidow-task-" + task_id, root, create=create, shared=True)
     finally: os.close(root)
 
 def state(fd):
@@ -70,7 +70,7 @@ def state(fd):
 def public(value):
     keys = ("task_id", "program", "status", "started_at", "finished_at", "exit_code", "timeout_seconds", "stdout_bytes", "stderr_bytes")
     result = {key: value[key] for key in keys if key in value}
-    result["output_directory"] = WORKSPACE + "/outputs/warband-task-" + value["task_id"]
+    result["output_directory"] = WORKSPACE + "/outputs/redwidow-task-" + value["task_id"]
     return result
 `;
 

@@ -5,7 +5,7 @@
  * contrôleur du cœur, qui le valide ; un import n'approuve jamais rien.
  */
 import { readFile } from "node:fs/promises";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import type { BridgeContext } from "./hostui.js";
 import type { Sink } from "./hub.js";
 

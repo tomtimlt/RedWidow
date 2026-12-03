@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 async function cache(content?: string) {
-  const root = await mkdtemp(join(tmpdir(), "warband-auth-test-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-auth-test-"));
   roots.push(root);
   await mkdir(join(root, "opencode"));
   if (content !== undefined) await writeFile(join(root, "opencode", "auth.json"), content);
@@ -28,7 +28,7 @@ describe("identification abonnement OpenAI", () => {
       baseUrl: "https://secret-test@autre.invalid",
       createClient,
     });
-    const message = "Le mode OpenAI officiel nécessite un serveur local isolé lancé par Warband.";
+    const message = "Le mode OpenAI officiel nécessite un serveur local isolé lancé par RedWidow.";
     await expect(runner.listModels?.({ cwd: process.cwd() })).rejects.toThrow(message);
     await expect(harness().run(runner)).rejects.toThrow(message);
     expect(createClient).not.toHaveBeenCalled();

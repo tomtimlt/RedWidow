@@ -1,7 +1,7 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultExegol, type ExegolPort } from "../src/bridge/cockpit.js";
 import { createImageOps, type ImageOps } from "../src/bridge/images.js";
@@ -19,7 +19,7 @@ import {
 import { fakeDocker } from "./docker-fake.js";
 
 const ctx = useStorage();
-const KALI = "warband/kali:complete-1";
+const KALI = "redwidow/kali:complete-1";
 
 const progress = (s: FakeSocket) => s.of("shell", "imageProgress").map((e) => e.msg);
 const lastProgress = (s: FakeSocket): Msg | undefined => progress(s).at(-1);
@@ -194,7 +194,7 @@ describe("images depuis le web", () => {
       docker.find("POST", /^\/images\/create\?fromImage=kalilinux%2Fkali-rolling%3Alatest$/),
     ).toHaveLength(1);
     const built = await readFile(bin.marker, "utf8");
-    expect(built).toMatch(/^build --progress plain --pull=false -t warband\/kali:complete-1 -\n/);
+    expect(built).toMatch(/^build --progress plain --pull=false -t redwidow\/kali:complete-1 -\n/);
     expect(built).toContain("FROM kalilinux/kali-rolling:latest");
     const rows = progress(s);
     expect(rows.some((r) => r.phase === "pull" && (r.layers as unknown[]).length > 0)).toBe(true);
@@ -232,7 +232,7 @@ describe("images depuis le web", () => {
     const s = shellOf(t);
     s.say("shell", "shell", { type: "imageInstall", kind: "kali", rebuild: true });
     await vi.waitFor(() => expect(lastProgress(s)).toMatchObject({ busy: false, done: true }));
-    expect(docker.find("DELETE", /^\/images\/warband\/kali:complete-1$/)).toHaveLength(1);
+    expect(docker.find("DELETE", /^\/images\/redwidow\/kali:complete-1$/)).toHaveLength(1);
     expect(docker.find("DELETE", /force/)).toHaveLength(0);
     expect(o.calls.build).toBe(1);
   });

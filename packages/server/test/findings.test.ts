@@ -10,9 +10,9 @@ import {
   createProject,
   listEvidence,
   readFindings,
-} from "@warband/core";
-import { missionReport } from "@warband/vscode/logic/mission-report";
-import { missionSnapshot } from "@warband/vscode/logic/mission-snapshot";
+} from "@redwidow/core";
+import { missionReport } from "@redwidow/vscode/logic/mission-report";
+import { missionSnapshot } from "@redwidow/vscode/logic/mission-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword } from "../src/auth/password.js";
 import { MAX_EVIDENCE_TEXT, reportFilename } from "../src/bridge/findings.js";

@@ -8,14 +8,14 @@ import type {
   ProviderOption,
   Reason,
   SupervisionLevel,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   AGENT_PROFILES,
   DEFAULT_AGENT_PROFILE,
   hasPastedCredentials,
   parseSupervision,
-} from "@warband/core";
-import { formatReason, getUiLocale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatReason, getUiLocale, t } from "@redwidow/messages";
 import { alwaysConfirmText, answerFor, type Choice, cleanText, toCard } from "./approval.js";
 import { PRODUCT_NAME } from "./brand.js";
 import type { BypassEngineLink, BypassSend } from "./bypass.js";
@@ -80,9 +80,9 @@ import { isModelId, parseModelCache, usableModels, validateModelChoice } from ".
 import type { ChatSettings } from "./settings.js";
 import { findAdjacentExchange, readConversationPage } from "./timeline.js";
 
-const PREFS_KEY = "warband.prefs";
-const MODELS_KEY = "warband.models";
-const DEFAULT_HISTORY_KEY = "warband.history";
+const PREFS_KEY = "redwidow.prefs";
+const MODELS_KEY = "redwidow.models";
+const DEFAULT_HISTORY_KEY = "redwidow.history";
 /** Budget global : lecture de la connexion et sondage du moteur compris. */
 export const MODEL_LOAD_TIMEOUT_MS = 45_000;
 const labelOf = (e: EffortChoice) => EFFORT_LEVELS.find((l) => l.value === e)?.label ?? e;
@@ -101,15 +101,15 @@ export interface ChatSessionDeps {
   readSettings(): ChatSettings;
   /** Jeton (SecretStorage) ; `undefined` → authentification `auto` du binaire. */
   getToken(provider?: Provider): Promise<TokenChoice | undefined>;
-  getTestAccounts?(): Promise<import("@warband/core").TestAccount[]>;
+  getTestAccounts?(): Promise<import("@redwidow/core").TestAccount[]>;
   /**
    * Coffre d'identifiants de l'hôte (hôte serveur) : sa seule présence annonce la capacité au moteur
    * (`credentialStore`) et expose l'outil `store_credential`. Absent (VS Code) : l'outil n'existe pas
    * et toute demande reçue est refusée. La demande porte un secret : ne jamais la journaliser.
    */
   onCredential?(
-    request: import("@warband/core").CredentialInput,
-  ): Promise<import("@warband/core").CredentialResult>;
+    request: import("@redwidow/core").CredentialInput,
+  ): Promise<import("@redwidow/core").CredentialResult>;
   /**
    * Sans jeton, le chat est grisé (`noProvider`) et aucun message ne part. Absent : le binaire garde
    * son authentification `auto` (comportement historique, et celui des tests).
@@ -127,7 +127,7 @@ export interface ChatSessionDeps {
   createController?(options: EngineControllerOptions): EngineController;
   /** Bypass (ADR 0006) : lien vers le moteur courant, pour pousser l'état et recevoir l'accusé. */
   bypass?: { attach(send: BypassSend): BypassEngineLink; reset?(): void };
-  /** Clé de stockage du mode apprentissage de ce chat (`warband.learning.<id>`), distincte de `warband.prefs`. Absente : mémoire. */
+  /** Clé de stockage du mode apprentissage de ce chat (`redwidow.learning.<id>`), distincte de `redwidow.prefs`. Absente : mémoire. */
   learningKey?: string;
   /** Préférences propres au chat ; l’ancienne clé partagée sert seulement à la migration. */
   prefsKey?: string;
@@ -138,7 +138,7 @@ export interface ChatSessionDeps {
   /** Historique (F4) : index dans `workspaceState`, journaux hors du dépôt. Absent : pas d'historique. */
   readHistoryProjects?(): Promise<HistoryProjects>;
   history?: {
-    /** Clé d'index de ce chat. Défaut : `warband.history` (un seul chat). */
+    /** Clé d'index de ce chat. Défaut : `redwidow.history` (un seul chat). */
     key?: string;
     index: {
       get(key: string): unknown;
@@ -179,7 +179,7 @@ export function createChatSession(deps: ChatSessionDeps) {
     get: (key: string) => memory.get(key),
     set: (key: string, value: unknown) => memory.set(key, value),
   };
-  const prefsKey = deps.prefsKey ?? "warband.prefs.chat.default";
+  const prefsKey = deps.prefsKey ?? "redwidow.prefs.chat.default";
   let prefs: Prefs = parsePrefs(store.get(prefsKey) ?? store.get(PREFS_KEY));
   let selection: ChatSelection = emptySelection();
   let providerChoiceId: string | undefined;
@@ -221,7 +221,7 @@ export function createChatSession(deps: ChatSessionDeps) {
   let modelLoad: {
     cancel(): void;
   } | null = null;
-  /** Mode apprentissage de ce chat (ADR 0010) : relu en booléen strict, jamais depuis `warband.prefs`. */
+  /** Mode apprentissage de ce chat (ADR 0010) : relu en booléen strict, jamais depuis `redwidow.prefs`. */
   let learning = deps.learningKey !== undefined && store.get(deps.learningKey) === true;
   /** Choix avec lequel le moteur courant a démarré : un changement impose de reprendre la session. */
   let applied: {

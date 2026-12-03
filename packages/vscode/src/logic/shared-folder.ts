@@ -1,7 +1,7 @@
 import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, parse, relative, sep } from "node:path";
-import { mountExposesSensitive, type PathOptions } from "@warband/core";
-import { t } from "@warband/messages";
+import { mountExposesSensitive, type PathOptions } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 /**
  * Valide un dossier choisi comme dossier partagé d'un conteneur (ADR 0050) et renvoie son chemin

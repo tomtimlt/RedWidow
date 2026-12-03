@@ -1,13 +1,13 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createMissionDesk, DEFAULT_POLICY } from "@warband/core";
+import { createMissionDesk, DEFAULT_POLICY } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { type EngineChannel, runEngine } from "../src/engine/engine.js";
 import { type FromEngine, parseFromEngine } from "../src/logic/protocol.js";
 
 it("relaie le paquet réellement construit par le runner, borné et masqué, sans journal historique", async () => {
-  const root = await mkdtemp(join(tmpdir(), "warband-context-ipc-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-context-ipc-"));
   const messages: FromEngine[] = [];
   let receive: (message: unknown) => void = () => {};
   const channel: EngineChannel = {

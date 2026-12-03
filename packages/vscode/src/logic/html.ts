@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { type Locale, translateFr } from "@warband/messages";
+import { type Locale, translateFr } from "@redwidow/messages";
 import {
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENT_TOTAL_BYTES,

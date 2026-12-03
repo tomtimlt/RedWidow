@@ -1,4 +1,4 @@
-import { parseWebviewMessage } from "@warband/vscode/logic/approval";
+import { parseWebviewMessage } from "@redwidow/vscode/logic/approval";
 import type { WebSocket } from "ws";
 import { decodeEnvelope, encodeEnvelope, type View } from "./envelope.js";
 import type { MissionHub, Sink } from "./hub.js";

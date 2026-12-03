@@ -46,7 +46,7 @@ describe.skipIf(process.platform === "win32")(
     let key: string;
     let cert: string;
     beforeAll(async () => {
-      root = await mkdtemp(join(tmpdir(), "warband-web-tls-"));
+      root = await mkdtemp(join(tmpdir(), "redwidow-web-tls-"));
       const openssl = (args: string[]) => promisify(execFile)("openssl", args, { cwd: root });
       await openssl([
         "req",
@@ -61,7 +61,7 @@ describe.skipIf(process.platform === "win32")(
         "-days",
         "1",
         "-subj",
-        "/CN=Warband ephemeral test CA",
+        "/CN=RedWidow ephemeral test CA",
         "-addext",
         "basicConstraints=critical,CA:TRUE",
       ]);

@@ -1,8 +1,8 @@
 # Spécification de design : cockpit, composer, Configurer, cartes et réglages
 
-## Identité publique — Venator Ops 0.3.66
+## Identité publique — RedWidow 0.3.66
 
-Le [cadrage Venator Ops](venator-ops.md) précise le nom affiché et le mot-symbole.
+Le [cadrage RedWidow](identite-redwidow.md) précise le nom affiché et le mot-symbole.
 Les réglages, palettes, contrôles et contrats de sécurité restent applicables.
 
 ## Décision visuelle actuelle — intégration de la 0.3.53
@@ -16,7 +16,7 @@ Le Bypass réel conserve le contrat de l’ADR 0017 ; les mentions historiques
 « bientôt » ou « non câblé » ne décrivent pas sa réalisation actuelle.
 
 
-- Statut : cadré (cadre), 2026-10-16. Conception propre à Warband.
+- Statut : cadré (cadre), 2026-10-16. Conception propre à RedWidow.
 - Hérite de `docs/design-chat-ui.md` (CSP, budget d'effets, règles JS) : tout ce qui n'est pas remplacé ici reste en vigueur.
 - Règle de vérité : **aucune valeur inventée**. Donnée absente : l'élément est masqué, ou affiché désactivé avec le libellé « bientôt » et sans faux état (ni %, ni pastille verte/rouge, ni compteur).
 
@@ -24,17 +24,17 @@ Le Bypass réel conserve le contrat de l’ADR 0017 ; les mentions historiques
 
 1. Refonte visuelle complète (jetons, composer, Configure, cartes, Réglages) sur les données existantes ; les fonctions sans donnée sont « bientôt » ou absentes (tableau §2).
 2. Le journal d'agent (appels d'exec Exegol) est le panneau **Monitor** ; le shell interactif est un terminal d'éditeur VS Code (`terminalLaunch`, `isTransient`), pas une webview.
-3. Layouts : **Editor** = l'état actuel (chat dans la Side Bar). **Chat** et **Monitor** = un panneau webview éditeur `warband.stage` en `ViewColumn.One`. Une seule surface de conversation active à la fois : en layout Chat, la vue `warband.chat` de la Side Bar affiche « Conversation ouverte dans l'éditeur » et un bouton de retour, sans cartes d'approbation. Monitor est en lecture seule : les approbations s'y répondent par un renvoi au chat. Layout mémorisé dans `workspaceState` (pas de réglage).
+3. Layouts : **Editor** = l'état actuel (chat dans la Side Bar). **Chat** et **Monitor** = un panneau webview éditeur `redwidow.stage` en `ViewColumn.One`. Une seule surface de conversation active à la fois : en layout Chat, la vue `redwidow.chat` de la Side Bar affiche « Conversation ouverte dans l'éditeur » et un bouton de retour, sans cartes d'approbation. Monitor est en lecture seule : les approbations s'y répondent par un renvoi au chat. Layout mémorisé dans `workspaceState` (pas de réglage).
 4. Bypass : **non câblé**. Interrupteur affiché désactivé « bientôt » dans Configure. Aucune classe `bypass` posée sur le corps, aucun état orange lié au Bypass.
 
-5. Décisions de l'utilisateur (2026-10-16) : (a) la bordure orange du composer signifie « approbation en attente » (`body.awaiting`), en attendant le Bypass ; (b) le bouton « Terminal » du cockpit et la commande `warband.openTerminal` ouvrent un shell d'éditeur via `terminalLaunch` sur le conteneur en marche ; (c) en layout Chat, la Side Bar affiche la liste des Sessions (historique restylé) et un renvoi vers l'éditeur.
+5. Décisions de l'utilisateur (2026-10-16) : (a) la bordure orange du composer signifie « approbation en attente » (`body.awaiting`), en attendant le Bypass ; (b) le bouton « Terminal » du cockpit et la commande `redwidow.openTerminal` ouvrent un shell d'éditeur via `terminalLaunch` sur le conteneur en marche ; (c) en layout Chat, la Side Bar affiche la liste des Sessions (historique restylé) et un renvoi vers l'éditeur.
 
 ## 2. Inventaire des éléments d'interface
 
 | Élément | Sort | Source / remarque |
 |---|---|---|
 | Barre de titre, Activity Bar, onglets d'éditeur, page Welcome, raccourcis `kbd` | Ne pas porter | Chrome VS Code. |
-| En-tête de la Side Bar (Sessions, Conversation, Nouvelle, Réglages) | Réel | `history-btn`, `reset`, commande `warband.openStudio`. Pas de nouveau bouton sans action. |
+| En-tête de la Side Bar (Sessions, Conversation, Nouvelle, Réglages) | Réel | `history-btn`, `reset`, commande `redwidow.openStudio`. Pas de nouveau bouton sans action. |
 | Message utilisateur / agent, rendu markdown, lignes d'outil `details` | Réel | Existant, restylé. |
 | « Thought for Ns » | Masqué | Seulement si la vue porte déjà le raisonnement et sa durée ; sinon absent. |
 | Nom du modèle dans l'en-tête d'un message agent | Masqué | La vue ne dit pas quel modèle a produit le message. |
@@ -81,9 +81,9 @@ Commande de validation de chaque lot : `pnpm check` vert. Interdits communs : mo
 
 **P2 — Cartes d'approbation.** Fichiers : `media/chat.js` (`renderCard`), `media/chat.css`, test. Critères : carte en grille clé/valeur (outil, résumé, raison, détail repliable) ; boutons exactement `once`, `deny`, `always` (ce dernier seulement si `canRemember`, toujours sous modale native) ; Échap = refuser conservé ; aucune ligne conteneur/workdir ; aucune puce de règle. Interdits : changer le message `approve` ou ses choix.
 
-**P3 — Shell d'éditeur.** Le journal d'agent reste le Monitor ; le shell interactif est un terminal d'éditeur (`terminalLaunch`, `isTransient`), pas une webview `warband.terminal`.
+**P3 — Shell d'éditeur.** Le journal d'agent reste le Monitor ; le shell interactif est un terminal d'éditeur (`terminalLaunch`, `isTransient`), pas une webview `redwidow.terminal`.
 
-**P4 — Layouts et sessions.** Fichiers : `src/extension/extension.ts` (panneau `warband.stage`, message webview `setLayout` validé par liste blanche `editor|chat|monitor`, `workspaceState`, `StatusBarItem` conteneur/layout/modèle), `src/logic/html.ts`, `media/chat.js`, `media/ui.js` (`monitorRows(view)` pur, testé), `media/chat.css`, test. Critères : une seule surface de chat active (placeholder dans la Side Bar en layout Chat, aucune carte rendue en double) ; Monitor en lecture seule avec renvoi au chat ; liste Sessions = historique restylé, statut « en cours » seulement si `running`. Interdits : sessions multiples, rooms, état inventé.
+**P4 — Layouts et sessions.** Fichiers : `src/extension/extension.ts` (panneau `redwidow.stage`, message webview `setLayout` validé par liste blanche `editor|chat|monitor`, `workspaceState`, `StatusBarItem` conteneur/layout/modèle), `src/logic/html.ts`, `media/chat.js`, `media/ui.js` (`monitorRows(view)` pur, testé), `media/chat.css`, test. Critères : une seule surface de chat active (placeholder dans la Side Bar en layout Chat, aucune carte rendue en double) ; Monitor en lecture seule avec renvoi au chat ; liste Sessions = historique restylé, statut « en cours » seulement si `running`. Interdits : sessions multiples, rooms, état inventé.
 
 **P5 — Réglages.** Fichiers : `media/studio.js`, sa feuille (règles `.studio*`), `src/logic/html.ts` (`studioHtml` si besoin), test. Critères : groupes Engagement (Projet, Conteneurs, Fournisseurs, Personas, Approbations, Kill chain) et Système (Modèle, Harness, MCP, Atlas, Disposition, Modes, Contrôle système) ; compteur Kill chain réel ; pas de pastille de statut, pas de Licence. Interdits : nouvelle page à données inventées.
 

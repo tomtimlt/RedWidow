@@ -77,8 +77,8 @@
 
   /* Polices : Geist (interface) et JetBrains Mono (code, étiquettes, chiffres) de l'extension (@font-face
      dans shell.css et base.css). */
-  --rw-font: "Warband Geist", system-ui, sans-serif;
-  --rw-mono: "Warband JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --rw-font: "RedWidow Geist", system-ui, sans-serif;
+  --rw-mono: "RedWidow JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Variables attendues par les feuilles de l'extension */
   --vscode-foreground: var(--rw-fg);

@@ -43,7 +43,7 @@ export function parseOpencodeProviders(raw: unknown): OpencodeProviders | null {
   const providers: OpencodeProviders = {};
   for (const [id, provider] of Object.entries(raw)) {
     if (
-      !/^venator-[a-z0-9][a-z0-9_-]{0,47}$/.test(id) ||
+      !/^redwidow-[a-z0-9][a-z0-9_-]{0,47}$/.test(id) ||
       !object(provider) ||
       !keys(provider, ["name", "npm", "options", "models"]) ||
       !label(provider.name) ||

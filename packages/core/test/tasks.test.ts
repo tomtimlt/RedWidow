@@ -38,12 +38,12 @@ describe.skipIf(process.platform === "win32")("superviseur Linux réel des tâch
   let scripts: [string, string];
   const ids = new Set<string>();
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "warband-tasks-"));
+    root = await mkdtemp(join(tmpdir(), "redwidow-tasks-"));
     const adapt = (script: string) =>
       script
         .replace('WORKSPACE = "/workspace"', `WORKSPACE = ${JSON.stringify(root)}`)
         .replace(
-          'REGISTRY = "/tmp/warband-long-tasks-v1"',
+          'REGISTRY = "/tmp/redwidow-long-tasks-v1"',
           `REGISTRY = ${JSON.stringify(join(root, "registry"))}`,
         );
     scripts = [adapt(TASK_CLIENT_SCRIPT), adapt(TASK_SUPERVISOR_SCRIPT)];
@@ -269,7 +269,7 @@ describe("outils de tâches et gate", () => {
           started_at: 1,
           exit_code: null,
           timeout_seconds: 3600,
-          output_directory: `/workspace/outputs/warband-task-${"a".repeat(32)}`,
+          output_directory: `/workspace/outputs/redwidow-task-${"a".repeat(32)}`,
         }),
       ]);
       const docker = {

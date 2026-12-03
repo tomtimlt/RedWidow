@@ -6,7 +6,7 @@
  * - La racine est le dossier du projet actif ; elle doit rester sous la racine des conteneurs du serveur
  *   (`<données>/containers`, ADR 0056 ; chemins réels comparés) : sinon aucune mention.
  * - Parcours borné (profondeur, entrées visitées), sans suivre aucun lien symbolique, sans `.git`,
- *   `node_modules` ni fichier caché (sauf `.warband/`).
+ *   `node_modules` ni fichier caché (sauf `.redwidow/`).
  * - Lecture : mêmes plafonds que les pièces jointes manuelles (`resolveMentionFile`, 64 Kio, UTF-8).
  */
 import type { Dirent } from "node:fs";
@@ -17,7 +17,7 @@ import {
   type MentionResolved,
   mentionPathAllowed,
   resolveMentionFile,
-} from "@warband/vscode/logic/mentions";
+} from "@redwidow/vscode/logic/mentions";
 
 /** Fichiers renvoyés au menu `@`. */
 export const MENTION_FILE_LIMIT = 50;
@@ -28,12 +28,12 @@ export const MENTION_MAX_DEPTH = 8;
 /** Plafond d'un chemin relatif accepté d'un client. */
 export const MENTION_MAX_PATH = 1024;
 
-/** Dossier ou fichier proposé : ni `.git`, ni `node_modules`, ni caché (`.warband` excepté). */
+/** Dossier ou fichier proposé : ni `.git`, ni `node_modules`, ni caché (`.redwidow` excepté). */
 export function allowedSegment(name: string): boolean {
   if (name === "" || name === "." || name === ".." || name === ".git" || name === "node_modules")
     return false;
   if (name.includes("\0") || name.includes("\\")) return false;
-  return !name.startsWith(".") || name === ".warband";
+  return !name.startsWith(".") || name === ".redwidow";
 }
 
 const within = (root: string, path: string): boolean => {

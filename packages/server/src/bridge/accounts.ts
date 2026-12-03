@@ -1,5 +1,5 @@
 /**
- * Comptes de test côté serveur (équivalent du SecretStorage `warband.testAccounts.*` de VS Code).
+ * Comptes de test côté serveur (équivalent du SecretStorage `redwidow.testAccounts.*` de VS Code).
  * Métadonnées dans l'état (`accounts`), secrets dans le coffre (`account.<id>`). Le secret ne sort
  * que par `reveal` (renvoyé au seul demandeur par l'appelant) et par `testAccountsFor`, qui alimente
  * le moteur ; il n'est jamais copié dans l'état, un message diffusé ou un journal.
@@ -11,7 +11,7 @@ import {
   type TestAccount,
   testAccountSchema,
   testAccountsSchema,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { ServerStorage } from "../storage/index.js";
 
 export const ACCOUNTS_KEY = "accounts";

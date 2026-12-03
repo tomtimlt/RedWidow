@@ -22,7 +22,7 @@ L'extension VS Code pose ses questions par les dialogues de l'éditeur (`showQui
 - Les dialogues ne passent pas par la gate d'approbation : ils ne remplacent jamais une approbation d'outil.
 
 ## API Fichiers (lot M6)
-Explorateur et éditeur des fichiers du projet actif (notes, preuves, cours, `.warband/policy.json`), côté serveur : `bridge/files.ts` (opérations), `files-guard.ts` (garde des chemins), `files-messages.ts` (forme des messages), branchés par `MissionHub.control` (vue `shell`).
+Explorateur et éditeur des fichiers du projet actif (notes, preuves, cours, `.redwidow/policy.json`), côté serveur : `bridge/files.ts` (opérations), `files-guard.ts` (garde des chemins), `files-messages.ts` (forme des messages), branchés par `MissionHub.control` (vue `shell`).
 
 **Périmètre.** Le client ne donne qu'un chemin RELATIF à la racine du projet actif (chemin réel de son dossier, qui doit se trouver sous la racine des projets du serveur, comme les mentions `@`). Sans projet actif utilisable : `fs.noProject`. Chaque opération revalide : segments non vides, ni `.` ni `..`, ni chemin absolu, NUL, contrôle, `\`, échappement `%2e`/`%2f`/`%5c`, lecteur `C:` ; ≤ 255 octets par segment, ≤ 1024 au total ; `.git` et `node_modules` refusés partout (lecture, listage, écriture, renommage) ; `lstat` de chaque composant, un lien symbolique (intermédiaire ou cible, même vers l'intérieur) est refusé, jamais suivi (`O_NOFOLLOW` à l'ouverture) ; le parent réel est comparé à la racine réelle. Les liens et fichiers spéciaux n'apparaissent pas dans les listages. L'arrêt d'urgence vise les agents et n'interdit pas ces gestes humains.
 
@@ -32,7 +32,7 @@ Explorateur et éditeur des fichiers du projet actif (notes, preuves, cours, `.w
 
 **Écriture.** Atomique (fichier temporaire voisin, `fsync`, `rename`), mode d'origine conservé (0644 pour un nouveau fichier). L'`etag` (mtime + taille) lu doit être celui du fichier au moment de l'écriture : sinon `fsConflict`, jamais d'écrasement silencieux (contrôlé avant et juste avant le `rename`, opérations sérialisées). `etag` nul : création seulement. Renommage sans écrasement, jamais d'un dossier dans lui-même. Suppression : `ui.confirm` danger (récursive pour un dossier) ; sans réponse ou refus rien n'est supprimé, et la cible est revérifiée après la réponse. Téléversement sur un fichier existant : confirmation de remplacement.
 
-**Politique du dépôt.** `.warband/policy.json` s'écrit comme un autre fichier, mais son empreinte change : l'approbation précédente ne correspond plus (`policy.repo.modified`) et la politique du dépôt cesse de s'appliquer jusqu'à une nouvelle approbation par la modale humaine (`trustRepoPolicy`). Cette API n'approuve jamais rien.
+**Politique du dépôt.** `.redwidow/policy.json` s'écrit comme un autre fichier, mais son empreinte change : l'approbation précédente ne correspond plus (`policy.repo.modified`) et la politique du dépôt cesse de s'appliquer jusqu'à une nouvelle approbation par la modale humaine (`trustRepoPolicy`). Cette API n'approuve jamais rien.
 
 **Preuve.** `fsCaptureEvidence` crée, pour le projet actif, une preuve (source `editor`, lignes 1 à N) avec le texte entier du fichier, titre demandé par `ui.input`, rattachée à une nouvelle trouvaille « hypothèse » comme la capture d'éditeur de l'extension ; le cœur masque les secrets.
 

@@ -3,8 +3,8 @@
  * Textes repris des modales de l'extension. L'arrêt d'urgence (`halt`) et sa levée n'ont volontairement
  * AUCUNE confirmation : l'arrêt est un geste d'urgence en un clic (ADR 0041).
  */
-import { t } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
+import { t } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
 import type { Confirmation } from "./program.js";
 
 export const confirmValidateEngagement = (digest: string): Confirmation => ({

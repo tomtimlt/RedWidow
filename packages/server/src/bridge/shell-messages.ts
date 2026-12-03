@@ -18,7 +18,7 @@ export const TOKEN_KINDS = {
 export type TokenProvider = keyof typeof TOKEN_KINDS;
 export type TokenKindName = "api-key" | "subscription";
 
-/** Réglages modifiables depuis la coquille : mêmes clés que `warband.*` (logic/settings.ts, chat-capabilities.ts). */
+/** Réglages modifiables depuis la coquille : mêmes clés que `redwidow.*` (logic/settings.ts, chat-capabilities.ts). */
 export const SETTING_KEYS = [
   "opencodeProviders",
   "burp.enabled",

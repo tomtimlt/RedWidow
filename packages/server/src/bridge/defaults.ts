@@ -1,4 +1,4 @@
-import { isProvider, type Provider } from "@warband/vscode/logic/effort";
+import { isProvider, type Provider } from "@redwidow/vscode/logic/effort";
 import type { ServerStorage } from "../storage/index.js";
 import { PREFS_PREFIX, tokenKindKey, tokenSecretKey } from "./deps.js";
 import { currentKey, parsePool, poolSecretKey, poolStateKey } from "./rotation.js";

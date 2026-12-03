@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { chmod, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { AUTH_FILE, hashPassword, MIN_PASSWORD_LENGTH } from "./password.js";
 
 /** Entrées/sorties de la commande (injectables pour les tests). */

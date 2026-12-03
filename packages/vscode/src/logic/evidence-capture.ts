@@ -1,5 +1,5 @@
 import { isAbsolute, relative, sep } from "node:path";
-import { t } from "@warband/messages";
+import { t } from "@redwidow/messages";
 
 /** Une référence décrit un fichier du projet sans ouvrir de chemin transmis par la webview. */
 export function evidenceEditorReference(workspace: string, file: string): string {

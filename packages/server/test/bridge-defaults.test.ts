@@ -1,4 +1,4 @@
-import type { EngineController } from "@warband/vscode/logic/controller";
+import type { EngineController } from "@redwidow/vscode/logic/controller";
 import { describe, expect, it, vi } from "vitest";
 import { framePrefsKey, parseChatDefaults } from "../src/bridge/defaults.js";
 import { tokenSecretKey } from "../src/bridge/deps.js";

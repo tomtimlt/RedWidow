@@ -6,7 +6,7 @@ import {
   lookupContainer,
   type ProjectFile,
   type StoredProject,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Intention de création bornée au projet et au dossier capturés avant le lancement de la CLI. */
 export async function createAndLinkContainer(

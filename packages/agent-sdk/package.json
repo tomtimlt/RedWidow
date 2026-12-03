@@ -1,9 +1,9 @@
 {
-  "name": "@warband/agent-sdk",
+  "name": "@redwidow/agent-sdk",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Adaptateur du Claude Agent SDK pour le cœur warband : implémente AgentRunner, outils MCP docker.",
+  "description": "Adaptateur du Claude Agent SDK pour le cœur RedWidow : implémente AgentRunner, outils MCP docker.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -20,8 +20,8 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.299",
     "@anthropic-ai/sdk": "^0.133.0",
-    "@warband/core": "workspace:*",
-    "@warband/messages": "workspace:*",
+    "@redwidow/core": "workspace:*",
+    "@redwidow/messages": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "zod": "^4.6.7"
   }

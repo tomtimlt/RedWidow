@@ -1,6 +1,6 @@
 import { mkdir, symlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createProject } from "@warband/core";
+import { createProject } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { HISTORY_INDEX_KEY } from "../src/bridge/deps.js";
 import { MAX_TITLE } from "../src/bridge/lists.js";

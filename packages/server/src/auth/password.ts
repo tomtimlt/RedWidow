@@ -1,7 +1,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 
 /** Paramètres scrypt retenus (ADR 0052) : N = 2^15, r = 8, p = 1, sel 16 octets, clé 32 octets. */
 const N = 2 ** 15;

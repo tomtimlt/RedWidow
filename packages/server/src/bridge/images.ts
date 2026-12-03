@@ -1,8 +1,8 @@
 /**
- * Images de conteneurs installées depuis le web (ADR 0057) : Kali (`warband/kali:complete-1`, comme
+ * Images de conteneurs installées depuis le web (ADR 0057) : Kali (`redwidow/kali:complete-1`, comme
  * l'extension) et Exegol (`nwodtuhs/exegol:<tag>`). Aucun terminal n'est nécessaire.
  *
- * - Kali : `ensureWarbandKaliImage` du cœur (pull de la base par l'API Engine avec progression par couches,
+ * - Kali : `ensureRedWidowKaliImage` du cœur (pull de la base par l'API Engine avec progression par couches,
  *   puis `docker build` du Dockerfile du cœur, une seule source de vérité). L'image n'est reconstruite que
  *   si elle est absente (ou sur demande, quand aucun conteneur ne s'en sert).
  * - Exegol : pull Docker de `nwodtuhs/exegol:<tag>` par l'API Engine (même progression). Le contrat
@@ -19,14 +19,14 @@ import {
   createRedactor,
   type DockerImageLayer,
   type DockerImageProgress,
-  ensureWarbandKaliImage,
+  ensureRedWidowKaliImage,
   errorInfo,
   pullDockerImage,
+  REDWIDOW_KALI_IMAGE,
   resolveBinary,
   secretsFromEnv,
-  WARBAND_KALI_IMAGE,
-} from "@warband/core";
-import { formatError, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, t } from "@redwidow/messages";
 import type { DockerApi } from "../docker/api.js";
 import type { ExegolPort } from "./cockpit.js";
 import type { HostUi } from "./hostui.js";
@@ -122,7 +122,7 @@ export function createImageOps(options: { socketPath: string; dockerBinary?: str
     async buildKali(o) {
       const recorder = createRecorder();
       try {
-        await ensureWarbandKaliImage({
+        await ensureRedWidowKaliImage({
           recorder,
           signal: o.signal,
           endpoint,
@@ -139,7 +139,7 @@ export function createImageOps(options: { socketPath: string; dockerBinary?: str
 
 export interface ImageHostOptions {
   docker: DockerApi;
-  /** Image Kali du serveur (`REDWIDOW_KALI_IMAGE`, `warband/kali:complete-1` par défaut). */
+  /** Image Kali du serveur (`REDWIDOW_KALI_IMAGE`, `redwidow/kali:complete-1` par défaut). */
   kaliImage: string;
   exegol: ExegolPort;
   ui: Pick<HostUi, "confirm" | "external">;
@@ -464,7 +464,7 @@ export class ImageHost {
       return;
     }
     const image = this.options.kaliImage;
-    if (image !== WARBAND_KALI_IMAGE) {
+    if (image !== REDWIDOW_KALI_IMAGE) {
       // Image configurée à la main (`REDWIDOW_KALI_IMAGE`) : on la télécharge, on ne la construit pas.
       await ops.pull(image, { signal, onProgress: onPull });
       return;

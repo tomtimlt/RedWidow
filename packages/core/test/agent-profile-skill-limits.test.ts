@@ -1,4 +1,4 @@
-import { deskToolSpecs } from "@warband/core";
+import { deskToolSpecs } from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 
 vi.mock("../src/skill-sources.js", async (importOriginal) => {

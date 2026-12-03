@@ -3,12 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { associateContainer, createProject, type PendingApproval } from "@warband/core";
+import { associateContainer, createProject, type PendingApproval } from "@redwidow/core";
 import type {
   EngineController,
   EngineControllerOptions,
   EngineHandlers,
-} from "@warband/vscode/logic/controller";
+} from "@redwidow/vscode/logic/controller";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { createBridge } from "../src/bridge/channel.js";

@@ -4,7 +4,7 @@
  * clé suivante. Les valeurs des clés vivent dans le coffre (`pool.<fournisseur>.<id>`) et ne passent
  * jamais ici : seuls des identifiants et des libellés sont manipulés.
  */
-import type { EngineEvent } from "@warband/core";
+import type { EngineEvent } from "@redwidow/core";
 
 /** Fournisseurs admis pour une réserve (backends du chat). */
 export const POOL_PROVIDERS = ["claude", "openai", "opencode"] as const;

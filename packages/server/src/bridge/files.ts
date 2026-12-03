@@ -1,6 +1,6 @@
 /**
  * API Fichiers du serveur web (ADR 0055, « API Fichiers ») : explorer et éditer les fichiers du projet actif
- * (notes, preuves, cours, `.warband/policy.json`…), l'équivalent de l'explorateur et de l'éditeur de VS Code.
+ * (notes, preuves, cours, `.redwidow/policy.json`…), l'équivalent de l'explorateur et de l'éditeur de VS Code.
  *
  * - Le client ne donne jamais un chemin hôte : seulement un chemin relatif à la racine du projet actif,
  *   revalidé à chaque opération par `files-guard.ts` (aucun lien symbolique suivi, jamais hors du projet,
@@ -8,7 +8,7 @@
  * - Toute réponse va au seul socket émetteur (sauf `policyChanged`, diffusé : l'état de la politique change
  *   pour tous). Mémoire et E-S bornées : la taille est lue (`fstat`) avant tout contenu.
  * - Écriture atomique (fichier temporaire voisin puis `rename`), sans écrasement silencieux (`etag`).
- * - `.warband/policy.json` : écriture permise ; l'empreinte change, donc l'approbation précédente cesse de
+ * - `.redwidow/policy.json` : écriture permise ; l'empreinte change, donc l'approbation précédente cesse de
  *   valoir (`loadPolicy`). Rien n'est jamais approuvé ici : seule la modale humaine d'approbation le fait.
  * - Audit : `fs.write`, `fs.delete`, `fs.deleteAsRoot`, `fs.rename`, `fs.upload` avec le chemin relatif, jamais le
  *   contenu.
@@ -39,8 +39,8 @@ import {
   EVIDENCE_MAX_TEXT_BYTES,
   type ReasonCode,
   readProjects,
-} from "@warband/core";
-import { formatError, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, t } from "@redwidow/messages";
 import type { DockerApi } from "../docker/api.js";
 import { listManaged } from "../docker/containers.js";
 import { MAX_DOWNLOAD_TOTAL } from "../downloads.js";

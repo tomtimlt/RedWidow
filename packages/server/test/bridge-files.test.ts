@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createProject, listEvidence, loadPolicy, policyDigest } from "@warband/core";
-import { repoPolicyState, trustRepoPolicy } from "@warband/vscode/logic/repo-policy";
+import { createProject, listEvidence, loadPolicy, policyDigest } from "@redwidow/core";
+import { repoPolicyState, trustRepoPolicy } from "@redwidow/vscode/logic/repo-policy";
 import { describe, expect, it, vi } from "vitest";
 import { FS_UPLOAD_ACCEPT } from "../src/bridge/files.js";
 import { FS_MAX_TEXT, isFsType, parseFsControl } from "../src/bridge/files-messages.js";
@@ -568,8 +568,8 @@ describe("API Fichiers : politique du dépôt", () => {
       confirm: async () => true,
     });
 
-  it("modifier .warband/policy.json invalide l'approbation précédente et prévient la coquille", async () => {
-    const { workspace } = await project({ ".warband/policy.json": DENY });
+  it("modifier .redwidow/policy.json invalide l'approbation précédente et prévient la coquille", async () => {
+    const { workspace } = await project({ ".redwidow/policy.json": DENY });
     await mkdir(configDir(), { recursive: true });
     const approved = await trust(workspace);
     expect(approved).toMatchObject({ status: "trusted" });
@@ -582,16 +582,16 @@ describe("API Fichiers : politique du dépôt", () => {
     const t = setup(ctx, { backends: emptyBackends() });
     const s = shellOf(t);
     const other = shellOf(t);
-    const read = await call(s, { type: "fsRead", path: ".warband/policy.json", as: "text" });
+    const read = await call(s, { type: "fsRead", path: ".redwidow/policy.json", as: "text" });
     expect(read.text).toBe(DENY);
     const written = await call(s, {
       type: "fsWrite",
-      path: ".warband/policy.json",
+      path: ".redwidow/policy.json",
       text: ALLOW,
       etag: read.etag,
     });
     expect(written.type).toBe("fsWritten");
-    expect(await readFile(abs(workspace, ".warband/policy.json"), "utf8")).toBe(ALLOW);
+    expect(await readFile(abs(workspace, ".redwidow/policy.json"), "utf8")).toBe(ALLOW);
 
     // L'empreinte approuvée ne correspond plus : la politique du dépôt n'est PAS appliquée.
     const state = await repoPolicyState(workspace, configDir());
@@ -611,9 +611,9 @@ describe("API Fichiers : politique du dépôt", () => {
   });
 
   it("renommer ou supprimer le fichier (ou son dossier) prévient aussi la coquille", async () => {
-    await project({ ".warband/policy.json": DENY, "a.md": "a" });
+    await project({ ".redwidow/policy.json": DENY, "a.md": "a" });
     const { s } = boot();
-    await call(s, { type: "fsRename", from: ".warband", to: "ancien" });
+    await call(s, { type: "fsRename", from: ".redwidow", to: "ancien" });
     await vi.waitFor(() => expect(s.of("shell", "policyChanged")).toHaveLength(1));
     await call(s, { type: "fsRename", from: "a.md", to: "b.md" });
     expect(s.of("shell", "policyChanged")).toHaveLength(1);

@@ -53,7 +53,7 @@
   "config.palette.enum.4": "Bleu glacier : froid, net, défensif",
   "config.model": "Modèle à utiliser (texte libre). Vide : défaut du SDK. Ignoré s'il est posé au niveau de l'espace de travail. Valeur par défaut : se choisit dans le sélecteur de modèle du chat.",
   "config.maxTurns": "Nombre maximal de tours de l'agent par conversation. 0 : pas de plafond. Valeur par défaut globale, à régler dans Réglages › Global › Système.",
-  "config.ultracode.maxTurns": "Plafond de tours du préréglage **Ultracode** (effort Max + limites longues). 0 : pas de plafond de tours. Remplace `warband.maxTurns` quand Ultracode est choisi. Valeur par défaut globale, à régler dans Réglages › Global › Système.",
+  "config.ultracode.maxTurns": "Plafond de tours du préréglage **Ultracode** (effort Max + limites longues). 0 : pas de plafond de tours. Remplace `redwidow.maxTurns` quand Ultracode est choisi. Valeur par défaut globale, à régler dans Réglages › Global › Système.",
   "config.ultracode.maxBudgetUsd": "Plafond de dépense (USD) du préréglage **Ultracode**. 0 : pas de plafond de dépense. Valeur par défaut globale, à régler dans Réglages › Global › Système.",
   "config.language": "Langue de l’interface RedWidow. Les menus et réglages natifs suivent la langue de VS Code. À régler dans Réglages › Global › Apparence.",
   "config.language.enum.0": "Français",

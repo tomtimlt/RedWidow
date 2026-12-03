@@ -30,7 +30,7 @@ RUN pnpm build
 # Moteur bundlé (empreintes des binaires embarquées) : packages/server/engine/{run-engine.mjs,bin/}.
 RUN node packages/server/scripts/bundle-engine.mjs
 # Paquet serveur seul, dépendances de production (copie autonome, sans les sources des autres paquets).
-RUN pnpm --filter @warband/server deploy --prod --legacy /out \
+RUN pnpm --filter @redwidow/server deploy --prod --legacy /out \
     && rm -rf /out/engine /out/src /out/test /out/scripts \
     # Les binaires claude et opencode sont déjà dans le moteur bundlé (empreinte vérifiée) : on
     # retire leurs copies natives des dépendances (~680 Mo) ; le serveur ne les lance pas lui-même.

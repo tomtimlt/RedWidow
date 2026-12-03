@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { appendFinding, createProject, type EngineEvent } from "@warband/core";
+import { appendFinding, createProject, type EngineEvent } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ATTACH_ACCEPT, ATTACH_MAX_BYTES } from "../src/bridge/attachments.js";
 import {
@@ -237,7 +237,7 @@ describe("mentions : lecture d'un fichier désigné par le client", () => {
   });
 
   it("unitaires : segments et score flou", () => {
-    expect(allowedSegment(".warband")).toBe(true);
+    expect(allowedSegment(".redwidow")).toBe(true);
     for (const bad of [".git", "node_modules", ".env", "..", ".", "", "a\\b"])
       expect(allowedSegment(bad)).toBe(false);
     expect(fuzzyScore("src/app.ts", "app")).not.toBeNull();

@@ -6,7 +6,7 @@
  * environnement minimal fixe, et un chemin relatif revalidé ici même (en plus des gardes de chemin de l'appelant).
  * L'appelant ne l'invoque qu'après une confirmation humaine explicite.
  */
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import type { DockerApi } from "../docker/api.js";
 import { findManaged, WORKSPACE_MOUNT } from "../docker/containers.js";
 

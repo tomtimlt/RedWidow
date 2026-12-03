@@ -73,8 +73,8 @@ export const studioEn: Record<string, string> = {
   Intégrations: "Integrations",
   Fournisseurs: "Providers",
   "Limites par défaut": "Default limits",
-  "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (warband.maxTurns, warband.ultracode.*). Le niveau d’effort se choisit dans le chat.":
-    "Global values for all projects, read from the VS Code settings (warband.maxTurns, warband.ultracode.*). The effort level is chosen in the chat.",
+  "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (redwidow.maxTurns, redwidow.ultracode.*). Le niveau d’effort se choisit dans le chat.":
+    "Global values for all projects, read from the VS Code settings (redwidow.maxTurns, redwidow.ultracode.*). The effort level is chosen in the chat.",
   "Tours maximum": "Maximum turns",
   "Ultracode : tours maximum": "Ultracode: maximum turns",
   "Ultracode : budget maximum": "Ultracode: maximum budget",

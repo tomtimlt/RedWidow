@@ -1,4 +1,4 @@
-import type { EngineEvent } from "@warband/core";
+import type { EngineEvent } from "@redwidow/core";
 
 export type ResearchResult = "completed" | "failed" | "cancelled";
 /** Les outils Web renvoient des objets JSON : un champ texte vide ne constitue pas une réponse utile. */

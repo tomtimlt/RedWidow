@@ -1,4 +1,4 @@
-# Plan — Performance offensive de l'agent (warband)
+# Plan — Performance offensive de l'agent (RedWidow)
 
 ## Contexte
 L'objectif fixé par l'utilisateur : que le résultat d'une mission (test d'intrusion

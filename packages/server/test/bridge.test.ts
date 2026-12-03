@@ -2,12 +2,12 @@ import { EventEmitter } from "node:events";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PendingApproval } from "@warband/core";
+import type { PendingApproval } from "@redwidow/core";
 import type {
   EngineController,
   EngineControllerOptions,
   EngineHandlers,
-} from "@warband/vscode/logic/controller";
+} from "@redwidow/vscode/logic/controller";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { createBridge } from "../src/bridge/channel.js";
@@ -285,9 +285,9 @@ describe("dépendances de session", () => {
       ask: async () => false,
       onView: () => undefined,
     });
-    deps.store?.set("warband.prefs", { a: 1 });
-    expect(storage.state.get("prefs.warband.prefs")).toEqual({ a: 1 });
-    expect(deps.store?.get("warband.prefs")).toEqual({ a: 1 });
+    deps.store?.set("redwidow.prefs", { a: 1 });
+    expect(storage.state.get("prefs.redwidow.prefs")).toEqual({ a: 1 });
+    expect(deps.store?.get("redwidow.prefs")).toEqual({ a: 1 });
     deps.history?.index.set("k", [1]);
     expect(storage.state.get("history.index")).toEqual([1]);
     expect(deps.history?.index.get("autre")).toEqual([1]);

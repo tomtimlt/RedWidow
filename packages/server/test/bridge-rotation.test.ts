@@ -1,5 +1,5 @@
-import type { PendingApproval } from "@warband/core";
-import type { EngineController, EngineControllerOptions } from "@warband/vscode/logic/controller";
+import type { PendingApproval } from "@redwidow/core";
+import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
 import { describe, expect, it, vi } from "vitest";
 import { buildChatDeps } from "../src/bridge/deps.js";
 import { RESUME_TEXT } from "../src/bridge/rotation.js";

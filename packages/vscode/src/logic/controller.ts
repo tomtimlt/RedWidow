@@ -21,8 +21,8 @@ import {
   type TestAccounts,
   terminateProcessTree,
   trackProcessTree,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { ModelProbeError } from "./model-load-error.js";
 import {
   type EndedSummary,
@@ -165,7 +165,7 @@ export function createEngineController(options: EngineControllerOptions): Engine
   let accounts: TestAccounts | undefined;
   // Secrets d'identifiants enregistrés par l'agent : masqués aussi dans la sortie d'erreur du moteur.
   const learned = createSecretMasker();
-  const redact: import("@warband/core").Redactor = <T>(value: T): T =>
+  const redact: import("@redwidow/core").Redactor = <T>(value: T): T =>
     learned.redact(baseRedact(accounts ? accounts.redact(value) : value));
   let child: ChildProcess | null = null;
   /** Sondage en cours : la réponse `models` ou une erreur du moteur le résout. */

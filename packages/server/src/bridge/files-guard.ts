@@ -7,14 +7,14 @@
 import type { Stats } from "node:fs";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative } from "node:path";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 
 /** Plafonds d'un chemin relatif : total (octets UTF-8) et par segment. */
 export const FS_MAX_PATH = 1024;
 export const FS_MAX_SEGMENT = 255;
 
 /** Politique du dépôt : écriture permise, mais l'empreinte approuvée ne correspond plus ensuite. */
-export const POLICY_REL = ".warband/policy.json";
+export const POLICY_REL = ".redwidow/policy.json";
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: refus volontaire des contrôles
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;

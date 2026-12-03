@@ -31,17 +31,17 @@ import {
   readFindings,
   readProjects,
   USER_PROJECT_FILE,
-} from "@warband/core";
-import { formatError, type Locale } from "@warband/messages";
-import { cleanText } from "@warband/vscode/logic/approval";
+} from "@redwidow/core";
+import { formatError, type Locale } from "@redwidow/messages";
+import { cleanText } from "@redwidow/vscode/logic/approval";
 import {
   deleteSelectedFinding,
   FindingDeleteChangedError,
-} from "@warband/vscode/logic/finding-delete";
-import { killchainImage } from "@warband/vscode/logic/killchain-image";
-import { setSelectedPathEdge } from "@warband/vscode/logic/killchain-path";
-import { missionSnapshot } from "@warband/vscode/logic/mission-snapshot";
-import { parseStudioMessage, type StudioMessage } from "@warband/vscode/logic/studio";
+} from "@redwidow/vscode/logic/finding-delete";
+import { killchainImage } from "@redwidow/vscode/logic/killchain-image";
+import { setSelectedPathEdge } from "@redwidow/vscode/logic/killchain-path";
+import { missionSnapshot } from "@redwidow/vscode/logic/mission-snapshot";
+import { parseStudioMessage, type StudioMessage } from "@redwidow/vscode/logic/studio";
 import { buildMissionReport, MAX_EVIDENCE_TEXT } from "./findings.js";
 import type { BridgeContext } from "./hostui.js";
 import type { Sink } from "./hub.js";
@@ -389,7 +389,7 @@ export class KillchainHost {
           file = {
             filename: exportFilename("attack-flow", active.name, date, "json"),
             mime: "application/json",
-            body: `${JSON.stringify({ ...bundle, x_venator_snapshot: snapshot.id }, null, 2)}\n`,
+            body: `${JSON.stringify({ ...bundle, x_redwidow_snapshot: snapshot.id }, null, 2)}\n`,
           };
         }
       }

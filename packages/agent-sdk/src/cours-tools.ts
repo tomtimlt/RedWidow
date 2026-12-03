@@ -4,7 +4,7 @@ import {
   COURS_TOOL_PREFIX,
   coursRoot,
   coursToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { createSpecTools, type ResolveParent } from "./docker-tools.js";
 import type { Toolset } from "./toolset.js";
 

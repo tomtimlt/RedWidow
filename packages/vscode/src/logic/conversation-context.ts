@@ -3,7 +3,7 @@ import {
   type MissionDecision,
   missionDecisionSchema,
   stripControl,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { ChatItem } from "./chat.js";
 
 export const MAX_CONTEXT_MESSAGES = 80;
@@ -105,7 +105,7 @@ export async function readConversationContext(
   runIds: readonly string[],
   isCurrent: () => boolean,
 ): Promise<ConversationContext | null> {
-  const { promptForTargets } = await import("@warband/core");
+  const { promptForTargets } = await import("@redwidow/core");
   const { parseUntrustedJournal } = await import("./history.js");
   const redact = createRedactor();
   let first: ConversationContext["messages"][number] | undefined;
@@ -130,7 +130,7 @@ export async function readConversationContext(
   for (const runId of runIds) {
     if (!isCurrent()) return null;
     let fallback: string | undefined;
-    const visit = (event: import("@warband/core").EngineEvent) => {
+    const visit = (event: import("@redwidow/core").EngineEvent) => {
       if (!isCurrent()) return false;
       if (event.kind === "run.started") fallback = promptForTargets(event.prompt);
       else if (event.kind === "user.message") {

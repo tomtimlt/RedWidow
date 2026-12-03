@@ -7,7 +7,7 @@
 .env
 .env.*
 !.env.example
-.warband
+.redwidow
 release
 .ui-snapshots
 packages/vscode/.vsix-stage

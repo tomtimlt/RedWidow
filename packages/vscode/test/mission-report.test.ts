@@ -1,4 +1,4 @@
-import type { Finding } from "@warband/core";
+import type { Finding } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { missionReport } from "../src/logic/mission-report.js";
 

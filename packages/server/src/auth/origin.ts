@@ -1,4 +1,4 @@
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 
 /** Normalise `REDWIDOW_PUBLIC_ORIGIN` ; erreur codée si absente ou invalide. */
 export function normalizeOrigin(raw: string | undefined): string {

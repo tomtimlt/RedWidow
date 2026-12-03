@@ -1,6 +1,6 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createProject } from "@warband/core";
+import { createProject } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { AccountStore } from "../src/bridge/accounts.js";
 import { createAuditFile } from "../src/bridge/audit.js";
@@ -207,7 +207,7 @@ describe("configuration : réglages", () => {
       }),
     );
     const before = t.bridge.stats().ignored;
-    shell.say("shell", "shell", { type: "settingsSet", patch: { "warband.evil": 1 } });
+    shell.say("shell", "shell", { type: "settingsSet", patch: { "redwidow.evil": 1 } });
     shell.say("shell", "shell", { type: "settingsSet", patch: { maxTurns: -3 } });
     shell.say("shell", "shell", { type: "settingsSet", patch: { profile: "inconnu" } });
     shell.say("shell", "shell", { type: "settingsSet", patch: { "chat.skills": ["Pas Valide"] } });

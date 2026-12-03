@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import { extname, isAbsolute, normalize } from "node:path";
-import { createRecorder, resolveBinary, runProcess } from "@warband/core";
-import { t } from "@warband/messages";
+import { createRecorder, resolveBinary, runProcess } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 export interface ExegolCreateOptions {
   name: string;

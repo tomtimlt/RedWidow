@@ -10,8 +10,8 @@
  * l'extension, l'hôte retient la vue (donc l'empreinte) affichée à chaque abonné : le navigateur ne renvoie
  * jamais d'empreinte, et un brouillon modifié depuis l'affichage est refusé par le cœur.
  */
-import { activeProject, CodedError, defaultConfigDir, readProjects } from "@warband/core";
-import { formatError, t } from "@warband/messages";
+import { activeProject, CodedError, defaultConfigDir, readProjects } from "@redwidow/core";
+import { formatError, t } from "@redwidow/messages";
 import {
   type CockpitViewPayload,
   controlListedContainer,
@@ -20,12 +20,12 @@ import {
   loadCockpitView,
   parseCockpitMessage,
   setPrimary,
-} from "@warband/vscode/logic/cockpit";
+} from "@redwidow/vscode/logic/cockpit";
 import {
   type ContainerRemovalConfirmation,
   type ContainerRemovalResult,
   removeListedContainer,
-} from "@warband/vscode/logic/container-remove";
+} from "@redwidow/vscode/logic/container-remove";
 import {
   createEngagementControls,
   ENGAGEMENT_IMPORT_MAX_BYTES,
@@ -33,7 +33,7 @@ import {
   type EngagementPageView,
   engagementCitationUrl,
   parseEngagementMessage,
-} from "@warband/vscode/logic/engagement-controls";
+} from "@redwidow/vscode/logic/engagement-controls";
 import {
   citationUrl,
   createProgramControls,
@@ -41,13 +41,13 @@ import {
   type ProgramControls,
   type ProgramView,
   parseProgramMessage,
-} from "@warband/vscode/logic/program-controls";
-import { readProjectChoices } from "@warband/vscode/logic/project-controls";
+} from "@redwidow/vscode/logic/program-controls";
+import { readProjectChoices } from "@redwidow/vscode/logic/project-controls";
 import {
   buildSessionGrid,
   parseSessionsMessage,
   type SessionGridChat,
-} from "@warband/vscode/logic/session-grid";
+} from "@redwidow/vscode/logic/session-grid";
 import { CockpitGestures, defaultExegol, type ExegolPort } from "./cockpit.js";
 import type { ContainerHost } from "./containers.js";
 import {

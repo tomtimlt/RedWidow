@@ -50,7 +50,7 @@ describe("fichiers : chemins relatifs", () => {
 
   it("nom saisi : refus de « / », « .. », réservés, trop long", () => {
     expect(files.checkName("rapport.md")).toBeNull();
-    expect(files.checkName(".warband")).toBeNull();
+    expect(files.checkName(".redwidow")).toBeNull();
     for (const bad of ["", "  ", "..", "a/b", "a\\b", ".git", "node_modules", "x".repeat(256)]) {
       expect(files.checkName(bad), bad).not.toBeNull();
     }
@@ -70,14 +70,14 @@ describe("fichiers : chemins relatifs", () => {
 // ───────────── Messages du serveur ─────────────
 
 describe("fichiers : lecture des messages fs*", () => {
-  it("fsEntries : dossiers d'abord, .git et node_modules écartés, .warband gardé", () => {
+  it("fsEntries : dossiers d'abord, .git et node_modules écartés, .redwidow gardé", () => {
     const ev = files.parseFsMessage({
       type: "fsEntries",
       path: "",
       truncated: true,
       entries: [
         { name: "zeta.txt", kind: "file", size: 3, mtime: 1 },
-        { name: ".warband", kind: "dir", size: 0, mtime: 1 },
+        { name: ".redwidow", kind: "dir", size: 0, mtime: 1 },
         { name: ".git", kind: "dir", size: 0, mtime: 1 },
         { name: "node_modules", kind: "dir", size: 0, mtime: 1 },
         { name: "alpha", kind: "dir", size: 0, mtime: 1 },
@@ -89,7 +89,7 @@ describe("fichiers : lecture des messages fs*", () => {
     expect(ev.kind).toBe("entries");
     expect(ev.truncated).toBe(true);
     expect(ev.entries.map((e: { name: string }) => e.name)).toEqual([
-      ".warband",
+      ".redwidow",
       "alpha",
       "zeta.txt",
     ]);
@@ -642,7 +642,7 @@ describe("CodeMirror vendorisé (CSP)", () => {
     expect(vendor.EXPECTED_STYLE_SITES).toBe(1);
   });
 
-  it("les fichiers commités correspondent à une copie fraîche (sinon : pnpm --filter @warband/server vendor:codemirror)", () => {
+  it("les fichiers commités correspondent à une copie fraîche (sinon : pnpm --filter @redwidow/server vendor:codemirror)", () => {
     const dir = path("../web/vendor/");
     const built = vendor.buildVendor();
     for (const [name, content] of Object.entries(built)) {

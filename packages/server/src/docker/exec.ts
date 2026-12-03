@@ -2,7 +2,7 @@
  * Exec Docker avec TTY (ADR 0053, point 2) : create, start détourné (`Upgrade: tcp`), resize, code de
  * sortie. L'environnement de l'exec est une liste blanche fixe : il ne lit jamais celui du serveur.
  */
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import type { DockerApi, HijackedStream } from "./api.js";
 
 /** Environnement de l'exec : TERM et LANG seulement, constants (aucune variable du serveur n'y passe). */

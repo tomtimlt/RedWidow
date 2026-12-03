@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { USER_PROJECT_FILE } from "@warband/core";
+import { USER_PROJECT_FILE } from "@redwidow/core";
 import { afterEach, expect, it, vi } from "vitest";
 import { activateSelectedProject, createSelectedProject } from "../src/logic/project-controls.js";
 import {
@@ -15,7 +15,7 @@ afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "warband-workspace-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-workspace-"));
   dirs.push(dir);
   let attempt: string | undefined;
   const host: ProjectWorkspaceHost = {

@@ -7,24 +7,24 @@ const src = (pkg: string) =>
 export default defineConfig({
   resolve: {
     alias: [
-      // Sous-chemins du paquet vscode : `@warband/vscode/logic/x` (ou `.js`) → `packages/vscode/src/logic/x.ts`.
+      // Sous-chemins du paquet vscode : `@redwidow/vscode/logic/x` (ou `.js`) → `packages/vscode/src/logic/x.ts`.
       {
-        find: /^@warband\/vscode\/(.+?)(?:\.js)?$/,
+        find: /^@redwidow\/vscode\/(.+?)(?:\.js)?$/,
         replacement: fileURLToPath(new URL("./packages/vscode/src/$1.ts", import.meta.url)),
       },
-      { find: "@warband/agent-opencode", replacement: src("agent-opencode") },
-      { find: "@warband/agent-sdk", replacement: src("agent-sdk") },
+      { find: "@redwidow/agent-opencode", replacement: src("agent-opencode") },
+      { find: "@redwidow/agent-sdk", replacement: src("agent-sdk") },
       {
-        find: "@warband/cli",
+        find: "@redwidow/cli",
         replacement: fileURLToPath(new URL("./packages/cli/src/main.ts", import.meta.url)),
       },
-      { find: "@warband/core", replacement: src("core") },
-      { find: "@warband/export-html", replacement: src("export-html") },
-      { find: "@warband/messages", replacement: src("messages") },
-      { find: "@warband/server", replacement: src("server") },
+      { find: "@redwidow/core", replacement: src("core") },
+      { find: "@redwidow/export-html", replacement: src("export-html") },
+      { find: "@redwidow/messages", replacement: src("messages") },
+      { find: "@redwidow/server", replacement: src("server") },
       // Après l'alias regex ci-dessus (le premier qui correspond l'emporte).
       {
-        find: "@warband/vscode",
+        find: "@redwidow/vscode",
         replacement: fileURLToPath(
           new URL("./packages/vscode/src/logic/integrity.ts", import.meta.url),
         ),

@@ -1,4 +1,4 @@
-import { CodedError, type LabelPrefixContainer, type StoredProject } from "@warband/core";
+import { CodedError, type LabelPrefixContainer, type StoredProject } from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import {
   awaitCreatedContainer,

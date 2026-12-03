@@ -72,8 +72,8 @@ describe("écran Conteneurs", () => {
     expect(created.url).toContain("name=mon-kali");
     expect(created.body.Image).toBe("kali:test");
     expect(created.body.Labels).toEqual({
-      "io.warband.runtime": "kali",
-      "io.warband.workspace": "mon-kali",
+      "io.redwidow.runtime": "kali",
+      "io.redwidow.workspace": "mon-kali",
     });
     expect(created.body.HostConfig).toEqual({
       Binds: [`${folder}:/workspace`],

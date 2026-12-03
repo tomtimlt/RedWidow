@@ -162,9 +162,9 @@ describe("manifeste de l'extension", () => {
     expect(props.length).toBeGreaterThan(0);
     for (const [key, p] of props)
       expect(p.scope, key).toBe(
-        key === "warband.palette"
+        key === "redwidow.palette"
           ? "window"
-          : key === "warband.language"
+          : key === "redwidow.language"
             ? "application"
             : "machine",
       );
@@ -253,7 +253,7 @@ describe("composer et Configurer (lot P1)", () => {
     expect(js).toContain('vscode.postMessage({ type: "openKillchain" })');
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openKillchain":\s*openKillchain\(\);/);
-    expect(ext).toContain('"warband.killchain"');
+    expect(ext).toContain('"redwidow.killchain"');
     const studio = read("../media/studio.js");
     // Les réglages n'ont plus de page Kill chain : le panneau autonome s'ouvre depuis l'hôte.
     expect(studio).not.toContain('type: "openKillchain"');
@@ -325,9 +325,9 @@ it("les titres Monitor et rapport préservent le mot-symbole, le logo et les con
   const start = js.indexOf('  window.addEventListener("message",');
   const listener = js.slice(start, js.indexOf("\n  function grow()", start));
   const node = (textContent = "") => ({ textContent, title: "", hidden: false });
-  const wordmark = node("VENATOR OPS");
+  const wordmark = node("REDWIDOW");
   const contextTitle = node();
-  const title = node("VENATOR OPS");
+  const title = node("REDWIDOW");
   let receive: (event: { data: unknown }) => void = () => {};
   const nodes = new Map([
     ["title", title],
@@ -347,8 +347,8 @@ it("les titres Monitor et rapport préservent le mot-symbole, le logo et les con
     expect(contextTitle.textContent).toBe(text.slice(0, 120));
     expect(contextTitle.title).toBe(contextTitle.textContent);
     expect(contextTitle.hidden).toBe(false);
-    expect(wordmark.textContent).toBe("VENATOR OPS");
-    expect(title.textContent).toBe("VENATOR OPS");
+    expect(wordmark.textContent).toBe("REDWIDOW");
+    expect(title.textContent).toBe("REDWIDOW");
   }
   receive({ data: { type: "title", text: "" } });
   expect(contextTitle.hidden).toBe(true);

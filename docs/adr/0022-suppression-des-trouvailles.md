@@ -28,7 +28,7 @@ après écriture du temporaire, immédiatement avant son renommage.
 ## Limites et récupération
 
 Le verrou n’est jamais volé sur la seule base de son ancienneté. Un arrêt
-brutal peut laisser `findings.json.lock` : arrêter les moteurs Warband concernés
+brutal peut laisser `findings.json.lock` : arrêter les moteurs RedWidow concernés
 avant de retirer manuellement ce seul verrou dans le dossier du projet.
 Ne pas supprimer `findings.json`, qui contient les données.
 

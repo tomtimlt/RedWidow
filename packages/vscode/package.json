@@ -1,9 +1,9 @@
 {
-  "name": "@warband/vscode",
+  "name": "@redwidow/vscode",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Extension VS Code de warband (ADR 0004).",
+  "description": "Extension VS Code de RedWidow (ADR 0004).",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -23,10 +23,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@warband/agent-opencode": "workspace:*",
-    "@warband/agent-sdk": "workspace:*",
-    "@warband/core": "workspace:*",
-    "@warband/messages": "workspace:*",
+    "@redwidow/agent-opencode": "workspace:*",
+    "@redwidow/agent-sdk": "workspace:*",
+    "@redwidow/core": "workspace:*",
+    "@redwidow/messages": "workspace:*",
     "yazl": "2.5.1",
     "zod": "^4.6.7"
   },

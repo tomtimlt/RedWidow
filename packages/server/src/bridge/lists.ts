@@ -5,8 +5,8 @@
  */
 import { lstat, open, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { readProjects } from "@warband/core";
-import { isRunId, parseIndex } from "@warband/vscode/logic/history";
+import { readProjects } from "@redwidow/core";
+import { isRunId, parseIndex } from "@redwidow/vscode/logic/history";
 import { isLinked } from "./workspaces.js";
 
 export const MAX_LIST_ITEMS = 500;

@@ -1,6 +1,6 @@
 // Copie déterministe de Geist et JetBrains Mono (polices de l'interface, licence OFL-1.1) depuis l'extension
 // (`packages/vscode/media/fonts`) vers `web/assets/fonts/`.
-// Usage : node scripts/vendor-fonts.mjs   (`pnpm --filter @warband/server vendor:fonts`)
+// Usage : node scripts/vendor-fonts.mjs   (`pnpm --filter @redwidow/server vendor:fonts`)
 //
 // Pourquoi `web/assets/` : `/media/` exige une session, seul `/assets/` est public ; l'écran de connexion
 // affiche donc la même police que la coquille. Les fichiers sont commités : l'image Docker n'a pas d'étape
