@@ -4,7 +4,7 @@ import {
   createRecorder,
   DEFAULT_POLICY,
   MISSION_CONTEXT_UNCHANGED,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createSdkRunner, deskToolset } from "../src/index.js";
 

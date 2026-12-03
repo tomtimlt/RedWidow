@@ -4,8 +4,8 @@ import {
   type PendingApproval,
   type SupervisionLevel,
   stripControl,
-} from "@warband/core";
-import { formatReason, getUiLocale, type Locale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatReason, getUiLocale, type Locale, t } from "@redwidow/messages";
 import { type Attachment, parseAttachments } from "./attachments.js";
 import {
   type CapabilityToggle,

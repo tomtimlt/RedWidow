@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Finding } from "@warband/core";
+import type { Finding } from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import { MAX_ATTACHMENT_BYTES, parseAttachments } from "../src/logic/attachments.js";
@@ -21,8 +21,8 @@ let outside: string;
 const PROGRAM = "projects/11111111-1111-4111-8111-111111111111/program.json";
 
 beforeAll(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), "warband-mention-")));
-  outside = realpathSync(mkdtempSync(join(tmpdir(), "warband-outside-")));
+  root = realpathSync(mkdtempSync(join(tmpdir(), "redwidow-mention-")));
+  outside = realpathSync(mkdtempSync(join(tmpdir(), "redwidow-outside-")));
   mkdirSync(join(root, "src"));
   mkdirSync(join(root, "projects/11111111-1111-4111-8111-111111111111"), { recursive: true });
   writeFileSync(join(root, "src/a.ts"), "export const a = 1;\n");

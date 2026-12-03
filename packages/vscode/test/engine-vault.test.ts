@@ -1,9 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildConfig, effectiveServerEnv, serverEnv } from "@warband/agent-opencode";
-import { sdkEffectiveEnv } from "@warband/agent-sdk";
-import { type AgentRunner, fingerprint } from "@warband/core";
+import { buildConfig, effectiveServerEnv, serverEnv } from "@redwidow/agent-opencode";
+import { sdkEffectiveEnv } from "@redwidow/agent-sdk";
+import { type AgentRunner, fingerprint } from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   effectiveKey,
@@ -41,7 +41,7 @@ const idleRunner: AgentRunner = {
 
 let cwd: string;
 beforeAll(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "warband-engine-vault-"));
+  cwd = await mkdtemp(join(tmpdir(), "redwidow-engine-vault-"));
 });
 afterAll(() => rm(cwd, { recursive: true, force: true }));
 
@@ -61,7 +61,7 @@ describe("protocole : clé du coffre dans le message start", () => {
     expect(
       start({
         provider: "opencode",
-        vault: { provider: "venator-acme", name: "VENATOR_ACME_API_KEY", rank: 1 },
+        vault: { provider: "redwidow-acme", name: "REDWIDOW_ACME_API_KEY", rank: 1 },
       }).ok,
     ).toBe(true);
     for (const vault of [
@@ -129,37 +129,37 @@ describe("clé effective : lue dans l'environnement réellement transmis", () =>
 
   describe("fournisseur OpenCode configuré", () => {
     const providers = {
-      "venator-acme": {
+      "redwidow-acme": {
         npm: "@ai-sdk/openai-compatible" as const,
         options: { baseURL: "https://llm.example.test/v1" },
         models: { m: {} },
       },
-      "venator-autre": {
+      "redwidow-autre": {
         npm: "@ai-sdk/openai-compatible" as const,
         options: { baseURL: "https://autre.example.test/v1" },
         models: { m: {} },
       },
     };
-    const vault = { provider: "venator-acme", name: "VENATOR_ACME_API_KEY", rank: 1 };
+    const vault = { provider: "redwidow-acme", name: "REDWIDOW_ACME_API_KEY", rank: 1 };
     const processEnv = {
       PATH: "/bin",
-      VENATOR_ACME_API_KEY: PLAIN,
-      VENATOR_AUTRE_API_KEY: "zzautre-0123456789-plain",
+      REDWIDOW_ACME_API_KEY: PLAIN,
+      REDWIDOW_AUTRE_API_KEY: "zzautre-0123456789-plain",
       ANTHROPIC_API_KEY: "zzclaude-0123456789-plain",
     };
 
     it("la variable est passée à l'enfant (passEnv) et présente dans l'environnement final, seule", async () => {
       const options = opencodeCredentialOptions("opencode", vault);
-      expect(options.passEnv).toEqual(["VENATOR_ACME_API_KEY"]);
+      expect(options.passEnv).toEqual(["REDWIDOW_ACME_API_KEY"]);
       const env = await effectiveServerEnv({ ...options, processEnv }, "auto");
-      expect(env.VENATOR_ACME_API_KEY).toBe(PLAIN);
+      expect(env.REDWIDOW_ACME_API_KEY).toBe(PLAIN);
       // `safeEnv` n'est pas élargi : aucune autre clé n'atteint le serveur.
-      expect(env).not.toHaveProperty("VENATOR_AUTRE_API_KEY");
+      expect(env).not.toHaveProperty("REDWIDOW_AUTRE_API_KEY");
       expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
       expect(
         await effectiveKey({ cwd, provider: "opencode", auth: "auto", vault }, processEnv),
       ).toEqual({
-        provider: "venator-acme",
+        provider: "redwidow-acme",
         value: PLAIN,
       });
     });
@@ -170,7 +170,7 @@ describe("clé effective : lue dans l'environnement réellement transmis", () =>
         { ...opencodeCredentialOptions("opencode", undefined), processEnv },
         "auto",
       );
-      expect(env).not.toHaveProperty("VENATOR_ACME_API_KEY");
+      expect(env).not.toHaveProperty("REDWIDOW_ACME_API_KEY");
       expect(
         await effectiveKey({ cwd, provider: "opencode", auth: "auto" }, processEnv),
       ).toBeUndefined();
@@ -179,8 +179,8 @@ describe("clé effective : lue dans l'environnement réellement transmis", () =>
     it("la valeur n'est jamais écrite dans la configuration générée : seul le NOM de la variable", () => {
       const config = opencodeProviderConfig(providers, vault);
       expect(JSON.stringify(config)).not.toContain(PLAIN);
-      expect((config["venator-acme"] as { env: string[] }).env).toEqual(["VENATOR_ACME_API_KEY"]);
-      expect(config["venator-autre"]).toEqual(providers["venator-autre"]);
+      expect((config["redwidow-acme"] as { env: string[] }).env).toEqual(["REDWIDOW_ACME_API_KEY"]);
+      expect(config["redwidow-autre"]).toEqual(providers["redwidow-autre"]);
       // Configuration transmise au serveur (OPENCODE_CONFIG_CONTENT) : sans valeur, alors que la variable la porte.
       const generated = buildConfig({
         user: { provider: config },
@@ -190,17 +190,17 @@ describe("clé effective : lue dans l'environnement réellement transmis", () =>
       });
       const final = serverEnv({
         processEnv,
-        passEnv: ["VENATOR_ACME_API_KEY"],
+        passEnv: ["REDWIDOW_ACME_API_KEY"],
         config: generated,
         password: "pw",
       });
       expect(final.OPENCODE_CONFIG_CONTENT).not.toContain(PLAIN);
-      expect(final.OPENCODE_CONFIG_CONTENT).toContain("VENATOR_ACME_API_KEY");
-      expect(final.VENATOR_ACME_API_KEY).toBe(PLAIN);
+      expect(final.OPENCODE_CONFIG_CONTENT).toContain("REDWIDOW_ACME_API_KEY");
+      expect(final.REDWIDOW_ACME_API_KEY).toBe(PLAIN);
     });
 
     it("un fournisseur absent de la configuration laisse celle-ci inchangée", () => {
-      const absent = { provider: "venator-absent", name: "VENATOR_ABSENT_API_KEY", rank: 1 };
+      const absent = { provider: "redwidow-absent", name: "REDWIDOW_ABSENT_API_KEY", rank: 1 };
       expect(opencodeProviderConfig(providers, absent)).toBe(providers);
       expect(opencodeProviderConfig(providers, undefined)).toBe(providers);
     });
@@ -304,7 +304,7 @@ describe("moteur : provider.key et masquage", () => {
     const done = runEngine({
       channel: t.channel,
       createRunner: () => runner,
-      env: { VENATOR_ACME_API_KEY: PLAIN },
+      env: { REDWIDOW_ACME_API_KEY: PLAIN },
     });
     t.receive({ v: 1, type: "start", cwd });
     await done;

@@ -5,7 +5,7 @@
  * Ce contrat étroit est aussi ce que les tests remplacent par un faux client.
  */
 
-import type { PromptImage } from "@warband/core";
+import type { PromptImage } from "@redwidow/core";
 
 /** Événement du flux SSE d'OpenCode (`/event`). */
 export interface OpencodeEvent {

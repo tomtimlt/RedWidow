@@ -40,8 +40,8 @@ import {
   ToolCallRegistry,
   withAgentMethodology,
   withWebResearchGuidance,
-} from "@warband/core";
-import { formatReason } from "@warband/messages";
+} from "@redwidow/core";
+import { formatReason } from "@redwidow/messages";
 import { createSdkApi } from "./api.js";
 import { assertOfficialOpenaiConfig, assertSafeConfig, buildConfig } from "./config.js";
 import {
@@ -103,7 +103,7 @@ export interface OpencodeRunnerOptions {
 }
 
 /** Préfixe des refus renvoyés au modèle ; le motif suit. */
-const REFUSAL_PREFIX = "Refusé par warband : ";
+const REFUSAL_PREFIX = "Refusé par RedWidow : ";
 
 /** Événements du flux sans intérêt pour le journal (bruit d'infrastructure d'OpenCode). */
 const IGNORED_EVENT =
@@ -317,7 +317,7 @@ async function probeCatalog(
       if (binary === null)
         throw new CodedError("process.notFound", { binary: options.binary ?? "opencode" });
       if (options.provider === "openai" || options.isolateConfig) {
-        isolatedConfig = await mkdtemp(join(tmpdir(), "warband-opencode-config-"));
+        isolatedConfig = await mkdtemp(join(tmpdir(), "redwidow-opencode-config-"));
         credentials.env.XDG_CONFIG_HOME = isolatedConfig;
       }
       const password = randomBytes(24).toString("hex");
@@ -451,7 +451,9 @@ async function authEnvironment(options: OpencodeRunnerOptions, auth?: AuthMode) 
   let passEnv = options.passEnv ?? [];
   if (options.isolateConfig) {
     if (options.baseUrl !== undefined)
-      throw new Error("L’isolation de configuration nécessite un serveur local lancé par Warband.");
+      throw new Error(
+        "L’isolation de configuration nécessite un serveur local lancé par RedWidow.",
+      );
     for (const name of Object.keys(env))
       if (["OPENCODE_CONFIG", "OPENCODE_CONFIG_DIR"].includes(name.toUpperCase())) delete env[name];
     passEnv = passEnv.filter(
@@ -469,7 +471,7 @@ async function authEnvironment(options: OpencodeRunnerOptions, auth?: AuthMode) 
   if (options.provider === "openai") {
     if (options.baseUrl !== undefined) {
       throw new Error(
-        "Le mode OpenAI officiel nécessite un serveur local isolé lancé par Warband.",
+        "Le mode OpenAI officiel nécessite un serveur local isolé lancé par RedWidow.",
       );
     }
     delete env.OPENCODE_CONFIG;
@@ -1258,7 +1260,7 @@ async function runWithOpencodeWithDesk(
     // Aucun état de mission ni contenu utilisateur dans ce fichier temporaire.
     let methodologyPath: string | undefined;
     if (managedInstructions) {
-      methodologyDir = await mkdtemp(join(tmpdir(), "warband-methodology-"));
+      methodologyDir = await mkdtemp(join(tmpdir(), "redwidow-methodology-"));
       methodologyPath = join(methodologyDir, "SKILL.md");
       await writeFile(methodologyPath, AGENT_METHODOLOGY, { encoding: "utf8", mode: 0o600 });
     }
@@ -1285,7 +1287,7 @@ async function runWithOpencodeWithDesk(
       });
     } else {
       if (options.provider === "openai" || options.isolateConfig) {
-        isolatedConfig = await mkdtemp(join(tmpdir(), "warband-opencode-config-"));
+        isolatedConfig = await mkdtemp(join(tmpdir(), "redwidow-opencode-config-"));
         credentials.env.XDG_CONFIG_HOME = isolatedConfig;
       }
       const password = randomBytes(24).toString("hex");

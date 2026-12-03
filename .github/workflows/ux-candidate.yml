@@ -80,13 +80,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter @warband/vscode package linux-x64
+      - run: pnpm --filter @redwidow/vscode package linux-x64
       - run: pnpm install --frozen-lockfile --os=win32 --cpu=x64
-      - run: pnpm --filter @warband/vscode package win32-x64
+      - run: pnpm --filter @redwidow/vscode package win32-x64
       - run: pnpm install --frozen-lockfile --os=darwin --cpu=arm64
-      - run: pnpm --filter @warband/vscode package darwin-arm64
+      - run: pnpm --filter @redwidow/vscode package darwin-arm64
       - run: pnpm install --frozen-lockfile --os=darwin --cpu=x64
-      - run: pnpm --filter @warband/vscode package darwin-x64
+      - run: pnpm --filter @redwidow/vscode package darwin-x64
       - name: Empreintes SHA-256
         working-directory: packages/vscode
         run: |

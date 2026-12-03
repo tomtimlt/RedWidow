@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { policyDigest, trustPolicy } from "@warband/core";
+import { policyDigest, trustPolicy } from "@redwidow/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { repoPolicyPath, repoPolicyState, trustRepoPolicy } from "../src/logic/repo-policy.js";
 
@@ -22,7 +22,7 @@ const deps = (over: Partial<Parameters<typeof trustRepoPolicy>[1]> = {}) => ({
 beforeEach(async () => {
   cwd = await mkdtemp(join(tmpdir(), "rp-cwd-"));
   configDir = await mkdtemp(join(tmpdir(), "rp-cfg-"));
-  await mkdir(join(cwd, ".warband"));
+  await mkdir(join(cwd, ".redwidow"));
 });
 
 describe("état de la politique du dépôt", () => {

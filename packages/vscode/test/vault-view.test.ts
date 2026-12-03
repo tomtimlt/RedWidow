@@ -1,4 +1,4 @@
-import { newKeyId, type Vault } from "@warband/core";
+import { newKeyId, type Vault } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { vaultView } from "../src/logic/vault-view.js";
 

@@ -93,11 +93,11 @@ describe("câblage hôte des approbations", () => {
     expect(extension).toMatch(/if \(state\.count === 0\) \{\s*barApprovals\.hide\(\);/);
     expect(extension).toContain('new vscode.ThemeColor("statusBarItem.warningBackground")');
     expect(extension).toContain("sidebarView.badge = { value: state.count");
-    expect(extension).toContain('barApprovals.command = "warband.revealPendingApproval"');
+    expect(extension).toContain('barApprovals.command = "redwidow.revealPendingApproval"');
   });
   it("le clic révèle le chat le plus ancien ; le chat latéral prend le focus", () => {
     expect(extension).toMatch(/const \{ oldest \} = approvalWatch\.state\(\);/);
-    expect(extension).toContain('executeCommand("warband.chat.focus")');
+    expect(extension).toContain('executeCommand("redwidow.chat.focus")');
     expect(extension).toContain("panel.reveal(undefined, false)");
   });
   it("la vue de chaque chat alimente le suivi, et sa fermeture le libère", () => {

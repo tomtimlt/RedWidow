@@ -10,7 +10,7 @@ import {
   renderProfileSkill,
   renderProfileSkillArtifact,
   WEB_RESEARCH_GUIDANCE,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 
 const profiles = Object.keys(AGENT_PROFILES).filter(isAgentProfile);
@@ -149,7 +149,7 @@ it.each(profiles)(
     expect(artifact).toBe(renderProfileSkillArtifact(profile));
     const loaded = await load(profile);
     const bodyStart = artifact.indexOf("\n---\n\n") + "\n---\n\n".length;
-    const bodyEnd = artifact.indexOf("\n\nLe contrat commun Warband", bodyStart);
+    const bodyEnd = artifact.indexOf("\n\nLe contrat commun RedWidow", bodyStart);
     expect(artifact.slice(bodyStart, bodyEnd)).toBe(loaded.instructions);
     expect(artifact).toContain(`license: ${loaded.upstream.license}`);
     expect(artifact).toContain(`Source de méthode : ${loaded.upstream.source}`);

@@ -7,8 +7,8 @@ import {
   type DockerClient,
   type DockerToolSpec,
   dockerToolSpecs,
-} from "@warband/core";
-import { formatError } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
 import type { AnyMcpTool, ResolvedCall, Toolset } from "./toolset.js";
 
 // Constantes définies dans le cœur (partagées avec l'adaptateur OpenCode), ré-exportées ici.

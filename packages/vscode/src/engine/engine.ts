@@ -6,7 +6,7 @@ import type {
   EngagementView,
   ProgramStatus,
   PromptImage,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type AgentRunner,
   type ApprovalGate,
@@ -32,7 +32,7 @@ import {
   openJournal,
   secretsFromEnv,
   type TestAccounts,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type ConversationContext,
   formatConversationContext,
@@ -211,8 +211,8 @@ export function runEngine({
   let accounts: TestAccounts | undefined;
   // Valeur NUE de la clé effective (ADR 0056) : masquée même hors de son enveloppe (ex. JSON d'`OPENCODE_AUTH_CONTENT`).
   let effectiveSecret: string | undefined;
-  let effectiveRedact: import("@warband/core").Redactor | undefined;
-  const redact: import("@warband/core").Redactor = <T>(value: T): T => {
+  let effectiveRedact: import("@redwidow/core").Redactor | undefined;
+  const redact: import("@redwidow/core").Redactor = <T>(value: T): T => {
     const masked = baseRedact(accounts ? accounts.redact(value) : value);
     return effectiveRedact ? effectiveRedact(masked) : masked;
   };
@@ -307,7 +307,7 @@ export function runEngine({
       const journal = await openJournal(
         params.journalDir !== undefined
           ? join(params.journalDir, `${recorder.runId}.jsonl`)
-          : join(params.cwd, ".warband", "runs", `${recorder.runId}.jsonl`),
+          : join(params.cwd, ".redwidow", "runs", `${recorder.runId}.jsonl`),
       );
       try {
         // Mode apprentissage (ADR 0010) : politique dédiée figée, aucune politique lue ni approuvée.
@@ -461,7 +461,7 @@ export function runEngine({
             ...(!learning && campaign !== undefined && { campaign }),
             ...(multiAgent !== undefined && { multiAgent }),
             ...(!learning && {
-              onMissionContext: (snapshot: import("@warband/core").MissionContext) => {
+              onMissionContext: (snapshot: import("@redwidow/core").MissionContext) => {
                 send({
                   v: PROTOCOL_VERSION,
                   type: "missionContext",

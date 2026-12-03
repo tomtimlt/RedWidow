@@ -19,13 +19,13 @@ describe("coffre à clés : câblage de l'extension (ADR 0056)", () => {
     expect(extension).toContain("vault: { store: vaultStore }");
     expect(extension).toContain("extraSecrets: () => vaultSecrets");
     expect(extension).toContain("vaultStore.onChange(refreshVaultSecrets)");
-    expect(extension).toContain('event.key.startsWith("warband.vault.")');
+    expect(extension).toContain('event.key.startsWith("redwidow.vault.")');
   });
 
   it("la valeur d'une clé du coffre n'est jamais passée à la webview ni à un message", () => {
     // Seules les commandes de l'hôte lisent le coffre ; elles affichent rang et empreinte, jamais `value`.
-    const commands = extension.slice(extension.indexOf('"warband.vault.addKey"'));
-    const section = commands.slice(0, commands.indexOf('"warband.clearToken"'));
+    const commands = extension.slice(extension.indexOf('"redwidow.vault.addKey"'));
+    const section = commands.slice(0, commands.indexOf('"redwidow.clearToken"'));
     expect(section).not.toMatch(/\.value\b[^;]*(showInformationMessage|postMessage)/);
     expect(section).toContain("keyDescription(");
     expect(section).toContain("password: true");

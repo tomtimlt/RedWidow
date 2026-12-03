@@ -1,4 +1,4 @@
-import type { Finding } from "@warband/core";
+import type { Finding } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { killchainImage } from "../src/logic/killchain-image.js";
 import { parseStudioMessage } from "../src/logic/studio.js";

@@ -76,7 +76,7 @@ describe("aucun réglage propre au chat modifiable depuis les réglages", () => 
   it("le chat distingue les méthodes indisponibles et indique la portée des bascules", () => {
     expect(chatJs).toContain("caps.available.skills");
     expect(chatJs).toContain("!caps.skills.includes(id)");
-    expect(chatJs).toContain("warband.chat.skills dans les paramètres VS Code");
+    expect(chatJs).toContain("redwidow.chat.skills dans les paramètres VS Code");
     expect(chatJs).toContain("disponibilité pour toutes les conversations");
     expect(extension).toContain("s.setSelection(next ?? s.view().capabilities?.selection)");
     expect(chatJs).toContain("caps.available.integrations");

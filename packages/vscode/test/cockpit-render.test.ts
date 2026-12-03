@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createUiTranslator } from "@warband/messages";
+import { createUiTranslator } from "@redwidow/messages";
 import { expect, it } from "vitest";
 
 class CockpitNode {
@@ -78,7 +78,7 @@ it("création repliée, brouillon préservé et actions portées par la carte", 
       createElement: (tag: string) => new CockpitNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new CockpitNode("svg") },
+      RedWidowIcons: { create: () => new CockpitNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -154,7 +154,7 @@ const cockpit = (exegol = "present") => {
   };
   let receive: (event: { data: unknown }) => void = () => {};
   runInNewContext(readFileSync(new URL("../media/cockpit.js", import.meta.url), "utf8"), {
-    WarbandI18n: i18n,
+    RedWidowI18n: i18n,
     acquireVsCodeApi: () => ({ postMessage: (message: unknown) => sent.push(message) }),
     document: {
       getElementById: (id: string) => (id === "main" ? main : main.find((n) => n.id === id)),
@@ -171,7 +171,7 @@ const cockpit = (exegol = "present") => {
       },
     },
     window: {
-      WarbandIcons: { create: () => new CockpitNode("svg") },
+      RedWidowIcons: { create: () => new CockpitNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -262,13 +262,13 @@ it("transmet les options Exegol et conserve le brouillon pendant la progression"
   expect(ui.button("Créer").disabled).toBe(false);
 });
 
-it("propose Kali Warband sans attendre les images locales et transmet la suppression", () => {
+it("propose Kali RedWidow sans attendre les images locales et transmet la suppression", () => {
   const ui = cockpit("absent");
   ui.field("cockpit-create-toggle").click();
-  expect(ui.field("cockpit-image").value).toBe("warband/kali:complete-1");
+  expect(ui.field("cockpit-image").value).toBe("redwidow/kali:complete-1");
   ui.send({ type: "images", images: ["local/kali:latest"] });
   expect(ui.field("cockpit-image").children.map((node) => node.value)).toEqual([
-    "warband/kali:complete-1",
+    "redwidow/kali:complete-1",
     "kalilinux/kali-rolling:latest",
     "local/kali:latest",
   ]);
@@ -328,7 +328,7 @@ it("refuse les brouillons invalides et réactive la création Kali avec un nom v
   expect(ui.sent).toContainEqual({
     type: "createKali",
     name: "mission",
-    image: "warband/kali:complete-1",
+    image: "redwidow/kali:complete-1",
   });
 });
 
@@ -397,7 +397,7 @@ it("une saisie remplace le nom proposé et met à jour le dossier affiché", () 
   expect(ui.sent).toContainEqual({
     type: "createKali",
     name: "Lab",
-    image: "warband/kali:complete-1",
+    image: "redwidow/kali:complete-1",
   });
 });
 
@@ -416,7 +416,7 @@ it("racine inconnue : la mention remplace le dossier ; un nom vidé laisse l'hô
   expect(ui.sent).toContainEqual({
     type: "createKali",
     name: "",
-    image: "warband/kali:complete-1",
+    image: "redwidow/kali:complete-1",
   });
 });
 

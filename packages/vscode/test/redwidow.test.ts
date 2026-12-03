@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createUiTranslator } from "@warband/messages";
+import { createUiTranslator } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME, productTitleSuffix } from "../src/logic/brand.js";
 import { planEditorShell } from "../src/logic/cockpit.js";
@@ -31,13 +31,12 @@ describe("intégration RedWidow en production", () => {
     expect(manifest.publisher).toBe("tomtimlt");
     expect(
       manifest.contributes.commands.every((command: { command: string }) =>
-        command.command.startsWith("warband."),
+        command.command.startsWith("redwidow."),
       ),
     ).toBe(true);
-    for (const name of ["Warband", "Venator Ops", "RedWidow"])
-      expect(productTitleSuffix(`${name} : kali-1 (2)`)).toBe("kali-1 (2)");
+    expect(productTitleSuffix("RedWidow : kali-1 (2)")).toBe("kali-1 (2)");
     expect(
-      planEditorShell("kali-1", [{ name: "kali-1", state: "running" }], ["Venator Ops : kali-1"]),
+      planEditorShell("kali-1", [{ name: "kali-1", state: "running" }], ["RedWidow : kali-1"]),
     ).toEqual({ action: "launch", name: "kali-1", title: "RedWidow : kali-1 (2)" });
   });
   it("propose 23 palettes, conserve les anciennes préférences et traduit les nouvelles cartes", () => {
@@ -57,13 +56,13 @@ describe("intégration RedWidow en production", () => {
   });
   it("construit l’araignée et le livre en SVG local décoratif, sans élément actif", () => {
     const context: {
-      WarbandSpider?: { create(className: string): GraphicNode };
+      RedWidowSpider?: { create(className: string): GraphicNode };
       window?: unknown;
       document: unknown;
     } = { document: { createElementNS: (_ns: string, tag: string) => new GraphicNode(tag) } };
     context.window = context;
     runInNewContext(read("../media/spider.js"), context);
-    const spider = context.WarbandSpider?.create("rw-spider");
+    const spider = context.RedWidowSpider?.create("rw-spider");
     expect(spider).toBeDefined();
     if (!spider) return;
     expect(spider.attrs.get("aria-hidden")).toBe("true");
@@ -81,15 +80,15 @@ describe("intégration RedWidow en production", () => {
   });
   it("la petite icône conserve le cerveau et quatre pattes, sans viseur, livre ni identifiant dupliqué", () => {
     const context: {
-      WarbandSpider?: { createMini(className: string): GraphicNode };
+      RedWidowSpider?: { createMini(className: string): GraphicNode };
       window?: unknown;
       document: unknown;
     } = { document: { createElementNS: (_ns: string, tag: string) => new GraphicNode(tag) } };
     context.window = context;
     runInNewContext(read("../media/spider.js"), context);
     const minis = [
-      context.WarbandSpider?.createMini("brand"),
-      context.WarbandSpider?.createMini("avatar"),
+      context.RedWidowSpider?.createMini("brand"),
+      context.RedWidowSpider?.createMini("avatar"),
     ];
     for (const mini of minis) {
       expect(mini).toBeDefined();

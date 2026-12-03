@@ -35,7 +35,7 @@ Les neuf raccourcis utilisent le préfixe **Alt+J** sous Windows et Linux ou **C
 
 ### Matrice des 38 commandes
 
-Chaque identifiant ci-dessous porte le préfixe `warband.`. La colonne de droite fixe le point d’entrée de référence pour Terra. Le lot concerné vérifie aussi le raccourci existant, la disponibilité suivant le contexte, la cible de l’action et son effet observable. Une commande masquée dans la palette peut être appelée depuis une carte, un menu ou un bouton.
+Chaque identifiant ci-dessous porte le préfixe `redwidow.`. La colonne de droite fixe le point d’entrée de référence pour Terra. Le lot concerné vérifie aussi le raccourci existant, la disponibilité suivant le contexte, la cible de l’action et son effet observable. Une commande masquée dans la palette peut être appelée depuis une carte, un menu ou un bouton.
 
 | Commandes déclarées | Point d’entrée et effet à retrouver |
 | --- | --- |
@@ -51,7 +51,7 @@ Chaque identifiant ci-dessous porte le préfixe `warband.`. La colonne de droite
 
 ### Réglages et données à conserver
 
-Les dix-huit clés de réglage portent également le préfixe `warband.`. Leur lieu de présentation peut changer indépendamment de leur clé et de leur portée effective. Tester la restauration avec des profils VS Code et des projets déjà configurés.
+Les dix-huit clés de réglage portent également le préfixe `redwidow.`. Leur lieu de présentation peut changer indépendamment de leur clé et de leur portée effective. Tester la restauration avec des profils VS Code et des projets déjà configurés.
 
 | Famille | Clés existantes |
 | --- | --- |

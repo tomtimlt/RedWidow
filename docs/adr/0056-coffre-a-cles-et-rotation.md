@@ -5,7 +5,7 @@
 
 ## Contexte
 Faits du code :
-- **Une seule clé par fournisseur.** Il n'existe qu'un jeton Claude (`warband.token`, `warband.tokenKind`) et une clé OpenAI (`warband.openai.apiKey`) dans `SecretStorage` (`extension.ts:219-221`). La saisie passe par `showInputBox({ password: true })` (`extension.ts:5392-5401`).
+- **Une seule clé par fournisseur.** Il n'existe qu'un jeton Claude (`redwidow.token`, `redwidow.tokenKind`) et une clé OpenAI (`redwidow.openai.apiKey`) dans `SecretStorage` (`extension.ts:219-221`). La saisie passe par `showInputBox({ password: true })` (`extension.ts:5392-5401`).
 - **Transmission.** La clé n'arrive au moteur que par l'environnement du processus enfant : `EngineAuth`, puis `buildEngineEnv` (`logic/controller.ts:34-78`). Elle n'est jamais dans `process.env` de l'hôte, ni sur disque.
 - **OpenCode.** Le serveur part de `safeEnv` (`agent-opencode/src/server.ts:58-80`), et `authEnvironment` pose `OPENAI_API_KEY` (`agent-opencode/src/runner.ts:402-445`).
 - **Quotas.** Aucune détection propre. Côté SDK, `rate_limit_event` devient `rate.limited` sans effet (`agent-sdk/src/runner.ts:1003-1014`). Côté OpenCode, « Free usage exceeded » ou un retry de plus de 60 s fait échouer le run en `provider.error` (`agent-opencode/src/runner.ts:981-1068`).
@@ -15,7 +15,7 @@ Faits du code :
 L'utilisateur veut plusieurs clés par fournisseur activé, une rotation automatique quand un quota est dépassé, et la preuve que le moteur utilise bien la clé choisie.
 
 ## Décision
-1. **Coffre.** Une entrée `SecretStorage` par fournisseur : `warband.vault.<fournisseur>`, valeur JSON `{ keys: [{ id, label?, value, addedAt, state, cooldownUntil? }] }`.
+1. **Coffre.** Une entrée `SecretStorage` par fournisseur : `redwidow.vault.<fournisseur>`, valeur JSON `{ keys: [{ id, label?, value, addedAt, state, cooldownUntil? }] }`.
    - `state` vaut `active`, `exhausted` ou `invalid`.
    - Les fournisseurs concernés sont ceux qui utilisent une clé d'API : `claude` (mode clé d'API, variable `ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`) et chaque fournisseur OpenCode configuré. Pour ce dernier, le nom de variable est validé par `^[A-Z][A-Z0-9_]*_(API_KEY|TOKEN)$` (ADR 0005, §4).
    - Le jeton d'abonnement Claude (OAuth) reste hors du coffre.

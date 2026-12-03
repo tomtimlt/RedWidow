@@ -359,9 +359,9 @@ describe("createApprovalGate", () => {
 });
 
 describe("garde des chemins (outils fichiers)", () => {
-  const root = mkdtempSync(join(tmpdir(), "warband-ws-"));
-  const outside = mkdtempSync(join(tmpdir(), "warband-out-"));
-  const home = mkdtempSync(join(tmpdir(), "warband-home-"));
+  const root = mkdtempSync(join(tmpdir(), "redwidow-ws-"));
+  const outside = mkdtempSync(join(tmpdir(), "redwidow-out-"));
+  const home = mkdtempSync(join(tmpdir(), "redwidow-home-"));
   mkdirSync(join(root, "src"), { recursive: true });
   writeFileSync(join(root, "src", "a.ts"), "x");
   writeFileSync(join(outside, "secret.txt"), "s");

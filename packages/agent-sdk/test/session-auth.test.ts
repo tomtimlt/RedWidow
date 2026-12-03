@@ -9,8 +9,8 @@ import {
   type EngineEvent,
   type RunInput,
   type RunSummary,
-} from "@warband/core";
-import { formatError } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { createSdkRunner, type QueryFn, sdkEffectiveEnv } from "../src/index.js";
 

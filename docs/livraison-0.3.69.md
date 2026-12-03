@@ -1,4 +1,4 @@
-# Venator Ops 0.3.69 — restauration complète d’OpenCode
+# RedWidow 0.3.69 — restauration complète d’OpenCode
 
 Cette correction rétablit l’entrée générale OpenCode et remplace la liste fixe
 par le catalogue réel du moteur. Contrôle système affiche les fournisseurs
@@ -19,7 +19,7 @@ le style d’Apprentissage et Bypass, dans le chat et les réglages. La loupe et
 la saisie occupent des colonnes séparées. Le bloc de recherche entier disparaît
 quand le catalogue est indisponible, évitant une icône isolée sur le champ manuel.
 
-Le réglage warband.language reste déclaré dans le manifeste et les catalogues
+Le réglage redwidow.language reste déclaré dans le manifeste et les catalogues
 NLS. Si le registre VS Code ne connaît pas encore ce réglage pendant une mise
 à jour, FR/EN est conservé dans les préférences de l’extension et appliqué sans
 erreur d’écriture. Les autres erreurs d’écriture restent signalées.
@@ -35,5 +35,5 @@ ne sont pas effectués automatiquement.
 
 Livraison : VSIX Windows x64 et Linux x64, SHA-256, sources exactes, patch,
 journaux et instructions. Installer le bon VSIX puis recharger la fenêtre
-VS Code pour charger les nouvelles contributions. Dépôt privé dans Warband sur
+VS Code pour charger les nouvelles contributions. Dépôt privé dans RedWidow sur
 Drive et brouillon GitHub visant le commit compilé ; publication finale manuelle.

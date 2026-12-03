@@ -39,7 +39,7 @@ sortant est reporté à un ADR distinct, **sans interception TLS**.
 
 1. **Fiche.** `<configDir>/projects/<id>/program.json` (brouillon) et
    `program.approval.json` (empreinte SHA-256 du contenu canonique, date). Pas
-   dans `.warband/` du dépôt : le projet est l'unité de mission et le dossier de
+   dans `.redwidow/` du dépôt : le projet est l'unité de mission et le dossier de
    travail est écrit par l'agent. Ces deux fichiers sont des chemins sensibles
    (refus Write/Edit/Bash). Type `ProgramSheet` (cœur, sans texte) : chaque
    champ est `Cited<T> = { value: T; quote: string; url: string; retrievedAt: string; verified: boolean }`.
@@ -86,7 +86,7 @@ sortant est reporté à un ADR distinct, **sans interception TLS**.
 - **A seule** : laisse les commandes shell sans rythme ni signal ; acceptable
   comme étape, pas comme cible.
 - **B avec interception TLS** : AC injectée dans le conteneur, trafic déchiffré
-  de la cible (cookies, jetons) traversant warband, épinglage cassé. Sans
+  de la cible (cookies, jetons) traversant RedWidow, épinglage cassé. Sans
   interception, B ne voit que l'hôte du CONNECT et n'arrête pas un outil qui
   ignore `HTTP_PROXY` (nmap, sockets bruts) : une observation, pas une frontière.
 - **Fiche dans la politique de dépôt** : liée au code, pas à la mission ;
@@ -105,7 +105,7 @@ sortant est reporté à un ADR distinct, **sans interception TLS**.
   vérifiés. Le suffixe UA porte souvent le pseudonyme du chercheur : donnée
   identifiante, pas secrète ; l'e-mail du compte n'entre jamais dans la fiche.
 - `http_request` part de l'hôte : boucle locale, lien local et métadonnées
-  refusés (deny non mémorisable) pour protéger les services de warband.
+  refusés (deny non mémorisable) pour protéger les services de redwidow.
 - À surveiller : taux de `host_unresolved`, faux positifs de 403 « WAF ».
 
 ## Plan

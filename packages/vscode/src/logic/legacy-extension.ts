@@ -9,13 +9,7 @@ import { createJournalFiles } from "./historyStore.js";
  * `workspaceState` sont lues (jamais `SecretStorage`).
  */
 
-/** Dossier de l'ancien identifiant (`warband.warband`) à côté de ceux de l'extension actuelle. */
-export const LEGACY_EXTENSION_ID = "warband.warband";
 const STATE_DB = "state.vscdb";
-/** Clés d'historique de l'ancien `workspaceState` (mêmes noms que `shared-history.ts`). */
-const SHARED_KEY = "warband.history.shared.v1";
-const OLD_PREFIX = "warband.history.";
-const OLD_SIDEBAR_KEY = "warband.history";
 const CHAT = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 const MAX_ENTRIES = 2000;
 const MAX_WORKSPACES = 2000;
@@ -24,7 +18,7 @@ const MAX_JOURNALS_PER_WORKSPACE = 500;
 export interface LegacyWorkspace {
   /** `state.vscdb` de la fenêtre, s'il existe. */
   db: string | null;
-  /** `<hash>/warband.warband/runs`, s'il existe. */
+  /** `<hash>/<ancien identifiant>/runs`, s'il existe. */
   runs: string | null;
 }
 export interface LegacyStores {
@@ -62,13 +56,16 @@ const isRealFile = async (path: string): Promise<boolean> => {
 };
 
 /** Cherche les dossiers et bases de l'ancien identifiant. Jamais d'exception ; aucun lien symbolique suivi. */
-export async function findLegacyStores(roots: {
+export interface LegacySource {
   globalStorage: string;
   workspaceStorage: string;
-}): Promise<LegacyStores> {
+  extensionId: string;
+}
+
+export async function findLegacyStores(roots: LegacySource): Promise<LegacyStores> {
   const stores: LegacyStores = { runDirs: [], workspaces: [] };
   try {
-    const legacyDir = join(roots.globalStorage, LEGACY_EXTENSION_ID);
+    const legacyDir = join(roots.globalStorage, roots.extensionId);
     const globalRuns = join(legacyDir, "runs");
     if ((await isRealDir(legacyDir)) && (await isRealDir(globalRuns)))
       stores.runDirs.push(globalRuns);
@@ -85,7 +82,7 @@ export async function findLegacyStores(roots: {
     try {
       const base = join(roots.workspaceStorage, hash);
       const db = join(base, STATE_DB);
-      const legacyDir = join(base, LEGACY_EXTENSION_ID);
+      const legacyDir = join(base, roots.extensionId);
       const runs = join(legacyDir, "runs");
       const found: LegacyWorkspace = {
         db: (await isRealFile(db)) ? db : null,
@@ -133,13 +130,18 @@ const isObj = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Index d'un ancien `workspaceState` : `shared.v1` s'il existe, sinon fusion des anciennes clés par chat. */
-export function indexFromLegacyState(state: Record<string, unknown>): ConversationMeta[] {
-  const shared = state[SHARED_KEY];
+export function indexFromLegacyState(
+  state: Record<string, unknown>,
+  namespace: string,
+): ConversationMeta[] {
+  const sidebarKey = `${namespace}.history`;
+  const prefix = `${sidebarKey}.`;
+  const shared = state[`${prefix}shared.v1`];
   if (shared !== undefined) return parseIndex(shared, MAX_ENTRIES);
   const merged = new Map<string, ConversationMeta>();
   for (const key of Object.keys(state)) {
-    const chat = key === OLD_SIDEBAR_KEY ? "sidebar" : key.slice(OLD_PREFIX.length);
-    if (key !== OLD_SIDEBAR_KEY && !(key.startsWith(OLD_PREFIX) && CHAT.test(chat))) continue;
+    const chat = key === sidebarKey ? "sidebar" : key.slice(prefix.length);
+    if (key !== sidebarKey && !(key.startsWith(prefix) && CHAT.test(chat))) continue;
     for (const item of parseIndex(state[key])) {
       const old = merged.get(item.id);
       if (!old || Date.parse(item.updatedAt) > Date.parse(old.updatedAt))
@@ -155,13 +157,15 @@ export function indexFromLegacyState(state: Record<string, unknown>): Conversati
  */
 export async function readLegacyIndex(
   dbPath: string,
+  extensionId: string,
   read: ItemReader = readSqliteItem,
 ): Promise<ConversationMeta[] | null> {
   try {
-    const text = await read(dbPath, LEGACY_EXTENSION_ID);
+    const text = await read(dbPath, extensionId);
     if (text === null) return [];
     const state: unknown = JSON.parse(text);
-    return isObj(state) ? indexFromLegacyState(state) : [];
+    const namespace = extensionId.slice(extensionId.indexOf(".") + 1);
+    return isObj(state) ? indexFromLegacyState(state, namespace) : [];
   } catch {
     return null;
   }
@@ -219,11 +223,13 @@ export interface LegacyImportDeps {
 /** Toutes les conversations retrouvées : index des bases, sinon reconstruction depuis les journaux. */
 export async function collectLegacyConversations(
   stores: LegacyStores,
+  extensionId: string,
   deps: LegacyImportDeps = {},
 ): Promise<ConversationMeta[]> {
   const out: ConversationMeta[] = [];
   for (const workspace of stores.workspaces) {
-    const indexed = workspace.db === null ? null : await readLegacyIndex(workspace.db, deps.read);
+    const indexed =
+      workspace.db === null ? null : await readLegacyIndex(workspace.db, extensionId, deps.read);
     if (indexed !== null) out.push(...indexed);
     else if (workspace.runs !== null) out.push(...(await reconstructFromJournals(workspace.runs)));
   }

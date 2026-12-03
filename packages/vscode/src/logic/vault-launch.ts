@@ -12,8 +12,8 @@ import {
   type Vault,
   type VaultKey,
   vaultEnvName,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import type { EngineAuth } from "./controller.js";
 import type { VaultStore } from "./vault-store.js";
 

@@ -28,7 +28,7 @@ import {
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const allowAll: Policy = { default: "allow", rules: [{ tool: "*", decision: "allow" }] };
-const dir = () => mkdtemp(join(tmpdir(), "warband-engagement-"));
+const dir = () => mkdtemp(join(tmpdir(), "redwidow-engagement-"));
 
 const cited = <T>(value: T, verified = true) => ({
   value,

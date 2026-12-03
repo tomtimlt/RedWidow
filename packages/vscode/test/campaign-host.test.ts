@@ -1,4 +1,4 @@
-import { createRecorder, type PendingApproval } from "@warband/core";
+import { createRecorder, type PendingApproval } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CAMPAIGN_MAX_BUDGET_USD,

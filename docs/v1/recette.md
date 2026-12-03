@@ -8,7 +8,7 @@ Pour chaque étape, coche OK ou KO et note la preuve (capture, chemin de fichier
 
 **Avant de commencer**
 - Docker Desktop est lancé et affiche « Engine running ».
-- Dans Docker Desktop › Settings › Resources › File sharing, le dossier parent de tes dossiers partagés est déclaré, par exemple `C:\Me\Test-Warband`.
+- Dans Docker Desktop › Settings › Resources › File sharing, le dossier parent de tes dossiers partagés est déclaré, par exemple `C:\Me\Test-RedWidow`.
 - Le réseau laisse passer `kali.download` et `http.kali.org`. Un réseau d'entreprise peut renvoyer « 403 Forbidden » : utilise alors un autre réseau pour construire l'image Kali.
 - Tu as un jeton Claude ou une clé API. Pour OpenCode, un modèle qui répond : `opencode/deepseek-v4.1-flash-free` a déjà répondu 403.
 
@@ -21,7 +21,7 @@ Pour chaque étape, coche OK ou KO et note la preuve (capture, chemin de fichier
 | 1.1 | Extensions › `···` › « Install from VSIX… » › `redwidow-<version>-<plateforme>.vsix` | Installation sans erreur | ☐ | ☐ |
 | 1.2 | Ouvrir un dossier et lui faire confiance (« Trust ») | Sans confiance, l'extension reste inerte : c'est normal | ☐ | ☐ |
 | 1.3 | Cliquer l'icône « RedWidow » de la barre d'activité | La vue « Chat » s'ouvre sans erreur | ☐ | ☐ |
-| 1.4 | Si une ancienne version « warband » était installée : ouvrir « Historique » › « Tous les projets » | Les anciennes conversations apparaissent (ADR 0051) | ☐ | ☐ |
+| 1.4 | Si une ancienne version « RedWidow » était installée : ouvrir « Historique » › « Tous les projets » | Les anciennes conversations apparaissent (ADR 0051) | ☐ | ☐ |
 
 ## 2. Conteneurs (Kali, Exegol)
 
@@ -60,7 +60,7 @@ Pour chaque étape, coche OK ou KO et note la preuve (capture, chemin de fichier
 | 5.1 | Réglages › Projet › « Nouveau projet » (nom), puis « Activer le projet » | Le dossier du projet s'ouvre dans la fenêtre. Activation refusée pendant un tour | ☐ | ☐ |
 | 5.2 | « RedWidow : ouvrir la fiche programme » › « Remplir par IA » ou saisie › « Valider la fiche… » | La modale affiche « Empreinte : … ». L'état passe de « Brouillon, non validé » à « Validée et appliquée » | ☐ | ☐ |
 | 5.3 | Demander à l'agent une cible de la section « Hors périmètre » | Refus de la gate, non mémorisable | ☐ | ☐ |
-| 5.4 | Avec un `.warband/policy.json` dans le dossier : Réglages › Projet › « Politique du dépôt » › « Relire et approuver… » (ou palette « RedWidow : approuver la politique du dépôt ») | Le fichier s'ouvre, puis une modale affiche l'empreinte. « Approuver » fait passer l'état à « approuvée ». Si le fichier est modifié pendant la modale, l'approbation est refusée. Espace de travail non approuvé : refus | ☐ | ☐ |
+| 5.4 | Avec un `.redwidow/policy.json` dans le dossier : Réglages › Projet › « Politique du dépôt » › « Relire et approuver… » (ou palette « RedWidow : approuver la politique du dépôt ») | Le fichier s'ouvre, puis une modale affiche l'empreinte. « Approuver » fait passer l'état à « approuvée ». Si le fichier est modifié pendant la modale, l'approbation est refusée. Espace de travail non approuvé : refus | ☐ | ☐ |
 
 ## 6. Rythme
 
@@ -110,8 +110,8 @@ Pour chaque étape, coche OK ou KO et note la preuve (capture, chemin de fichier
 | # | Étape | Résultat attendu | Win | Linux |
 |---|---|---|---|---|
 | 11.1 | Icône Kill chain de la vue chat (elle n'est plus dans les Réglages) | Onglet « RedWidow · Kill chain » ouvert. Un projet actif est requis | ☐ | ☐ |
-| 11.2 | « Exporter le brouillon », « Aperçu du rapport » | `rapport-warband.md` écrit, aperçu lisible | ☐ | ☐ |
-| 11.3 | « Exporter l'image », « Attack Flow » | `killchain-warband.svg` et `attack-flow-warband.json` écrits | ☐ | ☐ |
+| 11.2 | « Exporter le brouillon », « Aperçu du rapport » | `rapport-redwidow.md` écrit, aperçu lisible | ☐ | ☐ |
+| 11.3 | « Exporter l'image », « Attack Flow » | `killchain-redwidow.svg` et `attack-flow-redwidow.json` écrits | ☐ | ☐ |
 
 ## 12. Historique entre projets (nouveau)
 
@@ -129,12 +129,12 @@ Pour chaque étape, coche OK ou KO et note la preuve (capture, chemin de fichier
 | # | Étape | Résultat attendu | Win | Linux |
 |---|---|---|---|---|
 | 13.1 | « RedWidow : effacer le jeton », puis supprimer les conteneurs dans le cockpit | Jeton effacé, conteneurs supprimés | ☐ | ☐ |
-| 13.2 | Désinstaller l'extension | Ce qui reste et peut être supprimé à la main : `%APPDATA%\warband` (ou `~/.config/warband`), dossiers des projets (`~/.exegol/workspaces` ou la racine réglée), stockage VS Code de `tomtimlt.redwidow` (et de l'ancien `warband.warband`) | ☐ | ☐ |
+| 13.2 | Désinstaller l'extension | Ce qui reste et peut être supprimé à la main : `%APPDATA%\redwidow` (ou `~/.config/redwidow`), dossiers des projets (`~/.exegol/workspaces` ou la racine réglée), stockage VS Code de `tomtimlt.redwidow` (et de l'ancien `redwidow.redwidow`) | ☐ | ☐ |
 
 ---
 
 ## Écarts connus entre la doc et le code (à corriger après la recette)
 
 - Durée maximale du Bypass : le code va jusqu'à 48 h ou illimité, alors que `docs/extension-vscode.md` et `EXTENSION_README.md` disent 2 h ou 4 h.
-- `docs/extension-vscode.md` cite encore la Kill chain et le Contrôle système dans les Réglages, l'ancien nom « Warband : … » des commandes, une version 0.3.32 et une liste de palettes périmée.
+- `docs/extension-vscode.md` cite encore la Kill chain et le Contrôle système dans les Réglages, l'ancien nom « RedWidow : … » des commandes, une version 0.3.32 et une liste de palettes périmée.
 - Aucune section Engagement dans la doc utilisateur. Aucune procédure de désinstallation.

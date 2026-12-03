@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 async function config() {
-  const dir = await mkdtemp(join(tmpdir(), "warband-precision-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-precision-"));
   dirs.push(dir);
   return dir;
 }
@@ -300,7 +300,7 @@ describe("outils Exegol note et record_retest", () => {
       return spec;
     };
     return {
-      dir: join(root, "warband"),
+      dir: join(root, "redwidow"),
       events,
       find,
       restore: () => {

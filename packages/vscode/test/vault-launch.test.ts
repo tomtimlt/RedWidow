@@ -1,4 +1,4 @@
-import { CodedError, type EngineEvent, fingerprint } from "@warband/core";
+import { CodedError, type EngineEvent, fingerprint } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   createFailureTracker,
@@ -18,7 +18,7 @@ function storeWith() {
     store: async (key, value) => void data.set(key, value),
     delete: async (key) => void data.delete(key),
   };
-  return createVaultStore(secrets, { now: () => NOW, opencodeProviders: () => ["venator-acme"] });
+  return createVaultStore(secrets, { now: () => NOW, opencodeProviders: () => ["redwidow-acme"] });
 }
 
 const ev = (e: Record<string, unknown>) => e as unknown as EngineEvent;
@@ -61,10 +61,10 @@ describe("choix de la clé du coffre au lancement", () => {
 
   it("fournisseur OpenCode : variable <ID>_API_KEY et mode auto", async () => {
     const store = storeWith();
-    await store.add("venator-acme", "plain-acme-value-1");
-    const choice = await pickVaultChoice(store, "venator-acme", NOW, { launch: true });
+    await store.add("redwidow-acme", "plain-acme-value-1");
+    const choice = await pickVaultChoice(store, "redwidow-acme", NOW, { launch: true });
     expect(choice).toMatchObject({
-      auth: { name: "VENATOR_ACME_API_KEY", value: "plain-acme-value-1" },
+      auth: { name: "REDWIDOW_ACME_API_KEY", value: "plain-acme-value-1" },
       mode: "auto",
     });
   });

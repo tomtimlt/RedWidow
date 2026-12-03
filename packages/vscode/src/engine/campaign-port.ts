@@ -5,7 +5,7 @@ import {
   type Intent,
   REASON_CODES,
   type ReasonCode,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { CampaignOp, FromEngine, ToEngine } from "../logic/protocol.js";
 
 /** Délai d'une requête de campagne avant erreur codée (ADR 0054, lot 3a). */

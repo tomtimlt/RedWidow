@@ -19,8 +19,8 @@ import {
   terminateProcessTree,
   trackProcessTree,
   VAULT_ENV_NAME,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { ModelProbeError } from "./model-load-error.js";
 import {
   type EndedSummary,
@@ -172,7 +172,7 @@ export function createEngineController(options: EngineControllerOptions): Engine
   // Le jeton connu est masqué dans tout ce que l'on relaie, en plus des motifs usuels.
   const baseRedact = createRedactor({ values: options.auth ? [options.auth.value] : [] });
   let accounts: TestAccounts | undefined;
-  const redact: import("@warband/core").Redactor = <T>(value: T): T =>
+  const redact: import("@redwidow/core").Redactor = <T>(value: T): T =>
     baseRedact(accounts ? accounts.redact(value) : value);
   let child: ChildProcess | null = null;
   /** Sondage en cours : la réponse `models` ou une erreur du moteur le résout. */

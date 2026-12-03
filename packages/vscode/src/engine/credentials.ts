@@ -2,8 +2,8 @@ import {
   effectiveServerEnv,
   type OpencodeRunnerOptions,
   zenKeyFromAuthContent,
-} from "@warband/agent-opencode";
-import { sdkEffectiveEnv } from "@warband/agent-sdk";
+} from "@redwidow/agent-opencode";
+import { sdkEffectiveEnv } from "@redwidow/agent-sdk";
 import type { StartParams } from "../logic/protocol.js";
 
 /**

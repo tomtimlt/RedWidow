@@ -1,7 +1,7 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRecorder, readJournal } from "@warband/core";
+import { createRecorder, readJournal } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { formatJournalDiagnostic } from "../src/journal-diagnostic.js";
 

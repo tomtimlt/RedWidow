@@ -1,8 +1,8 @@
 import { constants, type Dirent } from "node:fs";
 import { open, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { stripControl } from "@warband/core";
-import { t } from "@warband/messages";
+import { stripControl } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 /** Source de cours affichée par l'Atlas : sous-dossier direct de la racine et sa licence déclarée. */
 export interface CoursSource {

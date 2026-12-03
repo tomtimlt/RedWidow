@@ -7,8 +7,8 @@ import {
   policyDigest,
   REPO_POLICY_PATH,
   trustPolicy,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 /** État affiché dans Réglages › Projet ; l'empreinte est tronquée à 12 caractères. */
 export type RepoPolicyState =

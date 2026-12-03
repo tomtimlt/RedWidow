@@ -17,15 +17,15 @@ export type ShortcutId =
 
 /** Identifiant → commande du manifeste et touche suivant l'accord (`null` : l'accord seul, doublé). */
 export const SHORTCUTS: Readonly<Record<ShortcutId, { command: string; key: string | null }>> = {
-  launcher: { command: "warband.launcher", key: null },
-  focusChat: { command: "warband.focusChat", key: "c" },
-  openChat: { command: "warband.openChat", key: "n" },
-  openTerminal: { command: "warband.openTerminal", key: "t" },
-  openCockpit: { command: "warband.openCockpit", key: "k" },
-  openMonitor: { command: "warband.openMonitor", key: "m" },
-  openKillchain: { command: "warband.openKillchain", key: "g" },
-  openStudio: { command: "warband.openStudio", key: "s" },
-  openSessions: { command: "warband.openSessions", key: "e" },
+  launcher: { command: "redwidow.launcher", key: null },
+  focusChat: { command: "redwidow.focusChat", key: "c" },
+  openChat: { command: "redwidow.openChat", key: "n" },
+  openTerminal: { command: "redwidow.openTerminal", key: "t" },
+  openCockpit: { command: "redwidow.openCockpit", key: "k" },
+  openMonitor: { command: "redwidow.openMonitor", key: "m" },
+  openKillchain: { command: "redwidow.openKillchain", key: "g" },
+  openStudio: { command: "redwidow.openStudio", key: "s" },
+  openSessions: { command: "redwidow.openSessions", key: "e" },
 };
 
 /** Libellé affiché, par exemple « Alt+J C », « Ctrl+J C » ou « Alt+J Alt+J ». */

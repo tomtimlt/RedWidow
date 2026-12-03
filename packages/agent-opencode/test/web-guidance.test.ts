@@ -1,4 +1,4 @@
-import { WEB_RESEARCH_GUIDANCE } from "@warband/core";
+import { WEB_RESEARCH_GUIDANCE } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createOpencodeRunner, webToolset } from "../src/index.js";
 import { fakeOpencode, harness, userMessage } from "./helpers.js";

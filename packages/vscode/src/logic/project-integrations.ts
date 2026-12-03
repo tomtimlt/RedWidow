@@ -1,5 +1,5 @@
-import type { IntegrationConfig } from "@warband/core";
-import { t } from "@warband/messages";
+import type { IntegrationConfig } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { parseConfiguredIntegrations } from "./settings.js";
 /** Réglage utilisateur machine, indexé par UUID : aucune configuration de dépôt exécutée. */
 export function integrationMap(raw: unknown): Record<string, IntegrationConfig[]> {

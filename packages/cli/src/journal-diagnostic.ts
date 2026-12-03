@@ -1,5 +1,5 @@
-import { capOutput, type EngineEvent, type JournalContents } from "@warband/core";
-import { formatReason, type Locale } from "@warband/messages";
+import { capOutput, type EngineEvent, type JournalContents } from "@redwidow/core";
+import { formatReason, type Locale } from "@redwidow/messages";
 
 const MAX_EXCERPTS = 5;
 const MAX_EXCERPT_BYTES = 512;

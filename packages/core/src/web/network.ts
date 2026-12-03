@@ -130,7 +130,7 @@ export async function webTransport(
         ...init.headers,
         // L'hôte et le User-Agent ne sont jamais surchargés par les en-têtes de l'appelant.
         host: url.host,
-        "user-agent": init.userAgent ?? "Warband/0.3 (web tools)",
+        "user-agent": init.userAgent ?? "RedWidow/0.3 (web tools)",
       },
       ...(init.body !== undefined && { body: init.body }),
     });

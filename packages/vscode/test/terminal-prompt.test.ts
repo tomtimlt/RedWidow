@@ -17,7 +17,7 @@ it("le réglage et la webview n'acceptent qu'un choix fermé", () => {
   const manifest = JSON.parse(
     readFileSync(new URL("../extension.manifest.json", import.meta.url), "utf8"),
   );
-  const setting = manifest.contributes.configuration.properties["warband.terminalPrompt"];
+  const setting = manifest.contributes.configuration.properties["redwidow.terminalPrompt"];
   expect(setting.enum).toEqual(TERMINAL_PROMPTS);
   expect(setting.default).toBe("native");
   expect(setting.scope).toBe("machine");
@@ -40,7 +40,7 @@ it("le réglage et la webview n'acceptent qu'un choix fermé", () => {
 it.each(TERMINAL_PROMPTS)(
   "%s : argv sans guillemet double ni retour à la ligne, scripts décodables",
   (style) => {
-    const log = "/tmp/warband-terminals/test-0a1b2c3d.log";
+    const log = "/tmp/redwidow-terminals/test-0a1b2c3d.log";
     for (const program of [terminalShell(style), capturedShell(log, style)]) {
       for (const workspace of ["/workspace", "/redwidow/Workspace/projet"]) {
         const launch = terminalLaunch("exegol-test", "/usr/bin/docker", program, workspace);
@@ -82,7 +82,7 @@ describe.skipIf(!existsSync("/bin/bash"))("prompt dans un vrai Bash interactif",
           symlinkSync(`/bin/${name}`, join(root, name));
         path = root;
       }
-      const log = `/tmp/warband-terminals/p2-${Math.random().toString(16).slice(2, 10).padEnd(8, "0")}.log`;
+      const log = `/tmp/redwidow-terminals/p2-${Math.random().toString(16).slice(2, 10).padEnd(8, "0")}.log`;
       const argv = capture ? capturedShell(log, style) : terminalShell(style);
       const child = spawnSync(argv[0] as string, argv.slice(1), {
         input,

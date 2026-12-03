@@ -1,4 +1,4 @@
-import { createRecorder } from "@warband/core";
+import { createRecorder } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CAMPAIGN_MAX_TOKENS,

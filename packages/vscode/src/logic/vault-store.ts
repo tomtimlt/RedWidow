@@ -9,18 +9,18 @@ import {
   type Vault,
   type VaultKey,
   vaultEnvName,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /**
- * Coffre à clés (ADR 0056, lot 2) : une entrée `SecretStorage` par fournisseur, `warband.vault.<fournisseur>`.
+ * Coffre à clés (ADR 0056, lot 2) : une entrée `SecretStorage` par fournisseur, `redwidow.vault.<fournisseur>`.
  * Module sans `vscode`. La valeur d'une clé ne sort que par `get`, pour l'environnement d'un moteur enfant
  * (et pour le masquage) : jamais dans un message, un journal, un libellé ni une erreur.
  */
 
 /** Anciennes entrées à clé unique (`extension.ts`) : source de la migration, jamais effacées par elle. */
-export const LEGACY_TOKEN_KEY = "warband.token";
-export const LEGACY_TOKEN_KIND_KEY = "warband.tokenKind";
-export const LEGACY_OPENAI_KEY = "warband.openai.apiKey";
+export const LEGACY_TOKEN_KEY = "redwidow.token";
+export const LEGACY_TOKEN_KIND_KEY = "redwidow.tokenKind";
+export const LEGACY_OPENAI_KEY = "redwidow.openai.apiKey";
 
 /** Sous-ensemble de `vscode.SecretStorage` utilisé ici. */
 export interface SecretsLike {
@@ -66,7 +66,7 @@ export interface VaultStore {
   onChange(listener: (provider: string) => void): () => void;
 }
 
-const storageKey = (provider: string) => `warband.vault.${provider}`;
+const storageKey = (provider: string) => `redwidow.vault.${provider}`;
 
 export function createVaultStore(
   secrets: SecretsLike,

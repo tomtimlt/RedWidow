@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { opencodeAuthFile } from "@warband/core";
+import { opencodeAuthFile } from "@redwidow/core";
 
 /** Lit uniquement le type de connexion ; aucun jeton du cache n’est renvoyé à l’interface. */
 export async function openAiSubscriptionReady(

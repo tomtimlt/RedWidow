@@ -1,4 +1,4 @@
-import { activeProject, CodedError, readProjects, readSummary, writeSummary } from "@warband/core";
+import { activeProject, CodedError, readProjects, readSummary, writeSummary } from "@redwidow/core";
 
 export interface ProjectSummaryView {
   projectId: string;

@@ -8,7 +8,7 @@ import {
   projectPaceHaltedPath,
   projectProgramApprovalPath,
   readProgram,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { buildProgramView, createProgramControls } from "../src/logic/program-controls.js";
 
@@ -32,7 +32,7 @@ const sheet = (over: Record<string, unknown> = {}) => ({
 });
 
 const setup = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "warband-pctl-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-pctl-"));
   return { dir, controls: createProgramControls(dir, ID) };
 };
 

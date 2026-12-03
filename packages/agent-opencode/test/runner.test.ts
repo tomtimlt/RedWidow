@@ -9,7 +9,7 @@ import {
   createRecorder,
   createRedactor,
   type EngineEvent,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   createOpencodeRunner,
@@ -847,8 +847,8 @@ describe("outils docker par serveur MCP HTTP", () => {
     );
 
     expect(outputs[0]).toContain("web");
-    expect(outputs[1]).toMatch(/^Refusé par warband : /);
-    expect(outputs[2]).toMatch(/^Refusé par warband : /);
+    expect(outputs[1]).toMatch(/^Refusé par RedWidow : /);
+    expect(outputs[2]).toMatch(/^Refusé par RedWidow : /);
     expect(await docker.calls()).toEqual(["ps|--format|{{json .}}|"]);
     const requested = of(h.events, "tool.requested");
     expect(requested[0]).toMatchObject({ toolUseId: "c1", tool: "mcp__docker__ps" });
@@ -1059,15 +1059,18 @@ describe("coffre à clés : échecs classables et environnement effectif (ADR 00
     const processEnv = {
       PATH: "/bin",
       HOME: "/home/u",
-      VENATOR_ACME_API_KEY: "valeur-effective-du-coffre",
+      REDWIDOW_ACME_API_KEY: "valeur-effective-du-coffre",
       AUTRE_API_KEY: "ne-doit-pas-passer",
     };
-    const env = await effectiveServerEnv({ processEnv, passEnv: ["VENATOR_ACME_API_KEY"] }, "auto");
-    expect(env.VENATOR_ACME_API_KEY).toBe("valeur-effective-du-coffre");
+    const env = await effectiveServerEnv(
+      { processEnv, passEnv: ["REDWIDOW_ACME_API_KEY"] },
+      "auto",
+    );
+    expect(env.REDWIDOW_ACME_API_KEY).toBe("valeur-effective-du-coffre");
     expect(env).not.toHaveProperty("AUTRE_API_KEY");
     // Sans passEnv, rien ne passe.
     expect(await effectiveServerEnv({ processEnv }, "auto")).not.toHaveProperty(
-      "VENATOR_ACME_API_KEY",
+      "REDWIDOW_ACME_API_KEY",
     );
   });
 

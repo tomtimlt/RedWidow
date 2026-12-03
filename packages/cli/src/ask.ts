@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline/promises";
-import type { ApprovalAnswer, Asker, RememberScope } from "@warband/core";
-import { DEFAULT_LOCALE, formatReason, type Locale } from "@warband/messages";
+import type { ApprovalAnswer, Asker, RememberScope } from "@redwidow/core";
+import { DEFAULT_LOCALE, formatReason, type Locale } from "@redwidow/messages";
 import { stripControl } from "./sanitize.js";
 
 /**

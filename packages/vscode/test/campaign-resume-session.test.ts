@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRecorder, type EngineEvent } from "@warband/core";
+import { createRecorder, type EngineEvent } from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isCampaignActive } from "../src/logic/campaign-host.js";
 import type { ChatView } from "../src/logic/chat.js";
@@ -138,7 +138,7 @@ async function harness(
     sessionId?: string;
   } = {},
 ) {
-  const dir = await mkdtemp(join(tmpdir(), "warband-resume-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-resume-"));
   dirs.push(dir);
   const files = options.files ?? journals();
   const withTable = options.withTable ?? true;
@@ -162,7 +162,7 @@ async function harness(
       },
     }),
   };
-  const stored = new Map<string, unknown>([["warband.history", [row]]]);
+  const stored = new Map<string, unknown>([["redwidow.history", [row]]]);
   const f = makeFactory();
   let view!: ChatView;
   const session = createChatSession({
@@ -177,7 +177,7 @@ async function harness(
     },
     createController: f.create,
     history: {
-      key: "warband.history",
+      key: "redwidow.history",
       index: { get: (k) => stored.get(k), set: (k, v) => stored.set(k, v) },
       files: {
         dir,
@@ -235,7 +235,7 @@ describe("campagne rouverte depuis l'historique", () => {
     expect(h.view().readonly).toBeNull();
     expect(h.view().busy).toBe(true);
     // Le nouveau journal de campagne rejoint la conversation, avec resumedFrom.
-    const rows = parseIndex(h.stored.get("warband.history"));
+    const rows = parseIndex(h.stored.get("redwidow.history"));
     const newCamp = rows[0]?.runIds.find((id) => ![CAMP, PLAN, W1, W2].includes(id));
     expect(newCamp).toBeDefined();
     expect(rows[0]?.agents?.[newCamp as string]).toEqual({ role: "campaign", index: 0 });

@@ -6,7 +6,7 @@ import { createProject, readProjects, removeContainerAssociations } from "../src
 
 describe("nettoyage global des associations de conteneur", () => {
   it("préserve projets, actif, workspace, primary distinct et trouvailles", async () => {
-    const configDir = await mkdtemp(join(tmpdir(), "warband-associations-"));
+    const configDir = await mkdtemp(join(tmpdir(), "redwidow-associations-"));
     await createProject(configDir, { containers: ["kali-1"], name: "Un", workspace: "/tmp/un" });
     await createProject(configDir, {
       containers: ["kali-1"],
@@ -37,7 +37,7 @@ describe("nettoyage global des associations de conteneur", () => {
     expect(await readFile(join(configDir, "project.json"), "utf8")).toBe(before);
   });
   it("fichier absent : aucun effet ; fichier invalide : refus sans écriture", async () => {
-    const configDir = await mkdtemp(join(tmpdir(), "warband-associations-"));
+    const configDir = await mkdtemp(join(tmpdir(), "redwidow-associations-"));
     await removeContainerAssociations(configDir, "supprime");
     await writeFile(join(configDir, "project.json"), "invalide");
     await expect(removeContainerAssociations(configDir, "supprime")).rejects.toThrow();

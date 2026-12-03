@@ -1,6 +1,6 @@
 # Guide du moteur et de la CLI
 
-Référence technique de Warband : architecture des paquets, approbation des outils, sessions, authentification, autres agents (OpenCode), outils Docker, bac à sable et usage en ligne de commande. Pour une présentation du projet, voir le [README](../README.md) ; pour l'extension VS Code, [extension-vscode.md](extension-vscode.md).
+Référence technique de RedWidow : architecture des paquets, approbation des outils, sessions, authentification, autres agents (OpenCode), outils Docker, bac à sable et usage en ligne de commande. Pour une présentation du projet, voir le [README](../README.md) ; pour l'extension VS Code, [extension-vscode.md](extension-vscode.md).
 
 ## Architecture
 
@@ -21,7 +21,7 @@ packages/
   cli/           commander, rendu terminal, approbateur readline
 ```
 
-Les UI dépendent de `@warband/core`, jamais l'inverse. Une extension VS Code
+Les UI dépendent de `@redwidow/core`, jamais l'inverse. Une extension VS Code
 importera `core` et fournira son propre `Asker` et ses propres sinks.
 
 ## Approbation
@@ -33,7 +33,7 @@ Chaque appel d'outil passe par `canUseTool` → `ApprovalGate` → `evaluatePoli
 - substitution, expansion (`$VAR`, glob, accolades, `~`), redirection, affectation en préfixe ou arrière-plan → jamais d'auto-approbation (`ask`, ou `deny` si `default: "deny"`) ;
 - `ask` sans approbateur interactif → `deny`.
 
-Politique : `--policy <file>`, sinon `.warband/policy.json`, sinon la politique intégrée.
+Politique : `--policy <file>`, sinon `.redwidow/policy.json`, sinon la politique intégrée.
 
 ```json
 {
@@ -76,7 +76,7 @@ texte au prompt système (preset `claude_code`). L'identifiant de session est af
 
 ## Authentification
 
-warband lance le binaire Claude Code via le Claude Agent SDK, qui choisit ses identifiants dans l'ordre :
+RedWidow lance le binaire Claude Code via le Claude Agent SDK, qui choisit ses identifiants dans l'ordre :
 fournisseurs cloud, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_API_KEY` (toujours utilisée si présente en mode non
 interactif), `apiKeyHelper`, `CLAUDE_CODE_OAUTH_TOKEN`, puis la connexion d'abonnement (Pro/Max) de `/login`.
 
@@ -94,13 +94,13 @@ devient un événement `error` (`auth.failed`, `auth.orgNotAllowed`) qui indique
 > **Avertissement.** Anthropic n'autorise pas, sauf accord préalable, les développeurs tiers à proposer la connexion
 > claude.ai ou ses limites de débit dans leurs produits, y compris les agents construits sur le Claude Agent SDK ;
 > l'usage de votre propre abonnement pour un outil personnel local n'est pas explicitement traité par la documentation.
-> Pour distribuer warband à d'autres, utilisez des clés API (`ANTHROPIC_API_KEY`, Bedrock, Vertex…).
+> Pour distribuer RedWidow à d'autres, utilisez des clés API (`ANTHROPIC_API_KEY`, Bedrock, Vertex…).
 
 ## Autres agents (OpenCode)
 
-`warband run --agent opencode --model fournisseur/modèle "…"` pilote [OpenCode](https://opencode.ai/docs/) (OpenAI,
+`redwidow run --agent opencode --model fournisseur/modèle "…"` pilote [OpenCode](https://opencode.ai/docs/) (OpenAI,
 Gemini, Ollama ou tout endpoint compatible OpenAI, OpenRouter…) avec le même cœur : événements, journal, graphe et
-**la même gate d'approbation**. `warband agents` liste les moteurs et indique si le binaire `opencode` est trouvé.
+**la même gate d'approbation**. `redwidow agents` liste les moteurs et indique si le binaire `opencode` est trouvé.
 
 - **Installation.** Le binaire s'installe à part (`npm i -g opencode-ai`, ou voir la documentation d'OpenCode) ;
   `--opencode-bin <chemin>` pour un chemin explicite, `--opencode-url <url>` pour se connecter à un serveur existant
@@ -108,7 +108,7 @@ Gemini, Ollama ou tout endpoint compatible OpenAI, OpenRouter…) avec le même 
   elle est seulement vérifiée).
 - **Modèle.** `--model fournisseur/modèle` est obligatoire (ou `model` dans la configuration OpenCode) : sans lui,
   OpenCode pourrait choisir un modèle gratuit hébergé par un tiers.
-- **Authentification.** warband ne touche pas à `auth.json` et n'automatise aucune connexion d'abonnement.
+- **Authentification.** RedWidow ne touche pas à `auth.json` et n'automatise aucune connexion d'abonnement.
   Connectez-vous avec `opencode auth login`, ou transmettez la clé du fournisseur par l'environnement :
   `--pass-env OPENAI_API_KEY` (le serveur lancé n'hérite que d'une liste blanche de variables, plus les proxys et
   dossiers XDG, plus celles de `--pass-env`). Les secrets sont masqués dans le journal comme pour Claude.
@@ -146,7 +146,7 @@ Les messages de sous-agents sont conservés : leurs événements sont enfants du
 
 ## Bac à sable d'exécution (non retenu)
 
-> **Non retenu (décision du 2026-10-22).** Warband vise des environnements de pentest déjà isolés ou dédiés (conteneur Exegol, conteneur Kali, Kali natif) : un bac à sable supplémentaire n'est pas nécessaire. Le texte ci-dessous est conservé comme historique (ADR 0003) ; les options `--sandbox*` et les réglages `warband.sandbox.*` n'existent pas.
+> **Non retenu (décision du 2026-10-22).** RedWidow vise des environnements de pentest déjà isolés ou dédiés (conteneur Exegol, conteneur Kali, Kali natif) : un bac à sable supplémentaire n'est pas nécessaire. Le texte ci-dessous est conservé comme historique (ADR 0003) ; les options `--sandbox*` et les réglages `redwidow.sandbox.*` n'existent pas.
 
 Le moteur peut isoler les commandes du modèle dans un conteneur Docker dédié au run (outil `mcp__sandbox__exec`), en
 complément des outils docker structurés ci-dessus.
@@ -183,8 +183,8 @@ WORKDIR /work
 ```
 
 ```sh
-docker build -t warband-sandbox:dev .
-node packages/cli/dist/main.js run --sandbox --sandbox-image warband-sandbox:dev "…"
+docker build -t redwidow-sandbox:dev .
+node packages/cli/dist/main.js run --sandbox --sandbox-image redwidow-sandbox:dev "…"
 ```
 
 ### Tests d'intégration Docker (opt-in)
@@ -192,10 +192,10 @@ node packages/cli/dist/main.js run --sandbox --sandbox-image warband-sandbox:dev
 Les tests unitaires du bac à sable utilisent un faux binaire `docker`. Pour valider sur un vrai démon :
 
 ```sh
-WARBAND_DOCKER_TESTS=1 WARBAND_SANDBOX_IMAGE=<image> pnpm exec vitest run packages/core/test/sandbox-live.test.ts
+REDWIDOW_DOCKER_TESTS=1 REDWIDOW_SANDBOX_IMAGE=<image> pnpm exec vitest run packages/core/test/sandbox-live.test.ts
 ```
 
-Sans `WARBAND_DOCKER_TESTS=1`, ce fichier est ignoré par la suite (`pnpm check` ne lance pas Docker).
+Sans `REDWIDOW_DOCKER_TESTS=1`, ce fichier est ignoré par la suite (`pnpm check` ne lance pas Docker).
 
 ## Usage
 
@@ -203,10 +203,10 @@ Sans `WARBAND_DOCKER_TESTS=1`, ce fichier est ignoré par la suite (`pnpm check`
 pnpm install && pnpm build
 node packages/cli/dist/main.js run "liste les conteneurs arrêtés"
 node packages/cli/dist/main.js policy check "docker ps -a | grep web"   # exit 0 allow / 2 ask / 3 deny
-node packages/cli/dist/main.js journal .warband/runs/<run>.jsonl -v
-node packages/cli/dist/main.js --lang fr diagnostic .warband/runs/<run>.jsonl
-node packages/cli/dist/main.js trace .warband/runs/<run>.jsonl --json
-node packages/cli/dist/main.js graph .warband/runs/<run>.jsonl -o run.html
+node packages/cli/dist/main.js journal .redwidow/runs/<run>.jsonl -v
+node packages/cli/dist/main.js --lang fr diagnostic .redwidow/runs/<run>.jsonl
+node packages/cli/dist/main.js trace .redwidow/runs/<run>.jsonl --json
+node packages/cli/dist/main.js graph .redwidow/runs/<run>.jsonl -o run.html
 node packages/cli/dist/main.js ps -a
 node packages/cli/dist/main.js agents                                       # claude, opencode (binaire trouvé ?)
 node packages/cli/dist/main.js run --agent opencode -m fournisseur/modèle "liste les conteneurs"

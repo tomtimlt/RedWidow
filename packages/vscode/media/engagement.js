@@ -3,7 +3,7 @@
 // l'hôte (il les mémorise à l'affichage) ; aucun message ne porte de donnée.
 (() => {
   const t = (message, ...values) => {
-    if (globalThis.WarbandI18n) return globalThis.WarbandI18n.t(message, ...values);
+    if (globalThis.RedWidowI18n) return globalThis.RedWidowI18n.t(message, ...values);
     return typeof message === "string"
       ? message
       : message.reduce((text, part, i) => text + (i ? values[i - 1] : "") + part, "");
@@ -373,8 +373,8 @@
     const msg = event.data;
     if (typeof msg !== "object" || msg === null) return;
     if (msg.type === "locale" && (msg.locale === "fr" || msg.locale === "en")) {
-      globalThis.WarbandI18n?.setLocale(msg.locale);
-      globalThis.WarbandI18n?.applyStatic(document);
+      globalThis.RedWidowI18n?.setLocale(msg.locale);
+      globalThis.RedWidowI18n?.applyStatic(document);
       if (lastView) render(lastView);
       return;
     }

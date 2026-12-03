@@ -1,4 +1,4 @@
-import { AGENT_PROFILES, DEFAULT_AGENT_PROFILE, MCP_CATALOG } from "@warband/core";
+import { AGENT_PROFILES, DEFAULT_AGENT_PROFILE, MCP_CATALOG } from "@redwidow/core";
 import type { Provider } from "./effort.js";
 import type { ChatSettings } from "./settings.js";
 
@@ -172,7 +172,7 @@ export function providerChoices(settings: ChatSettings, enabledOnly = true): Pro
     { id: "openai", label: "OpenAI · ChatGPT / API", backend: "openai" },
     { id: "opencode", label: "OpenCode", backend: "opencode" },
     ...(settings.providerCatalog ?? [])
-      .filter((p) => !p.id.startsWith("venator-"))
+      .filter((p) => !p.id.startsWith("redwidow-"))
       .map((p) => ({
         id: p.id === "google" ? "google" : `oc-${p.id}`,
         label: p.name,

@@ -198,7 +198,7 @@
     if (event.data?.type === "palette" && PALETTES.has(event.data.value))
       document.body.dataset.palette = event.data.value;
   });
-  window.WarbandIcons = Object.freeze({
+  window.RedWidowIcons = Object.freeze({
     create,
     createBrand,
     names: Object.freeze(Object.keys(paths)),

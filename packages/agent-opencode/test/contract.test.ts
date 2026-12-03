@@ -9,7 +9,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { AGENT_METHODOLOGY, type EngineEvent } from "@warband/core";
+import { AGENT_METHODOLOGY, type EngineEvent } from "@redwidow/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { createOpencodeRunner, dockerToolset } from "../src/index.js";
 import { fakeDocker, harness } from "./helpers.js";

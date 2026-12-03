@@ -7,9 +7,9 @@
     typeof key === "string"
       ? key
       : key.reduce((out, part, i) => out + part + (values[i] ?? ""), "");
-  const t = (...args) => globalThis.WarbandI18n?.t(...args) ?? fallbackText(...args);
+  const t = (...args) => globalThis.RedWidowI18n?.t(...args) ?? fallbackText(...args);
   const $ = (id) => document.getElementById(id);
-  const UI = globalThis.WarbandUI;
+  const UI = globalThis.RedWidowUI;
   const kind = document.body.dataset.kind;
   /** Plafond du texte envoyé à l'hôte pour l'export (le même est revérifié côté hôte). */
   const MAX_EXPORT_CHARS = 2_000_000;
@@ -46,7 +46,7 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const icon = (name, className) => globalThis.WarbandIcons?.create(name, className ?? "ico");
+  const icon = (name, className) => globalThis.RedWidowIcons?.create(name, className ?? "ico");
   /** Remplace les enfants seulement s'ils diffèrent : les défilements internes sont conservés. */
   const syncChildren = (parent, nodes) => {
     const current = [...parent.children];
@@ -470,8 +470,8 @@
     const message = event.data;
     if (typeof message !== "object" || message === null) return;
     if (message.type === "locale" && (message.locale === "fr" || message.locale === "en")) {
-      globalThis.WarbandI18n?.setLocale(message.locale);
-      globalThis.WarbandI18n?.applyStatic(document);
+      globalThis.RedWidowI18n?.setLocale(message.locale);
+      globalThis.RedWidowI18n?.applyStatic(document);
       followBtn.title = followTitle();
       records = new Map();
       if (lastView) render(lastView);

@@ -3,7 +3,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createProject, importEngagementDraft, setActiveProject, setHalt } from "@warband/core";
+import { createProject, importEngagementDraft, setActiveProject, setHalt } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { loadCockpitView, parseCockpitMessage } from "../src/logic/cockpit.js";
 import { engagementHtml } from "../src/logic/html.js";
@@ -94,13 +94,13 @@ describe("ouverture de la page : menu projet, cockpit et palette", () => {
 
   it("l'extension câble la commande, les deux messages et la feuille de style", () => {
     const extension = read("src/extension/extension.ts");
-    expect(extension).toContain('registerCommand("warband.openEngagement"');
+    expect(extension).toContain('registerCommand("redwidow.openEngagement"');
     expect(extension).toMatch(/case "openEngagement":\s*openEngagement\(\)/);
     expect(extension).toMatch(/message\.type === "openEngagement"[\s\S]{0,40}openEngagement\(\)/);
     expect(extension).toContain('"css", "engagement.css"');
     const manifest = JSON.parse(read("extension.manifest.json"));
     expect(manifest.contributes.commands.map((c: { command: string }) => c.command)).toContain(
-      "warband.openEngagement",
+      "redwidow.openEngagement",
     );
     for (const nls of ["package.nls.json", "package.nls.en.json", "package.nls.fr.json"])
       expect(JSON.parse(read(nls))["command.openEngagement"]).toBeTruthy();
@@ -127,7 +127,7 @@ describe("ouverture de la page : menu projet, cockpit et palette", () => {
   });
 
   it("le cockpit n'expose la ligne Engagement que s'il existe un engagement ou un arrêt", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-eng-cockpit-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-eng-cockpit-"));
     const project = await createProject(dir, { containers: ["kali-1"], name: "p", workspace: dir });
     await setActiveProject(dir, project.id);
     const load = () =>

@@ -3,8 +3,8 @@ import {
   type NamedContainer,
   parseHashes,
   TERMINAL_CONTEXT_MARK,
-} from "@warband/core";
-import { type Locale, t, translateFr } from "@warband/messages";
+} from "@redwidow/core";
+import { type Locale, t, translateFr } from "@redwidow/messages";
 
 import { productTitleSuffix } from "./brand.js";
 import { encodedBashScript, type TerminalPrompt, terminalShellCommand } from "./terminal-prompt.js";
@@ -51,8 +51,8 @@ function stripControls(raw: string): string {
 }
 
 /** Dossier des journaux de shell, dans le conteneur (jamais sur l'hôte). */
-export const CONTAINER_LOG_DIR = "/tmp/warband-terminals";
-const LOG_PATH = /^\/tmp\/warband-terminals\/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}-[0-9a-f]{8}\.log$/;
+export const CONTAINER_LOG_DIR = "/tmp/redwidow-terminals";
+const LOG_PATH = /^\/tmp\/redwidow-terminals\/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}-[0-9a-f]{8}\.log$/;
 
 /**
  * Chemin du journal d'un shell : jeton validé et suffixe aléatoire (deux fenêtres VS Code ne

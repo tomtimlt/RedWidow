@@ -1,6 +1,6 @@
 (() => {
   const vscode = acquireVsCodeApi();
-  const t = (...args) => globalThis.WarbandI18n?.t(...args) ?? fallbackText(...args);
+  const t = (...args) => globalThis.RedWidowI18n?.t(...args) ?? fallbackText(...args);
   const fallbackText = (key, ...values) =>
     typeof key === "string"
       ? key
@@ -27,14 +27,14 @@
   const input = $("input");
   const send = $("send");
   const stop = $("stop");
-  const UI = globalThis.WarbandUI;
+  const UI = globalThis.RedWidowUI;
   // Ces liens portent uniquement des textes produit explicitement marqués par l().
   const productBindings = new Set();
   const l = (...args) => ({ translation: args });
   function productAttribute(node, attribute, value) {
     const paint = () => {
       const text = value?.byLocale
-        ? (value.byLocale[globalThis.WarbandI18n?.getLocale() ?? "en"] ?? value.fallback)
+        ? (value.byLocale[globalThis.RedWidowI18n?.getLocale() ?? "en"] ?? value.fallback)
         : value?.translation
           ? t(...value.translation)
           : value;
@@ -63,7 +63,7 @@
     denied: t("refusé"),
   });
   const ICON = { interrupted: "ban", pending: "clock", ok: "check", error: "close", denied: "ban" };
-  const svg = (name, className) => globalThis.WarbandIcons.create(name, className);
+  const svg = (name, className) => globalThis.RedWidowIcons.create(name, className);
   function inline(parent, nodes) {
     for (const n of nodes) {
       if (n.t === "text") parent.append(document.createTextNode(n.v));
@@ -208,7 +208,7 @@
   }
   // L’araignée remplace le viseur de secours sans changer les contrôles du chat.
   const spiderMark = (className) =>
-    globalThis.WarbandSpider?.createMini(`brand rw-spider rw-mini ${className}`) ?? null;
+    globalThis.RedWidowSpider?.createMini(`brand rw-spider rw-mini ${className}`) ?? null;
   for (const [selector, className] of [
     ["#title .brand", "rw-title"],
     ["#thinking .thinking-mark", "thinking-mark"],
@@ -400,7 +400,7 @@
   }
   function welcome(sandbox) {
     const box = el("div", "welcome");
-    const spider = globalThis.WarbandSpider?.create("rw-spider welcome-spider");
+    const spider = globalThis.RedWidowSpider?.create("rw-spider welcome-spider");
     const mark = spider ? null : document.querySelector("#title .brand")?.cloneNode(true);
     if (spider) {
       box.append(spider);
@@ -415,7 +415,7 @@
       "welcome-tagline",
       t("Le pentest dans VS Code, avec l’IA à la demande."),
     );
-    tagline.setAttribute("lang", globalThis.WarbandI18n?.getLocale() ?? "fr");
+    tagline.setAttribute("lang", globalThis.RedWidowI18n?.getLocale() ?? "fr");
     box.append(
       tagline,
       el(
@@ -647,7 +647,7 @@
     {
       value: null,
       label: t("Modèle par défaut"),
-      description: t("Réglage warband.model, sinon le modèle du binaire."),
+      description: t("Réglage redwidow.model, sinon le modèle du binaire."),
     },
     ...(ctl?.models ?? []),
   ];
@@ -986,7 +986,7 @@
         t(
           learning
             ? "Le mode Apprentissage lit seulement les cours du dossier de cours."
-            : "Les méthodes se choisissent pour cette conversation. Pour rendre une méthode disponible, modifiez warband.chat.skills dans les paramètres VS Code. Les bascules MCP, Burp et recherche web modifient leur disponibilité pour toutes les conversations. Les actions restent soumises aux approbations.",
+            : "Les méthodes se choisissent pour cette conversation. Pour rendre une méthode disponible, modifiez redwidow.chat.skills dans les paramètres VS Code. Les bascules MCP, Burp et recherche web modifient leur disponibilité pour toutes les conversations. Les actions restent soumises aux approbations.",
         ),
       ),
     );
@@ -1758,7 +1758,7 @@
       ...findings.map((h) => {
         const li = el("li", h.current ? "hist current" : "hist");
         const when = new Date(h.updatedAt).toLocaleString(
-          globalThis.WarbandI18n?.getLocale() === "en" ? "en-GB" : "fr-FR",
+          globalThis.RedWidowI18n?.getLocale() === "en" ? "en-GB" : "fr-FR",
         );
         const meta = `${h.projectLabel || t("Sans projet")} · ${when} · ${h.tools > 1 ? t`${h.tools} outils` : t`${h.tools} outil`} · ${h.provider} · ${h.model}`;
         if (renaming === h.id) {
@@ -2136,7 +2136,7 @@
   }
   // Une bascule ne réinitialise aucune conversation ni décision locale de la gate.
   function switchLocale(locale) {
-    const i18n = globalThis.WarbandI18n;
+    const i18n = globalThis.RedWidowI18n;
     if (!i18n || (locale !== "fr" && locale !== "en")) return;
     const pathOf = (node) => {
       const path = [];
