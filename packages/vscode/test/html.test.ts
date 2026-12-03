@@ -154,6 +154,22 @@ describe("manifeste de l'extension", () => {
     expect(m.capabilities.untrustedWorkspaces.supported).toBe(false);
     expect(m.capabilities.virtualWorkspaces).toBe(false);
   });
+  it("le lanceur et les commandes réutilisent l’onglet du chat principal", () => {
+    const launcher = m.contributes.views.redwidow.find(
+      (view: { id: string }) => view.id === "redwidow.chat",
+    );
+    expect(launcher).toBeDefined();
+    expect(launcher.type).toBeUndefined();
+    const host = read("../src/extension/extension.ts");
+    expect(host).toMatch(
+      /onDidChangeVisibility\(\(\{ visible \}\) => \{\s*if \(visible\) openEditorChat\(SIDEBAR_CHAT\)/,
+    );
+    for (const command of ["openChat", "focusChat"])
+      expect(host).toContain(
+        `registerCommand("redwidow.${command}", () => openEditorChat(SIDEBAR_CHAT))`,
+      );
+    expect(host).toMatch(/if \(current\?\.panel\) \{\s*current\.panel\.reveal\(\);/);
+  });
   it("les réglages gardent leur scope prévu", () => {
     const props = Object.entries(m.contributes.configuration.properties) as [
       string,
@@ -203,11 +219,19 @@ describe("composer et Configurer (lot P1)", () => {
     expect(studio).toContain("Aucun conteneur pour l’instant");
     expect(html).not.toMatch(/\bmcp\b|jauge|compact|pièce jointe active/i);
   });
-  it("Monitor reste accessible dans le menu + et ouvre le panneau", () => {
-    const toolbar = section('id="toolbar"', 'id="model-pop"');
-    expect(toolbar.indexOf('id="monitor-btn"')).toBeGreaterThan(toolbar.indexOf('id="slash-btn"'));
-    expect(tag("monitor-btn")).toContain('class="ghost composer-action"');
-    expect(tag("monitor-btn")).toContain('aria-label="Monitor"');
+  it("le bandeau ouvre les outils et le compositeur reste centré sur le message", () => {
+    const header = section('id="bar"', 'id="container-warning"');
+    for (const id of ["terminal-btn", "history-btn", "tools-btn", "cfg-btn"])
+      expect(header).toContain(`id="${id}"`);
+    const tools = section('id="tools-pop"', 'id="composer-menu"');
+    for (const id of ["monitor-btn", "killchain-btn", "report-btn", "cockpit-btn"])
+      expect(tools).toContain(`id="${id}"`);
+    const toolbar = section('id="toolbar"', "</form>");
+    expect(toolbar).toContain('id="send"');
+    expect(toolbar).not.toMatch(/model-chip|cfg-btn|context-gauge/);
+    const settings = section('id="cfg-pop"', "</body>");
+    expect(settings).toContain('id="model-chip"');
+    expect(settings).toContain('id="provider"');
     expect(js).toContain('vscode.postMessage({ type: "openMonitor" })');
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openMonitor":\s*openMonitor\(\);/);
@@ -244,11 +268,9 @@ describe("composer et Configurer (lot P1)", () => {
     expect(cfg).not.toContain("data-layout");
     expect(cfg.indexOf("raisonnement")).toBeGreaterThanOrEqual(0);
   });
-  it("Kill chain : bouton compositeur et vue plein écran dédiée", () => {
-    const toolbar = section('id="toolbar"', 'id="model-pop"');
-    expect(toolbar.indexOf('id="killchain-btn"')).toBeGreaterThan(
-      toolbar.indexOf('id="slash-btn"'),
-    );
+  it("Kill chain : accès dans Outils et vue plein écran dédiée", () => {
+    const tools = section('id="tools-pop"', 'id="composer-menu"');
+    expect(tools).toContain('id="killchain-btn"');
     expect(tag("killchain-btn")).toContain('aria-label="Kill chain"');
     expect(js).toContain('vscode.postMessage({ type: "openKillchain" })');
     const ext = read("../src/extension/extension.ts");

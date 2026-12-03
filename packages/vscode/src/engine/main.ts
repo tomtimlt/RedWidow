@@ -19,7 +19,6 @@ import {
 } from "@redwidow/agent-sdk";
 import {
   type AgentProfile,
-  activeProject,
   CodedError,
   createCampaignPort,
   createDockerClient,
@@ -45,6 +44,7 @@ import {
   writeProgramDraft,
 } from "@redwidow/core";
 import { matchesFingerprint } from "../logic/integrity.js";
+import { projectForWorkspace } from "../logic/project-workspace.js";
 import { PROTOCOL_VERSION } from "../logic/protocol.js";
 import { createBurpBackend } from "./burp-client.js";
 import { processChannel } from "./channel.js";
@@ -78,6 +78,7 @@ let activeProfile: AgentProfile = "out-of-box";
 let projectRoot = process.cwd();
 // Projet actif connu du moteur (ADR 0040) : mis à jour au `start` et à chaque consigne ; sans projet, la fiche n'a aucun effet.
 let activeProjectId: string | null = null;
+let runProjectId: string | null = null;
 let attachedContainers: readonly string[] = [];
 const programStatus = (): ProgramStatus =>
   activeProjectId === null
@@ -116,8 +117,9 @@ const done = runEngine({
     projectRoot = cwd;
     try {
       const file = await readProjects(defaultConfigDir());
-      const active = file === null ? null : activeProject(file);
+      const active = projectForWorkspace(file, cwd);
       activeProjectId = active?.id ?? null;
+      runProjectId = activeProjectId;
       attachedContainers = active?.containers ?? [];
       if (active !== null && active.workspace !== "" && isAbsolute(active.workspace)) {
         projectRoot = active.workspace;
@@ -129,20 +131,28 @@ const done = runEngine({
     return cwd;
   },
   onPrompt: async (text) => {
+    if (learningMode) return text;
     // Lecture robuste (ADR 0015 point 3) : fichier absent/pas de projet actif, project.invalid
     // (pas de nouvelle tentative) et erreur transitoire (une relecture) sont distingués. Jamais
     // d’exception relancée pour la lecture du projet. Un partage invalide est en revanche
     // bloquant : aucune action ne doit partir vers un autre dossier de mission.
     let selected: StoredProject | null = null;
-    const outcome = await readActiveProjectForPrompt(async () => {
-      const file = await readProjects(defaultConfigDir());
-      selected = file && activeProject(file);
-      activeProjectId = (selected as StoredProject | null)?.id ?? null;
-      return file;
-    }, activeProject);
+    const outcome = await readActiveProjectForPrompt(
+      async () => {
+        const file = await readProjects(defaultConfigDir());
+        selected = projectForWorkspace(file, projectRoot);
+        return file;
+      },
+      (file) => projectForWorkspace(file, projectRoot),
+    );
+    if (outcome.projectId !== runProjectId) {
+      activeProjectId = null;
+      attachedContainers = [];
+      throw new CodedError("project.invalid");
+    }
+    activeProjectId = outcome.projectId;
     attachedContainers = outcome.containers;
     targets.note(text, outcome.containers, outcome.projectId, outcome.blocked);
-    if (learningMode) return text;
     let rows: Awaited<ReturnType<typeof docker.listLabelPrefix>>;
     try {
       rows = await docker.listLabelPrefix();
@@ -208,19 +218,21 @@ const done = runEngine({
         ...(provider === "openai" && { provider: "openai" }),
         ...(mode === "learning"
           ? { toolsets: [openCodeCours()], builtinTools: [] }
-          : {
-              toolsets: [
-                openCodeExegol({ targets, binary: "docker", includeMemory: false }),
-                openCodeKali({ targets, binary: "docker", includeMemory: false }),
-                ...(webSearch ? [openCodeWeb(webProgram)] : []),
-                openCodeDesk(),
-                { name: "projectfiles", create: projectFileTools },
-                ...(integrations ?? []).map((config) =>
-                  openCodeIntegration(config, createIntegrationBackend(config)),
-                ),
-                ...(burp ? [openCodeBurp(burp, createBurpBackend(burp))] : []),
-              ],
-            }),
+          : mode === "conversation"
+            ? { toolsets: [], builtinTools: [] }
+            : {
+                toolsets: [
+                  openCodeExegol({ targets, binary: "docker", includeMemory: false }),
+                  openCodeKali({ targets, binary: "docker", includeMemory: false }),
+                  ...(webSearch ? [openCodeWeb(webProgram)] : []),
+                  openCodeDesk(),
+                  { name: "projectfiles", create: projectFileTools },
+                  ...(integrations ?? []).map((config) =>
+                    openCodeIntegration(config, createIntegrationBackend(config)),
+                  ),
+                  ...(burp ? [openCodeBurp(burp, createBurpBackend(burp))] : []),
+                ],
+              }),
       });
     }
     // Vérification juste avant la construction du runner (fail-closed : empreinte absente = refus).
@@ -229,7 +241,7 @@ const done = runEngine({
       throw new CodedError("extension.binaryMismatch");
     }
     const options = runnerOptions(mode, exe, targets, webSearch, webProgram);
-    if (mode !== "learning")
+    if (mode === undefined)
       options.toolsets?.push(claudeDesk(), {
         name: "projectfiles",
         create: ({ resolveCall }) =>
@@ -237,9 +249,9 @@ const done = runEngine({
             resolveCall(`mcp__projectfiles__${name}`, args, extra),
           ),
       });
-    if (mode !== "learning" && burp)
+    if (mode === undefined && burp)
       options.toolsets?.push(claudeBurp(burp, createBurpBackend(burp)));
-    if (mode !== "learning")
+    if (mode === undefined)
       options.toolsets?.push(
         ...(integrations ?? []).map((config) =>
           claudeIntegration(config, createIntegrationBackend(config)),

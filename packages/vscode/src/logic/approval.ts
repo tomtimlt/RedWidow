@@ -101,6 +101,8 @@ export type WebviewMessage =
   | { type: "addProvider" }
   | { type: "openSystem" }
   | { type: "openCockpit" }
+  | { type: "openTerminal" }
+  | { type: "openReport" }
   | { type: "linkMention" | "ignoreLinkMention"; name: string }
   | { type: "selectProvider"; id: string }
   | { type: "setCapability"; toggle: CapabilityToggle }
@@ -122,6 +124,7 @@ export type WebviewMessage =
   | { type: "refreshModels" }
   /** Menu `#` ouvert : l'hôte renvoie la liste des terminaux avec leur dernière commande. */
   | { type: "refreshTerminals" }
+  | { type: "refreshEnvironment" }
   /** Menu `@` : texte recherché (fichiers de l'espace de travail, entrées spéciales). */
   | { type: "mentionQuery"; query: string }
   /** Choix d'une mention à joindre : l'hôte relit et revalide (chemin, plafonds), jamais la webview. */
@@ -292,6 +295,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "reset":
     case "refreshModels":
     case "refreshTerminals":
+    case "refreshEnvironment":
     case "historyResume":
     case "historyClear":
     case "historyRefresh":
@@ -300,6 +304,8 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "openKillchain":
     case "exportChat":
     case "openMonitor":
+    case "openTerminal":
+    case "openReport":
     case "openCockpit":
       return only("type") ? { type: m.type } : null;
     case "exportText":

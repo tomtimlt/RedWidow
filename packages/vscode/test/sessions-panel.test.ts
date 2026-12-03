@@ -59,12 +59,11 @@ describe("panneau Sessions", () => {
     expect(new Set(sent)).toEqual(new Set(["open", "ready"]));
   });
 
-  it("l'hôte ouvre le chat (éditeur ou latéral) sans toucher à la gate", () => {
+  it("l'hôte ouvre l'onglet du chat sans toucher à la gate", () => {
     const extension = read("../src/extension/extension.ts");
     const start = extension.indexOf("const openSessions = ");
     const body = extension.slice(start, extension.indexOf("Fiche programme (ADR 0040)", start));
     expect(body).toContain("openEditorChat(message.chatId)");
-    expect(body).toContain('executeCommand("redwidow.chat.focus")');
     expect(body).not.toMatch(/approv|decide|resolve|allow|deny/i);
     expect(extension).toContain('registerCommand("redwidow.openSessions"');
   });

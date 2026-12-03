@@ -63,6 +63,27 @@ afterAll(() => rm(cwd, { recursive: true, force: true }));
 const codes = (sent: FromEngine[]) =>
   sent.flatMap((m) => (m.type === "error" ? [m.reason.code] : []));
 
+it("conversation générale : traite un message texte sans contexte de projet", async () => {
+  const t = fakeChannel();
+  const resolveCwd = vi.fn(async () => cwd);
+  const onPrompt = vi.fn();
+  const createRunner = vi.fn((_mode: unknown) => idleRunner);
+  const done = runEngine({ channel: t.channel, createRunner, resolveCwd, onPrompt });
+  t.receive({ v: 1, type: "start", cwd, journalDir: cwd, mode: "conversation" });
+  await vi.waitFor(() => expect(createRunner).toHaveBeenCalledOnce());
+  expect(createRunner.mock.calls[0]?.[0]).toBe("conversation");
+  expect(resolveCwd).not.toHaveBeenCalled();
+  t.receive({ v: 1, type: "prompt", text: "Bonjour", research: true });
+  expect(codes(t.sent)).toContain("ipc.invalidMessage");
+  t.receive({ v: 1, type: "prompt", text: "Bonjour" });
+  await vi.waitFor(() =>
+    expect(t.sent.some((m) => m.type === "event" && m.event.kind === "user.message")).toBe(true),
+  );
+  expect(onPrompt).not.toHaveBeenCalled();
+  t.receive({ v: 1, type: "dispose" });
+  expect(await done).toBe(0);
+});
+
 describe("moteur : validation des messages reçus", () => {
   it("signale et ignore messages inconnus, mal formés ou d'une autre version", async () => {
     const t = fakeChannel();

@@ -8,6 +8,7 @@ import {
   matchesActiveProjectWorkspace,
   openActiveProjectWorkspace,
   type ProjectWorkspaceHost,
+  projectForWorkspace,
 } from "../src/logic/project-workspace.js";
 import { createSelectedProject } from "./fixtures/projects.js";
 
@@ -107,4 +108,15 @@ it("ne répète pas automatiquement une ouverture refusée et protège les docum
   expect(host.openFolder).toHaveBeenCalledWith(dir, true);
   expect(await openActiveProjectWorkspace(dir, host, "startup")).toBe(false);
   expect(host.openFolder).toHaveBeenCalledTimes(1);
+});
+
+it("résout deux fenêtres indépendamment de la sélection globale", () => {
+  const first = { id: "a", workspace: join(tmpdir(), "first") };
+  const second = { id: "b", workspace: join(tmpdir(), "second") };
+  const file = { activeId: second.id, projects: [first, second] };
+  expect(projectForWorkspace(file, first.workspace)).toBe(first);
+  const switched = { ...file, activeId: first.id };
+  expect(projectForWorkspace(switched, second.workspace)).toBe(second);
+  expect(projectForWorkspace(file)).toBeNull();
+  expect(projectForWorkspace(file, join(second.workspace, "sous-dossier"))).toBeNull();
 });

@@ -115,6 +115,9 @@ export interface ReadonlyInfo {
 
 /** Ce que la webview affiche : uniquement des chaînes déjà neutralisées, jamais de HTML. */
 export interface ChatView {
+  conversationOnly?: boolean;
+  historyProjectKey?: string;
+  workspaceLabel?: string;
   capabilities?: {
     settings: import("./chat-capabilities.js").CapabilitySettings | undefined;
     selection: import("./chat-capabilities.js").ChatSelection;

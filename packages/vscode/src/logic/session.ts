@@ -95,6 +95,8 @@ export interface TokenChoice {
 
 export interface ChatSessionDeps {
   cwd: string;
+  conversationOnly?: boolean;
+  workspaceLabel?: string;
   enginePath: string;
   engineArgs: string[];
   /** Réglages machine validés (lève `CodedError`). */
@@ -315,6 +317,13 @@ export function createChatSession(deps: ChatSessionDeps) {
     const shown = archive ?? state;
     return {
       ...live,
+      ...(deps.conversationOnly && { conversationOnly: true }),
+      ...(deps.workspaceLabel && {
+        workspaceLabel:
+          historyProjects.projects.find((project) => project.id === historyProjects.activeId)
+            ?.name ?? deps.workspaceLabel,
+      }),
+      ...(deps.readHistoryProjects && { historyProjectKey: historyProjects.activeId ?? "none" }),
       stopping: stopping && controller !== null,
       ...(settings.capabilities && {
         capabilities: {
@@ -706,7 +715,8 @@ export function createChatSession(deps: ChatSessionDeps) {
       settings.opencodeProviders ?? null,
     ]);
     const maxTurns = picked.ultra ? picked.ultra.maxTurns : settings.maxTurns;
-    const testAccounts = !learning ? await deps.getTestAccounts?.() : undefined;
+    const restricted = learning || deps.conversationOnly;
+    const testAccounts = !restricted ? await deps.getTestAccounts?.() : undefined;
     if (revision !== navigationRev || detached.has(ctl)) return null;
     await ctl.start({
       ...(testAccounts && { testAccounts }),
@@ -718,18 +728,24 @@ export function createChatSession(deps: ChatSessionDeps) {
       ...(picked.model !== undefined && { model: picked.model }),
       ...(picked.effort !== undefined && { effort: picked.effort }),
       ...(picked.variant !== undefined && { variant: picked.variant }),
-      ...(!learning && { supervision: prefs.supervision }),
+      ...(!restricted && { supervision: prefs.supervision }),
       ...(conversationContext !== undefined && { conversationContext }),
       ...(maxTurns !== undefined && { maxTurns }),
       ...(picked.ultra?.maxBudgetUsd !== undefined && { maxBudgetUsd: picked.ultra.maxBudgetUsd }),
       ...(history && { journalDir: history.files.dir }),
-      ...(!learning && settings.burp && { burp: settings.burp }),
-      ...(!learning && settings.integrations && { integrations: settings.integrations }),
-      ...(!learning && { profile: settings.profile ?? DEFAULT_AGENT_PROFILE }),
-      ...(settings.webSearch !== undefined && { webSearch: !learning && settings.webSearch }),
-      ...(!transferring && sessionId !== undefined && { resume: sessionId }),
+      ...(!restricted && settings.burp && { burp: settings.burp }),
+      ...(!restricted && settings.integrations && { integrations: settings.integrations }),
+      ...(!restricted && { profile: settings.profile ?? DEFAULT_AGENT_PROFILE }),
+      ...(settings.webSearch !== undefined && { webSearch: !restricted && settings.webSearch }),
+      ...(!deps.conversationOnly &&
+        !transferring &&
+        sessionId !== undefined && { resume: sessionId }),
       // Le mode exclut `systemPrompt` (ADR 0010) : la consigne vient du moteur, jamais de l'UI.
-      ...(learning && { mode: "learning" as const }),
+      ...(deps.conversationOnly
+        ? { mode: "conversation" as const }
+        : learning
+          ? { mode: "learning" as const }
+          : {}),
     });
     if (revision !== navigationRev || detached.has(ctl)) return null;
     if (deps.bypass) {
@@ -1320,7 +1336,7 @@ export function createChatSession(deps: ChatSessionDeps) {
         refresh();
         return false;
       }
-      if (research && (learning || readSettings().webSearch !== true)) {
+      if (research && (deps.conversationOnly || learning || readSettings().webSearch !== true)) {
         state.notice(t("Activez les outils Web pour demander une recherche à ce tour."), "error");
         refresh();
         return false;

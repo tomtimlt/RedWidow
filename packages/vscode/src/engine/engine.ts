@@ -189,6 +189,7 @@ export function runEngine({
   // Un message `bypass` n'est admis qu'après `start` (pas pendant un sondage `models`).
   let sessionStarted = false;
   let paramsLearning = false;
+  let conversationOnly = false;
   let webAvailable = false;
   // Tout ce qui part vers le parent est masqué, y compris ce que le recorder ne voit pas
   // (entrée d'un outil en attente d'approbation, erreurs, résumé).
@@ -218,7 +219,7 @@ export function runEngine({
     if (research) researchJournal?.("requested");
     let enriched: string | void;
     try {
-      enriched = await onPrompt?.(text);
+      enriched = conversationOnly ? undefined : await onPrompt?.(text);
     } catch (error) {
       if (!(error instanceof MountIssueError)) throw error;
       const { params } = error.source;
@@ -267,7 +268,8 @@ export function runEngine({
     const session = async (params: StartParams) => {
       accounts = params.testAccounts ? createTestAccounts(params.testAccounts) : undefined;
       conversationContext = params.conversationContext;
-      paramsLearning = params.mode === "learning";
+      conversationOnly = params.mode === "conversation";
+      paramsLearning = params.mode !== undefined;
       webAvailable = params.webSearch !== false;
       let code = 0;
       const recorder = createRecorder({ redact });
@@ -280,7 +282,7 @@ export function runEngine({
       );
       try {
         // Mode apprentissage (ADR 0010) : politique dédiée figée, aucune politique lue ni approuvée.
-        const learning = params.mode === "learning";
+        const learning = params.mode !== undefined;
         let cwd = params.cwd;
         if (!learning && resolveCwd !== undefined) {
           try {
@@ -338,16 +340,18 @@ export function runEngine({
           policySource: source,
           ...(warning && { warning }),
         });
-        const systemPrompt = learning
-          ? LEARNING_SYSTEM_PROMPT
-          : [
-              SCAN_OUTPUT_GUIDANCE,
-              deskInstructions(params.profile),
-              INTEGRATION_GUIDANCE,
-              params.systemPrompt,
-            ]
-              .filter(Boolean)
-              .join("\n\n");
+        const systemPrompt = conversationOnly
+          ? "Réponds aux questions de la conversation. Tu ne disposes d’aucun outil ni accès au projet."
+          : learning
+            ? LEARNING_SYSTEM_PROMPT
+            : [
+                SCAN_OUTPUT_GUIDANCE,
+                deskInstructions(params.profile),
+                INTEGRATION_GUIDANCE,
+                params.systemPrompt,
+              ]
+                .filter(Boolean)
+                .join("\n\n");
         const runner = await createRunner(
           params.mode,
           params.provider,
@@ -493,6 +497,7 @@ export function runEngine({
           return;
         case "prompt":
           if (!started) return invalid("type", "state");
+          if (conversationOnly && message.images?.length) return invalid("images", "unavailable");
           if (message.research && (paramsLearning || !webAvailable))
             return invalid("research", "unavailable");
           prompts.push(message.text, message.research === true, message.images);
@@ -509,7 +514,7 @@ export function runEngine({
           }
           return;
         case "bypass": {
-          if (!sessionStarted) {
+          if (!sessionStarted || conversationOnly) {
             mirror.off();
             return invalid("type", "state");
           }

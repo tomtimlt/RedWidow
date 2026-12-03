@@ -13,6 +13,12 @@ describe("options du runner selon le mode (ADR 0010)", () => {
     expect(o.executable).toBe("/bin/claude");
   });
 
+  it("conversation générale : aucun outil natif ou MCP", () => {
+    const options = runnerOptions("conversation", "/bin/claude", targets);
+    expect(options.builtinTools).toEqual([]);
+    expect(options.toolsets).toEqual([]);
+  });
+
   it("sans recherche choisie : aucun outil web n’est exposé", () => {
     expect(
       runnerOptions(undefined, "/bin/claude", targets, false).toolsets?.map((t) => t.name),

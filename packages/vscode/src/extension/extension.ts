@@ -1,8 +1,8 @@
 import { fork } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, isAbsolute, join } from "node:path";
 import {
   AuditStore,
   type AuditView,
@@ -161,13 +161,11 @@ import {
   readProjectChoices,
   unassociatedProjectIds,
 } from "../logic/project-controls.js";
+import { projectEnvironmentStatus } from "../logic/project-environment.js";
 import { integrationMap, projectIntegrations } from "../logic/project-integrations.js";
 import { relocateProject } from "../logic/project-relocate.js";
 import { readProjectSummary, saveProjectSummary } from "../logic/project-summary.js";
-import {
-  matchesActiveProjectWorkspace,
-  openActiveProjectWorkspace,
-} from "../logic/project-workspace.js";
+import { openActiveProjectWorkspace, projectForWorkspace } from "../logic/project-workspace.js";
 import { openAiSubscriptionReady } from "../logic/provider-auth.js";
 import { probeProviderConnection } from "../logic/provider-connection.js";
 import { repoPolicyState, trustRepoPolicy } from "../logic/repo-policy.js";
@@ -266,8 +264,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     await context.globalState.update("redwidow.providerMenu69", true);
   }
 
-  let integrationProjectId =
-    (await readProjectChoices(defaultConfigDir()).catch(() => null))?.activeId ?? null;
+  let integrationProjectId: string | null = null;
   const auditStore = new AuditStore(defaultConfigDir());
   let auditTimer: ReturnType<typeof setTimeout> | undefined;
   let auditStopped = false;
@@ -309,35 +306,52 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       });
     },
   };
-  try {
-    if (vscode.workspace.workspaceFolders?.length) {
-      await projectWorkspaceHost.rememberAttempt(undefined);
-    } else {
-      await openActiveProjectWorkspace(defaultConfigDir(), projectWorkspaceHost, "startup");
-    }
-  } catch (error) {
-    out.appendLine(`Ouverture du dossier du projet : ${formatError(error, getUiLocale())}`);
-    void vscode.window.showWarningMessage(
-      t`Impossible d'ouvrir le dossier du projet ${PRODUCT_NAME} : ${formatError(error, getUiLocale())}. Sélectionnez le projet pour réessayer.`,
-    );
-  }
-
-  const folder = vscode.workspace.workspaceFolders?.[0];
-  const projectWorkspaceReady = async () => {
-    integrationProjectId = (await readProjectChoices(defaultConfigDir())).activeId;
-    if (
-      folder !== undefined &&
-      (await matchesActiveProjectWorkspace(defaultConfigDir(), folder.uri.fsPath))
-    )
+  const availableFolders = () => vscode.workspace.workspaceFolders ?? [];
+  const savedFolder = context.workspaceState.get<string>("redwidow.windowFolder");
+  const initialFolders = availableFolders();
+  let folder =
+    initialFolders.length === 1
+      ? initialFolders[0]
+      : initialFolders.find((candidate) => candidate.uri.toString() === savedFolder);
+  let pickingFolder: Promise<boolean> | undefined;
+  const chooseWindowFolder = () => {
+    if (pickingFolder) return pickingFolder;
+    pickingFolder = (async () => {
+      const picked = await vscode.window.showWorkspaceFolderPick({
+        placeHolder: t("Choisir le dossier du chat RedWidow"),
+      });
+      if (
+        !picked ||
+        !availableFolders().some((candidate) => candidate.uri.toString() === picked.uri.toString())
+      )
+        return false;
+      await context.workspaceState.update("redwidow.windowFolder", picked.uri.toString());
+      folder = picked;
       return true;
-    void vscode.window.showWarningMessage(
-      t(
-        "Le dossier de cette fenêtre ne correspond pas au projet actif. Utilisez la fenêtre du projet ou activez le projet correspondant dans les réglages.",
-      ),
-    );
+    })().finally(() => {
+      pickingFolder = undefined;
+    });
+    return pickingFolder;
+  };
+  const windowProject = (file: Awaited<ReturnType<typeof readProjects>>) =>
+    projectForWorkspace(file, folder?.uri.fsPath);
+  const readWindowProjectChoices = async () => {
+    const choices = await readProjectChoices(defaultConfigDir());
+    const activeId = projectForWorkspace(choices, folder?.uri.fsPath)?.id ?? null;
+    return { ...choices, activeId };
+  };
+  const projectWorkspaceReady = async () => {
+    if (
+      folder &&
+      availableFolders().some((candidate) => candidate.uri.toString() === folder?.uri.toString())
+    ) {
+      integrationProjectId = windowProject(await readProjects(defaultConfigDir()))?.id ?? null;
+      return true;
+    }
+    void vscode.window.showWarningMessage(t("Ouvrez un dossier pour utiliser cette action."));
     return false;
   };
-  /** Un chat de la barre, plus des chats d'éditeur. Au plus quatre sessions (ADR 0008). */
+  /** Le chat principal garde l’identifiant historique de la barre latérale (ADR 0008). */
   const CHAT_CAP = 4;
   const SIDEBAR_CHAT = "sidebar";
   const CHAT_ID = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -444,9 +458,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let cockpitListOk = false;
   /** Shells mémorisés non encore réconciliés avec une liste cockpit réussie. */
   let pendingTerminalRestore: string[] = [];
-  let post: (message: unknown) => void = () => {};
+  const post = (message: unknown) =>
+    void slots.get(SIDEBAR_CHAT)?.panel?.webview.postMessage(message);
   /** Vue latérale du chat, pour son badge d'approbations et sa visibilité. */
-  let sidebarView: vscode.WebviewView | undefined;
+  let sidebarView: vscode.TreeView<vscode.TreeItem> | undefined;
   let activeId = SIDEBAR_CHAT;
   let monitorPanel: vscode.WebviewPanel | undefined;
   const watches: { panel: vscode.WebviewPanel; chatId: string; toolUseId: string }[] = [];
@@ -756,7 +771,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   const activeTestAccounts = async (): Promise<TestAccount[]> => {
     const file = await readProjects(defaultConfigDir());
-    const project = file && activeProject(file);
+    const project = windowProject(file);
     return project ? readTestAccounts(project.id) : [];
   };
   const getSession = (id = SIDEBAR_CHAT, purpose?: "programDraft"): ChatSession => {
@@ -764,19 +779,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (existing) return existing;
     if (!CHAT_ID.test(id)) throw new Error(t("Identifiant de chat refusé."));
     if (seats(id !== SIDEBAR_CHAT) >= CHAT_CAP) throw new Error(t("Quatre chats au maximum."));
-    if (!folder) throw new Error(t`Ouvrez un dossier avant de lancer ${PRODUCT_NAME}.`);
+    const sessionFolder = folder?.uri.fsPath;
     const historyKey = GLOBAL_HISTORY_KEY;
     // Préférences et mode apprentissage propres à chaque chat.
     const learningKey = `redwidow.learning.${id}`;
     const session = createChatSession({
-      cwd: folder.uri.fsPath,
+      cwd: sessionFolder ?? context.extensionPath,
+      conversationOnly: sessionFolder === undefined,
+      ...(folder && { workspaceLabel: folder.name }),
       enginePath: join(context.extensionPath, "run-engine.mjs"),
       engineArgs: [context.extensionPath],
       readSettings:
         purpose === "programDraft" ? () => programDraftSettings(readSettings()) : readSettings,
       onProviders: acceptProviders,
       onMountIssue: (issue) => showMountIssue(issue),
-      bypass: getBypass(id),
+      ...(folder && { bypass: getBypass(id) }),
       prefsKey: `redwidow.prefs.chat.${id}`,
       getToken,
       getTestAccounts: activeTestAccounts,
@@ -795,7 +812,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
       readHistoryProjects: async () => {
         const file = await readProjects(defaultConfigDir());
-        return file ?? { activeId: null, projects: [] };
+        return {
+          activeId: projectForWorkspace(file, sessionFolder)?.id ?? null,
+          projects: file?.projects ?? [],
+        };
       },
       // Index commun ; les anciens journaux des chats restent lisibles à leur emplacement d’origine.
       history: {
@@ -869,15 +889,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    */
   const openPendingConversation = async (session: ChatSession) => {
     try {
-      if (
-        folder === undefined ||
-        !(await matchesActiveProjectWorkspace(defaultConfigDir(), folder.uri.fsPath))
-      )
-        return;
+      if (!folder) return;
       const file = await readProjects(defaultConfigDir());
       await consumePendingOpen(
         context.globalState,
-        (file && activeProject(file)?.id) ?? null,
+        windowProject(file)?.id ?? null,
         async (conversationId) => {
           await session.refreshHistoryProjects();
           await session.openConversation(conversationId);
@@ -922,10 +938,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const terminalsMessage = async () => {
     const items: { token: string; label: string; hint: string }[] = [];
+    const project = windowProject(await readProjects(defaultConfigDir()).catch(() => null));
+    if (!project) return { type: "terminals" as const, items };
     for (const shells of editorShells.values()) {
       let session = 0;
       for (const shell of shells) {
-        if (shell.token === null) continue;
+        if (shell.token === null || shell.projectId !== project.id) continue;
         session += 1;
         const raw = await readLogTail(shell);
         const hint = raw === null ? "" : lastCommand(readableTerminal(raw));
@@ -1031,7 +1049,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const logPath =
         token === null ? null : containerLogPath(token, randomBytes(4).toString("hex"));
       const projectFile = await readProjects(defaultConfigDir());
-      const auditProject = projectFile === null ? null : activeProject(projectFile);
+      const auditProject = windowProject(projectFile);
       const workdir = await prepareEditorShellWorkspace(
         auditProject?.containers.includes(plan.name)
           ? () => prepareContainerProjectWorkspace(auditProject, plan.name, shellDocker())
@@ -1080,7 +1098,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
   };
 
-  const mentionFolders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
+  const mentionFolders = () => (folder ? [folder.uri.fsPath] : []);
   /** Notes Kill Chain du projet actif, pour `@killchain` ; sans projet ou sans note : indisponible. */
   const mentionFindings = async (): Promise<
     | { ok: true; findings: Finding[] }
@@ -1088,7 +1106,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   > => {
     try {
       const file = await readProjects(defaultConfigDir());
-      const active = file === null ? null : activeProject(file);
+      const active = windowProject(file);
       if (active === null)
         return { ok: false, why: "no-project", result: { ok: false, reason: "empty" } };
       const findings = await readFindings(defaultConfigDir(), active.id);
@@ -1157,33 +1175,41 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // Chaque proposition est attachée au projet lu à l’envoi, jamais à la seule requête de la webview.
   const proposedLinks = new Map<string, { projectId: string; names: Set<string> }>();
   /** Noms courts pour le menu `@`. Échec de lecture : liste vide (le menu n'invente rien). */
-  const containersMessage = async () => {
+  const containersMessage = async (
+    rows?: readonly { name: string; state: "running" | "stopped" }[],
+  ) => {
+    const empty = { type: "containers" as const, items: [], linkedCount: 0 };
     try {
-      const view = await loadCockpitView();
+      const file = await readProjects(defaultConfigDir());
+      const project = windowProject(file);
+      if (!file || !project || project.containers.length === 0)
+        return { ...empty, environment: projectEnvironmentStatus(project) };
+      const view =
+        rows === undefined
+          ? await loadCockpitView({ readProj: async () => ({ ...file, activeId: project.id }) })
+          : undefined;
+      const linked = (rows ?? view?.containers ?? []).filter((row) =>
+        project.containers.includes(row.name),
+      );
       return {
         type: "containers" as const,
-        items: containerMentions(view.containers),
-        linkedCount: view.containers.filter((row) => row.linked).length,
+        items: containerMentions(linked),
+        linkedCount: linked.length,
+        ...(view && { environment: projectEnvironmentStatus(project, view) }),
       };
     } catch {
-      return {
-        type: "containers" as const,
-        items: [] as { name: string; state: "running" | "stopped" }[],
-      };
+      return { ...empty, ...(!rows && { environment: "unknown" as const }) };
     }
   };
   const broadcastContainers = (
     containers: readonly { name: string; state: "running" | "stopped" }[],
   ) => {
-    const message = {
-      type: "containers",
-      items: containerMentions(containers),
-      linkedCount: containers.filter((row) => "linked" in row && row.linked).length,
-    };
-    post(message);
-    for (const [id, slot] of slots) {
-      if (id !== SIDEBAR_CHAT) void slot.panel?.webview.postMessage(message);
-    }
+    void containersMessage(containers).then((message) => {
+      post(message);
+      for (const [id, slot] of slots) {
+        if (id !== SIDEBAR_CHAT) void slot.panel?.webview.postMessage(message);
+      }
+    });
   };
 
   /**
@@ -1199,7 +1225,37 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (message === null) return;
     if (message.type === "ready") reply(localeMessage());
     try {
+      const conversationOnly = !folder || slots.get(id)?.session?.view().conversationOnly === true;
       setActive(id);
+      if (conversationOnly) {
+        switch (message.type) {
+          case "mentionQuery":
+            reply({
+              type: "mentionResults",
+              query: message.query,
+              files: [],
+              killchain: { available: false, why: "no-project" },
+              sortie: { available: false, why: "empty" },
+            });
+            return;
+          case "openTerminal":
+          case "mentionAttach":
+          case "linkMention":
+          case "openCockpit":
+          case "openKillchain":
+          case "openReport":
+            if (message.type === "mentionAttach")
+              reply({ type: "mentionRefused", requestId: message.requestId, reason: "path" });
+            if (visible()) await vscode.commands.executeCommand("vscode.openFolder");
+            return;
+          case "setBypass":
+          case "setLearning":
+          case "setCapability":
+          case "refreshTerminals":
+          case "refreshEnvironment":
+            return;
+        }
+      }
       // Bypass (ADR 0006) : hôte seul, avant `getSession`. `enabled: true` refusé si la vue est cachée.
       if (message.type === "setBypass") {
         getBypass(id).request(message.enabled, visible(), message.durationMs);
@@ -1213,13 +1269,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const s = getSession(id);
       switch (message.type) {
         case "ready":
-          reply(getBypass(id).snapshot());
+          if (!conversationOnly) reply(getBypass(id).snapshot());
           reply({ type: "view", view: s.view(), chatId: id });
-          reply(await containersMessage());
-          reply(await terminalsMessage());
+          if (!conversationOnly) {
+            reply(await containersMessage());
+            reply(await terminalsMessage());
+          }
+          await s.refreshHistoryProjects();
           return await s.loadModels();
         case "openCockpit":
-          await vscode.commands.executeCommand("redwidow.cockpit");
+          openCockpit();
           return;
         case "linkMention": {
           if (!visible() || projectChanging) return;
@@ -1269,12 +1328,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return await s.authChanged();
         case "refreshTerminals":
           return reply(await terminalsMessage());
+        case "refreshEnvironment":
+          if (visible()) reply(await containersMessage());
+          return;
         case "mentionQuery": {
           const folders = mentionFolders();
           const files: MentionFile[] = [];
           if (vscode.workspace.isTrusted && folders.length > 0) {
             const found: string[] = [];
-            for (const folder of vscode.workspace.workspaceFolders ?? []) {
+            for (const folder of folders) {
               const uris = await vscode.workspace.findFiles(
                 new vscode.RelativePattern(folder, mentionGlob(message.query)),
                 "**/{node_modules,.git}/**",
@@ -1342,6 +1404,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             return;
           }
           try {
+            if (conversationOnly) {
+              if (hasFiles || message.research) {
+                result(false);
+                if (visible()) await vscode.commands.executeCommand("vscode.openFolder");
+                return;
+              }
+              result(await s.send(message.text));
+              return;
+            }
+            if (!(await projectWorkspaceReady())) {
+              result(false);
+              return;
+            }
             if (projectChanging) {
               void vscode.window.showWarningMessage(
                 t("Changement de projet en cours, réessayez ensuite."),
@@ -1350,7 +1425,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               return;
             }
             const projectFile = await readProjects(defaultConfigDir());
-            const project = projectFile && activeProject(projectFile);
+            const project = windowProject(projectFile);
             proposedLinks.delete(id);
             reply({ type: "containerLinks", items: [] });
             if (project && parseMentions(promptForTargets(message.text)).length > 0) {
@@ -1394,7 +1469,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             }
             const sections = [];
             for (const token of classified.open) {
-              const shell = findShellByToken(token);
+              const foundShell = findShellByToken(token);
+              const shell = foundShell?.projectId === project?.id ? foundShell : undefined;
               const raw = shell === undefined ? null : await readLogTail(shell);
               if (raw === null) {
                 void vscode.window.showWarningMessage(
@@ -1446,7 +1522,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return await s.openConversation(message.id);
         case "historyResume":
           if (projectChanging) return;
-          if (!(await projectWorkspaceReady()) || projectChanging) return;
+          if ((!conversationOnly && !(await projectWorkspaceReady())) || projectChanging) return;
           {
             const conversation = s.view().readonly?.id;
             const existing =
@@ -1459,8 +1535,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                     .history.some((row) => row.id === conversation && row.current),
               );
             if (existing) {
-              if (existing[0] === SIDEBAR_CHAT)
-                await vscode.commands.executeCommand("redwidow.chat.focus");
+              if (existing[0] === SIDEBAR_CHAT) openEditorChat(SIDEBAR_CHAT);
               else existing[1].panel?.reveal();
               return;
             }
@@ -1476,7 +1551,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                   projectKey: conversation.projectKey ?? "none",
                   projectLabel: conversation.projectLabel ?? t("Sans projet"),
                 },
-                activeProjectId: (file && activeProject(file)?.id) ?? null,
+                activeProjectId: windowProject(file)?.id ?? null,
                 projectKnown: file?.projects.some((p) => p.id === conversation.projectKey) ?? false,
                 confirm: async (text, action) =>
                   (await vscode.window.showWarningMessage(text, { modal: true }, action)) ===
@@ -1486,13 +1561,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                 },
                 store: context.globalState,
                 switchProject: async (projectId, beforeOpen) => {
-                  const result = await changeProject(async () => {
-                    await activateSelectedProject(defaultConfigDir(), projectId);
-                    return undefined;
-                  }, beforeOpen);
-                  if (result.projectError !== undefined)
-                    void vscode.window.showErrorMessage(result.projectError);
-                  return result.projectSelected && result.projectError === undefined;
+                  const target = file?.projects.find((project) => project.id === projectId);
+                  if (!target || !isAbsolute(target.workspace)) return false;
+                  try {
+                    if (!(await stat(target.workspace)).isDirectory()) return false;
+                    await beforeOpen();
+                    await projectWorkspaceHost.openFolder(target.workspace, true);
+                    return true;
+                  } catch (error) {
+                    void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
+                    return false;
+                  }
                 },
               });
               if (outcome === "cancelled" || outcome === "switched" || outcome === "failed") return;
@@ -1508,6 +1587,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "watch":
           openWatch(message.toolUseId);
           return;
+        case "openTerminal":
+          await pickContainerTerminal();
+          return;
+        case "openReport":
+          await openReport();
+          return;
         case "openKillchain":
           openKillchain();
           return;
@@ -1521,57 +1606,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     } catch (error) {
       void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
     }
-  };
-
-  const provider: vscode.WebviewViewProvider = {
-    resolveWebviewView(view) {
-      sidebarView = view;
-      renderApprovals(approvalWatch.state());
-      const media = vscode.Uri.joinPath(context.extensionUri, "media");
-      view.webview.options = {
-        enableScripts: true,
-        enableCommandUris: false,
-        localResourceRoots: [media],
-      };
-      const nonce = makeNonce();
-      view.webview.html = chatHtml({
-        locale: getUiLocale(),
-        terminalShortcut: shortcutLabel("openTerminal"),
-        i18nUri: view.webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
-        palette: currentPalette(),
-        nonce,
-        cspSource: view.webview.cspSource,
-        scriptUri: view.webview.asWebviewUri(vscode.Uri.joinPath(media, "chat.js")).toString(),
-        uiUri: view.webview.asWebviewUri(vscode.Uri.joinPath(media, "ui.js")).toString(),
-        styleUri: view.webview
-          .asWebviewUri(vscode.Uri.joinPath(media, "css", "chat.css"))
-          .toString(),
-      });
-      post = (message) => void view.webview.postMessage(message);
-      if (
-        !context.workspaceState.get("redwidow.layoutOpened") &&
-        vscode.window.tabGroups.all.every((group) => group.tabs.length === 0)
-      ) {
-        setTimeout(() => {
-          if (view.visible)
-            void vscode.commands
-              .executeCommand("redwidow.openWorkspace")
-              .then(undefined, (error) => out.appendLine(formatError(error, getUiLocale())));
-        }, 300);
-      }
-      view.webview.onDidReceiveMessage((raw: unknown) =>
-        handleChatMessage(
-          raw,
-          "sidebar",
-          (message) => post(message),
-          () => view.visible,
-        ),
-      );
-      view.onDidDispose(() => {
-        post = () => {};
-        if (sidebarView === view) sidebarView = undefined;
-      });
-    },
   };
 
   // Colonne des panneaux RedWidow : le groupe d'éditeur qui contient déjà un onglet RedWidow (panneau
@@ -1829,7 +1863,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             openEngagement();
             return;
           case "openWorkspace": {
-            const st = await linkedProjectStatus();
+            const st = await linkedProjectStatus({
+              readProj: async (configDir) => {
+                const file = await readProjects(configDir);
+                return file && { ...file, activeId: windowProject(file)?.id ?? null };
+              },
+            });
             if (st === null) return;
             const uri = vscode.Uri.file(st.workspace);
             try {
@@ -2241,7 +2280,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     } while (slots.has(id));
     return id;
   };
-  const openEditorChat = (existing?: string) => {
+  const openEditorChat = (existing?: string): void => {
+    if (!folder && availableFolders().length > 1) {
+      void chooseWindowFolder()
+        .then((selected) => {
+          if (selected) openEditorChat(existing);
+        })
+        .catch(
+          (error: unknown) =>
+            void vscode.window.showErrorMessage(formatError(error, getUiLocale())),
+        );
+      return;
+    }
     const id = existing ?? nextChatId();
     const current = slots.get(id);
     if (current?.panel) {
@@ -2263,6 +2313,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       {
         enableScripts: true,
         enableCommandUris: false,
+        retainContextWhenHidden: id === SIDEBAR_CHAT,
         localResourceRoots: [media],
       },
     );
@@ -2273,6 +2324,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     panel.title = `${PRODUCT_NAME} · ${chatName(id)}`;
     mountChatHtml(panel.webview);
     panel.onDidDispose(() => {
+      if (id === SIDEBAR_CHAT) {
+        delete slot.panel;
+        slot.session?.stop();
+        bypassHosts.get(id)?.reset();
+        scheduleSessions();
+        return;
+      }
       slot.session?.dispose();
       approvalWatch.drop(id);
       bypassHosts.get(id)?.dispose();
@@ -2361,7 +2419,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       chats.push({
         id,
         name: chatName(id),
-        location: id === SIDEBAR_CHAT ? "sidebar" : "editor",
+        location: "editor",
         view: slot.session.view(),
       });
     }
@@ -2425,9 +2483,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
       // Seuls les chats ouverts s'ouvrent ; un identifiant inconnu est ignoré.
       if (!slots.get(message.chatId)?.session) return;
-      if (message.chatId === SIDEBAR_CHAT)
-        void vscode.commands.executeCommand("redwidow.chat.focus");
-      else openEditorChat(message.chatId);
+      openEditorChat(message.chatId);
     });
   };
 
@@ -2484,7 +2540,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
     const reportError = (error: unknown) =>
       postProgram({ type: "error", text: cleanText(formatError(error, getUiLocale()), 500) });
-    const activeProjectId = async () => (await readProjectChoices(defaultConfigDir())).activeId;
+    const activeProjectId = async () => (await readWindowProjectChoices()).activeId;
     const push = async () => {
       try {
         const projectId = await activeProjectId();
@@ -2667,7 +2723,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
     const reportError = (error: unknown) =>
       postEngagement({ type: "error", text: cleanText(formatError(error, getUiLocale()), 500) });
-    const activeProjectId = async () => (await readProjectChoices(defaultConfigDir())).activeId;
+    const activeProjectId = async () => (await readWindowProjectChoices()).activeId;
     const push = async () => {
       try {
         const projectId = await activeProjectId();
@@ -2907,10 +2963,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (sidebarView)
       sidebarView.badge = { value: state.count, tooltip: approvalsLabel(state.count) };
   };
-  /** Révèle et met au premier plan un chat (vue latérale ou onglet d'éditeur). */
+  /** Révèle et met au premier plan l’onglet du chat. */
   const revealChat = async (chatId: string) => {
     if (chatId === SIDEBAR_CHAT) {
-      await vscode.commands.executeCommand("redwidow.chat.focus");
+      await vscode.commands.executeCommand("redwidow.focusChat");
       return;
     }
     const panel = slots.get(chatId)?.panel;
@@ -2919,10 +2975,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     setActive(chatId);
   };
   const approvalWatch = createApprovalWatch({
-    isVisible: (chatId) =>
-      chatId === SIDEBAR_CHAT
-        ? sidebarView?.visible === true
-        : slots.get(chatId)?.panel?.visible === true,
+    isVisible: (chatId) => slots.get(chatId)?.panel?.visible === true,
     onChange: renderApprovals,
     notify: (chatId) => {
       const open = t("Ouvrir");
@@ -2995,7 +3048,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     let projectId: string | null = null;
     try {
       const file = await readProjects(defaultConfigDir());
-      const active = file === null ? null : activeProject(file);
+      const active = windowProject(file);
       projectId = active?.id ?? null;
       findings = active === null ? [] : await readFindings(defaultConfigDir(), active.id);
       evidence =
@@ -3296,7 +3349,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         ),
         readProjects(config)
           .then(async (file) => {
-            const active = file === null ? null : activeProject(file);
+            const active = windowProject(file);
             return active === null ? [] : await readFindings(config, active.id);
           })
           .catch((): unknown[] => []),
@@ -3446,7 +3499,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     try {
       const generation = findingProjectGeneration;
       const file = await readProjects(defaultConfigDir());
-      const project = file === null ? null : activeProject(file);
+      const project = windowProject(file);
       if (
         !project ||
         (expectedProjectId !== undefined && project.id !== expectedProjectId) ||
@@ -3513,7 +3566,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   ) => {
     try {
       const file = await readProjects(defaultConfigDir());
-      const project = file === null ? null : activeProject(file);
+      const project = windowProject(file);
       if (!project || (expectedProjectId !== undefined && expectedProjectId !== project.id))
         throw new CodedError("project.absent");
       const generation = findingProjectGeneration;
@@ -3544,7 +3597,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (
         generation !== findingProjectGeneration ||
         current === null ||
-        activeProject(current)?.id !== project.id
+        windowProject(current)?.id !== project.id
       )
         throw new CodedError("project.absent");
       const findings = await readFindings(defaultConfigDir(), project.id);
@@ -3607,7 +3660,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   const evidenceProjectGuard = (projectId: string, generation: number) => async () => {
     const file = await readProjects(defaultConfigDir());
-    const project = file === null ? null : activeProject(file);
+    const project = windowProject(file);
     if (projectChanging || generation !== findingProjectGeneration || project?.id !== projectId)
       throw new Error(t("Le projet actif a changé. Relancez l’action sur les preuves."));
     return project;
@@ -3633,7 +3686,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   const exportMissionChat = async (slotId?: string) => {
     const file = await readProjects(defaultConfigDir());
-    const project = file ? activeProject(file) : null;
+    const project = windowProject(file);
     if (!project) throw new CodedError("project.absent");
     const current = evidenceProjectGuard(project.id, findingProjectGeneration);
     const view = slots.get(slotId ?? activeId)?.session?.view();
@@ -3708,7 +3761,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const listProjectEvidence = async () => {
     try {
       const file = await readProjects(defaultConfigDir());
-      const project = file === null ? null : activeProject(file);
+      const project = windowProject(file);
       if (!project) return;
       const current = evidenceProjectGuard(project.id, findingProjectGeneration);
       const rows = await listEvidence(defaultConfigDir(), project.id);
@@ -3767,7 +3820,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     try {
       if (!(await projectWorkspaceReady())) return;
       const file = await readProjects(defaultConfigDir());
-      const project = file === null ? null : activeProject(file);
+      const project = windowProject(file);
       if (!project) return;
       const projectId = project.id;
       const current = evidenceProjectGuard(projectId, findingProjectGeneration);
@@ -4658,6 +4711,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
 
   const pickContainerTerminal = async () => {
+    if (!folder) {
+      if (availableFolders().length > 1) {
+        if (!(await chooseWindowFolder())) return;
+      } else {
+        await vscode.commands.executeCommand("vscode.openFolder");
+        return;
+      }
+    }
     let view: Awaited<ReturnType<typeof loadCockpitView>>;
     try {
       view = await loadCockpitView();
@@ -4666,7 +4727,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
       return;
     }
-    const items = containerMentions(view.containers);
+    const project = windowProject(await readProjects(defaultConfigDir()));
+    const items = containerMentions(
+      view.containers.filter((row) => project?.containers.includes(row.name)),
+    );
     if (items.length === 0) {
       void vscode.window.showInformationMessage(t("Aucun conteneur Exegol."));
       return;
@@ -4711,9 +4775,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const openLauncher = () => {
     const actions: LauncherItem[] = [
       {
-        label: t("$(comment) Chat latéral"),
+        label: t("$(comment) Chat principal"),
         description: shortcutLabel("focusChat"),
-        run: () => vscode.commands.executeCommand("redwidow.chat.focus"),
+        run: () => openEditorChat(SIDEBAR_CHAT),
       },
       {
         label: t("$(comment-discussion) Nouveau chat"),
@@ -4975,16 +5039,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     await pushStudio();
   };
 
+  const openChatItem = new vscode.TreeItem(t("Ouvrir RedWidow"));
+  openChatItem.command = { command: "redwidow.focusChat", title: t("Ouvrir RedWidow") };
+  sidebarView = vscode.window.createTreeView("redwidow.chat", {
+    treeDataProvider: {
+      getTreeItem: (item) => item,
+      getChildren: () => [openChatItem],
+    },
+    showCollapseAll: false,
+  });
   context.subscriptions.push(
+    sidebarView,
+    sidebarView.onDidChangeVisibility(({ visible }) => {
+      if (visible) openEditorChat(SIDEBAR_CHAT);
+    }),
     vscode.window.onDidCloseTerminal((term) => dropTrackedShell(term)),
     {
       dispose: () => {
         for (const slot of slots.values()) slot.session?.dispose();
       },
     },
-    vscode.window.registerWebviewViewProvider("redwidow.chat", provider, {
-      webviewOptions: { retainContextWhenHidden: true },
-    }),
     // Alias interne (barre d'état, raccourcis existants) : hors palette, même panneau que les réglages.
     vscode.commands.registerCommand("redwidow.openAudit", () => openStudio("audit")),
     vscode.commands.registerCommand("redwidow.exportChat", () =>
@@ -5042,7 +5116,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         ),
       );
     }),
-    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat()),
+    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat(SIDEBAR_CHAT)),
     vscode.commands.registerCommand("redwidow.openCockpit", () => openCockpit()),
     vscode.commands.registerCommand("redwidow.openProgram", () => openProgram()),
     vscode.commands.registerCommand("redwidow.openEngagement", () => openEngagement()),
@@ -5056,8 +5130,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       });
       openKillchain();
       openMonitor(vscode.ViewColumn.Two);
-      await vscode.commands.executeCommand("redwidow.chat.focus");
-      await context.workspaceState.update("redwidow.layoutOpened", true);
+      openEditorChat(SIDEBAR_CHAT);
     }),
     vscode.commands.registerCommand("redwidow.prepareMission", async () => {
       try {
@@ -5170,9 +5243,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand("redwidow.exportAttackFlow", () =>
       exportMissionReport(undefined, false, true),
     ),
-    vscode.commands.registerCommand("redwidow.focusChat", () =>
-      vscode.commands.executeCommand("redwidow.chat.focus"),
-    ),
+    vscode.commands.registerCommand("redwidow.focusChat", () => openEditorChat(SIDEBAR_CHAT)),
     vscode.commands.registerCommand("redwidow.launcher", () => openLauncher()),
     vscode.commands.registerCommand("redwidow.configureProvider", async (requestedId?: unknown) => {
       if (typeof requestedId !== "string") return;
@@ -5501,7 +5572,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (bypassTick !== undefined) clearInterval(bypassTick);
       },
     },
-    vscode.workspace.onDidChangeWorkspaceFolders(resetAllBypass),
+    vscode.workspace.onDidChangeWorkspaceFolders(() => {
+      resetAllBypass();
+      const folders = availableFolders();
+      if (
+        folder &&
+        folders.some((candidate) => candidate.uri.toString() === folder?.uri.toString())
+      )
+        return;
+      if (!folder && folders.length === 0) return;
+      const reopen = slots.get(SIDEBAR_CHAT)?.panel?.active === true;
+      for (const [id, slot] of slots) {
+        slot.panel?.dispose();
+        if (!slots.has(id)) continue;
+        slot.session?.dispose();
+        approvalWatch.drop(id);
+        bypassHosts.get(id)?.dispose();
+        bypassHosts.delete(id);
+        slots.delete(id);
+      }
+      proposedLinks.clear();
+      folder = folders.length === 1 ? folders[0] : undefined;
+      integrationProjectId = null;
+      if (reopen) openEditorChat(SIDEBAR_CHAT);
+    }),
     vscode.commands.registerCommand("redwidow.disableBypass", () =>
       getBypass(activeId).request(false, true),
     ),
@@ -5517,7 +5611,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let healthProject: string | null = null;
   let previousIncomplete = false;
   refreshAudit = async () => {
-    const id = (await readProjectChoices(defaultConfigDir())).activeId;
+    const id = (await readWindowProjectChoices()).activeId;
     integrationProjectId = id;
     if (!id) {
       barAudit.hide();
@@ -5593,16 +5687,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       else if (entry.kind === "settings") openStudio();
       else if (entry.kind === "killchain") openKillchain();
     }
-    try {
-      const view = await loadCockpitView();
-      cockpitListOk = true;
-      for (const container of pendingTerminalRestore) {
-        const row = view.containers.find((c) => c.name === container);
-        if (row?.state === "running") await openEditorShell(container);
+    if (pendingTerminalRestore.length > 0) {
+      try {
+        const project = windowProject(await readProjects(defaultConfigDir()));
+        if (project) {
+          const view = await loadCockpitView();
+          cockpitListOk = true;
+          for (const container of pendingTerminalRestore) {
+            const row = view.containers.find((c) => c.name === container);
+            if (row?.state === "running" && project.containers.includes(container))
+              await openEditorShell(container);
+          }
+        }
+        pendingTerminalRestore = [];
+      } catch {
+        cockpitListOk = false;
       }
-      pendingTerminalRestore = [];
-    } catch {
-      cockpitListOk = false;
     }
     restoring = false;
     await saveWindows();

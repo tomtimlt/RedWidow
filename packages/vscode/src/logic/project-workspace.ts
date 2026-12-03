@@ -1,5 +1,6 @@
 import { stat } from "node:fs/promises";
-import { relative, resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
+import type { StoredProject } from "@redwidow/core";
 import { t } from "@redwidow/messages";
 import { readProjectChoices } from "./project-controls.js";
 
@@ -9,6 +10,19 @@ export interface ProjectWorkspaceHost {
   attempted(): string | undefined;
   rememberAttempt(path: string | undefined): PromiseLike<void>;
   openFolder(path: string, newWindow: boolean): PromiseLike<void>;
+}
+
+/** Le dossier de la fenêtre détermine le projet, indépendamment du choix global. */
+export function projectForWorkspace<T extends Pick<StoredProject, "workspace">>(
+  file: { projects: readonly T[] } | null,
+  folder?: string,
+): T | null {
+  if (!folder || !file) return null;
+  return (
+    file.projects.find(
+      (project) => isAbsolute(project.workspace) && relative(project.workspace, folder) === "",
+    ) ?? null
+  );
 }
 
 /** Une fenêtre conservée pour ses brouillons ne doit pas exécuter le projet d'une autre fenêtre. */

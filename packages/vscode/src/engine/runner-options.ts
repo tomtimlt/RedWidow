@@ -20,6 +20,7 @@ export function runnerOptions(
   webSearch = true,
   webProgram?: WebProgram,
 ): SdkRunnerOptions & { executable: string } {
+  if (mode === "conversation") return { executable, toolsets: [], builtinTools: [] };
   if (mode === "learning") {
     return { executable, toolsets: [coursToolset()], builtinTools: [] };
   }

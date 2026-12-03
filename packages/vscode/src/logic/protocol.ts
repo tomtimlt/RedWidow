@@ -64,7 +64,7 @@ export interface StartParams {
   maxBudgetUsd?: number;
   systemPrompt?: string;
   /** Mode apprentissage (ADR 0010) : politique dédiée, outils de cours seuls. Absent : comportement habituel. */
-  mode?: "learning";
+  mode?: "learning" | "conversation";
   /** Dossier absolu des journaux (stockage de l'extension, hors du dépôt). */
   journalDir?: string;
 }
@@ -221,7 +221,7 @@ export function parseToEngine(raw: unknown): Parsed<ToEngine> {
     case "start": {
       if (
         obj.testAccounts !== undefined &&
-        (!testAccountsSchema.safeParse(obj.testAccounts).success || obj.mode === "learning")
+        (!testAccountsSchema.safeParse(obj.testAccounts).success || obj.mode !== undefined)
       )
         return bad("testAccounts");
       if (obj.webSearch !== undefined && typeof obj.webSearch !== "boolean")
@@ -232,13 +232,19 @@ export function parseToEngine(raw: unknown): Parsed<ToEngine> {
       for (const key of ["resume", "systemPrompt"] as const) {
         if (obj[key] !== undefined && !isString(obj[key])) return bad(key);
       }
-      // Mode : valeur exacte "learning" ; la consigne système ne vient alors jamais de l'UI.
+      // Les modes restreints prennent leur consigne système dans le moteur.
       if (obj.mode !== undefined) {
-        if (obj.mode !== "learning" || obj.systemPrompt !== undefined) return bad("mode");
+        if (
+          (obj.mode !== "learning" && obj.mode !== "conversation") ||
+          obj.systemPrompt !== undefined
+        )
+          return bad("mode");
       }
+      if (obj.mode === "conversation" && (obj.resume !== undefined || obj.webSearch === true))
+        return bad("mode");
       if (
         obj.integrations !== undefined &&
-        (!parseIntegrations(obj.integrations) || obj.mode === "learning")
+        (!parseIntegrations(obj.integrations) || obj.mode !== undefined)
       )
         return bad("integrations");
       if (
@@ -247,7 +253,7 @@ export function parseToEngine(raw: unknown): Parsed<ToEngine> {
           !["mentor", "bug-bounty", "out-of-box", "red-team", "htb"].includes(obj.profile))
       )
         return bad("profile");
-      if (obj.burp !== undefined && (!isBurpConfig(obj.burp) || obj.mode === "learning"))
+      if (obj.burp !== undefined && (!isBurpConfig(obj.burp) || obj.mode !== undefined))
         return bad("burp");
       if (obj.journalDir !== undefined) {
         if (

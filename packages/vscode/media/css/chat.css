@@ -542,8 +542,7 @@ body.paused .thinking-dots {
   color: var(--jn-muted);
 }
 .chip-label,
-.cfg-text,
-.cfg-level {
+.cfg-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1404,7 +1403,6 @@ body.no-provider #send {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .cfg-level,
   #cfg-btn .caret {
     display: none;
   }
@@ -1486,9 +1484,6 @@ body.no-provider #send {
   }
 }
 @container app (max-width: 719px) {
-  .cfg-level {
-    display: none;
-  }
 }
 body.vscode-high-contrast .msg.user,
 body.vscode-high-contrast-light .msg.user,
@@ -3060,4 +3055,52 @@ body.vscode-high-contrast-light .welcome-spider {
 #bypass-pop #bypass-unlimited[aria-pressed="true"] {
   background: var(--jn-bypass-tint);
   border-color: var(--jn-bypass-edge);
+}
+
+#bar .chat-header-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jn-s1);
+  white-space: nowrap;
+}
+
+#tools-pop:not(:popover-open) {
+  display: none;
+}
+
+#tools-pop .composer-action {
+  display: flex;
+  width: 100%;
+}
+
+#cfg-pop #ctl-group {
+  max-width: 100%;
+}
+
+.conversation-only
+  :is(
+    #composer-menu-btn,
+    #selected-resources,
+    #roe,
+    #container-warning,
+    #container-links,
+    .cfg-execution,
+    .cfg-supervision,
+    #supervision-tip
+  ) {
+  display: none;
+}
+
+#environment-summary:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jn-s1) var(--jn-s2);
+  padding: var(--jn-s1) var(--jn-gutter);
+  color: var(--vscode-descriptionForeground, var(--jn-muted));
+  border-bottom: 1px solid var(--jn-line);
+}
+
+#environment-summary:not([hidden]) ~ #thinking {
+  display: none;
 }

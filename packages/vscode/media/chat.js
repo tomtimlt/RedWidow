@@ -237,8 +237,9 @@
   // Progression de la mission : rail de phases sous l'en-tête.
   $("link-container").addEventListener("click", () => vscode.postMessage({ type: "openCockpit" }));
   let linkedContainerCount = null;
+  let environment = null;
   const paintContainerWarning = (missing) => {
-    $("container-warning").hidden = !missing;
+    $("container-warning").hidden = !missing || environment !== null;
   };
   function paintContainerLinks(items) {
     $("container-links").replaceChildren(
@@ -561,7 +562,7 @@
     pop.style.setProperty("--jn-y", `${Math.max(8, Math.round(y))}px`);
     pop.classList.add("placed");
   }
-  function wirePop(pop, chip, { render: render2, focus }) {
+  function wirePop(pop, chip, { render: render2, focus, anchor = chip }) {
     pop.addEventListener("beforetoggle", (e) => {
       if (e.newState === "open" && chip.getAttribute("aria-disabled") === "true")
         e.preventDefault();
@@ -571,8 +572,8 @@
       chip.setAttribute("aria-expanded", String(open));
       if (open) {
         render2();
-        place(pop, chip);
-        openPop = { pop, chip };
+        place(pop, anchor);
+        openPop = { pop, chip: anchor };
         resizer.observe(document.body);
         resizer.observe(pop);
         focus();
@@ -584,7 +585,7 @@
         openPop = null;
       }
       const a = document.activeElement;
-      if (!a || a === document.body || pop.contains(a)) chip.focus();
+      if (!a || a === document.body || pop.contains(a)) anchor.focus();
     });
     pop.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
@@ -780,12 +781,10 @@
     $("supervision").value = level;
     $("supervision").disabled = c.locked;
     $("supervision-tip").textContent = t(supervisionTips[level]);
-    $("cfg-level").textContent = shown;
     $("effort-model-label").textContent = name;
     $("effort-model").disabled = c.locked;
     paintNotches(idx);
     scale.classList.toggle("is-disabled", effortInput.disabled);
-    cfgBtn.title = t`Configurer : effort ${c.effortLabel}`;
     document.body.classList.toggle("learning", c.learning === true);
     $("learning-badge").hidden = c.learning !== true;
     learningSwitch.setAttribute("aria-checked", String(c.learning === true));
@@ -793,6 +792,7 @@
     renderBypass();
   }
   wirePop(modelPop, modelChip, {
+    anchor: cfgBtn,
     render() {
       query = "";
       modelFilter.value = "";
@@ -1141,8 +1141,31 @@
   const slashPop = $("slash-pop");
   const slashBtn = $("slash-btn");
   $("export-chat-btn")?.addEventListener("click", () => vscode.postMessage({ type: "exportChat" }));
-  $("monitor-btn").addEventListener("click", () => vscode.postMessage({ type: "openMonitor" }));
-  $("killchain-btn").addEventListener("click", () => vscode.postMessage({ type: "openKillchain" }));
+  const toolsPop = $("tools-pop");
+  const toolsBtn = $("tools-btn");
+  if (toolsPop && toolsBtn) {
+    wirePop(toolsPop, toolsBtn, {
+      render() {},
+      focus: () => $("monitor-btn").focus(),
+    });
+  }
+  $("terminal-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openTerminal" }));
+  $("monitor-btn").addEventListener("click", () => {
+    toolsPop?.hidePopover();
+    vscode.postMessage({ type: "openMonitor" });
+  });
+  $("killchain-btn").addEventListener("click", () => {
+    toolsPop?.hidePopover();
+    vscode.postMessage({ type: "openKillchain" });
+  });
+  $("report-btn")?.addEventListener("click", () => {
+    toolsPop?.hidePopover();
+    vscode.postMessage({ type: "openReport" });
+  });
+  $("cockpit-btn")?.addEventListener("click", () => {
+    toolsPop?.hidePopover();
+    vscode.postMessage({ type: "openCockpit" });
+  });
   const mentionBtn = $("mention-btn");
   const hashBtn = $("hash-btn");
   wirePop(slashPop, slashBtn, {
@@ -1391,7 +1414,7 @@
   modelFilter.addEventListener("input", () => {
     query = modelFilter.value;
     renderModelList(false);
-    place(modelPop, modelChip);
+    place(modelPop, cfgBtn);
   });
   modelFilter.addEventListener("keydown", (e) => {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
@@ -1440,11 +1463,13 @@
     if (ctl?.locked) return;
     vscode.postMessage({ type: "setSupervision", supervision: event.target.value });
   });
-  $("effort-model").addEventListener("click", () => {
+  function showModelPicker() {
     if (!ctl || ctl.locked) return;
-    cfgPop.hidePopover();
+    if (cfgPop.matches(":popover-open")) cfgPop.hidePopover();
     modelPop.showPopover();
-  });
+  }
+  $("effort-model").addEventListener("click", showModelPicker);
+  modelChip.addEventListener("click", showModelPicker);
   // Curseur d'effort : suit le pointeur en continu, puis se cale sur le niveau
   // le plus proche au relâchement. Le clavier passe d'un niveau à l'autre.
   const effortScale = $("effort-scale");
@@ -1529,16 +1554,22 @@
   let renaming = null;
   let historyRunning = false;
   let historyEntries = [];
+  let historyProjectKey;
   const projectFilter = el("select", "hist-project-filter");
   projectFilter.setAttribute("aria-label", t("Filtrer les conversations par projet"));
   historyList.before(projectFilter);
   projectFilter.addEventListener("change", () => renderHistory(historyEntries));
   function renderHistory(findings) {
     historyEntries = findings;
-    const selected = projectFilter.value || "all";
+    const selected = projectFilter.value || historyProjectKey || "all";
     const projects = new Map(
       findings.map((h) => [h.projectKey || "none", h.projectLabel || t("Sans projet")]),
     );
+    if (historyProjectKey && !projects.has(historyProjectKey))
+      projects.set(
+        historyProjectKey,
+        historyProjectKey === "none" ? t("Sans projet") : t("Projet de cette fenêtre"),
+      );
     const option = (value, label) => {
       const node = el("option", "", label);
       node.value = value;
@@ -1663,6 +1694,51 @@
   const MANAGED = ["running", "waiting", "paused", "readonly", "reduce-motion"];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastView = null;
+  const environmentSummary = $("environment-summary");
+  const environmentText = $("environment-text");
+  const environmentAction = $("environment-action");
+  const environmentLabels = {
+    unregistered: "Dossier ouvert · aucun projet enregistré",
+    unlinked: "Projet ouvert · aucun conteneur associé",
+    "docker-unavailable": "Docker est indisponible",
+    missing: "Conteneur associé introuvable",
+    incompatible: "Le partage du conteneur ne correspond pas au projet",
+    stopped: "Conteneur arrêté",
+    ready: "Environnement prêt",
+    unknown: "État de l’environnement indisponible",
+    checking: "Vérification de l’environnement…",
+  };
+  const retryEnvironment = () => environment === "docker-unavailable" || environment === "unknown";
+  function paintEnvironment(view) {
+    if (!environmentSummary || !environmentText || !environmentAction) return;
+    const activity = view?.stopping
+      ? t("Arrêt en cours…")
+      : view?.approvals?.length
+        ? t("En attente de votre accord")
+        : view?.busy
+          ? UI.activityLabel(view)
+          : "";
+    const status = view?.conversationOnly ? null : environment;
+    const message = activity || (status ? t(environmentLabels[status]) : "");
+    environmentSummary.hidden = !message;
+    if (environmentText.textContent !== message) environmentText.textContent = message;
+    environmentAction.hidden = !!activity || !status || status === "checking" || status === "ready";
+    if (!environmentAction.hidden) {
+      environmentAction.textContent = retryEnvironment()
+        ? t("Réessayer")
+        : t("Voir dans le Cockpit");
+    }
+  }
+  environmentAction?.addEventListener("click", () => {
+    if (environmentAction.hidden) return;
+    if (retryEnvironment()) {
+      environment = "checking";
+      paintEnvironment(lastView);
+      vscode.postMessage({ type: "refreshEnvironment" });
+      return;
+    }
+    vscode.postMessage({ type: "openCockpit" });
+  });
   function applyBody() {
     if (!lastView) return;
     const want = UI.bodyClasses(lastView, {
@@ -1799,8 +1875,13 @@
     renderControls(view.controls);
     historyRunning = view.busy && !view.readonly;
     historyEntries = view.history;
+    if (view.historyProjectKey !== historyProjectKey) {
+      historyProjectKey = view.historyProjectKey;
+      projectFilter.selectedIndex = -1;
+    }
     const historyKey = JSON.stringify([
       view.history,
+      historyProjectKey,
       historyRunning,
       document.documentElement.lang,
     ]);
@@ -1859,6 +1940,15 @@
     } else sb.textContent = "";
     sb.hidden = !view.sandbox;
     document.body.classList.toggle("awaiting", approvals.childElementCount > 0);
+    document.body.classList.toggle("conversation-only", view.conversationOnly === true);
+    if (view.conversationOnly || typeof view.workspaceLabel === "string") {
+      const title = $("context-title");
+      title.textContent = view.conversationOnly
+        ? t("Conversation générale")
+        : view.workspaceLabel.slice(0, 120);
+      title.title = title.textContent;
+      title.hidden = false;
+    }
     const noProvider = !!view.noProvider;
     $("no-provider").hidden = !noProvider;
     ctlGroup.hidden = !view.controls || noProvider;
@@ -1867,6 +1957,7 @@
     mentionBtn.disabled = input.disabled;
     hashBtn.disabled = input.disabled;
     lastView = view;
+    paintEnvironment(view);
     paintAttachments();
     applyBody();
     if (view.busy) $("thinking-label").textContent = UI.activityLabel(view);
@@ -1956,6 +2047,8 @@
       pendingViewMessage = null;
       window.dispatchEvent(new MessageEvent("message", { data }));
     }
+    if (!document.hidden && lastView && !lastView.conversationOnly)
+      vscode.postMessage({ type: "refreshEnvironment" });
   });
   window.addEventListener("message", (event) => {
     const message = event.data;
@@ -2031,6 +2124,13 @@
     } else if (message && message.type === "containerLinks") {
       paintContainerLinks(message.items);
     } else if (message && message.type === "containers") {
+      if (
+        typeof message.environment === "string" &&
+        Object.hasOwn(environmentLabels, message.environment)
+      ) {
+        environment = message.environment;
+        paintEnvironment(lastView);
+      }
       if (Number.isInteger(message.linkedCount)) {
         linkedContainerCount = message.linkedCount;
         paintContainerWarning(linkedContainerCount === 0);

@@ -95,9 +95,9 @@ describe("câblage hôte des approbations", () => {
     expect(extension).toContain("sidebarView.badge = { value: state.count");
     expect(extension).toContain('barApprovals.command = "redwidow.revealPendingApproval"');
   });
-  it("le clic révèle le chat le plus ancien ; le chat latéral prend le focus", () => {
+  it("le clic révèle le chat le plus ancien ; le chat principal est révélé dans l’éditeur", () => {
     expect(extension).toMatch(/const \{ oldest \} = approvalWatch\.state\(\);/);
-    expect(extension).toContain('executeCommand("redwidow.chat.focus")');
+    expect(extension).toContain('executeCommand("redwidow.focusChat")');
     expect(extension).toContain("panel.reveal(undefined, false)");
   });
   it("la vue de chaque chat alimente le suivi, et sa fermeture le libère", () => {
