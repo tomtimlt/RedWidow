@@ -1,5 +1,5 @@
-import type { AuthInfo, AuthMode, EngineEvent } from "@warband/core";
-import { describeAuth, formatError, formatReason, summarizeOutput } from "@warband/messages";
+import type { AuthInfo, AuthMode, EngineEvent } from "@redwidow/core";
+import { describeAuth, formatError, formatReason, summarizeOutput } from "@redwidow/messages";
 import { stripControl } from "./sanitize.js";
 
 export { summarizeOutput };

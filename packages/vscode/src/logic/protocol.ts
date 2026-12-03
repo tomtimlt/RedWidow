@@ -14,7 +14,7 @@ import {
   type RememberScope,
   reason,
   validateEvent,
-} from "@warband/core";
+} from "@redwidow/core";
 import { parseEffort } from "./effort.js";
 import { isModelId, parseModelOptions } from "./models.js";
 

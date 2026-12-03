@@ -15,8 +15,8 @@ import {
   resolveBinary,
   shortContainerName,
   unlink,
-} from "@warband/core";
-import { formatError } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
 import * as vscode from "vscode";
 import { parseWebviewMessage } from "../logic/approval.js";
 import { type BypassPush, createBypassHost, formatRemaining } from "../logic/bypass.js";
@@ -54,16 +54,16 @@ import {
 } from "../logic/termlog.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
 
-const TOKEN_KEY = "warband.token";
-const TOKEN_KIND_KEY = "warband.tokenKind";
-const WINDOWS_KEY = "warband.windows";
+const TOKEN_KEY = "redwidow.token";
+const TOKEN_KIND_KEY = "redwidow.tokenKind";
+const WINDOWS_KEY = "redwidow.windows";
 // Version du SDK embarquée par le paquetage (clé du cache des modèles) ; absente en développement.
 declare const __SDK_VERSION__: string | undefined;
 type TokenKind = "subscription" | "api-key";
 
 /** Couche fine : seule autorisée à importer `vscode` (test de frontière). Toute la logique est dans `src/logic`. */
 export function activate(context: vscode.ExtensionContext): void {
-  const out = vscode.window.createOutputChannel("warband");
+  const out = vscode.window.createOutputChannel("redwidow");
   context.subscriptions.push(out);
 
   // Défense en profondeur : `capabilities.untrustedWorkspaces` empêche déjà l'activation.
@@ -114,7 +114,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   // Réglages sensibles : valeur utilisateur/machine ou défaut, jamais celle de l'espace de travail.
   const readSettings = () => {
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     return resolveSettings((key) => machineValue(config.inspect(key)));
   };
 
@@ -134,10 +134,10 @@ export function activate(context: vscode.ExtensionContext): void {
     if (existing) return existing;
     if (!CHAT_ID.test(id)) throw new Error("Identifiant de chat refusé.");
     if (seats(id !== SIDEBAR_CHAT) >= CHAT_CAP) throw new Error("Quatre chats au maximum.");
-    if (!folder) throw new Error("Ouvrez un dossier avant de lancer Warband.");
-    const historyKey = `warband.history.${id}`;
-    // Mode apprentissage (ADR 0010) : une clé par chat, séparée de `warband.prefs` (partagé).
-    const learningKey = `warband.learning.${id}`;
+    if (!folder) throw new Error("Ouvrez un dossier avant de lancer RedWidow.");
+    const historyKey = `redwidow.history.${id}`;
+    // Mode apprentissage (ADR 0010) : une clé par chat, séparée de `redwidow.prefs` (partagé).
+    const learningKey = `redwidow.learning.${id}`;
     const runs = join((context.storageUri ?? context.globalStorageUri).fsPath, "runs");
     const session = createChatSession({
       cwd: folder.uri.fsPath,
@@ -161,7 +161,7 @@ export function activate(context: vscode.ExtensionContext): void {
           get: (key: string) => {
             const value = context.workspaceState.get(key);
             if (value === undefined && id === SIDEBAR_CHAT && key === historyKey) {
-              return context.workspaceState.get("warband.history");
+              return context.workspaceState.get("redwidow.history");
             }
             return value;
           },
@@ -207,7 +207,7 @@ export function activate(context: vscode.ExtensionContext): void {
       );
       return;
     }
-    const title = `Warband : start ${slash}`;
+    const title = `RedWidow : start ${slash}`;
     const existing = vscode.window.terminals.find((t) => t.name === title);
     if (existing) {
       existing.show();
@@ -410,7 +410,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       // Chat grisé sans fournisseur : ouvre la saisie du jeton (hôte seul, aucune donnée venue de la webview).
       if (message.type === "addProvider") {
-        void vscode.commands.executeCommand("warband.setToken");
+        void vscode.commands.executeCommand("redwidow.setToken");
         return;
       }
       const s = getSession(id);
@@ -536,17 +536,17 @@ export function activate(context: vscode.ExtensionContext): void {
     },
   };
 
-  // Colonne des panneaux Warband : le groupe d'éditeur qui contient déjà un onglet Warband (panneau
-  // webview ou terminal d'éditeur « Warband : … »), sinon le groupe actif. Jamais `Beside` : il créait
+  // Colonne des panneaux RedWidow : le groupe d'éditeur qui contient déjà un onglet RedWidow (panneau
+  // webview ou terminal d'éditeur « RedWidow : … »), sinon le groupe actif. Jamais `Beside` : il créait
   // un groupe scindé à chaque ouverture au lieu d'ajouter un onglet.
-  const warbandColumn = (): vscode.ViewColumn => {
+  const redwidowColumn = (): vscode.ViewColumn => {
     for (const group of vscode.window.tabGroups.all) {
       for (const tab of group.tabs) {
         const input = tab.input;
-        if (input instanceof vscode.TabInputWebview && input.viewType.includes("warband.")) {
+        if (input instanceof vscode.TabInputWebview && input.viewType.includes("redwidow.")) {
           return group.viewColumn;
         }
-        if (input instanceof vscode.TabInputTerminal && tab.label.startsWith("Warband")) {
+        if (input instanceof vscode.TabInputTerminal && tab.label.startsWith("RedWidow")) {
           return group.viewColumn;
         }
       }
@@ -560,11 +560,16 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel("warband.cockpit", "Cockpit", warbandColumn(), {
-      enableScripts: true,
-      enableCommandUris: false,
-      localResourceRoots: [media],
-    });
+    const panel = vscode.window.createWebviewPanel(
+      "redwidow.cockpit",
+      "Cockpit",
+      redwidowColumn(),
+      {
+        enableScripts: true,
+        enableCommandUris: false,
+        localResourceRoots: [media],
+      },
+    );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     cockpitPanel = panel;
     let alive = true;
@@ -662,7 +667,7 @@ export function activate(context: vscode.ExtensionContext): void {
                 description: item.primary ? "primary" : "",
                 item,
               })),
-              { title: "Warband : terminal du projet", ignoreFocusOut: true },
+              { title: "RedWidow : terminal du projet", ignoreFocusOut: true },
             );
             if (!choice) return;
             const result = await openEditorShell(choice.item.name);
@@ -795,9 +800,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.chatPanel",
+      "redwidow.chatPanel",
       chatName(id),
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -843,7 +848,7 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel("warband.watch", "Sortie", warbandColumn(), {
+    const panel = vscode.window.createWebviewPanel("redwidow.watch", "Sortie", redwidowColumn(), {
       enableScripts: true,
       enableCommandUris: false,
       localResourceRoots: [media],
@@ -872,11 +877,16 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel("warband.monitor", "Monitor", warbandColumn(), {
-      enableScripts: true,
-      enableCommandUris: false,
-      localResourceRoots: [media],
-    });
+    const panel = vscode.window.createWebviewPanel(
+      "redwidow.monitor",
+      "Monitor",
+      redwidowColumn(),
+      {
+        enableScripts: true,
+        enableCommandUris: false,
+        localResourceRoots: [media],
+      },
+    );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     monitorPanel = panel;
     mountChatHtml(panel.webview);
@@ -902,12 +912,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const barModel = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   // Lanceur toujours visible : un clic ouvre chat, terminaux, cockpit, réglages.
   const barLauncher = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 104);
-  barLauncher.text = "$(rocket) Warband";
-  barLauncher.tooltip = "Warband : chat, terminaux, cockpit, réglages (Alt+J Alt+J)";
-  barLauncher.command = "warband.launcher";
+  barLauncher.text = "$(rocket) RedWidow";
+  barLauncher.tooltip = "RedWidow : chat, terminaux, cockpit, réglages (Alt+J Alt+J)";
+  barLauncher.command = "redwidow.launcher";
   barLauncher.show();
-  barContainer.command = "warband.openTerminal";
-  barModel.command = "warband.focusChat";
+  barContainer.command = "redwidow.openTerminal";
+  barModel.command = "redwidow.focusChat";
   context.subscriptions.push(barLauncher, barContainer, barModel);
   const updateModelStatus = () => {
     const c =
@@ -977,7 +987,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     killchainPanel = vscode.window.createWebviewPanel(
-      "warband.killchain",
+      "redwidow.killchain",
       "Kill chain",
       vscode.ViewColumn.One,
       {
@@ -1036,11 +1046,16 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    studioPanel = vscode.window.createWebviewPanel("warband.studio", "Réglages", warbandColumn(), {
-      enableScripts: true,
-      enableCommandUris: false,
-      localResourceRoots: [media],
-    });
+    studioPanel = vscode.window.createWebviewPanel(
+      "redwidow.studio",
+      "Réglages",
+      redwidowColumn(),
+      {
+        enableScripts: true,
+        enableCommandUris: false,
+        localResourceRoots: [media],
+      },
+    );
     studioPanel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     const nonce = makeNonce();
     studioPanel.webview.html = studioHtml({
@@ -1091,7 +1106,7 @@ export function activate(context: vscode.ExtensionContext): void {
         description: item.state === "running" ? "en cours" : "arrêté",
         item,
       })),
-      { title: "Warband : ouvrir un terminal", ignoreFocusOut: true },
+      { title: "RedWidow : ouvrir un terminal", ignoreFocusOut: true },
     );
     if (!choice) return;
     if (choice.item.state !== "running") {
@@ -1105,7 +1120,7 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   /**
-   * Lanceur (Alt+J Alt+J, barre d'état) : toutes les fenêtres Warband en un seul menu, et un terminal par
+   * Lanceur (Alt+J Alt+J, barre d'état) : toutes les fenêtres RedWidow en un seul menu, et un terminal par
    * conteneur démarré, sans passer par la palette de commandes.
    */
   type LauncherItem = vscode.QuickPickItem & { run?: () => unknown };
@@ -1114,7 +1129,7 @@ export function activate(context: vscode.ExtensionContext): void {
       {
         label: "$(comment) Chat latéral",
         description: "Alt+J C",
-        run: () => vscode.commands.executeCommand("warband.chat.focus"),
+        run: () => vscode.commands.executeCommand("redwidow.chat.focus"),
       },
       {
         label: "$(comment-discussion) Nouveau chat",
@@ -1131,7 +1146,7 @@ export function activate(context: vscode.ExtensionContext): void {
       { label: "$(settings-gear) Réglages", description: "Alt+J S", run: () => openStudio() },
     ];
     const pick = vscode.window.createQuickPick<LauncherItem>();
-    pick.title = "Warband";
+    pick.title = "RedWidow";
     pick.placeholder = "Ouvrir une fenêtre ou un terminal…";
     pick.matchOnDescription = true;
     pick.items = actions;
@@ -1183,30 +1198,30 @@ export function activate(context: vscode.ExtensionContext): void {
         for (const slot of slots.values()) slot.session?.dispose();
       },
     },
-    vscode.window.registerWebviewViewProvider("warband.chat", provider, {
+    vscode.window.registerWebviewViewProvider("redwidow.chat", provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand("warband.openChat", () => openEditorChat()),
-    vscode.commands.registerCommand("warband.openCockpit", () => openCockpit()),
-    vscode.commands.registerCommand("warband.openStudio", () => openStudio()),
-    vscode.commands.registerCommand("warband.openTerminal", () => void pickContainerTerminal()),
-    vscode.commands.registerCommand("warband.openMonitor", () => openMonitor()),
-    vscode.commands.registerCommand("warband.openKillchain", () => openKillchain()),
-    vscode.commands.registerCommand("warband.focusChat", () =>
-      vscode.commands.executeCommand("warband.chat.focus"),
+    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat()),
+    vscode.commands.registerCommand("redwidow.openCockpit", () => openCockpit()),
+    vscode.commands.registerCommand("redwidow.openStudio", () => openStudio()),
+    vscode.commands.registerCommand("redwidow.openTerminal", () => void pickContainerTerminal()),
+    vscode.commands.registerCommand("redwidow.openMonitor", () => openMonitor()),
+    vscode.commands.registerCommand("redwidow.openKillchain", () => openKillchain()),
+    vscode.commands.registerCommand("redwidow.focusChat", () =>
+      vscode.commands.executeCommand("redwidow.chat.focus"),
     ),
-    vscode.commands.registerCommand("warband.launcher", () => openLauncher()),
-    vscode.commands.registerCommand("warband.setToken", async () => {
+    vscode.commands.registerCommand("redwidow.launcher", () => openLauncher()),
+    vscode.commands.registerCommand("redwidow.setToken", async () => {
       const kind = await vscode.window.showQuickPick(
         [
           { label: "Jeton d'abonnement", description: "claude setup-token", value: "subscription" },
           { label: "Clé API", description: "ANTHROPIC_API_KEY", value: "api-key" },
         ],
-        { title: "Warband : type de jeton", ignoreFocusOut: true },
+        { title: "RedWidow : type de jeton", ignoreFocusOut: true },
       );
       if (!kind) return;
       const token = await vscode.window.showInputBox({
-        title: "Warband : jeton",
+        title: "RedWidow : jeton",
         prompt: "Le jeton est stocké dans le stockage sécurisé de VS Code.",
         password: true,
         ignoreFocusOut: true,
@@ -1218,7 +1233,7 @@ export function activate(context: vscode.ExtensionContext): void {
       applyAuthChange();
       void vscode.window.showInformationMessage("Jeton enregistré et appliqué.");
     }),
-    vscode.commands.registerCommand("warband.clearToken", async () => {
+    vscode.commands.registerCommand("redwidow.clearToken", async () => {
       await context.secrets.delete(TOKEN_KEY);
       await context.secrets.delete(TOKEN_KIND_KEY);
       applyAuthChange();
@@ -1227,7 +1242,7 @@ export function activate(context: vscode.ExtensionContext): void {
       );
     }),
     // Spike E1 : forke le moteur de diagnostic (vérifie l'empreinte du binaire et affiche sa version).
-    vscode.commands.registerCommand("warband.diagnostic", () => {
+    vscode.commands.registerCommand("redwidow.diagnostic", () => {
       const root = context.extensionPath;
       const child = fork(join(root, "engine.mjs"), [root], {
         env: { ELECTRON_RUN_AS_NODE: "1" },
@@ -1245,7 +1260,7 @@ export function activate(context: vscode.ExtensionContext): void {
   // barre d'état natif le signale (fond d'avertissement) ; son clic le désactive.
   const barBypass = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 103);
   barBypass.backgroundColor = new vscode.ThemeColor("statusBarItem.warningBackground");
-  barBypass.command = "warband.disableBypass";
+  barBypass.command = "redwidow.disableBypass";
   barBypass.tooltip = "Bypass des approbations actif : cliquer pour le désactiver";
   context.subscriptions.push(barBypass);
   let bypassTick: ReturnType<typeof setInterval> | undefined;
@@ -1294,12 +1309,12 @@ export function activate(context: vscode.ExtensionContext): void {
       },
     },
     vscode.workspace.onDidChangeWorkspaceFolders(() => bypass.reset()),
-    vscode.commands.registerCommand("warband.disableBypass", () => bypass.request(false, true)),
+    vscode.commands.registerCommand("redwidow.disableBypass", () => bypass.request(false, true)),
   );
 
   updateModelStatus();
   void refreshContainerStatus();
-  // Ancienne clé `warband.layout` ignorée : seule `warband.windows` est relue.
+  // Ancienne clé `redwidow.layout` ignorée : seule `redwidow.windows` est relue.
   void (async () => {
     restoring = true;
     const saved = parseWindows(context.workspaceState.get(WINDOWS_KEY));

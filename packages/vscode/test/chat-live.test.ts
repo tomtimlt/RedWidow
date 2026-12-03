@@ -1,4 +1,4 @@
-import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@warband/core";
+import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 

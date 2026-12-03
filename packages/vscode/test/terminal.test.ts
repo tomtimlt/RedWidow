@@ -6,10 +6,10 @@ const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.ur
 
 describe("contribution de la commande", () => {
   const manifest = JSON.parse(read("../extension.manifest.json"));
-  it("warband.openTerminal est déclarée avec le titre prévu", () => {
+  it("redwidow.openTerminal est déclarée avec le titre prévu", () => {
     const cmd = manifest.contributes.commands.find(
-      (c: { command: string }) => c.command === "warband.openTerminal",
+      (c: { command: string }) => c.command === "redwidow.openTerminal",
     );
-    expect(cmd?.title).toBe("Warband : ouvrir un terminal");
+    expect(cmd?.title).toBe("RedWidow : ouvrir un terminal");
   });
 });

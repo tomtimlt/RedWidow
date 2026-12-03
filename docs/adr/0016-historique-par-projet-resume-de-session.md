@@ -2,7 +2,7 @@
 
 - Statut : accepté
 - Date : 2026-10-24
-- S'appuie sur : ADR 0008 (historique par chat, `warband.history.<id>`), ADR 0010 (la consigne système en apprentissage vient du moteur, jamais de l'UI), ADR 0013 (projet actif, `project.json` `{ activeId, projects }`, reprendre une conversation n'attache pas l'ancien projet), ADR 0015 (champ `primary?` d'affichage seulement, jamais lu à l'exécution)
+- S'appuie sur : ADR 0008 (historique par chat, `redwidow.history.<id>`), ADR 0010 (la consigne système en apprentissage vient du moteur, jamais de l'UI), ADR 0013 (projet actif, `project.json` `{ activeId, projects }`, reprendre une conversation n'attache pas l'ancien projet), ADR 0015 (champ `primary?` d'affichage seulement, jamais lu à l'exécution)
 
 ## Contexte
 
@@ -11,7 +11,7 @@ Décisions utilisateur déjà prises :
 - (A) Chaque conversation mémorise le projet actif **au moment de sa création**. L'historique se filtre par projet. **Reprendre une conversation n'active pas son projet** (ADR 0013:60 respecté).
 - (B) Un court résumé / notes de session **par projet**, repris au **début d'une nouvelle conversation**.
 
-Faits établis : `StoredProject { id; name; workspace; containers; primary? }` et `ProjectFile { activeId; projects }` (`packages/core/src/project.ts:30-42`), id = UUID v4 vérifié avant tout `join`, écriture atomique `0o600`, dossier par projet `<configDir>/projects/<id>/` avec `findings.json` (`project.ts:12-15`). `ConversationMeta { id, title, createdAt, updatedAt, provider, model, effort, sessionId, runIds, tools }` vit dans `workspaceState`, clé `warband.history.<id>` (ADR 0008:14 ; `extension.ts:162-168` ; `history.ts:21-37`). La consigne système est injectée en `append` du préréglage (`agent-sdk/src/runner.ts:510-511` ; `agent-opencode/src/runner.ts:777`) et assemblée par le moteur (`engine.ts:216-219`) ; en apprentissage elle ne vient jamais de l'UI. Le recorder masque les secrets via `createRedactor` (`redact.ts:65`, patterns `redact.ts:25-43`). L'e-mail du compte n'est jamais journalisé.
+Faits établis : `StoredProject { id; name; workspace; containers; primary? }` et `ProjectFile { activeId; projects }` (`packages/core/src/project.ts:30-42`), id = UUID v4 vérifié avant tout `join`, écriture atomique `0o600`, dossier par projet `<configDir>/projects/<id>/` avec `findings.json` (`project.ts:12-15`). `ConversationMeta { id, title, createdAt, updatedAt, provider, model, effort, sessionId, runIds, tools }` vit dans `workspaceState`, clé `redwidow.history.<id>` (ADR 0008:14 ; `extension.ts:162-168` ; `history.ts:21-37`). La consigne système est injectée en `append` du préréglage (`agent-sdk/src/runner.ts:510-511` ; `agent-opencode/src/runner.ts:777`) et assemblée par le moteur (`engine.ts:216-219`) ; en apprentissage elle ne vient jamais de l'UI. Le recorder masque les secrets via `createRedactor` (`redact.ts:65`, patterns `redact.ts:25-43`). L'e-mail du compte n'est jamais journalisé.
 
 Menace. Le résumé est **injecté dans un prompt** : c'est une donnée **non fiable** (injection de prompt via contenu d'outil ou trouvailles écrites par le modèle). Il ne doit jamais élargir l'allowlist, la politique ou la gate, ni porter de chemin sensible, ni fuiter un secret vers un sink.
 

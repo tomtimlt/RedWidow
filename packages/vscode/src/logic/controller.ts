@@ -14,7 +14,7 @@ import {
   spawnOptionsForTree,
   terminateProcessTree,
   trackProcessTree,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type EndedSummary,
   type FromEngine,

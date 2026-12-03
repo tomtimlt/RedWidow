@@ -5,7 +5,7 @@ import {
   EXEGOL_TOOL_PREFIX,
   type ExegolTargets,
   exegolToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { createSpecTools, type ResolveParent } from "./docker-tools.js";
 import type { Toolset } from "./toolset.js";
 

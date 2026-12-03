@@ -17,8 +17,8 @@ import {
   reason,
   resolveBinary,
   ToolCallRegistry,
-} from "@warband/core";
-import { formatReason } from "@warband/messages";
+} from "@redwidow/core";
+import { formatReason } from "@redwidow/messages";
 import { createSdkApi } from "./api.js";
 import { assertSafeConfig, buildConfig } from "./config.js";
 import {
@@ -72,7 +72,7 @@ export interface OpencodeRunnerOptions {
 }
 
 /** Préfixe des refus renvoyés au modèle ; le motif suit. */
-const REFUSAL_PREFIX = "Refusé par warband : ";
+const REFUSAL_PREFIX = "Refusé par redwidow : ";
 
 /** Événements du flux sans intérêt pour le journal (bruit d'infrastructure d'OpenCode). */
 const IGNORED_EVENT =

@@ -11,7 +11,7 @@
 
 Un `docker run` ou `create` avec volume n'est pas refusé dans `approval/shell.ts`. Il l'est dans `dockerRunHazard` (`packages/core/src/approval/policy.ts:116-154`, flags `--volume`, `--mount` et `-v`) appliqué par `evaluateBash` (`policy.ts:189-197`) : verdict `deny`, code `docker.hostAccess`, quelle que soit la règle. Ce lot ne touche pas cette politique.
 
-ADR 0011 : la famille `kali` est aussi le label `io.warband.runtime` dont la valeur est exactement `kali`. Aucune valeur de label n'est recopiée par `listLabelPrefix`. Ce lot laissait `link` et l'`exec` Exegol refuser un Kali. L'ADR 0014 les reprend : le label n'est toujours pas une autorisation, la liste courante l'est.
+ADR 0011 : la famille `kali` est aussi le label `io.redwidow.runtime` dont la valeur est exactement `kali`. Aucune valeur de label n'est recopiée par `listLabelPrefix`. Ce lot laissait `link` et l'`exec` Exegol refuser un Kali. L'ADR 0014 les reprend : le label n'est toujours pas une autorisation, la liste courante l'est.
 
 Le montage d'un dossier de l'hôte est une décision de sécurité, pas un paramètre de plus sur `run`. L'agent ne doit pas pouvoir le demander.
 
@@ -21,7 +21,7 @@ Le montage d'un dossier de l'hôte est une décision de sécurité, pas un param
 
 2. **Argv figé**, rien après l'image (l'entrée de l'image, `/start` compris, n'est pas remplacée) :
 
-   `run --detach --pull never --name <nom> --label io.warband.runtime=kali --network bridge --mount type=bind,source=<réel>,target=/workspace <image>`
+   `run --detach --pull never --name <nom> --label io.redwidow.runtime=kali --network bridge --mount type=bind,source=<réel>,target=/workspace <image>`
 
    Image locale : `--pull never`. Réseau explicite `bridge`, jamais `host` et jamais le défaut du démon. Un seul montage, en écriture (pas de clé `readonly`). Destination littérale `/workspace`. Label constant, pas un paramètre. Pas de `--privileged`, `--volume`, `-v`, port, `--env`, `--entrypoint`, socket, capacité, périphérique, ni commande.
 
@@ -79,7 +79,7 @@ Reprendre les cinq points de la section Décision. Détail que `dev` ne doit pas
 
 - `export interface CreateKaliContainerOptions extends CallOptions { image: string; name: string; source: string }`. `export interface KaliContainerClient { createKaliContainer(options: CreateKaliContainerOptions): Promise<string> }`. Retour de `createDockerClient` : `DockerClient & KaliContainerClient`. `DockerClient` ne déclare pas la méthode. Le paramètre de `dockerToolSpecs` reste `DockerClient`.
 - Ordre de validation : image (`assertOperand`, libellé `image`) ; nom (`assertOperand`, libellé `name`) ; délimiteurs de la source ; absolu ; racine et socket sur la forme normalisée ; `realpath` ; racine, socket et délimiteur sur le réel ; `mountExposesSensitive(réel)` ; répertoire. Aucun `spawn` avant la fin de cette chaîne. `checked("run", argv, call)` comme les autres méthodes. Identifiant : première ligne de stdout, trim, ou `""`.
-- Argv, éléments séparés, dans cet ordre : `run`, `--detach`, `--pull`, `never`, `--name`, nom, `--label`, `io.warband.runtime=kali`, `--network`, `bridge`, `--mount`, `type=bind,source=<réel>,target=/workspace`, image. Rien d'autre.
+- Argv, éléments séparés, dans cet ordre : `run`, `--detach`, `--pull`, `never`, `--name`, nom, `--label`, `io.redwidow.runtime=kali`, `--network`, `bridge`, `--mount`, `type=bind,source=<réel>,target=/workspace`, image. Rien d'autre.
 - `mountExposesSensitive` prend les mêmes options injectables que `checkPathAccess` (`cwd` inclus). Le client l'appelle avec le réel pour `cwd`, sans `roots`. Les tests de la fonction injectent le système de fichiers, ils ne créent rien sous le vrai `~/.ssh`.
 - Motifs français dans `ARGUMENT_REASONS` : `delimiter` « caractère interdit dans le montage », `relative` « chemin relatif ou non absolu », `root` « racine du système de fichiers », `socket` « socket Docker », `missing` « dossier introuvable », `unsupported` « chemin non analysable », `sensitive` « chemin sensible », `notDirectory` « dossier attendu ». Pas de code de raison nouveau. `en.ts` a déjà le modèle qui affiche le motif.
 

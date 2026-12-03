@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatError, formatReason } from "@warband/messages";
+import { formatError, formatReason } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import type { LabelPrefixContainer } from "../src/docker/client.js";
 import type { DockerToolContext } from "../src/docker/tool-specs.js";
@@ -69,7 +69,7 @@ async function harness(
   prompt = "",
   follow?: string,
 ) {
-  const dir = await mkdtemp(join(tmpdir(), "warband-kali-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-"));
   const script = join(dir, "docker.mjs");
   const log = join(dir, "calls.log");
   await writeFile(

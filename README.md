@@ -2,14 +2,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packages/vscode/media/logo.svg">
-  <img src="docs/img/logo-clair.svg" alt="Logo Warband" width="96" height="96">
+  <img src="docs/img/logo-clair.svg" alt="Logo RedWidow" width="96" height="96">
 </picture>
 
-# Warband
+# RedWidow
 
 **Un chat d'agent IA pour VS Code où chaque action sensible demande ton accord.**
 
-[![CI](https://github.com/tomtimlt/warband/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tomtimlt/warband/actions/workflows/ci.yml)
+[![CI](https://github.com/tomtimlt/redwidow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tomtimlt/redwidow/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-CC1C40.svg)](LICENSE)
 ![Node 22+](https://img.shields.io/badge/node-22%2B-495F73.svg)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-495F73.svg)
@@ -18,18 +18,18 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/paysage-chat-sombre.png">
-  <img src="docs/img/paysage-chat-clair.png" alt="Chat Warband sur grand écran, avec une carte d'approbation en attente" width="820">
+  <img src="docs/img/paysage-chat-clair.png" alt="Chat RedWidow sur grand écran, avec une carte d'approbation en attente" width="820">
 </picture>
 
 </div>
 
 ---
 
-## Pourquoi Warband
+## Pourquoi RedWidow
 
 Un agent IA qui lance lui-même des commandes de reconnaissance et d'exploitation dans un conteneur de pentest peut faire gagner beaucoup de temps en pentest, en CTF et en préparation de certifications, à condition de garder la main sur chaque action sensible.
 
-Warband fait ça : les appels d'outil (exécution dans le conteneur, écriture, accès réseau) passent par une **gate d'approbation écrite en code**, pas laissée au bon vouloir du modèle. Chaque trouvaille (hôte, identifiant, étape, technique MITRE ATT&CK) est notée au fil de la conversation et alimente la **Kill chain**.
+RedWidow fait ça : les appels d'outil (exécution dans le conteneur, écriture, accès réseau) passent par une **gate d'approbation écrite en code**, pas laissée au bon vouloir du modèle. Chaque trouvaille (hôte, identifiant, étape, technique MITRE ATT&CK) est notée au fil de la conversation et alimente la **Kill chain**.
 
 > **À utiliser uniquement dans un cadre autorisé** : CTF, labs de certification, engagement avec périmètre et accord écrit.
 
@@ -71,21 +71,21 @@ Prérequis : Node 22 ou plus, [pnpm](https://pnpm.io), VS Code 1.90 ou plus. Doc
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm --filter @warband/vscode package        # cible win32-x64 par défaut
-code --install-extension packages/vscode/warband-0.3.13-win32-x64.vsix
+pnpm --filter @redwidow/vscode package        # cible win32-x64 par défaut
+code --install-extension packages/vscode/redwidow-0.3.13-win32-x64.vsix
 ```
 
 Raccourci : `pnpm maj` enchaîne mise à jour, build, empaquetage et installation.
 
 Puis, dans VS Code, ouvre un dossier de confiance et :
 
-1. **Warband : définir le jeton** (palette de commandes) : jeton d'abonnement (`claude setup-token`) ou clé API, stocké dans le stockage sécurisé de VS Code.
-2. **Warband : ouvrir un chat** ou clique sur l'icône Warband de la barre d'activité.
+1. **RedWidow : définir le jeton** (palette de commandes) : jeton d'abonnement (`claude setup-token`) ou clé API, stocké dans le stockage sécurisé de VS Code.
+2. **RedWidow : ouvrir un chat** ou clique sur l'icône RedWidow de la barre d'activité.
 3. Écris ta consigne. Chaque action sensible t'est demandée.
 
 | Raccourci | Action |
 | --- | --- |
-| `Alt+J Alt+J` | Lanceur Warband |
+| `Alt+J Alt+J` | Lanceur RedWidow |
 | `Alt+J C` | Chat latéral |
 | `Alt+J N` | Nouveau chat dans l'éditeur |
 | `Alt+J K` | Cockpit |
@@ -97,7 +97,7 @@ Puis, dans VS Code, ouvre un dossier de confiance et :
 ```sh
 node packages/cli/dist/main.js run "liste les conteneurs arrêtés"
 node packages/cli/dist/main.js policy check "docker ps -a | grep web"   # code 0 allow, 2 ask, 3 deny
-node packages/cli/dist/main.js graph .warband/runs/<run>.jsonl -o run.html
+node packages/cli/dist/main.js graph .redwidow/runs/<run>.jsonl -o run.html
 node packages/cli/dist/main.js agents                                   # moteurs disponibles
 ```
 

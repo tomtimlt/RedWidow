@@ -1,4 +1,4 @@
-import { stripControl } from "@warband/core";
+import { stripControl } from "@redwidow/core";
 
 const SANDBOX_TOOL_PREFIX = "mcp__sandbox__";
 

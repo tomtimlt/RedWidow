@@ -1,4 +1,4 @@
-import type { ReasonParams } from "@warband/core";
+import type { ReasonParams } from "@redwidow/core";
 
 export type Locale = "fr" | "en";
 

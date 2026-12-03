@@ -19,10 +19,10 @@ let configDir: string;
 let repoPolicy: string;
 
 beforeEach(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "warband-repo-"));
-  configDir = await mkdtemp(join(tmpdir(), "warband-cfg-"));
+  cwd = await mkdtemp(join(tmpdir(), "redwidow-repo-"));
+  configDir = await mkdtemp(join(tmpdir(), "redwidow-cfg-"));
   repoPolicy = join(cwd, REPO_POLICY_PATH);
-  await mkdir(join(cwd, ".warband"), { recursive: true });
+  await mkdir(join(cwd, ".redwidow"), { recursive: true });
 });
 
 describe("loadPolicy", () => {
@@ -96,11 +96,11 @@ describe("loadPolicy", () => {
 
 describe("defaultConfigDir", () => {
   it("suit XDG, %APPDATA% puis ~/.config", () => {
-    expect(defaultConfigDir({ XDG_CONFIG_HOME: "/x" }, "linux", "/h")).toBe(join("/x", "warband"));
-    expect(defaultConfigDir({}, "linux", "/h")).toBe(join("/h", ".config", "warband"));
-    expect(defaultConfigDir({ APPDATA: "/a" }, "win32", "/h")).toBe(join("/a", "warband"));
+    expect(defaultConfigDir({ XDG_CONFIG_HOME: "/x" }, "linux", "/h")).toBe(join("/x", "redwidow"));
+    expect(defaultConfigDir({}, "linux", "/h")).toBe(join("/h", ".config", "redwidow"));
+    expect(defaultConfigDir({ APPDATA: "/a" }, "win32", "/h")).toBe(join("/a", "redwidow"));
     expect(defaultConfigDir({ XDG_CONFIG_HOME: "/x", APPDATA: "/a" }, "win32", "/h")).toBe(
-      join("/x", "warband"),
+      join("/x", "redwidow"),
     );
   });
 });

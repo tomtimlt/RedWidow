@@ -7,7 +7,7 @@ import { type Reason, reason } from "../reason.js";
 import { DEFAULT_POLICY, type Policy, parsePolicy } from "./policy.js";
 
 /** Politique propre au dépôt de travail, lue seulement si son empreinte a été approuvée. */
-export const REPO_POLICY_PATH = join(".warband", "policy.json");
+export const REPO_POLICY_PATH = join(".redwidow", "policy.json");
 export const USER_POLICY_FILE = "policy.json";
 export const TRUST_STORE_FILE = "trusted-policies.json";
 
@@ -33,7 +33,7 @@ export function defaultConfigDir(
     (platform === "win32"
       ? env.APPDATA || join(home, "AppData", "Roaming")
       : join(home, ".config"));
-  return join(base, "warband");
+  return join(base, "redwidow");
 }
 
 export function policyDigest(text: string): string {
@@ -110,7 +110,7 @@ async function readIfExists(path: string): Promise<string | null> {
 
 /**
  * Résolution par ordre de confiance :
- * 1. chemin explicite ; 2. `.warband/policy.json` du dépôt SI son empreinte
+ * 1. chemin explicite ; 2. `.redwidow/policy.json` du dépôt SI son empreinte
  * est approuvée ; 3. politique utilisateur ; 4. politique intégrée.
  *
  * Un dépôt cloné ne peut donc pas s'octroyer des droits : son fichier n'est

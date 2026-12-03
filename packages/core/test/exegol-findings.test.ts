@@ -121,8 +121,8 @@ describe("trouvailles Exegol", () => {
         { kind: "host", label: "vu", state: "confirmed", projectId: OTHER },
         { parentId: null, correlation: undefined, signal: undefined },
       );
-      expect(await readFindings(join(root, "warband"), ID)).toHaveLength(1);
-      expect(await readFindings(join(root, "warband"), OTHER)).toEqual([]);
+      expect(await readFindings(join(root, "redwidow"), ID)).toHaveLength(1);
+      expect(await readFindings(join(root, "redwidow"), OTHER)).toEqual([]);
     } finally {
       if (prev === undefined) delete process.env.XDG_CONFIG_HOME;
       else process.env.XDG_CONFIG_HOME = prev;
@@ -149,8 +149,8 @@ describe("trouvailles Exegol", () => {
       targets.note("observé", [], ID);
       await remember?.run({ text: "premier", projectId: OTHER, path: "/etc" }, ctx);
       await remember?.run({ text: "second", projectId: OTHER }, ctx);
-      expect(await readSummary(join(root, "warband"), ID)).toBe("second");
-      expect(await readSummary(join(root, "warband"), OTHER)).toBe("");
+      expect(await readSummary(join(root, "redwidow"), ID)).toBe("second");
+      expect(await readSummary(join(root, "redwidow"), OTHER)).toBe("");
     } finally {
       if (prev === undefined) delete process.env.XDG_CONFIG_HOME;
       else process.env.XDG_CONFIG_HOME = prev;

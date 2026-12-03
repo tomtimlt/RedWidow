@@ -144,7 +144,7 @@ describe("composer et Configurer (lot P1)", () => {
     expect(menu).not.toContain("/start");
     expect(js).not.toContain("/start");
     expect(studio).not.toContain("/start");
-    expect(js).toContain("Aucun terminal Warband ouvert. Alt+J T pour en ouvrir un.");
+    expect(js).toContain("Aucun terminal RedWidow ouvert. Alt+J T pour en ouvrir un.");
     expect(studio).toContain("Aucun conteneur dédié. Créez-en un dans le cockpit.");
     expect(studio).toContain("Aucun conteneur. Créez-en un dans le cockpit.");
     expect(html).not.toMatch(/\bmcp\b|jauge|compact|pièce jointe active/i);
@@ -199,7 +199,7 @@ describe("composer et Configurer (lot P1)", () => {
     expect(js).toContain('vscode.postMessage({ type: "openKillchain" })');
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openKillchain":\s*openKillchain\(\);/);
-    expect(ext).toContain('"warband.killchain"');
+    expect(ext).toContain('"redwidow.killchain"');
     const studio = read("../media/studio.js");
     expect(studio).toContain('type: "openKillchain"');
     expect(studio).toContain("killchain-full");

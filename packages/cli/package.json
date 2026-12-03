@@ -1,25 +1,25 @@
 {
-  "name": "@warband/cli",
+  "name": "@redwidow/cli",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "CLI warband.",
+  "description": "CLI RedWidow.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
   },
   "bin": {
-    "warband": "./dist/main.js"
+    "redwidow": "./dist/main.js"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@warband/agent-opencode": "workspace:*",
-    "@warband/agent-sdk": "workspace:*",
-    "@warband/core": "workspace:*",
-    "@warband/export-html": "workspace:*",
-    "@warband/messages": "workspace:*",
+    "@redwidow/agent-opencode": "workspace:*",
+    "@redwidow/agent-sdk": "workspace:*",
+    "@redwidow/core": "workspace:*",
+    "@redwidow/export-html": "workspace:*",
+    "@redwidow/messages": "workspace:*",
     "commander": "^15.0.0"
   }
 }

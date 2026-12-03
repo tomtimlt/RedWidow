@@ -1,4 +1,4 @@
-# warband
+# RedWidow
 
 Orchestration d'agents (Claude Agent SDK, OpenCode) avec journal d'événements, graphe causal et approbation des outils. Monorepo pnpm TypeScript. Tout le texte (commentaires, messages, docs) est en français.
 
@@ -29,6 +29,32 @@ Règles de délégation :
 6. **Escalade.** `explorer` ambigu → reformuler. `dev` échoue deux fois → `architect`, avec l'échec seulement. `surface` échoue deux fois → `cadre`. Revue d'un lot qui touche la gate, la politique, les secrets, les chemins ou les processus → `architect`.
 7. **Pas de sous-agent pour quelques lignes** dans un fichier déjà connu.
 8. **Pas de relecture** d'un fichier déjà rapporté, ni de sous-agent pour redécouvrir ce que le fil établit déjà.
+
+## Travailler dans le dépôt
+
+- **Choisir la base.** `main` est la branche protégée de référence et
+  `dev` la branche d'intégration. Partir de `dev` pour une nouvelle branche
+  `feat/<sujet>`. Pour reprendre une branche existante, vérifier son commit
+  de départ et son écart avec `dev` avant de préparer une intégration. Les
+  branches `archive/*` conservent les travaux historiques.
+- **Lire avant d'écrire.** Utiliser `rg` pour repérer les fichiers et leurs
+  références. Vérifier `git status --short --branch` avant toute modification
+  et préserver les changements déjà présents.
+- **Vérifier l'historique avec Git.** Comparer les branches avec
+  `git log --oneline origin/dev...<branche>` et
+  `git diff --stat origin/dev...<branche>`. Avant de retirer une branche
+  intégrée, vérifier que son dernier commit est un ancêtre de la branche qui
+  l'a intégrée, puis vérifier les PR ouvertes qui la référencent.
+- **Vérifier GitHub avec `gh`.** Utiliser `gh pr list`, `gh workflow list --all`
+  et `gh run list` pour lire l'état distant. Avant de renommer une branche,
+  rechercher son nom dans `.github/workflows/`. Après le changement,
+  comparer les SHA distants avec `git ls-remote --heads origin`. La suppression
+  d'une release et de ses fichiers est une opération distincte de la
+  suppression de son tag Git. Valider la liste exacte avant de supprimer des releases.
+- **Relire le résultat.** Pour une retouche documentaire, relire le diff et
+  exécuter `git diff --check`. Pour le code, appliquer les commandes de
+  validation ci-dessous. Indiquer les vérifications effectuées et celles
+  qui restent à faire.
 
 ## Commandes
 

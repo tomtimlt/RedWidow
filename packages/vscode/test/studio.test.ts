@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { MITRE_TACTICS as CORE_TACTICS } from "@warband/core";
+import { MITRE_TACTICS as CORE_TACTICS } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { studioHtml } from "../src/logic/html.js";
 import { parseStudioMessage, STUDIO_PAGES, studioLabel } from "../src/logic/studio.js";
@@ -73,7 +73,7 @@ interface StudioApi {
 const studioJs = fileURLToPath(new URL("../media/studio.js", import.meta.url));
 const chatCss = fileURLToPath(new URL("../media/chat.css", import.meta.url));
 createRequire(import.meta.url)(studioJs);
-const studio = (globalThis as unknown as { WarbandStudio: StudioApi }).WarbandStudio;
+const studio = (globalThis as unknown as { RedWidowStudio: StudioApi }).RedWidowStudio;
 const read = (p: string) => readFileSync(p, "utf8");
 
 const FINDING = { kind: "host", state: "confirmed" };

@@ -3,8 +3,8 @@ import {
   exegolToolset,
   kaliToolset,
   type SdkRunnerOptions,
-} from "@warband/agent-sdk";
-import type { createExegolTargets } from "@warband/core";
+} from "@redwidow/agent-sdk";
+import type { createExegolTargets } from "@redwidow/core";
 import type { StartParams } from "../logic/protocol.js";
 
 /**

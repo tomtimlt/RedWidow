@@ -14,7 +14,7 @@ import {
   loadPolicy,
   openJournal,
   secretsFromEnv,
-} from "@warband/core";
+} from "@redwidow/core";
 import {
   type EndedSummary,
   type FromEngine,
@@ -165,7 +165,7 @@ export function runEngine({
       const journal = await openJournal(
         params.journalDir !== undefined
           ? join(params.journalDir, `${recorder.runId}.jsonl`)
-          : join(params.cwd, ".warband", "runs", `${recorder.runId}.jsonl`),
+          : join(params.cwd, ".redwidow", "runs", `${recorder.runId}.jsonl`),
       );
       try {
         // Mode apprentissage (ADR 0010) : politique dédiée figée, aucune politique lue ni approuvée.

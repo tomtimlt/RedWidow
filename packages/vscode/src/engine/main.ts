@@ -1,5 +1,5 @@
 import { isAbsolute, join } from "node:path";
-import { createSdkRunner } from "@warband/agent-sdk";
+import { createSdkRunner } from "@redwidow/agent-sdk";
 import {
   activeProject,
   CodedError,
@@ -8,7 +8,7 @@ import {
   readActiveProjectForPrompt,
   readProjects,
   readSummary,
-} from "@warband/core";
+} from "@redwidow/core";
 import { matchesFingerprint } from "../logic/integrity.js";
 import { PROTOCOL_VERSION } from "../logic/protocol.js";
 import { processChannel } from "./channel.js";

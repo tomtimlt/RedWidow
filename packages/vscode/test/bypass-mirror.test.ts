@@ -1,4 +1,4 @@
-import { BYPASS_DEFAULT_MS } from "@warband/core";
+import { BYPASS_DEFAULT_MS } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createBypassMirror } from "../src/engine/bypass-mirror.js";
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { EXEGOL_EXEC_TOOL } from "@warband/core";
+import { EXEGOL_EXEC_TOOL } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 
 interface UiApi {
@@ -68,7 +68,7 @@ interface MonitorRow {
 }
 // Le paquet est « type: module » : ui.js est évalué comme script sans `module`, il se publie donc sur globalThis (comme dans la webview).
 createRequire(import.meta.url)("../media/ui.js");
-const ui = (globalThis as unknown as { WarbandUI: UiApi }).WarbandUI;
+const ui = (globalThis as unknown as { RedWidowUI: UiApi }).RedWidowUI;
 
 const opts = (...disabled: boolean[]) => disabled.map((d) => ({ disabled: d }));
 

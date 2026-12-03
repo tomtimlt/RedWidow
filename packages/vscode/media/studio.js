@@ -351,7 +351,7 @@ function killchainMinimapRecenter(minimap, viewport, view, px, py) {
 }
 
 // Exposée pour les tests (même convention que ui.js : pas de module dans la webview).
-globalThis.WarbandStudio = {
+globalThis.RedWidowStudio = {
   STUDIO_GROUPS,
   MITRE_TACTICS,
   KC,

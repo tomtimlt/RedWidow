@@ -8,7 +8,7 @@ import {
   createRecorder,
   createRedactor,
   type EngineEvent,
-} from "@warband/core";
+} from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createOpencodeRunner, dockerToolset, parseModel, parsePermission } from "../src/index.js";
 import {
@@ -790,8 +790,8 @@ describe("outils docker par serveur MCP HTTP", () => {
     );
 
     expect(outputs[0]).toContain("web");
-    expect(outputs[1]).toMatch(/^Refusé par warband : /);
-    expect(outputs[2]).toMatch(/^Refusé par warband : /);
+    expect(outputs[1]).toMatch(/^Refusé par RedWidow : /);
+    expect(outputs[2]).toMatch(/^Refusé par RedWidow : /);
     expect(await docker.calls()).toEqual(["ps|--format|{{json .}}|"]);
     const requested = of(h.events, "tool.requested");
     expect(requested[0]).toMatchObject({ toolUseId: "c1", tool: "mcp__docker__ps" });

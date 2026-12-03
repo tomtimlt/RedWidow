@@ -1,5 +1,5 @@
-import { isRememberable, type PendingApproval, stripControl } from "@warband/core";
-import { formatReason } from "@warband/messages";
+import { isRememberable, type PendingApproval, stripControl } from "@redwidow/core";
+import { formatReason } from "@redwidow/messages";
 import { summarizeInput, toolLabel } from "./present.js";
 
 /** Plafond du texte d'entrée d'outil affiché dans une carte (caractères). */

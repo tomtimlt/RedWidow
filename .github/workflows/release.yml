@@ -48,17 +48,17 @@ jobs:
       - run: pnpm build
 
       # Linux : le binaire du SDK installé par défaut est celui du runner.
-      - run: pnpm --filter @warband/vscode package linux-x64
+      - run: pnpm --filter @redwidow/vscode package linux-x64
 
       # Windows : deuxième installation avec les paquets optionnels de la cible (esbuild reste celui du runner).
       - run: pnpm install --frozen-lockfile --os=win32 --cpu=x64
-      - run: pnpm --filter @warband/vscode package win32-x64
+      - run: pnpm --filter @redwidow/vscode package win32-x64
 
       - name: Empreintes SHA-256
         working-directory: packages/vscode
         run: |
-          for f in warband-${VERSION}-*.vsix; do sha256sum "$f" > "$f.sha256"; done
-          ls -l warband-${VERSION}-*
+          for f in redwidow-${VERSION}-*.vsix; do sha256sum "$f" > "$f.sha256"; done
+          ls -l redwidow-${VERSION}-*
 
       - name: Publier la release
         env:
@@ -66,12 +66,12 @@ jobs:
           TAG: ${{ github.ref_name }}
         working-directory: packages/vscode
         run: |
-          files=(warband-${VERSION}-*.vsix warband-${VERSION}-*.vsix.sha256)
+          files=(redwidow-${VERSION}-*.vsix redwidow-${VERSION}-*.vsix.sha256)
           if gh release view "${TAG}" > /dev/null 2>&1; then
             gh release upload "${TAG}" "${files[@]}" --clobber
           else
             gh release create "${TAG}" "${files[@]}" \
               --verify-tag \
-              --title "Warband ${VERSION}" \
+              --title "RedWidow ${VERSION}" \
               --generate-notes
           fi

@@ -1,9 +1,9 @@
 {
-  "name": "warband",
-  "displayName": "Warband",
-  "description": "Chat d'agent avec approbation des outils (warband).",
+  "name": "redwidow",
+  "displayName": "RedWidow",
+  "description": "Chat d'agent avec approbation des outils (redwidow).",
   "version": "0.3.18",
-  "publisher": "warband",
+  "publisher": "tomtimlt",
   "license": "MIT",
   "engines": { "vscode": "^1.90.0" },
   "main": "./extension.cjs",
@@ -12,138 +12,142 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Warband exécute un agent qui lit et modifie les fichiers de l'espace de travail : il est désactivé tant que le dossier n'est pas approuvé."
+      "description": "RedWidow exécute un agent qui lit et modifie les fichiers de l'espace de travail : il est désactivé tant que le dossier n'est pas approuvé."
     },
     "virtualWorkspaces": false
   },
   "contributes": {
     "commands": [
-      { "command": "warband.launcher", "title": "Warband : lanceur", "icon": "$(rocket)" },
+      { "command": "redwidow.launcher", "title": "RedWidow : lanceur", "icon": "$(rocket)" },
       {
-        "command": "warband.openChat",
-        "title": "Warband : ouvrir un chat",
+        "command": "redwidow.openChat",
+        "title": "RedWidow : ouvrir un chat",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "warband.openCockpit",
-        "title": "Warband : ouvrir le cockpit",
+        "command": "redwidow.openCockpit",
+        "title": "RedWidow : ouvrir le cockpit",
         "icon": "$(dashboard)"
       },
       {
-        "command": "warband.openStudio",
-        "title": "Warband : ouvrir les réglages",
+        "command": "redwidow.openStudio",
+        "title": "RedWidow : ouvrir les réglages",
         "icon": "$(settings-gear)"
       },
       {
-        "command": "warband.openTerminal",
-        "title": "Warband : ouvrir un terminal",
+        "command": "redwidow.openTerminal",
+        "title": "RedWidow : ouvrir un terminal",
         "icon": "$(terminal)"
       },
       {
-        "command": "warband.openMonitor",
-        "title": "Warband : ouvrir le Monitor",
+        "command": "redwidow.openMonitor",
+        "title": "RedWidow : ouvrir le Monitor",
         "icon": "$(pulse)"
       },
       {
-        "command": "warband.openKillchain",
-        "title": "Warband : ouvrir la Kill chain",
+        "command": "redwidow.openKillchain",
+        "title": "RedWidow : ouvrir la Kill chain",
         "icon": "$(type-hierarchy)"
       },
       {
-        "command": "warband.focusChat",
-        "title": "Warband : aller au chat latéral",
+        "command": "redwidow.focusChat",
+        "title": "RedWidow : aller au chat latéral",
         "icon": "$(comment)"
       },
-      { "command": "warband.setToken", "title": "Warband : définir le jeton", "icon": "$(key)" },
-      { "command": "warband.clearToken", "title": "Warband : effacer le jeton" },
-      { "command": "warband.diagnostic", "title": "Warband : diagnostic", "icon": "$(pulse)" }
+      { "command": "redwidow.setToken", "title": "RedWidow : définir le jeton", "icon": "$(key)" },
+      { "command": "redwidow.clearToken", "title": "RedWidow : effacer le jeton" },
+      { "command": "redwidow.diagnostic", "title": "RedWidow : diagnostic", "icon": "$(pulse)" }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "warband.openTerminal",
-          "when": "view == warband.chat",
-          "group": "navigation@1"
-        },
-        { "command": "warband.openChat", "when": "view == warband.chat", "group": "navigation@2" },
-        {
-          "command": "warband.openCockpit",
-          "when": "view == warband.chat",
-          "group": "navigation@3"
-        },
-        {
-          "command": "warband.openStudio",
-          "when": "view == warband.chat",
-          "group": "navigation@4"
-        },
-        { "command": "warband.openMonitor", "when": "view == warband.chat", "group": "outils@1" },
-        {
-          "command": "warband.openKillchain",
-          "when": "view == warband.chat",
-          "group": "outils@1"
-        },
-        { "command": "warband.setToken", "when": "view == warband.chat", "group": "outils@2" },
-        { "command": "warband.diagnostic", "when": "view == warband.chat", "group": "outils@3" }
-      ],
-      "editor/title": [
-        {
-          "command": "warband.openTerminal",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openTerminal",
+          "when": "view == redwidow.chat",
           "group": "navigation@1"
         },
         {
-          "command": "warband.openChat",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openChat",
+          "when": "view == redwidow.chat",
           "group": "navigation@2"
         },
         {
-          "command": "warband.launcher",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openCockpit",
+          "when": "view == redwidow.chat",
+          "group": "navigation@3"
+        },
+        {
+          "command": "redwidow.openStudio",
+          "when": "view == redwidow.chat",
+          "group": "navigation@4"
+        },
+        { "command": "redwidow.openMonitor", "when": "view == redwidow.chat", "group": "outils@1" },
+        {
+          "command": "redwidow.openKillchain",
+          "when": "view == redwidow.chat",
+          "group": "outils@1"
+        },
+        { "command": "redwidow.setToken", "when": "view == redwidow.chat", "group": "outils@2" },
+        { "command": "redwidow.diagnostic", "when": "view == redwidow.chat", "group": "outils@3" }
+      ],
+      "editor/title": [
+        {
+          "command": "redwidow.openTerminal",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
+          "group": "navigation@1"
+        },
+        {
+          "command": "redwidow.openChat",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
+          "group": "navigation@2"
+        },
+        {
+          "command": "redwidow.launcher",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@3"
         }
       ],
-      "commandPalette": [{ "command": "warband.focusChat", "when": "false" }]
+      "commandPalette": [{ "command": "redwidow.focusChat", "when": "false" }]
     },
     "keybindings": [
-      { "command": "warband.launcher", "key": "alt+j alt+j", "mac": "ctrl+j ctrl+j" },
-      { "command": "warband.focusChat", "key": "alt+j c", "mac": "ctrl+j c" },
-      { "command": "warband.openChat", "key": "alt+j n", "mac": "ctrl+j n" },
-      { "command": "warband.openTerminal", "key": "alt+j t", "mac": "ctrl+j t" },
-      { "command": "warband.openCockpit", "key": "alt+j k", "mac": "ctrl+j k" },
-      { "command": "warband.openMonitor", "key": "alt+j m", "mac": "ctrl+j m" },
-      { "command": "warband.openKillchain", "key": "alt+j g", "mac": "ctrl+j g" },
-      { "command": "warband.openStudio", "key": "alt+j s", "mac": "ctrl+j s" }
+      { "command": "redwidow.launcher", "key": "alt+j alt+j", "mac": "ctrl+j ctrl+j" },
+      { "command": "redwidow.focusChat", "key": "alt+j c", "mac": "ctrl+j c" },
+      { "command": "redwidow.openChat", "key": "alt+j n", "mac": "ctrl+j n" },
+      { "command": "redwidow.openTerminal", "key": "alt+j t", "mac": "ctrl+j t" },
+      { "command": "redwidow.openCockpit", "key": "alt+j k", "mac": "ctrl+j k" },
+      { "command": "redwidow.openMonitor", "key": "alt+j m", "mac": "ctrl+j m" },
+      { "command": "redwidow.openKillchain", "key": "alt+j g", "mac": "ctrl+j g" },
+      { "command": "redwidow.openStudio", "key": "alt+j s", "mac": "ctrl+j s" }
     ],
     "viewsContainers": {
-      "activitybar": [{ "id": "warband", "title": "Warband", "icon": "media/icon.svg" }]
+      "activitybar": [{ "id": "redwidow", "title": "RedWidow", "icon": "media/icon.svg" }]
     },
     "views": {
-      "warband": [{ "type": "webview", "id": "warband.chat", "name": "Chat" }]
+      "redwidow": [{ "type": "webview", "id": "redwidow.chat", "name": "Chat" }]
     },
     "configuration": {
-      "title": "Warband",
+      "title": "RedWidow",
       "properties": {
-        "warband.model": {
+        "redwidow.model": {
           "type": "string",
           "default": "",
           "scope": "machine",
           "markdownDescription": "Modèle à utiliser (texte libre). Vide : défaut du SDK. Ignoré s'il est posé au niveau de l'espace de travail."
         },
-        "warband.maxTurns": {
+        "redwidow.maxTurns": {
           "type": "integer",
           "minimum": 0,
           "default": 0,
           "scope": "machine",
           "markdownDescription": "Nombre maximal de tours de l'agent par conversation. 0 : pas de plafond."
         },
-        "warband.ultracode.maxTurns": {
+        "redwidow.ultracode.maxTurns": {
           "type": "integer",
           "minimum": 0,
           "default": 0,
           "scope": "machine",
-          "markdownDescription": "Plafond de tours du préréglage **Ultracode** (effort Max + limites longues). 0 : pas de plafond de tours. Remplace `warband.maxTurns` quand Ultracode est choisi."
+          "markdownDescription": "Plafond de tours du préréglage **Ultracode** (effort Max + limites longues). 0 : pas de plafond de tours. Remplace `redwidow.maxTurns` quand Ultracode est choisi."
         },
-        "warband.ultracode.maxBudgetUsd": {
+        "redwidow.ultracode.maxBudgetUsd": {
           "type": "number",
           "minimum": 0,
           "default": 0,

@@ -49,7 +49,7 @@ const icon = (name: keyof typeof ICONS, cls = "ico"): string =>
   `<svg class="${cls}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 
 /**
- * Marque Warband : formation de chevrons (chef rouge, deux ailiers acier) et curseur.
+ * Marque RedWidow : formation de chevrons (chef rouge, deux ailiers acier) et curseur.
  * SVG inline avec classes CSS pour les couleurs de marque. Décoratif : `aria-hidden`.
  */
 const BRAND =
@@ -85,10 +85,10 @@ export function chatHtml({
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${styleUri}">
-<title>Warband</title>
+<title>RedWidow</title>
 </head>
 <body>
-<header id="bar"><span id="title">${BRAND}<span class="brand-name">Warband</span></span><span id="sandbox" class="badge" hidden></span><span id="bypass-badge" class="badge" hidden></span><span id="learning-badge" class="badge" title="Mode Apprentissage : lecture des cours seule, aucune action" hidden>Apprentissage</span><button id="history-btn" type="button" class="ghost" aria-expanded="false" aria-controls="history" title="Historique des conversations">${icon("history")}<span class="btn-text">Historique</span></button><button id="reset" type="button" class="ghost" title="Nouvelle conversation">${icon("plus")}<span class="btn-text">Nouvelle<span class="btn-more"> conversation</span></span></button></header>
+<header id="bar"><span id="title">${BRAND}<span class="brand-name">RedWidow</span></span><span id="sandbox" class="badge" hidden></span><span id="bypass-badge" class="badge" hidden></span><span id="learning-badge" class="badge" title="Mode Apprentissage : lecture des cours seule, aucune action" hidden>Apprentissage</span><button id="history-btn" type="button" class="ghost" aria-expanded="false" aria-controls="history" title="Historique des conversations">${icon("history")}<span class="btn-text">Historique</span></button><button id="reset" type="button" class="ghost" title="Nouvelle conversation">${icon("plus")}<span class="btn-text">Nouvelle<span class="btn-more"> conversation</span></span></button></header>
 <section id="history" aria-label="Historique des conversations" hidden><div class="hist-head"><strong>Historique</strong><button id="history-clear" type="button" class="ghost">Tout effacer</button><button id="history-close" type="button" class="ghost icon-btn" title="Fermer l'historique (Échap)" aria-label="Fermer l'historique">${icon("close")}</button></div><ul id="history-list"></ul></section>
 <main id="log" role="log" aria-live="polite" aria-label="Conversation"></main>
 <div id="no-provider" role="status" hidden><span id="no-provider-text">Aucun fournisseur n'a été ajouté. Ajoute un jeton pour utiliser le chat.</span><button id="no-provider-add" type="button" class="primary">Ajouter un fournisseur</button></div>
@@ -131,7 +131,7 @@ export function chatHtml({
 <p id="effort-tip" class="tip"></p></section>
 <section class="cfg-col" aria-labelledby="cfg-h-prov"><h3 id="cfg-h-prov">Fournisseur</h3>
 <fieldset class="provider"><legend class="sr-only">Fournisseur</legend><label class="radio"><input type="radio" name="provider" checked><span>Claude</span></label><label class="radio off"><input type="radio" name="provider" disabled><span>OpenCode</span><em>bientôt</em></label></fieldset>
-<p class="tip">Modèle, effort et plafonds Ultracode : réglages Warband dans Paramètres (warband.model, warband.ultracode.*).</p></section>
+<p class="tip">Modèle, effort et plafonds Ultracode : réglages RedWidow dans Paramètres (redwidow.model, redwidow.ultracode.*).</p></section>
 <section class="cfg-col" aria-labelledby="cfg-h-learn"><h3 id="cfg-h-learn">Apprentissage</h3>
 <button id="learning-switch" type="button" role="switch" aria-checked="false" aria-describedby="learning-help"><span>Apprentissage</span></button>
 <p id="learning-help" class="tip">L'agent lit votre dossier de cours et explique, sans rien exécuter ni écrire. S'applique au message suivant, même conversation.</p></section>

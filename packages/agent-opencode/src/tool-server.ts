@@ -3,8 +3,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { DockerToolContext, DockerToolSpec } from "@warband/core";
-import { formatError } from "@warband/messages";
+import type { DockerToolContext, DockerToolSpec } from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
 
 export interface ServedToolset {
   name: string;
