@@ -108,16 +108,7 @@ jobs:
         working-directory: packages/vscode
         run: |
           NOTES="$(mktemp)"
-          cat > "${NOTES}" <<'EOF'
-Préversion de l’extension simplifiée.
-
-- Chat principal dans la zone éditeur et réglages regroupés.
-- Conversation générale sans dossier, sans outils.
-- État du projet et de son environnement dans le chat.
-
-La création et le démarrage automatiques des conteneurs restent à réaliser.
-Les essais natifs dans VS Code restent à effectuer.
-EOF
+          printf '%s\n'             'Préversion de l’extension simplifiée.'             ''             '- Chat principal dans la zone éditeur et réglages regroupés.'             '- Conversation générale sans dossier, sans outils.'             '- État du projet et de son environnement dans le chat.'             ''             'La création et le démarrage automatiques des conteneurs restent à réaliser.'             'Les essais natifs dans VS Code restent à effectuer.' > "${NOTES}"
           files=(redwidow-${VERSION}-*.vsix redwidow-${VERSION}-*.vsix.sha256)
           if gh release view "${TAG}" > /dev/null 2>&1; then
             echo "::error::Une release existe déjà pour ce tag."
