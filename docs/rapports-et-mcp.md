@@ -2,7 +2,7 @@
 
 ## Choix de départ : SysReptor
 
-Pour Warband et les missions CTF/pentest, SysReptor est le premier choix proposé
+Pour RedWidow et les missions CTF/pentest, SysReptor est le premier choix proposé
 pour produire des PDF à partir de modèles HTML/CSS et de contenu Markdown.
 Il fournit des modèles et des exemples de rapports, une API et le client
 Python/CLI `reptor`. La qualité finale dépend du modèle choisi, de la rédaction
@@ -12,7 +12,7 @@ Sources officielles consultées : [SysReptor](https://github.com/Syslifters/sysr
 [exemples PDF](https://docs.sysreptor.com/demo-reports/),
 [reptor](https://github.com/Syslifters/reptor).
 
-| Solution | Point fort pour Warband | Limite ou choix à faire |
+| Solution | Point fort pour RedWidow | Limite ou choix à faire |
 |---|---|---|
 | SysReptor | Modèles HTML/CSS, contenu Markdown, rendu PDF ; `reptor` et API pour automatiser | Installer une instance et choisir un modèle ; mapper les données métier et les preuves |
 | [Ghostwriter](https://github.com/GhostManager/Ghostwriter) | Rapports DOCX personnalisés avec Jinja2, collaboration, API GraphQL | Plus large : missions et infrastructure ; à privilégier si le livrable attendu est un Word éditable |
@@ -23,9 +23,9 @@ le besoin actuel, comparer un même échantillon de mission dans un modèle
 SysReptor et un modèle Ghostwriter donnera une meilleure décision qu'une liste
 abstraite de fonctions.
 
-## Export Warband livré en 0.3.50
+## Export RedWidow livré en 0.3.50
 
-La commande **Warband : Exporter un brouillon de rapport Markdown** et le bouton
+La commande **RedWidow : Exporter un brouillon de rapport Markdown** et le bouton
 **Exporter le brouillon** dans la Kill Chain proposent un fichier local choisi
 par dialogue natif. Le projet est revérifié après le dialogue et les notes
 relues. Un document ouvert avec des modifications non enregistrées n'est pas
@@ -45,7 +45,7 @@ titres de notes. Il n'y a pas encore d'envoi réseau vers un outil de rapport.
 L'utilisateur n'a pas encore d'instance ni de modèle. La prochaine étape est
 un essai SysReptor local avec un projet fictif : choisir le modèle, renseigner
 les champs exigés, importer les notes autorisées et générer un PDF à relire.
-Le connecteur Warband devra ensuite lire ce schéma et préparer un brouillon
+Le connecteur RedWidow devra ensuite lire ce schéma et préparer un brouillon
 révisable avant toute publication externe. Aucun déploiement cloud, abonnement
 ou envoi de données réelles n'a été effectué pendant cette livraison.
 
@@ -60,7 +60,7 @@ Les outils couvrent notamment notes, findings, modèles et sections de rapport.
 Les champs requis du modèle doivent être lus avant de construire un finding.
 Le code consulté ne suffit pas à affirmer une authentification HTTP adaptée
 à une exposition publique : garder ce service local et prévoir un adaptateur
-Warband avec secret séparé, validation TLS et gate pour les écritures.
+RedWidow avec secret séparé, validation TLS et gate pour les écritures.
 
 Sources : [aide CLI](https://github.com/Syslifters/reptor/blob/main/docs/help-messages/mcp),
 [serveur et outils](https://github.com/Syslifters/reptor/blob/main/reptor/plugins/core/Mcp/Server.py).
@@ -84,7 +84,7 @@ démarre le vrai serveur local, effectue l'initialisation MCP, liste les outils
 et vérifie le ping. Aucun site ni cible HTB n'est contacté par cet essai.
 
 Ce résultat ne valide pas encore un vrai Burp Windows ni le routage de ses
-outils dans Warband. Pour le prochain lot : commencer par l'historique en
+outils dans RedWidow. Pour le prochain lot : commencer par l'historique en
 lecture seule, sur un projet de test et un hôte lié explicitement. Les envois
 HTTP, Repeater et changements de configuration devront conserver les contrôles
 de scope et passer par la gate. Le serveur lancé sur le PC n'est pas joignable

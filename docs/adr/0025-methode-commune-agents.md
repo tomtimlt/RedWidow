@@ -16,7 +16,7 @@ moteur ou mécanisme d’autorisation n’est introduit.
 
 Le benchmark utilisateur rapporte des échecs de vérification d'état et de
 gestion des branches sur un challenge difficile. Une consigne saisie à la main
-ou placée uniquement dans `AGENTS.md` ne couvre pas tous les moteurs Warband.
+ou placée uniquement dans `AGENTS.md` ne couvre pas tous les moteurs RedWidow.
 Une méthode doit rester indépendante des techniques, du modèle et du projet.
 
 ## Décision

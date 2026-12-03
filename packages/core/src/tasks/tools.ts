@@ -41,7 +41,9 @@ const taskState = z
     cancellation_requested: z.boolean().optional(),
   })
   .strict()
-  .refine((value) => value.output_directory === `/workspace/outputs/warband-task-${value.task_id}`);
+  .refine(
+    (value) => value.output_directory === `/workspace/outputs/redwidow-task-${value.task_id}`,
+  );
 const taskResponse = z.union([
   taskState,
   z.object({ tasks: z.array(taskState).max(50), truncated: z.boolean() }).strict(),

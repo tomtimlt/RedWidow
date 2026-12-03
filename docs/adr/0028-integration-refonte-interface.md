@@ -80,7 +80,7 @@ remplace les prescriptions visuelles antérieures contradictoires : Geist et
 Geist Mono locales sous OFL, surfaces neutres, rails de couleur, rayons 8/12/18,
 pilules, nouvelle marque et cinq palettes. Le code conserve la police de l’éditeur.
 
-La préférence `warband.palette`, validée par liste blanche, est mise à jour dans
+La préférence `redwidow.palette`, validée par liste blanche, est mise à jour dans
 les vues ouvertes sans rechargement. Les thèmes clair, sombre, contrasté et le
 mouvement réduit restent pris en charge. Les animations sont suspendues dans
 les pages masquées ; aucune police ni bibliothèque distante n’est chargée.

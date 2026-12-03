@@ -4,8 +4,8 @@ import {
   defaultConfigDir,
   moveProjectWorkspace,
   readProjects,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { projectInSharedFolder } from "./shared-folder.js";
 
 /** Dépendances du déplacement d'un projet vers la racine commune, simulables en test. */

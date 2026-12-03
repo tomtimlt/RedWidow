@@ -8,7 +8,7 @@ import {
   parseProgramSheet,
   programDigest,
   renderProfileSkill,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createSdkRunner, deskToolset, type Toolset } from "../src/index.js";
 import { callMcpTool } from "./helpers.js";

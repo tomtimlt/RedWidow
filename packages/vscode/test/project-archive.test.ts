@@ -20,7 +20,7 @@ import {
   projectDataDir,
   readProjects,
   registerImportedProject,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { ZipFile } from "yazl";
 import {

@@ -1,4 +1,4 @@
-import { activeProject, CodedError, readProjects, setFindingPathEdge } from "@warband/core";
+import { activeProject, CodedError, readProjects, setFindingPathEdge } from "@redwidow/core";
 
 /** L'hôte vérifie le projet courant ; le cœur fusionne l'annotation avec les écritures de l'agent. */
 export async function setSelectedPathEdge(

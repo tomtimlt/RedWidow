@@ -40,7 +40,7 @@ label ??= basename(outDir);
 
 // --- Compilation de html.ts et des fabriques d'état (hors sortie du dépôt) ---------------------------------------
 const esbuild = require(require.resolve("esbuild", { paths: [here("..")] }));
-const tmp = mkdtempSync(join(tmpdir(), "warband-ui-"));
+const tmp = mkdtempSync(join(tmpdir(), "redwidow-ui-"));
 const bundle = join(tmp, "logic.mjs");
 const src = (p) => JSON.stringify(here(`../src/logic/${p}`));
 await esbuild.build({
@@ -49,7 +49,7 @@ await esbuild.build({
 export { createChatState, monitorChatView } from ${src("chat.ts")};
 export { buildControls, DEFAULT_PREFS } from ${src("controls.ts")};
 export { missionReportPreview } from ${src("mission-report.ts")};
-export { EXEGOL_EXEC_TOOL } from "@warband/core";`,
+export { EXEGOL_EXEC_TOOL } from "@redwidow/core";`,
     resolveDir: here(".."),
     loader: "ts",
   },
@@ -366,7 +366,7 @@ const PROGRAM = {
     approvedAt: "2026-10-12T09:14:00.000Z",
     inScope: { values: ["*.lab.example", "10.10.11.0/24"], citation: quote(true) },
     outOfScope: { values: ["pay.lab.example"], citation: quote(false) },
-    userAgentSuffix: { value: "warband-audit/1.0", citation: quote(true) },
+    userAgentSuffix: { value: "redwidow-audit/1.0", citation: quote(true) },
     pace: { value: { maxRequestsPerSecond: 5 }, citation: quote(true) },
     haltedHosts: ["api.lab.example"],
     canValidate: false,
@@ -1115,7 +1115,7 @@ mkdirSync(outDir, { recursive: true });
 // Reproductibilité octet pour octet : rastérisation mono-fil et sans raster partiel (sinon les coins arrondis varient
 // d'un niveau d'une exécution à l'autre), pas de GPU ni de lissage LCD, profil couleur sRGB.
 const browser = await playwright.chromium.launch({
-  ...(process.env.WARBAND_CHROMIUM && { executablePath: process.env.WARBAND_CHROMIUM }),
+  ...(process.env.REDWIDOW_CHROMIUM && { executablePath: process.env.REDWIDOW_CHROMIUM }),
   args: [
     "--disable-gpu",
     "--disable-lcd-text",

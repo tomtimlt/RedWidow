@@ -1,5 +1,5 @@
-import type { EngineEvent } from "@warband/core";
-import { setUiLocale } from "@warband/messages";
+import type { EngineEvent } from "@redwidow/core";
+import { setUiLocale } from "@redwidow/messages";
 import { describe, expect, it, vi } from "vitest";
 import { notifyWaitingHuman } from "../src/logic/continuation-notification.js";
 

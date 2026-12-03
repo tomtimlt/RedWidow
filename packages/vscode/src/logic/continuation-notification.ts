@@ -1,5 +1,5 @@
-import type { EngineEvent } from "@warband/core";
-import { t } from "@warband/messages";
+import type { EngineEvent } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 /** La notification native retrouve le chat qui a produit l'événement. */
 export async function notifyWaitingHuman(

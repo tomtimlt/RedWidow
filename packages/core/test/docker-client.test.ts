@@ -136,11 +136,11 @@ describe("DockerClient", () => {
 
     it("dossier non partagé : docker.pathNotShared avec le chemin (antislashs simplifiés)", () => {
       const out =
-        'docker: Error response from daemon: the path "C:\\\\Me\\\\Test-Warband\\\\Kali\\\\Kali-2" is not shared from the host; add it in Settings > Resources > File Sharing before using it in a container';
+        'docker: Error response from daemon: the path "C:\\\\Me\\\\Test-RedWidow\\\\Kali\\\\Kali-2" is not shared from the host; add it in Settings > Resources > File Sharing before using it in a container';
       const err = dockerFailure("docker", "run", res([], [out]));
       expect(err).toBeInstanceOf(DockerError);
       expect(err.code).toBe("docker.pathNotShared");
-      expect(err.params).toEqual({ path: "C:\\Me\\Test-Warband\\Kali\\Kali-2" });
+      expect(err.params).toEqual({ path: "C:\\Me\\Test-RedWidow\\Kali\\Kali-2" });
       expect(err.result.code).toBe(1);
     });
 
@@ -379,7 +379,7 @@ describe("parsing de la sortie docker", () => {
     );
   });
   it("inspect : JSON invalide → docker.unexpectedOutput", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-bad-docker-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-bad-docker-"));
     const script = join(dir, "docker.mjs");
     await writeFile(script, 'console.log("not json");\n');
     const docker = createDockerClient({
@@ -432,7 +432,7 @@ describe("createKaliContainer", () => {
   });
   /** Racine commune réelle avec le dossier du conteneur `lab`. */
   const commonRoot = async (): Promise<CommonRoot> => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-kali-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-"));
     const root = await prepareCommonRoot(dir);
     await mkdir(join(root.containers, "lab"));
     return root;
@@ -456,7 +456,7 @@ describe("createKaliContainer", () => {
         "--name",
         "Lab",
         "--label",
-        "io.warband.runtime=kali",
+        "io.redwidow.runtime=kali",
         "--log-driver",
         "json-file",
         "--log-opt",
@@ -488,11 +488,11 @@ describe("createKaliContainer", () => {
     await expect(run("kali", "lab", { ...root, projects: "relatif" })).rejects.toMatchObject(
       sourceError("relative"),
     );
-    const marked = join(tmpdir(), "warband-secret,bind");
+    const marked = join(tmpdir(), "redwidow-secret,bind");
     const comma = await run("kali", "lab", { ...root, resources: marked }).catch((e: unknown) => e);
     expect(comma).toMatchObject(sourceError("delimiter"));
     expect((comma as ValidationError).params).toEqual({ field: "source", reason: "delimiter" });
-    expect((comma as ValidationError).message).not.toContain("warband-secret");
+    expect((comma as ValidationError).message).not.toContain("redwidow-secret");
     await expect(
       run("kali", "lab", { ...root, root: parse(process.cwd()).root }),
     ).rejects.toMatchObject(sourceError("root"));

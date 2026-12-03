@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
-import type { EngineEvent } from "@warband/core";
-import { MITRE_TACTICS as CORE_TACTICS } from "@warband/core";
-import { createUiTranslator } from "@warband/messages";
+import type { EngineEvent } from "@redwidow/core";
+import { MITRE_TACTICS as CORE_TACTICS } from "@redwidow/core";
+import { createUiTranslator } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { studioHtml } from "../src/logic/html.js";
 import {
@@ -94,7 +94,7 @@ interface StudioApi {
 
 const studioJs = fileURLToPath(new URL("../media/studio.js", import.meta.url));
 createRequire(import.meta.url)(studioJs);
-const studio = (globalThis as unknown as { WarbandStudio: StudioApi }).WarbandStudio;
+const studio = (globalThis as unknown as { RedWidowStudio: StudioApi }).RedWidowStudio;
 const read = (p: string) => readFileSync(p, "utf8");
 
 const FINDING = { kind: "host", state: "confirmed" };
@@ -817,7 +817,7 @@ it("fournisseurs : choix optimiste verrouillé jusqu'à l'accusé, puis reprise 
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -901,7 +901,7 @@ it("fournisseurs : carte gratuite à quatre options, ouverture selon la connexio
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -986,7 +986,7 @@ it("projet : le bandeau de mise à jour disparaît lorsque la sonde vide se term
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (type: string, fn: typeof receive) => {
         if (type === "message") receive = fn;
       },
@@ -1016,7 +1016,7 @@ it("mémoire : saisie, plafond multioctet, conservation du brouillon et accusé 
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1091,7 +1091,7 @@ it("projets : création sans conteneur, dossier existant, import, carte projet e
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1371,7 +1371,7 @@ it("graphe : conserve la caméra, libère les observateurs et signale une erreur
       createElementNS: (_ns: string, tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1428,7 +1428,7 @@ function killchainDom(i18n?: ReturnType<typeof localeService>, fullKillchain = t
   const sent: unknown[] = [];
   let receive: (event: { data: unknown }) => void = () => {};
   runInNewContext(read(studioJs), {
-    WarbandI18n: i18n,
+    RedWidowI18n: i18n,
     TextEncoder,
     setTimeout,
     clearTimeout,
@@ -1441,7 +1441,7 @@ function killchainDom(i18n?: ReturnType<typeof localeService>, fullKillchain = t
       createElementNS: (_ns: string, tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1776,7 +1776,7 @@ it("Réglages : sélecteur FR/EN, mémoire privée et création conservées pend
   const sent: unknown[] = [];
   let receive: (event: { data: unknown }) => void = () => {};
   runInNewContext(read(studioJs), {
-    WarbandI18n: localeService(),
+    RedWidowI18n: localeService(),
     TextEncoder,
     setTimeout,
     clearTimeout,
@@ -1793,7 +1793,7 @@ it("Réglages : sélecteur FR/EN, mémoire privée et création conservées pend
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1894,7 +1894,7 @@ describe("page Audit : couverture", () => {
         createElement: (tag: string) => new StudioNode(tag),
       },
       window: {
-        WarbandIcons: { create: () => new StudioNode("svg") },
+        RedWidowIcons: { create: () => new StudioNode("svg") },
         addEventListener: (_type: string, listener: typeof receive) => {
           receive = listener;
         },
@@ -1969,7 +1969,7 @@ it("avertit pendant la saisie d’une valeur de compte de moins de six caractèr
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      WarbandIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: { create: () => new StudioNode("svg") },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },

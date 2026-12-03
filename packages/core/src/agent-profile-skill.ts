@@ -48,18 +48,18 @@ export function renderProfileSkillArtifact(profile: AgentProfile): string {
   const upstream = SKILL_SOURCES[selected.source];
   return [
     "---",
-    `name: warband-${profile}`,
+    `name: redwidow-${profile}`,
     `description: Profil méthodologique ${selected.label} pour une mission autorisée.`,
     `license: ${upstream.license}`,
     "---",
     "",
     renderProfileSkill(profile).instructions,
     "",
-    "Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.",
+    "Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.",
     "",
     `Source de méthode : ${upstream.source}`,
     "",
-    'Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.',
+    'Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.',
     "",
   ].join("\n");
 }

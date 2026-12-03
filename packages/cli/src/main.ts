@@ -6,8 +6,8 @@ import {
   createOpencodeRunner,
   dockerToolset as opencodeDockerToolset,
   webToolset as opencodeWebToolset,
-} from "@warband/agent-opencode";
-import { createSdkRunner, dockerToolset, webToolset } from "@warband/agent-sdk";
+} from "@redwidow/agent-opencode";
+import { createSdkRunner, dockerToolset, webToolset } from "@redwidow/agent-sdk";
 import {
   type AgentRunner,
   type AuthMode,
@@ -61,9 +61,9 @@ import {
   suspendProgram,
   trustPolicy,
   writeProgramDraft,
-} from "@warband/core";
-import { renderGraphHtml } from "@warband/export-html";
-import { formatError, formatReason, isLocale } from "@warband/messages";
+} from "@redwidow/core";
+import { renderGraphHtml } from "@redwidow/export-html";
+import { formatError, formatReason, isLocale } from "@redwidow/messages";
 import { Command, InvalidArgumentError } from "commander";
 import { createTerminalAsker } from "./ask.js";
 import { colorEnabled, describeAuthIntent, formatEvent, formatRunList } from "./format.js";
@@ -126,7 +126,7 @@ function printer(verbose: boolean) {
 }
 
 const program = new Command()
-  .name("warband")
+  .name("redwidow")
   .description(
     t(
       "Orchestration de conteneurs Docker via un agent (Claude Agent SDK ou OpenCode).",
@@ -261,7 +261,7 @@ program
     const recorder = createRecorder();
     const journalPath = resolve(
       cwd,
-      opts.journal ?? join(".warband", "runs", `${recorder.runId}.jsonl`),
+      opts.journal ?? join(".redwidow", "runs", `${recorder.runId}.jsonl`),
     );
     const journal = await openJournal(journalPath);
     recorder.subscribe(journal.sink);
@@ -1202,6 +1202,6 @@ for (const command of [
 }
 
 program.parseAsync().catch((err: unknown) => {
-  process.stderr.write(`warband : ${formatError(err, locale)}\n`);
+  process.stderr.write(`redwidow : ${formatError(err, locale)}\n`);
   process.exitCode = 1;
 });

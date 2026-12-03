@@ -33,7 +33,7 @@ Adaptations :
 
 - Les messages utilisent le protocole réel : demande `setPalette` validée par
   liste blanche et sans champ supplémentaire ; confirmation `palette` avec
-  `value`. L’enregistrement passe par `warband.palette`, au même niveau global
+  `value`. L’enregistrement passe par `redwidow.palette`, au même niveau global
   ou workspace que la commande native. Aucun rechargement de webview.
 - La carte n’annonce pas un choix enregistré avant confirmation de l’hôte.
   Les demandes concurrentes sont ignorées pendant l’attente ; une erreur

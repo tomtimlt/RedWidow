@@ -6,8 +6,8 @@ import { readCss } from "./css.js";
 const css = readCss();
 describe("Acier et signature — typographie et composants", () => {
   it("embarque Geist et JetBrains Mono avec leurs replis et la licence", () => {
-    expect(css).toContain('font-family: "Warband Geist"');
-    expect(css).toContain('font-family: "Warband JetBrains Mono"');
+    expect(css).toContain('font-family: "RedWidow Geist"');
+    expect(css).toContain('font-family: "RedWidow JetBrains Mono"');
     expect(css).toContain("--vscode-font-family");
     expect(css).toContain("--vscode-editor-font-family");
     for (const path of [
@@ -23,7 +23,7 @@ describe("Acier et signature — typographie et composants", () => {
   });
   it("conserve le zoom de police et sépare la police du code", () => {
     expect(css).toMatch(/--jn-fs:\s*var\(--vscode-font-size/);
-    expect(css).toMatch(/--jn-code:\s*"Warband JetBrains Mono", var\(--vscode-editor-font-family/);
+    expect(css).toMatch(/--jn-code:\s*"RedWidow JetBrains Mono", var\(--vscode-editor-font-family/);
     expect(css).toMatch(/\b(?:code|pre)[\s\S]*?font-family:\s*var\(--jn-code\)/);
   });
   it("les états de focus et les boutons primaires utilisent les couleurs du thème", () => {

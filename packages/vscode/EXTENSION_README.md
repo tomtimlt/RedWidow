@@ -6,7 +6,7 @@ Kali · Exegol · Terminals · Kill chain · Optional AI agent
 
 A workspace for your CTFs, labs and authorized pentests. Prepare containers, open terminals and bring your findings together. Work by hand or call an agent when you need one.
 
-**Previously Venator Ops / Warband.** The update keeps your projects, conversation history and settings.
+The update keeps your projects, conversation history and settings.
 
 ## Your workspace in one place
 
@@ -66,11 +66,11 @@ Run **RedWidow: Open the engagement** to import and validate the engagement shee
 
 ## History
 
-History is shared by all projects. It is read-only; resuming a conversation from another project asks you to switch to that project first. History left under the former `warband.warband` identifier is picked up automatically. **Clear all** empties it.
+History is shared by all projects. It is read-only; resuming a conversation from another project asks you to switch to that project first. To read history stored under a former extension ID, set `REDWIDOW_PREVIOUS_EXTENSION_ID` for the extension host. **Clear all** empties it.
 
 ## Uninstall
 
-Run **RedWidow: Clear token**, delete your containers in the Cockpit, then uninstall the extension. Some data stays on disk: `%APPDATA%\warband` or `~/.config/warband` (`XDG_CONFIG_HOME` is honored), the common root (setting `warband.root`): `projets/` (one folder per project, mounted at `/workspace/projets`), `conteneurs/` (one folder per container, mounted at `/workspace`) and `ressources/` (mounted read-only at `/workspace/ressources`); older projects may live elsewhere as long as a container sees them; the old `warband.containers.root` setting is deprecated and no longer read and the extension's VS Code storage.
+Run **RedWidow: Clear token**, delete your containers in the Cockpit, then uninstall the extension. Some data stays on disk: `%APPDATA%\redwidow` or `~/.config/redwidow` (`XDG_CONFIG_HOME` is honored), the common root (setting `redwidow.root`): `projets/` (one folder per project, mounted at `/workspace/projets`), `conteneurs/` (one folder per container, mounted at `/workspace`) and `ressources/` (mounted read-only at `/workspace/ressources`); older projects may live elsewhere as long as a container sees them; the old `redwidow.containers.root` setting is deprecated and no longer read and the extension's VS Code storage.
 
 ## More
 

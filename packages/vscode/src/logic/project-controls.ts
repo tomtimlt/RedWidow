@@ -15,8 +15,8 @@ import {
   setActiveProject,
   setPrimaryContainer,
   visibleContainerNames,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 export interface ProjectChoices {
   activeId: string | null;

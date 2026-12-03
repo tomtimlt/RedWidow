@@ -8,7 +8,7 @@ Règles du dépôt : voir `CLAUDE.md` (texte en français, `pnpm check` vert ava
 Premier run réel de bug bounty (DeepSeek via OpenCode, RedWidow 0.3.76, programme YesWeHack programme A). 159 appels en 29 min, aucune vulnérabilité. Constats tirés de la trace :
 
 1. **Monitor aveugle** : l'agent n'a utilisé que des outils MCP (`mcp__web__http_request`, `read_url`, recherche). Le Monitor ne montre que `mcp__exegol__exec` et `mcp__kali__*` (filtre par nom, `packages/vscode/src/logic/chat.ts:438-450` et `packages/vscode/media/ui.js:12-13,82-110`). L'utilisateur n'a rien vu en direct.
-2. **Pas d'export du fil** : aucun export de la conversation (texte agent, outils). L'utilisateur doit copier-coller. L'export d'audit ne garde pas `turn.*` (`packages/core/src/audit.ts:33-53`) et sa forme enveloppée (`{v,id,projectId,ts,actor,kind:"engine",runId,data}`, sans `seq`) n'est pas lisible par `warband trace`.
+2. **Pas d'export du fil** : aucun export de la conversation (texte agent, outils). L'utilisateur doit copier-coller. L'export d'audit ne garde pas `turn.*` (`packages/core/src/audit.ts:33-53`) et sa forme enveloppée (`{v,id,projectId,ts,actor,kind:"engine",runId,data}`, sans `seq`) n'est pas lisible par `redwidow trace`.
 3. **Bannissement d'IP par le WAF** : une charge classique (`?hash=../../../../etc/passwd`) a fait bannir l'IP sur l'edge ModSecurity ; plusieurs hôtes de la cible partagent la même adresse IP publique. Le contrôleur de rythme est par nom d'hôte (`packages/core/src/pace/controller.ts:87-94`, clé `hostOfTarget(url.hostname)` dans `packages/core/src/web/http-request.ts:143`) : l'agent a continué sur les hôtes voisins et prolongé le bannissement.
 4. **Gros corps illisibles** : `http_request` tronque la réponse à 64 Kio (`http-request.ts:205`, `capOutput`) sans rien sauvegarder ; OpenCode range le reste dans son propre dossier, sur une seule ligne, hors de portée de `read_output`. `comptage.js` (68 Ko) n'a jamais pu être cherché.
 5. **Relances trop tardives** : la première recherche web arrive après 46 appels. Les relances (`research-triggers.ts`) ne passent que par `mission_context` en début de tour ; un run OpenCode est souvent un seul long tour.
@@ -31,12 +31,12 @@ Premier run réel de bug bounty (DeepSeek via OpenCode, RedWidow 0.3.76, program
 ### Lot 2 — Export du fil de mission
 - Nouvelle fonction pure `packages/vscode/src/logic/chat-export.ts` : `exportChat(events): { markdown: string; jsonl: string }` à partir des événements du cœur `user.message`, `agent.text`, `agent.thinking` (option, désactivée par défaut), `tool.requested`, `tool.result` (sortie limitée à 4 Kio par appel, avec mention de troncature), `approval.decided`, `continuation.auto`, arrêts de rythme. Horodatage et numéro d'appel sur chaque ligne.
 - Les événements viennent du journal (déjà masqué par le recorder) : ne rien relire hors du journal, ne pas ajouter l'e-mail du compte.
-- Commande `warband.exportChat` (manifeste + `extension.ts`, à côté de `exportAudit`, l.4033) et bouton « Exporter le fil » dans la vue chat. Sortie : `<projet>/exports/fil-<runId>.md` + `.jsonl`.
+- Commande `redwidow.exportChat` (manifeste + `extension.ts`, à côté de `exportAudit`, l.4033) et bouton « Exporter le fil » dans la vue chat. Sortie : `<projet>/exports/fil-<runId>.md` + `.jsonl`.
 - Ajouter `chat.md` dans le ZIP d'audit (`packages/vscode/src/logic/audit-export.ts`).
 - Ajouter `turn.started`/`turn.finished` (et `continuation.auto` s'il manque) à l'ensemble `retained` de `packages/core/src/audit.ts:33-53`.
 - Critères : test unitaire de `exportChat` (ordre, troncature, pensées exclues par défaut) ; test d'audit vérifiant la présence de `turn.finished`.
 
-### Lot 3 — `warband trace` lit l'export d'audit
+### Lot 3 — `redwidow trace` lit l'export d'audit
 - `packages/core/src/trace/analyze.ts` (ou sa lecture dans `packages/cli/src/main.ts`) : accepter, en plus du journal brut, un fichier `events-*.jsonl` d'audit **ou le ZIP lui-même** (lecture de `journals/*.jsonl`). Désenvelopper `kind:"engine"` → `data` ; ignorer les autres enregistrements.
 - `seq` absent : ordre = ordre des lignes, sans avertissement par ligne (un seul avertissement de synthèse).
 - Critères : fixture synthétique enveloppée (pas de données réelles de cible dans le dépôt) ; même rapport que pour le journal brut équivalent ; tours comptés.
@@ -50,7 +50,7 @@ Premier run réel de bug bounty (DeepSeek via OpenCode, RedWidow 0.3.76, program
 - Critères : tests du contrôleur — deux hôtes même IP partagent le débit ; un délai après des réponses saines met le groupe en pause ; la reprise d'un hôte relâche le groupe ; ancien fichier d'arrêt relu.
 
 ### Lot 5 — Gros corps HTTP sauvegardés et cherchables
-- `packages/core/src/web/http-request.ts` : au-delà de 64 Kio (et toujours pour JS/JSON minifiés > 2000 caractères par ligne), écrire le corps complet dans `<projet>/outputs/warband-http-<id>/body.txt` en réutilisant `packages/core/src/docker/output-capture.ts` (même plafond, même dossier que `execute_command`). Pour un corps à lignes très longues, écrire aussi `body.split.txt` (coupure après `;`, `}` ou `,` dès 200 caractères) pour que la recherche ligne à ligne fonctionne.
+- `packages/core/src/web/http-request.ts` : au-delà de 64 Kio (et toujours pour JS/JSON minifiés > 2000 caractères par ligne), écrire le corps complet dans `<projet>/outputs/redwidow-http-<id>/body.txt` en réutilisant `packages/core/src/docker/output-capture.ts` (même plafond, même dossier que `execute_command`). Pour un corps à lignes très longues, écrire aussi `body.split.txt` (coupure après `;`, `}` ou `,` dès 200 caractères) pour que la recherche ligne à ligne fonctionne.
 - Réponse au modèle : statut, en-têtes, extrait tête + queue, puis la même ligne que pour `execute_command` (« sortie complète : … ; à relire avec read_output (tranche ou recherche) »).
 - Le dossier `outputs` doit être passé au serveur web comme il l'est déjà au serveur docker (`packages/vscode/src/engine/main.ts`).
 - Critères : test — corps de 200 Kio sur une ligne → fichiers écrits, `read_output` avec motif trouve une chaîne au milieu ; corps < 64 Kio → rien d'écrit.

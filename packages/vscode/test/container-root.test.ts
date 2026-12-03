@@ -25,7 +25,7 @@ import {
 let base: string;
 let home: string;
 beforeEach(() => {
-  base = realpathSync.native(mkdtempSync(join(tmpdir(), "warband-root-")));
+  base = realpathSync.native(mkdtempSync(join(tmpdir(), "redwidow-root-")));
   home = join(base, "home");
   mkdirSync(home, { recursive: true });
 });

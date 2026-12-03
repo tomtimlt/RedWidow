@@ -1,5 +1,5 @@
 import { createOpencodeClient } from "@opencode-ai/sdk";
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import type { OpencodeApi, OpencodeEvent } from "./types.js";
 
 type Obj = Record<string, unknown>;

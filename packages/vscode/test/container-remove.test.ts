@@ -1,12 +1,12 @@
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createProject, readProjects, removeContainerAssociations } from "@warband/core";
+import { createProject, readProjects, removeContainerAssociations } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import { removeListedContainer } from "../src/logic/container-remove.js";
 
 async function setup(running = false) {
-  const configDir = await mkdtemp(join(tmpdir(), "warband-remove-"));
+  const configDir = await mkdtemp(join(tmpdir(), "redwidow-remove-"));
   const row = {
     name: "kali-lab",
     family: "kali" as const,

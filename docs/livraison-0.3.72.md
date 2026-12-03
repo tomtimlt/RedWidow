@@ -20,7 +20,7 @@ blanc ; leur amplitude conserve la lisibilité des libellés. Le livre du mode
 Apprentissage retrouve une position stable après son animation d’apparition.
 
 Audit, historique commun, menu +, OpenCode et tous ses fournisseurs, MCP, cinq
-skills, FR/EN, gate, droits d’Apprentissage et identifiants `warband.*` conservés.
+skills, FR/EN, gate, droits d’Apprentissage et identifiants `redwidow.*` conservés.
 Les scripts de démonstration de l’atelier ne remplacent pas ceux de production.
 La CSP reste stricte ; l’araignée locale est aussi chargée sous nonce dans les
 réglages et la Kill chain.
@@ -30,7 +30,7 @@ V8 en FR/EN paysage et portrait, leurs sources et SHA-256. Ces fichiers ne sont
 pas ajoutés aux VSIX. Les visuels du README, les bannières et le carrousel
 restent à renouveler : voir le brief Claude actualisé. Les films montrent le
 lab fictif de l’atelier. Leur URL finale annonce `tomtimlt/redwidow`, alors que
-le dépôt livré reste `tomtimlt/warband` ; vérifier ce point avant diffusion.
+le dépôt livré reste `tomtimlt/RedWidow` ; vérifier ce point avant diffusion.
 
 La pipeline reste : deux VSIX Windows/Linux, SHA-256, sources exactes, patch,
 notes et journaux dans Drive privé, branche temporaire poussée et brouillon

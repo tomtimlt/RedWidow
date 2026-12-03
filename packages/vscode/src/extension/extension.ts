@@ -22,7 +22,7 @@ import {
   defaultConfigDir,
   type EngineEvent,
   type EvidenceSource,
-  ensureWarbandKaliImage,
+  ensureRedWidowKaliImage,
   type Finding,
   listEvidence,
   lookupContainer,
@@ -34,15 +34,15 @@ import {
   prepareKaliContainer,
   promptForTargets,
   pullDockerImage,
+  REDWIDOW_KALI_IMAGE,
   readFindings,
   readProjects,
   resolveBinary,
   shortContainerName,
   type TestAccount,
   testAccountsSchema,
-  WARBAND_KALI_IMAGE,
-} from "@warband/core";
-import { formatError, formatReason, getUiLocale, setUiLocale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, formatReason, getUiLocale, setUiLocale, t } from "@redwidow/messages";
 import * as vscode from "vscode";
 import { createBurpBackend } from "../engine/burp-client.js";
 import { createIntegrationBackend } from "../engine/integration-client.js";
@@ -209,11 +209,11 @@ import {
 } from "../logic/termlog.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
 
-const TOKEN_KEY = "warband.token";
-const TOKEN_KIND_KEY = "warband.tokenKind";
-const OPENAI_TOKEN_KEY = "warband.openai.apiKey";
-const OPENAI_AUTH_MODE_KEY = "warband.openai.authMode";
-const WINDOWS_KEY = "warband.windows";
+const TOKEN_KEY = "redwidow.token";
+const TOKEN_KIND_KEY = "redwidow.tokenKind";
+const OPENAI_TOKEN_KEY = "redwidow.openai.apiKey";
+const OPENAI_AUTH_MODE_KEY = "redwidow.openai.authMode";
+const WINDOWS_KEY = "redwidow.windows";
 // Version du SDK embarquée par le paquetage (clé du cache des modèles) ; absente en développement.
 declare const __SDK_VERSION__: string | undefined;
 declare const __OPENCODE_SHA256__: string | undefined;
@@ -224,23 +224,23 @@ let shutdownAudit: (() => Promise<void>) | undefined;
 /** Couche fine : seule autorisée à importer `vscode` (test de frontière). Toute la logique est dans `src/logic`. */
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const readMachineSetting = (key: string): unknown => {
-    const info = vscode.workspace.getConfiguration("warband").inspect(key);
+    const info = vscode.workspace.getConfiguration("redwidow").inspect(key);
     return (
-      context.globalState.get(`warband.pendingSetting.${key}`) ??
+      context.globalState.get(`redwidow.pendingSetting.${key}`) ??
       info?.globalValue ??
       info?.defaultValue
     );
   };
   const writeMachineSetting = async (key: string, value: unknown): Promise<void> => {
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     await saveMachinePreference(value, {
       registered: config.inspect(key) !== undefined,
       update: (next) => config.update(key, next, vscode.ConfigurationTarget.Global),
-      fallback: (next) => context.globalState.update(`warband.pendingSetting.${key}`, next),
+      fallback: (next) => context.globalState.update(`redwidow.pendingSetting.${key}`, next),
     });
   };
   /**
-   * Racine commune (ADR 0054) : réglage machine `warband.root`, ou proposition au premier usage. Un
+   * Racine commune (ADR 0054) : réglage machine `redwidow.root`, ou proposition au premier usage. Un
    * seul utilitaire pour la création de projet, l'adoption, l'import, le déplacement et la création
    * de conteneur. `undefined` si l'utilisateur annule : rien n'est écrit.
    */
@@ -281,7 +281,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const currentTerminalPrompt = () => terminalPromptOf(readMachineSetting("terminalPrompt"));
   setUiLocale(currentLocale());
   let runtimeProviders =
-    parseProviderOptions(context.globalState.get("warband.providerCatalog")) ?? [];
+    parseProviderOptions(context.globalState.get("redwidow.providerCatalog")) ?? [];
   let providerCatalogStatus: "idle" | "loading" | "ready" | "unavailable" = "idle";
   let providerCatalogError: string | undefined;
   let catalogRequest: Promise<void> | undefined;
@@ -290,7 +290,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Défense en profondeur : `capabilities.untrustedWorkspaces` empêche déjà l'activation.
   if (!vscode.workspace.isTrusted) return;
-  if (!context.globalState.get("warband.providerMenu69")) {
+  if (!context.globalState.get("redwidow.providerMenu69")) {
     const enabled = readMachineSetting("chat.providers");
     if (
       Array.isArray(enabled) &&
@@ -298,7 +298,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       ["claude", "openai", "google"].every((id) => enabled.includes(id))
     )
       await writeMachineSetting("chat.providers", [...enabled, "opencode"]);
-    await context.globalState.update("warband.providerMenu69", true);
+    await context.globalState.update("redwidow.providerMenu69", true);
   }
 
   let integrationProjectId =
@@ -334,9 +334,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     hasUnsavedDocuments: () =>
       vscode.workspace.textDocuments.some((document) => document.isDirty) ||
       vscode.window.tabGroups.all.some((group) => group.tabs.some((tab) => tab.isDirty)),
-    attempted: () => context.globalState.get<string>("warband.workspaceOpenAttempt"),
+    attempted: () => context.globalState.get<string>("redwidow.workspaceOpenAttempt"),
     rememberAttempt: (path: string | undefined) =>
-      context.globalState.update("warband.workspaceOpenAttempt", path),
+      context.globalState.update("redwidow.workspaceOpenAttempt", path),
     openFolder: async (path: string, newWindow: boolean) => {
       await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(path), {
         forceNewWindow: newWindow,
@@ -401,18 +401,28 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     sharedHistory.legacyChats,
     context.storageUri ? join(context.storageUri.fsPath, "runs") : undefined,
   );
-  // ADR 0051 : reprise unique, en arrière-plan, de l'historique de l'ancien identifiant d'extension.
-  void importLegacyExtensionHistory({
-    host: {
-      get: (key) => context.globalState.get(key),
-      set: (key, value) => context.globalState.update(key, value),
-      keys: () => context.globalState.keys(),
-    },
-    index: sharedHistory.index,
-    files: sharedJournalFiles,
-    roots: legacyStorageRoots(context.globalStorageUri.fsPath, context.storageUri?.fsPath),
-    onError: (error) => out.appendLine(formatError(error, getUiLocale())),
-  });
+  // La reprise d'un autre identifiant de stockage est déclenchée explicitement depuis l'hôte.
+  const previousExtensionId = process.env.REDWIDOW_PREVIOUS_EXTENSION_ID;
+  if (
+    previousExtensionId &&
+    /^[a-z0-9-]+\.[a-z0-9-]+$/.test(previousExtensionId) &&
+    previousExtensionId !== context.extension.id.toLowerCase()
+  ) {
+    void importLegacyExtensionHistory({
+      host: {
+        get: (key) => context.globalState.get(key),
+        set: (key, value) => context.globalState.update(key, value),
+        keys: () => context.globalState.keys(),
+      },
+      index: sharedHistory.index,
+      files: sharedJournalFiles,
+      roots: {
+        ...legacyStorageRoots(context.globalStorageUri.fsPath, context.storageUri?.fsPath),
+        extensionId: previousExtensionId,
+      },
+      onError: (error) => out.appendLine(formatError(error, getUiLocale())),
+    });
+  }
   const currentConversations = () =>
     [...slots.values()].flatMap(
       (slot) =>
@@ -433,14 +443,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   const documents = new Map<string, string>();
   context.subscriptions.push(
-    vscode.workspace.registerTextDocumentContentProvider("warband-observed", {
+    vscode.workspace.registerTextDocumentContentProvider("redwidow-observed", {
       provideTextDocumentContent: (uri) =>
         documents.get(uri.toString()) ?? t("Document indisponible."),
     }),
   );
   const showObserved = async (title: string, text: string) => {
     const uri = vscode.Uri.from({
-      scheme: "warband-observed",
+      scheme: "redwidow-observed",
       path: `/${title}-${randomBytes(6).toString("hex")}.txt`,
     });
     documents.set(uri.toString(), createRedactor()(text));
@@ -591,9 +601,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     scheduleAudit();
   };
   const currentPalette = () =>
-    paletteOf(vscode.workspace.getConfiguration("warband").get("palette"));
+    paletteOf(vscode.workspace.getConfiguration("redwidow").get("palette"));
   const updatePalette = async (value: Palette) => {
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     const target =
       config.inspect("palette")?.workspaceValue !== undefined
         ? vscode.ConfigurationTarget.Workspace
@@ -602,13 +612,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("warband.language")) broadcastLocale();
-      if (event.affectsConfiguration("warband.terminalPrompt"))
+      if (event.affectsConfiguration("redwidow.language")) broadcastLocale();
+      if (event.affectsConfiguration("redwidow.terminalPrompt"))
         void studioPanel?.webview.postMessage({
           type: "terminalPrompt",
           value: currentTerminalPrompt(),
         });
-      if (!event.affectsConfiguration("warband.palette")) return;
+      if (!event.affectsConfiguration("redwidow.palette")) return;
       const message = { type: "palette", value: currentPalette() };
       post(message);
       for (const slot of slots.values()) void slot.panel?.webview.postMessage(message);
@@ -701,7 +711,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Réglages sensibles : valeur utilisateur/machine ou défaut, jamais celle de l'espace de travail.
   const readSettings = () => {
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     return {
       capabilities: capabilitySettings(readMachineSetting),
       providerCatalog: runtimeProviders,
@@ -718,7 +728,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const acceptProviders = (providers: typeof runtimeProviders) => {
     runtimeProviders = providers;
-    void context.globalState.update("warband.providerCatalog", providers);
+    void context.globalState.update("redwidow.providerCatalog", providers);
   };
   const loadProviderCatalog = (force = false): Promise<void> => {
     if (catalogRequest) return catalogRequest;
@@ -765,7 +775,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return `Chat ${n < 0 ? ids.length + 2 : n + 2}`;
   };
   const accountKey = (projectId: string) =>
-    `warband.testAccounts.${createHash("sha256").update(projectId).digest("hex")}`;
+    `redwidow.testAccounts.${createHash("sha256").update(projectId).digest("hex")}`;
   const readTestAccounts = async (projectId: string): Promise<TestAccount[]> => {
     const raw = await context.secrets.get(accountKey(projectId));
     if (!raw) return [];
@@ -792,7 +802,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (!folder) throw new Error(t`Ouvrez un dossier avant de lancer ${PRODUCT_NAME}.`);
     const historyKey = GLOBAL_HISTORY_KEY;
     // Préférences et mode apprentissage propres à chaque chat.
-    const learningKey = `warband.learning.${id}`;
+    const learningKey = `redwidow.learning.${id}`;
     const session = createChatSession({
       cwd: folder.uri.fsPath,
       enginePath: join(context.extensionPath, "run-engine.mjs"),
@@ -802,7 +812,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       onProviders: acceptProviders,
       onMountIssue: (issue) => showMountIssue(issue),
       bypass: getBypass(id),
-      prefsKey: `warband.prefs.chat.${id}`,
+      prefsKey: `redwidow.prefs.chat.${id}`,
       getToken,
       getTestAccounts: activeTestAccounts,
       // Sans jeton, le chat est grisé et propose d'en ajouter un.
@@ -810,11 +820,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       learningKey,
       store: {
         get: (key: string) =>
-          key.startsWith("warband.prefs.chat.") || key.startsWith("warband.learning.")
+          key.startsWith("redwidow.prefs.chat.") || key.startsWith("redwidow.learning.")
             ? (context.workspaceState.get(key) ?? context.globalState.get(key))
             : context.globalState.get(key),
         set: (key: string, value: unknown) =>
-          key.startsWith("warband.prefs.chat.") || key.startsWith("warband.learning.")
+          key.startsWith("redwidow.prefs.chat.") || key.startsWith("redwidow.learning.")
             ? context.workspaceState.update(key, value)
             : context.globalState.update(key, value),
       },
@@ -1194,7 +1204,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           reply(await terminalsMessage());
           return await s.loadModels();
         case "openCockpit":
-          await vscode.commands.executeCommand("warband.cockpit");
+          await vscode.commands.executeCommand("redwidow.cockpit");
           return;
         case "selectProvider":
           return await s.selectProvider(message.id);
@@ -1394,7 +1404,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               );
             if (existing) {
               if (existing[0] === SIDEBAR_CHAT)
-                await vscode.commands.executeCommand("warband.chat.focus");
+                await vscode.commands.executeCommand("redwidow.chat.focus");
               else existing[1].panel?.reveal();
               return;
             }
@@ -1483,13 +1493,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       });
       post = (message) => void view.webview.postMessage(message);
       if (
-        !context.workspaceState.get("warband.layoutOpened") &&
+        !context.workspaceState.get("redwidow.layoutOpened") &&
         vscode.window.tabGroups.all.every((group) => group.tabs.length === 0)
       ) {
         setTimeout(() => {
           if (view.visible)
             void vscode.commands
-              .executeCommand("warband.openWorkspace")
+              .executeCommand("redwidow.openWorkspace")
               .then(undefined, (error) => out.appendLine(formatError(error, getUiLocale())));
         }, 300);
       }
@@ -1511,11 +1521,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // Colonne des panneaux RedWidow : le groupe d'éditeur qui contient déjà un onglet RedWidow (panneau
   // webview ou terminal d'éditeur « RedWidow : … »), sinon le groupe actif. Jamais `Beside` : il créait
   // un groupe scindé à chaque ouverture au lieu d'ajouter un onglet.
-  const warbandColumn = (): vscode.ViewColumn => {
+  const redwidowColumn = (): vscode.ViewColumn => {
     for (const group of vscode.window.tabGroups.all) {
       for (const tab of group.tabs) {
         const input = tab.input;
-        if (input instanceof vscode.TabInputWebview && input.viewType.includes("warband.")) {
+        if (input instanceof vscode.TabInputWebview && input.viewType.includes("redwidow.")) {
           return group.viewColumn;
         }
         if (input instanceof vscode.TabInputTerminal && productTitleSuffix(tab.label) !== null) {
@@ -1537,9 +1547,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.cockpit",
+      "redwidow.cockpit",
       `${PRODUCT_NAME} · Cockpit`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -1895,7 +1905,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                 const options = {
                   recorder,
                   signal,
-                  onProgress: (progress: import("@warband/core").DockerImageProgress) =>
+                  onProgress: (progress: import("@redwidow/core").DockerImageProgress) =>
                     report({
                       stage:
                         progress.stage === "build"
@@ -1906,10 +1916,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                     }),
                 };
                 const image =
-                  message.image === WARBAND_KALI_IMAGE
-                    ? await ensureWarbandKaliImage(options)
+                  message.image === REDWIDOW_KALI_IMAGE
+                    ? await ensureRedWidowKaliImage(options)
                     : message.image;
-                if (message.image !== WARBAND_KALI_IMAGE) {
+                if (message.image !== REDWIDOW_KALI_IMAGE) {
                   const images = await listCockpitImages();
                   // Les deux références proposées ne prouvent pas leur présence locale.
                   const local = await createDockerClient({ recorder, binary: "docker" }).images();
@@ -2112,7 +2122,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const exportViewerText = async (kind: "monitor" | "watch", text: string) => {
     try {
       const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
-      const name = kind === "monitor" ? "monitor-warband.txt" : "sortie-warband.txt";
+      const name = kind === "monitor" ? "monitor-redwidow.txt" : "sortie-redwidow.txt";
       const destination = await vscode.window.showSaveDialog({
         title:
           kind === "monitor"
@@ -2158,9 +2168,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.chatPanel",
+      "redwidow.chatPanel",
       `${PRODUCT_NAME} · ${chatName(id)}`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -2216,9 +2226,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.watch",
+      "redwidow.watch",
       t`${PRODUCT_NAME} · Sortie`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -2295,9 +2305,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.sessions",
+      "redwidow.sessions",
       t`${PRODUCT_NAME} · Sessions`,
-      warbandColumn(),
+      redwidowColumn(),
       { enableScripts: true, enableCommandUris: false, localResourceRoots: [media] },
     );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
@@ -2327,7 +2337,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       // Seuls les chats ouverts s'ouvrent ; un identifiant inconnu est ignoré.
       if (!slots.get(message.chatId)?.session) return;
       if (message.chatId === SIDEBAR_CHAT)
-        void vscode.commands.executeCommand("warband.chat.focus");
+        void vscode.commands.executeCommand("redwidow.chat.focus");
       else openEditorChat(message.chatId);
     });
   };
@@ -2355,9 +2365,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.program",
+      "redwidow.program",
       `${PRODUCT_NAME} · ${t("Fiche programme")}`,
-      warbandColumn(),
+      redwidowColumn(),
       { enableScripts: true, enableCommandUris: false, localResourceRoots: [media] },
     );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
@@ -2534,9 +2544,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.engagement",
+      "redwidow.engagement",
       `${PRODUCT_NAME} · ${t("Engagement")}`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -2740,9 +2750,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
-      "warband.monitor",
+      "redwidow.monitor",
       `${PRODUCT_NAME} · Monitor`,
-      column ?? warbandColumn(),
+      column ?? redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -2783,16 +2793,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const launcherTooltip = () =>
     t`${PRODUCT_NAME} : chat, terminaux, cockpit, réglages (${shortcutLabel("launcher")})`;
   barLauncher.tooltip = launcherTooltip();
-  barLauncher.command = "warband.launcher";
+  barLauncher.command = "redwidow.launcher";
   barLauncher.show();
-  barContainer.command = "warband.openTerminal";
-  barModel.command = "warband.focusChat";
+  barContainer.command = "redwidow.openTerminal";
+  barModel.command = "redwidow.focusChat";
   context.subscriptions.push(barLauncher, barContainer, barModel);
   // Approbations en attente, toutes sessions : élément de barre d'état, badge de la vue latérale et
   // notification unique si le chat concerné n'est pas visible. Aucun effet sur la décision elle-même.
   const barApprovals = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 105);
   barApprovals.backgroundColor = new vscode.ThemeColor("statusBarItem.warningBackground");
-  barApprovals.command = "warband.revealPendingApproval";
+  barApprovals.command = "redwidow.revealPendingApproval";
   context.subscriptions.push(barApprovals);
   const approvalsLabel = (n: number) =>
     n === 1 ? t`${n} approbation en attente` : t`${n} approbations en attente`;
@@ -2811,7 +2821,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   /** Révèle et met au premier plan un chat (vue latérale ou onglet d'éditeur). */
   const revealChat = async (chatId: string) => {
     if (chatId === SIDEBAR_CHAT) {
-      await vscode.commands.executeCommand("warband.chat.focus");
+      await vscode.commands.executeCommand("redwidow.chat.focus");
       return;
     }
     const panel = slots.get(chatId)?.panel;
@@ -2836,7 +2846,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     },
   });
   context.subscriptions.push(
-    vscode.commands.registerCommand("warband.revealPendingApproval", async () => {
+    vscode.commands.registerCommand("redwidow.revealPendingApproval", async () => {
       const { oldest } = approvalWatch.state();
       if (oldest !== null) await revealChat(oldest);
     }),
@@ -2948,9 +2958,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     killchainPayload = "";
     killchainPanel = vscode.window.createWebviewPanel(
-      "warband.killchain",
+      "redwidow.killchain",
       `${PRODUCT_NAME} · Kill chain`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -3300,17 +3310,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           mcpCatalog: MCP_CATALOG,
           mcpConfigured: projectIntegrations(
             machineValue(
-              vscode.workspace.getConfiguration("warband").inspect("integrationsByProject"),
+              vscode.workspace.getConfiguration("redwidow").inspect("integrationsByProject"),
             ) ?? {},
             projectChoices.activeId,
           ),
           projectVisibility,
           unassociated,
           agentProfile: agentProfileLabel(
-            machineValue(vscode.workspace.getConfiguration("warband").inspect("profile")),
+            machineValue(vscode.workspace.getConfiguration("redwidow").inspect("profile")),
           ),
           burpEnabled:
-            machineValue(vscode.workspace.getConfiguration("warband").inspect("burp.enabled")) ===
+            machineValue(vscode.workspace.getConfiguration("redwidow").inspect("burp.enabled")) ===
             true,
           burpStatus,
           projectBusy:
@@ -3351,9 +3361,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       reportPanel?.dispose();
       const media = vscode.Uri.joinPath(context.extensionUri, "media");
       const panel = vscode.window.createWebviewPanel(
-        "warband.report",
+        "redwidow.report",
         t`${PRODUCT_NAME} · Rapport · Brouillon`,
-        warbandColumn(),
+        redwidowColumn(),
         {
           enableScripts: true,
           enableCommandUris: false,
@@ -3419,10 +3429,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           join(
             project.workspace,
             attackFlow
-              ? "attack-flow-warband.json"
+              ? "attack-flow-redwidow.json"
               : image
-                ? "killchain-warband.svg"
-                : "rapport-warband.md",
+                ? "killchain-redwidow.svg"
+                : "rapport-redwidow.md",
           ),
         ),
         filters: attackFlow
@@ -3465,7 +3475,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             ? JSON.stringify(
                 {
                   ...buildAttackFlow(project, snapshot.findings, new Date()),
-                  x_venator_snapshot: snapshot.id,
+                  x_redwidow_snapshot: snapshot.id,
                 },
                 null,
                 2,
@@ -3549,7 +3559,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const destination = await vscode.window.showSaveDialog({
         title: t("Exporter le dossier d’audit"),
         defaultUri: vscode.Uri.file(
-          join(folder?.uri.fsPath ?? tmpdir(), `venator-audit-${selected.id.slice(0, 8)}.zip`),
+          join(folder?.uri.fsPath ?? tmpdir(), `redwidow-audit-${selected.id.slice(0, 8)}.zip`),
         ),
         filters: { ZIP: ["zip"] },
       });
@@ -3901,9 +3911,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     studioPanel = vscode.window.createWebviewPanel(
-      "warband.studio",
+      "redwidow.studio",
       t`${PRODUCT_NAME} · Réglages`,
-      warbandColumn(),
+      redwidowColumn(),
       {
         enableScripts: true,
         enableCommandUris: false,
@@ -3953,7 +3963,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!studioReady) return;
       if (message.type === "openWorkspace" || message.type === "prepareMission") {
         await vscode.commands.executeCommand(
-          message.type === "openWorkspace" ? "warband.openWorkspace" : "warband.prepareMission",
+          message.type === "openWorkspace" ? "redwidow.openWorkspace" : "redwidow.prepareMission",
         );
         return;
       }
@@ -4043,7 +4053,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       if (message.type === "configureProvider") {
-        await vscode.commands.executeCommand("warband.configureProvider", message.id);
+        await vscode.commands.executeCommand("redwidow.configureProvider", message.id);
         await pushStudio();
         return;
       }
@@ -4113,7 +4123,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
       if (message.type === "configureBurp" || message.type === "testBurp") {
         if (message.type === "configureBurp") await configureBurpFlow();
-        else await vscode.commands.executeCommand("warband.testBurp");
+        else await vscode.commands.executeCommand("redwidow.testBurp");
         return;
       }
       if (message.type === "setLocale") {
@@ -4540,7 +4550,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           break;
         case "absent":
           void vscode.window.showWarningMessage(
-            t("Aucune politique du dépôt (.warband/policy.json)."),
+            t("Aucune politique du dépôt (.redwidow/policy.json)."),
           );
           break;
         case "invalid":
@@ -4625,7 +4635,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       {
         label: t("$(comment) Chat latéral"),
         description: shortcutLabel("focusChat"),
-        run: () => vscode.commands.executeCommand("warband.chat.focus"),
+        run: () => vscode.commands.executeCommand("redwidow.chat.focus"),
       },
       {
         label: t("$(comment-discussion) Nouveau chat"),
@@ -4701,7 +4711,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   /** Saisie guidée des services MCP du projet (ouverte depuis Réglages › Intégrations). */
   const configureIntegrationsFlow = async (requestedId?: unknown) => {
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     const projectId = (await readProjectChoices(defaultConfigDir())).activeId;
     if (!projectId) {
       await vscode.window.showWarningMessage(
@@ -4730,7 +4740,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (!parsed) {
       await vscode.window.showErrorMessage(
         t(
-          "Configuration des intégrations invalide. Corrigez le réglage utilisateur warband.integrationsByProject.",
+          "Configuration des intégrations invalide. Corrigez le réglage utilisateur redwidow.integrationsByProject.",
         ),
       );
       return;
@@ -4822,7 +4832,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       );
       return;
     }
-    const config = vscode.workspace.getConfiguration("warband");
+    const config = vscode.workspace.getConfiguration("redwidow");
     const enabled = machineValue(config.inspect("burp.enabled")) === true;
     const choice = await vscode.window.showQuickPick(
       [
@@ -4894,21 +4904,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         for (const slot of slots.values()) slot.session?.dispose();
       },
     },
-    vscode.window.registerWebviewViewProvider("warband.chat", provider, {
+    vscode.window.registerWebviewViewProvider("redwidow.chat", provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
     // Alias interne (barre d'état, raccourcis existants) : hors palette, même panneau que les réglages.
-    vscode.commands.registerCommand("warband.openAudit", () => openStudio("audit")),
-    vscode.commands.registerCommand("warband.exportChat", () =>
+    vscode.commands.registerCommand("redwidow.openAudit", () => openStudio("audit")),
+    vscode.commands.registerCommand("redwidow.exportChat", () =>
       exportMissionChat().catch((error) =>
         vscode.window.showErrorMessage(formatError(error, getUiLocale())),
       ),
     ),
-    vscode.commands.registerCommand("warband.exportAudit", () => exportProjectAudit()),
-    vscode.commands.registerCommand("warband.listProjectEvidence", () => listProjectEvidence()),
-    vscode.commands.registerCommand("warband.captureEditorEvidence", () => captureEvidence(false)),
-    vscode.commands.registerCommand("warband.captureTerminalEvidence", () => captureEvidence(true)),
-    vscode.commands.registerCommand("warband.missionContext", async () => {
+    vscode.commands.registerCommand("redwidow.exportAudit", () => exportProjectAudit()),
+    vscode.commands.registerCommand("redwidow.listProjectEvidence", () => listProjectEvidence()),
+    vscode.commands.registerCommand("redwidow.captureEditorEvidence", () => captureEvidence(false)),
+    vscode.commands.registerCommand("redwidow.captureTerminalEvidence", () =>
+      captureEvidence(true),
+    ),
+    vscode.commands.registerCommand("redwidow.missionContext", async () => {
       const run = slots.get(activeId)?.session?.view().readonly
         ? undefined
         : observedRuns.get(activeId);
@@ -4935,11 +4947,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             configurationActuelle: {
               statut: t("Disponible à la consultation ; ne représente pas le prompt complet"),
               profil:
-                machineValue(vscode.workspace.getConfiguration("warband").inspect("profile")) ?? "",
+                machineValue(vscode.workspace.getConfiguration("redwidow").inspect("profile")) ??
+                "",
               projet: (await readProjectChoices(defaultConfigDir())).activeId,
               intégrations: projectIntegrations(
                 machineValue(
-                  vscode.workspace.getConfiguration("warband").inspect("integrationsByProject"),
+                  vscode.workspace.getConfiguration("redwidow").inspect("integrationsByProject"),
                 ) ?? {},
                 (await readProjectChoices(defaultConfigDir())).activeId,
               ).map((c) => c.id),
@@ -4951,12 +4964,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         ),
       );
     }),
-    vscode.commands.registerCommand("warband.openChat", () => openEditorChat()),
-    vscode.commands.registerCommand("warband.openCockpit", () => openCockpit()),
-    vscode.commands.registerCommand("warband.openProgram", () => openProgram()),
-    vscode.commands.registerCommand("warband.openEngagement", () => openEngagement()),
-    vscode.commands.registerCommand("warband.openSessions", () => openSessions()),
-    vscode.commands.registerCommand("warband.openWorkspace", async () => {
+    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat()),
+    vscode.commands.registerCommand("redwidow.openCockpit", () => openCockpit()),
+    vscode.commands.registerCommand("redwidow.openProgram", () => openProgram()),
+    vscode.commands.registerCommand("redwidow.openEngagement", () => openEngagement()),
+    vscode.commands.registerCommand("redwidow.openSessions", () => openSessions()),
+    vscode.commands.registerCommand("redwidow.openWorkspace", async () => {
       if (await openActiveProjectWorkspace(defaultConfigDir(), projectWorkspaceHost, "selection"))
         return;
       await vscode.commands.executeCommand("vscode.setEditorLayout", {
@@ -4965,10 +4978,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       });
       openKillchain();
       openMonitor(vscode.ViewColumn.Two);
-      await vscode.commands.executeCommand("warband.chat.focus");
-      await context.workspaceState.update("warband.layoutOpened", true);
+      await vscode.commands.executeCommand("redwidow.chat.focus");
+      await context.workspaceState.update("redwidow.layoutOpened", true);
     }),
-    vscode.commands.registerCommand("warband.prepareMission", async () => {
+    vscode.commands.registerCommand("redwidow.prepareMission", async () => {
       try {
         if (!(await projectWorkspaceReady())) return;
         const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -4998,17 +5011,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await vscode.window.showErrorMessage(formatError(error, getUiLocale()));
       }
     }),
-    vscode.commands.registerCommand("warband.chooseProfile", () => openStudio("integrations")),
-    vscode.commands.registerCommand("warband.configureIntegrations", () =>
+    vscode.commands.registerCommand("redwidow.chooseProfile", () => openStudio("integrations")),
+    vscode.commands.registerCommand("redwidow.configureIntegrations", () =>
       openStudio("integrations"),
     ),
-    vscode.commands.registerCommand("warband.openStudio", () => openStudio()),
-    vscode.commands.registerCommand("warband.openTerminal", () => void pickContainerTerminal()),
-    vscode.commands.registerCommand("warband.openMonitor", () => openMonitor()),
-    vscode.commands.registerCommand("warband.openKillchain", () => openKillchain()),
-    vscode.commands.registerCommand("warband.trustRepoPolicy", () => void approveRepoPolicy()),
-    vscode.commands.registerCommand("warband.configureBurp", () => openStudio("integrations")),
-    vscode.commands.registerCommand("warband.testBurp", async () => {
+    vscode.commands.registerCommand("redwidow.openStudio", () => openStudio()),
+    vscode.commands.registerCommand("redwidow.openTerminal", () => void pickContainerTerminal()),
+    vscode.commands.registerCommand("redwidow.openMonitor", () => openMonitor()),
+    vscode.commands.registerCommand("redwidow.openKillchain", () => openKillchain()),
+    vscode.commands.registerCommand("redwidow.trustRepoPolicy", () => void approveRepoPolicy()),
+    vscode.commands.registerCommand("redwidow.configureBurp", () => openStudio("integrations")),
+    vscode.commands.registerCommand("redwidow.testBurp", async () => {
       try {
         const config = readSettings().burp;
         if (!config) {
@@ -5051,47 +5064,47 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (
-        event.affectsConfiguration("warband.chat") ||
-        event.affectsConfiguration("warband.opencodeProviders")
+        event.affectsConfiguration("redwidow.chat") ||
+        event.affectsConfiguration("redwidow.opencodeProviders")
       ) {
         for (const slot of slots.values())
           if (slot.session) slot.session.setSelection(slot.session.view().capabilities?.selection);
         void pushStudio();
       }
-      if (event.affectsConfiguration("warband.integrationsByProject")) {
+      if (event.affectsConfiguration("redwidow.integrationsByProject")) {
         for (const slot of slots.values()) if (slot.session?.view().busy) slot.session.stop();
         void pushStudio();
       }
-      if (!event.affectsConfiguration("warband.burp")) return;
+      if (!event.affectsConfiguration("redwidow.burp")) return;
       if (
-        machineValue(vscode.workspace.getConfiguration("warband").inspect("burp.enabled")) !== true
+        machineValue(vscode.workspace.getConfiguration("redwidow").inspect("burp.enabled")) !== true
       )
         for (const slot of slots.values()) if (slot.session?.view().busy) slot.session.stop();
       burpStatus = t("Réglages modifiés. Les tours suivants utilisent la nouvelle connexion.");
       void pushStudio();
     }),
-    vscode.commands.registerCommand("warband.choosePalette", () => openStudio("appearance")),
-    vscode.commands.registerCommand("warband.exportKillchain", () =>
+    vscode.commands.registerCommand("redwidow.choosePalette", () => openStudio("appearance")),
+    vscode.commands.registerCommand("redwidow.exportKillchain", () =>
       exportMissionReport(undefined, true),
     ),
     // Hors palette : le même panneau s'ouvre depuis la page Rapport des réglages (`openReport`).
-    vscode.commands.registerCommand("warband.previewReport", () => openReport()),
-    vscode.commands.registerCommand("warband.exportReport", () => exportMissionReport()),
-    vscode.commands.registerCommand("warband.exportAttackFlow", () =>
+    vscode.commands.registerCommand("redwidow.previewReport", () => openReport()),
+    vscode.commands.registerCommand("redwidow.exportReport", () => exportMissionReport()),
+    vscode.commands.registerCommand("redwidow.exportAttackFlow", () =>
       exportMissionReport(undefined, false, true),
     ),
-    vscode.commands.registerCommand("warband.focusChat", () =>
-      vscode.commands.executeCommand("warband.chat.focus"),
+    vscode.commands.registerCommand("redwidow.focusChat", () =>
+      vscode.commands.executeCommand("redwidow.chat.focus"),
     ),
-    vscode.commands.registerCommand("warband.launcher", () => openLauncher()),
-    vscode.commands.registerCommand("warband.configureProvider", async (requestedId?: unknown) => {
+    vscode.commands.registerCommand("redwidow.launcher", () => openLauncher()),
+    vscode.commands.registerCommand("redwidow.configureProvider", async (requestedId?: unknown) => {
       if (typeof requestedId !== "string") return;
       if (
         providerChoices(readSettings(), false).some(
-          (p) => p.id === requestedId && !p.id.startsWith("venator-"),
+          (p) => p.id === requestedId && !p.id.startsWith("redwidow-"),
         )
       ) {
-        await vscode.commands.executeCommand("warband.setToken", requestedId);
+        await vscode.commands.executeCommand("redwidow.setToken", requestedId);
         return;
       }
       const existing = readSettings().opencodeProviders ?? {};
@@ -5133,7 +5146,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (modelIds === undefined) return;
       const id = prior
         ? requestedId
-        : `venator-${name
+        : `redwidow-${name
             .toLowerCase()
             .replace(/[^a-z0-9_-]/g, "-")
             .slice(0, 40)}`;
@@ -5166,7 +5179,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       await vscode.workspace
-        .getConfiguration("warband")
+        .getConfiguration("redwidow")
         .update("opencodeProviders", parsed, vscode.ConfigurationTarget.Global);
       const auth = await vscode.window.showQuickPick(
         [
@@ -5175,10 +5188,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         ],
         { title: t("Authentification du fournisseur") },
       );
-      if (auth?.value) await vscode.commands.executeCommand("warband.setToken", id);
+      if (auth?.value) await vscode.commands.executeCommand("redwidow.setToken", id);
       await pushStudio();
     }),
-    vscode.commands.registerCommand("warband.setToken", async (requestedId?: unknown) => {
+    vscode.commands.registerCommand("redwidow.setToken", async (requestedId?: unknown) => {
       const entry =
         typeof requestedId === "string"
           ? providerChoices(readSettings(), false).find((p) => p.id === requestedId)
@@ -5222,7 +5235,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }
         const binary = await openCodeBinary();
         const providers = provider === "opencode" ? readSettings().opencodeProviders : undefined;
-        const configHome = await mkdtemp(join(tmpdir(), "venator-opencode-login-"));
+        const configHome = await mkdtemp(join(tmpdir(), "redwidow-opencode-login-"));
         let term: vscode.Terminal;
         try {
           term = vscode.window.createTerminal({
@@ -5304,7 +5317,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       applyAuthChange();
       void vscode.window.showInformationMessage(t("Jeton enregistré et appliqué."));
     }),
-    vscode.commands.registerCommand("warband.clearToken", async () => {
+    vscode.commands.registerCommand("redwidow.clearToken", async () => {
       const provider = slots.get(activeId)?.session?.getProvider() ?? "claude";
       if (provider === "openai") {
         await context.secrets.delete(OPENAI_TOKEN_KEY);
@@ -5330,7 +5343,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       );
     }),
     // Spike E1 : forke le moteur de diagnostic (vérifie l'empreinte du binaire et affiche sa version).
-    vscode.commands.registerCommand("warband.diagnostic", () => {
+    vscode.commands.registerCommand("redwidow.diagnostic", () => {
       const root = context.extensionPath;
       const child = fork(join(root, "engine.mjs"), [root], {
         env: { ELECTRON_RUN_AS_NODE: "1" },
@@ -5348,13 +5361,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // barre d'état natif le signale (fond d'avertissement) ; son clic le désactive.
   const barBypass = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 103);
   barBypass.backgroundColor = new vscode.ThemeColor("statusBarItem.warningBackground");
-  barBypass.command = "warband.disableBypass";
+  barBypass.command = "redwidow.disableBypass";
   barBypass.tooltip = t("Bypass des approbations actif : cliquer pour le désactiver");
   context.subscriptions.push(barBypass);
   let bypassTick: ReturnType<typeof setInterval> | undefined;
   const renderBypass = (push: BypassPush) => {
     // Contexte de la palette : « Désactiver le Bypass » n'y figure que pendant un Bypass actif.
-    void vscode.commands.executeCommand("setContext", "warband.bypassActive", push.on);
+    void vscode.commands.executeCommand("setContext", "redwidow.bypassActive", push.on);
     if (bypassTick !== undefined) {
       clearInterval(bypassTick);
       bypassTick = undefined;
@@ -5412,13 +5425,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
     },
     vscode.workspace.onDidChangeWorkspaceFolders(resetAllBypass),
-    vscode.commands.registerCommand("warband.disableBypass", () =>
+    vscode.commands.registerCommand("redwidow.disableBypass", () =>
       getBypass(activeId).request(false, true),
     ),
   );
 
   const barAudit = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 99);
-  barAudit.command = "warband.openAudit";
+  barAudit.command = "redwidow.openAudit";
   showAuditFailure = () => {
     barAudit.text = `$(warning) Audit`;
     barAudit.tooltip = t("La collecte Audit est incomplète. Ouvrez Audit pour consulter son état.");
@@ -5489,7 +5502,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   void refreshAudit().catch(auditFailed);
   updateModelStatus();
   void refreshContainerStatus();
-  // Ancienne clé `warband.layout` ignorée : seule `warband.windows` est relue.
+  // Ancienne clé `redwidow.layout` ignorée : seule `redwidow.windows` est relue.
   void (async () => {
     restoring = true;
     const saved = parseWindows(context.workspaceState.get(WINDOWS_KEY));

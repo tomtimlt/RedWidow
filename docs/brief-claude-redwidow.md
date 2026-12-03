@@ -12,7 +12,7 @@ Geist + JetBrains Mono, l’aura réelle du Bypass et l’icône Marketplace. Le
 les providers, MCP, skills, FR/EN, Monitor, Kill chain et Audit restent ceux de
 production. `media/chat.js` et `studio.js` de l’atelier ne doivent pas remplacer
 leurs homologues : ils retireraient des fonctions, des traductions et des
-contrôles. Les identifiants techniques `warband.*` restent inchangés.
+contrôles. Les identifiants techniques `redwidow.*` restent inchangés.
 
 Adaptations d’intégration : aura reliée à `body.bypass-on` (pas `automatic-on`),
 cerveau animé par opacité plutôt que `filter: drop-shadow`, cartes des palettes
@@ -27,19 +27,17 @@ Les quatre vidéos V8 (FR/EN, 16:9 et 9:16), leurs sources et leurs empreintes
 sont déposées dans le même dossier privé que la release 0.3.72. Ils restent
 séparés du VSIX. Les anciennes itérations V1 à V7 restent sur la branche design.
 Les aperçus de l’atelier ne prouvent pas une validation des actions réelles.
-Avant publication d’une vidéo, vérifier son URL finale : le dépôt de livraison
-utilise encore `tomtimlt/warband`, alors que les films annoncent `tomtimlt/redwidow`.
-La livraison ne renomme pas le dépôt GitHub.
+Avant publication d’une vidéo, vérifier que l’URL affichée pointe vers
+`https://github.com/tomtimlt/RedWidow`.
 
 ## À refaire graphiquement
 
-Les fichiers ci-dessous existent avec l’ancienne identité ; ce sont des supports
-promotionnels à renouveler, pas des fonctions manquantes de l’extension.
+Le tableau recense les supports promotionnels et leurs sources.
 
 | Support | Source / emplacement actuel | Sortie attendue |
 | --- | --- | --- |
-| Bannière README | `docs/img/venator-ops-banner.png` dans la production ; `media/brand/banner-github@2x.png` dans l’atelier | Nouveau visuel RedWidow 2x, même proportion, nom/logo actuels et captures réelles du lot |
-| Captures produit du README | `docs/img/venator-ops-chat.png`, `venator-ops-monitor.png`, `venator-ops-killchain.png` et autres images référencées par `README.md` | Captures RedWidow cohérentes, FR/EN selon le support, mêmes fonctions et données de lab fictives |
+| Bannière README | `docs/img/readme/hero.png` dans la production ; `media/brand/banner-github@2x.png` dans l’atelier | Nouveau visuel RedWidow 2x, même proportion, nom/logo actuels et captures réelles du lot |
+| Captures produit du README | `docs/img/readme/chat-approval-wide.png`, `docs/img/readme/monitor.png`, `docs/img/readme/killchain.png` et autres images référencées par `README.md` | Captures RedWidow cohérentes, FR/EN selon le support, mêmes fonctions et données de lab fictives |
 | Aperçu social GitHub | `media/brand/social-preview.png` et variantes `banner-github*.png` de l’atelier | 1280 × 640 ; logo RedWidow, lisible à petite taille ; réglage GitHub à faire par le propriétaire |
 | Bannière LinkedIn | `media/brand/banner-linkedin.png` de l’atelier | 1584 × 396 en 2x, zone de photo de profil préservée |
 | Carrousel | `media/brand/linkedin-carousel-*` de l’atelier | Deux slides 4:5 à 1080 × 1350 en 2x, PDF et version animée si conservée |

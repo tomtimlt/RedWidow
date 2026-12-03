@@ -37,5 +37,5 @@ et vérifier son SHA-256. Le kit contient les paquets `linux-x64` et `win32-x64`
 leurs empreintes, les sources exactes, le patch et les justificatifs.
 
 Le brouillon GitHub vise le commit compilé et le kit est déposé dans le dossier
-Drive privé Warband. La publication finale reste à l’utilisateur : joindre les
+Drive privé RedWidow. La publication finale reste à l’utilisateur : joindre les
 deux VSIX et leurs deux fichiers `.sha256`, puis publier le brouillon.

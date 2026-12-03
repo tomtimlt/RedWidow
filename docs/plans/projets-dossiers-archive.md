@@ -130,7 +130,7 @@ Ordre : B est indépendant. A doit passer avant D (mêmes fichiers studio). C vi
   - Test DOM : chaque radio envoie le bon message, et l'option conteneur est grisée sans conteneur.
   - Le test « la création de projet n'ouvre plus de choix de dossier » est remplacé par son inverse côté hôte (sélecteur sans `defaultUri`).
   - `logic-i18n.test.ts` passe sur les nouveaux libellés.
-- **Interdits** : lire un chemin venant de la webview. Proposer un `defaultUri`. Lire `warband.projects.workspaceRoot`. Toucher `packages/core`. Toucher le cockpit.
+- **Interdits** : lire un chemin venant de la webview. Proposer un `defaultUri`. Lire `redwidow.projects.workspaceRoot`. Toucher `packages/core`. Toucher le cockpit.
 
 ### Lot B — Modes de conteneur, projets d'un conteneur, compatibilité (cockpit)
 - **Dépend de** : aucun lot moteur (`projectInSharedFolder` et `readProjectChoices` existent).
@@ -173,7 +173,7 @@ Ordre : B est indépendant. A doit passer avant D (mêmes fichiers studio). C vi
   - `studio.test.ts` : formes acceptées et rejetées (`projectId` invalide, toute clé `path` ou `file`).
   - Test DOM : les boutons envoient le bon message.
   - Une annulation de l'un des sélecteurs ne déclenche aucun appel d'archive (dépendances simulées).
-- **Interdits** : lire ou écrire un zip dans le lot (c'est le module moteur). Chemin venant de la webview. `defaultUri`. Confondre avec `warband.exportAudit`.
+- **Interdits** : lire ou écrire un zip dans le lot (c'est le module moteur). Chemin venant de la webview. `defaultUri`. Confondre avec `redwidow.exportAudit`.
 
 ## Questions pour l'utilisateur
 1. Après un import, faut-il activer automatiquement le projet importé, ou seulement l'ajouter à la liste ?

@@ -1,4 +1,4 @@
-# Venator Ops 0.3.67 — cinq méthodes et fournisseurs OpenCode
+# RedWidow 0.3.67 — cinq méthodes et fournisseurs OpenCode
 
 Les profils Mentor, Bug bounty, Out of the box, Red team et Hack The Box disposent
 d’un résumé court et de six sections détaillées. Une source canonique génère
@@ -22,4 +22,4 @@ dans docs/profils-agent.md et docs/profils-sources.md.
 
 Livraison locale Windows x64 et Linux x64 : deux VSIX et leurs SHA-256, sources,
 patch, notes et instructions, brouillon GitHub sur le commit exact et dossier
-privé dans Warband sur Drive. La publication finale reste manuelle.
+privé dans RedWidow sur Drive. La publication finale reste manuelle.

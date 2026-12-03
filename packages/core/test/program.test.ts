@@ -45,7 +45,7 @@ const sheet = (over: Record<string, unknown> = {}) => ({
 
 /** Empreinte du brouillon courant, comme la lirait l'humain avec « program show ». */
 const digestOf = async (d: string) => (await readProgram(d, ID)).digest as string;
-const dir = () => mkdtemp(join(tmpdir(), "warband-program-"));
+const dir = () => mkdtemp(join(tmpdir(), "redwidow-program-"));
 const T = (iso: string) => () => new Date(iso);
 
 describe("validation de la fiche", () => {

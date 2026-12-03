@@ -176,7 +176,7 @@ export const DOCKER_LABEL_PREFIX_INSPECT_FORMAT = [
   '{{$exegol := false}}{{$runtime := false}}{{$img := gt (len (split .Config.Image "kali")) 1}}',
   "{{range $k, $v := .Config.Labels}}",
   '{{if and (ge (len $k) 11) (eq (slice $k 0 11) "org.exegol.")}}{{$exegol = true}}{{end}}',
-  '{{if and (eq $k "io.warband.runtime") (eq $v "kali")}}{{$runtime = true}}{{end}}{{end}}',
+  '{{if and (eq $k "io.redwidow.runtime") (eq $v "kali")}}{{$runtime = true}}{{end}}{{end}}',
   '{{if or $exegol $runtime $img}}{{$ws := ""}}{{range .Mounts}}',
   '{{if and (eq $ws "") (eq .Destination "/workspace") (ne .Source "")}}{{$ws = .Source}}{{end}}{{end}}',
   '{"state":"{{if eq .State.Status "running"}}running{{else}}stopped{{end}}"',
@@ -339,7 +339,7 @@ const ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const BARE_BINARY = /^[A-Za-z0-9._][A-Za-z0-9._-]*$/;
 const PORT = /^(?:[0-9.]+:)?\d+(?:-\d+)?:\d+(?:-\d+)?(?:\/(?:tcp|udp))?$/;
 
-/** Nature d'un opérande, clé de libellé (traduite par `@warband/messages`). */
+/** Nature d'un opérande, clé de libellé (traduite par `@redwidow/messages`). */
 export type DockerOperandLabel = "container" | "name" | "image" | "target" | "since";
 
 /**
@@ -736,7 +736,7 @@ export function createDockerClient({
           "--name",
           containerName,
           "--label",
-          "io.warband.runtime=kali",
+          "io.redwidow.runtime=kali",
           "--log-driver",
           "json-file",
           "--log-opt",

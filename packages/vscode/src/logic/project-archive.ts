@@ -14,7 +14,7 @@ import {
   readProjects,
   registerImportedProject,
   type StoredProject,
-} from "@warband/core";
+} from "@redwidow/core";
 import { type Entry, open as openZip, type ZipFile as UnzipFile } from "yauzl";
 import { ZipFile } from "yazl";
 import { z } from "zod";

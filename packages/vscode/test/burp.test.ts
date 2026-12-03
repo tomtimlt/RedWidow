@@ -13,7 +13,7 @@ import {
   integrationToolSpecs,
   isBurpConfig,
   isRememberable,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createBurpBackend } from "../src/engine/burp-client.js";

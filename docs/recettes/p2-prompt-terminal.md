@@ -14,7 +14,7 @@ Dans **Réglages → Apparence → Prompt du terminal Docker**, choisir :
 
 Les cartes montrent un exemple et confirment l’enregistrement. Un échec de
 sauvegarde conserve la sélection confirmée et affiche une erreur. Le choix
-est également disponible dans les réglages VS Code : `warband.terminalPrompt`.
+est également disponible dans les réglages VS Code : `redwidow.terminalPrompt`.
 La préférence est utilisateur/machine ; une valeur du dépôt n’est pas utilisée.
 
 Le changement concerne les nouveaux terminaux Bash Docker ouverts par

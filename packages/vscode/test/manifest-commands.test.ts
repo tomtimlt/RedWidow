@@ -13,7 +13,7 @@ describe("commandes du manifeste", () => {
     (c: { command: string }) => c.command,
   );
   const registered = [
-    ...extension.matchAll(/registerCommand\(\s*"(warband\.[A-Za-z.]+)"/g),
+    ...extension.matchAll(/registerCommand\(\s*"(redwidow\.[A-Za-z.]+)"/g),
   ].flatMap((m) => (m[1] ? [m[1]] : []));
 
   it("les commandes déclarées sont exactement les commandes enregistrées", () => {
@@ -24,65 +24,65 @@ describe("commandes du manifeste", () => {
   it("les commandes internes sont hors palette, et le Bypass n'y figure que s'il est actif", () => {
     const palette: { command: string; when: string }[] = manifest.contributes.menus.commandPalette;
     const when = (command: string) => palette.find((p) => p.command === command)?.when;
-    expect(when("warband.openAudit")).toBe("false");
-    expect(when("warband.previewReport")).toBe("false");
-    expect(when("warband.configureProvider")).toBe("false");
-    expect(when("warband.revealPendingApproval")).toBe("false");
-    expect(when("warband.disableBypass")).toBe("warband.bypassActive");
-    expect(extension).toContain('"setContext", "warband.bypassActive"');
+    expect(when("redwidow.openAudit")).toBe("false");
+    expect(when("redwidow.previewReport")).toBe("false");
+    expect(when("redwidow.configureProvider")).toBe("false");
+    expect(when("redwidow.revealPendingApproval")).toBe("false");
+    expect(when("redwidow.disableBypass")).toBe("redwidow.bypassActive");
+    expect(extension).toContain('"setContext", "redwidow.bypassActive"');
   });
 
   it("la palette expose exactement les commandes utiles ; le reste est ouvert ailleurs", () => {
     const palette: { command: string; when: string }[] = manifest.contributes.menus.commandPalette;
     const hidden = new Set(palette.filter((p) => p.when === "false").map((p) => p.command));
-    const visible = declared.filter((c) => !hidden.has(c) && c !== "warband.disableBypass").sort();
+    const visible = declared.filter((c) => !hidden.has(c) && c !== "redwidow.disableBypass").sort();
     // Liste exacte : tout ajout ou retrait de la palette doit être décidé ici.
     expect(visible).toEqual(
       [
-        "warband.captureEditorEvidence",
-        "warband.captureTerminalEvidence",
-        "warband.clearToken",
-        "warband.diagnostic",
-        "warband.exportChat",
-        "warband.launcher",
-        "warband.missionContext",
-        "warband.openChat",
-        "warband.openCockpit",
-        "warband.openEngagement",
-        "warband.openProgram",
-        "warband.openSessions",
-        "warband.openStudio",
-        "warband.setToken",
-        "warband.trustRepoPolicy",
+        "redwidow.captureEditorEvidence",
+        "redwidow.captureTerminalEvidence",
+        "redwidow.clearToken",
+        "redwidow.diagnostic",
+        "redwidow.exportChat",
+        "redwidow.launcher",
+        "redwidow.missionContext",
+        "redwidow.openChat",
+        "redwidow.openCockpit",
+        "redwidow.openEngagement",
+        "redwidow.openProgram",
+        "redwidow.openSessions",
+        "redwidow.openStudio",
+        "redwidow.setToken",
+        "redwidow.trustRepoPolicy",
       ].sort(),
     );
     // Masquées car ouvertes plus directement : Réglages (pages Projet/Global), cockpit, barre de titre.
     expect([...hidden].sort()).toEqual(
       [
-        "warband.chooseProfile",
-        "warband.choosePalette",
-        "warband.configureBurp",
-        "warband.configureIntegrations",
-        "warband.configureProvider",
-        "warband.exportAttackFlow",
-        "warband.exportAudit",
-        "warband.exportKillchain",
-        "warband.exportReport",
-        "warband.focusChat",
-        "warband.listProjectEvidence",
-        "warband.openAudit",
-        "warband.openKillchain",
-        "warband.openMonitor",
-        "warband.openTerminal",
-        "warband.openWorkspace",
-        "warband.prepareMission",
-        "warband.previewReport",
-        "warband.revealPendingApproval",
-        "warband.testBurp",
+        "redwidow.chooseProfile",
+        "redwidow.choosePalette",
+        "redwidow.configureBurp",
+        "redwidow.configureIntegrations",
+        "redwidow.configureProvider",
+        "redwidow.exportAttackFlow",
+        "redwidow.exportAudit",
+        "redwidow.exportKillchain",
+        "redwidow.exportReport",
+        "redwidow.focusChat",
+        "redwidow.listProjectEvidence",
+        "redwidow.openAudit",
+        "redwidow.openKillchain",
+        "redwidow.openMonitor",
+        "redwidow.openTerminal",
+        "redwidow.openWorkspace",
+        "redwidow.prepareMission",
+        "redwidow.previewReport",
+        "redwidow.revealPendingApproval",
+        "redwidow.testBurp",
       ].sort(),
     );
-    expect(palette.find((p) => p.command === "warband.disableBypass")?.when).toBe(
-      "warband.bypassActive",
+    expect(palette.find((p) => p.command === "redwidow.disableBypass")?.when).toBe(
+      "redwidow.bypassActive",
     );
     expect(palette.length).toBe(declared.length - visible.length);
   });
@@ -92,15 +92,15 @@ describe("commandes du manifeste", () => {
       const entries: { command: string; group: string }[] = manifest.contributes.menus[menu];
       const main = entries.filter((e) => e.group.startsWith("navigation")).map((e) => e.command);
       expect(main.length).toBeLessThanOrEqual(menu === "editor/title" ? 6 : 5);
-      expect(main).toContain("warband.openStudio");
-      if (menu === "view/title") expect(main).toContain("warband.openProgram");
+      expect(main).toContain("redwidow.openStudio");
+      if (menu === "view/title") expect(main).toContain("redwidow.openProgram");
       else {
         for (const command of [
-          "warband.openChat",
-          "warband.openMonitor",
-          "warband.openTerminal",
-          "warband.openCockpit",
-          "warband.openKillchain",
+          "redwidow.openChat",
+          "redwidow.openMonitor",
+          "redwidow.openTerminal",
+          "redwidow.openCockpit",
+          "redwidow.openKillchain",
         ])
           expect(main).toContain(command);
       }
@@ -109,7 +109,7 @@ describe("commandes du manifeste", () => {
       expect(entries.filter((e) => !e.group.startsWith("navigation")).length).toBe(
         menu === "editor/title" ? 3 : 4,
       );
-      expect(entries.map((e) => e.command)).toContain("warband.openSessions");
+      expect(entries.map((e) => e.command)).toContain("redwidow.openSessions");
     }
   });
 
@@ -121,21 +121,21 @@ describe("commandes du manifeste", () => {
       .sort((a, b) => Number(a.group.split("@")[1]) - Number(b.group.split("@")[1]))
       .map((e) => e.command);
     expect(ordered).toEqual([
-      "warband.openChat",
-      "warband.openTerminal",
-      "warband.openMonitor",
-      "warband.openCockpit",
-      "warband.openKillchain",
-      "warband.openStudio",
+      "redwidow.openChat",
+      "redwidow.openTerminal",
+      "redwidow.openMonitor",
+      "redwidow.openCockpit",
+      "redwidow.openKillchain",
+      "redwidow.openStudio",
     ]);
   });
 
   it("palette, intégrations et Burp ouvrent les réglages, sans sélecteur propre", () => {
-    expect(extension).toMatch(/"warband\.choosePalette", \(\) => openStudio\("appearance"\)/);
+    expect(extension).toMatch(/"redwidow\.choosePalette", \(\) => openStudio\("appearance"\)/);
     expect(extension).toMatch(
-      /"warband\.configureIntegrations", \(\) =>\s*openStudio\("integrations"\)/,
+      /"redwidow\.configureIntegrations", \(\) =>\s*openStudio\("integrations"\)/,
     );
-    expect(extension).toMatch(/"warband\.configureBurp", \(\) => openStudio\("integrations"\)/);
+    expect(extension).toMatch(/"redwidow\.configureBurp", \(\) => openStudio\("integrations"\)/);
   });
 
   it("cockpit et réglages ouvrent la fiche programme par le même message", () => {

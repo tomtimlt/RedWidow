@@ -65,7 +65,7 @@ it("un clic dans la navigation change la page sans attendre l'hôte", () => {
       createElement: (tag: string) => new Node(tag),
     },
     window: {
-      WarbandIcons: { create: () => new Node("svg") },
+      RedWidowIcons: { create: () => new Node("svg") },
       addEventListener: (type: string, listener: typeof receive) => {
         if (type === "message") receive = listener;
       },

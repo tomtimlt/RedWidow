@@ -1,4 +1,4 @@
-# Warband 0.3.63 — livraison locale
+# RedWidow 0.3.63 — livraison locale
 
 Cette version réunit les onze idées retenues. Elle est préparée sur la branche
 `temp/0.3.63-agent-solo`. Le dépôt et les tags distants restent à publier après
@@ -21,7 +21,7 @@ générique et aucune mémoire implicite entre conversations.
 
 ## Utiliser les nouveautés
 
-- Palette : capturer la sélection de l'éditeur ou un extrait du terminal Warband,
+- Palette : capturer la sélection de l'éditeur ou un extrait du terminal RedWidow,
   puis rattacher la preuve à une trouvaille. Les captures restent dans le projet.
 - Palette : lister les preuves du projet pour consulter les captures non rattachées.
 - Kill Chain : consulter les preuves liées et exporter Attack Flow.
@@ -39,8 +39,8 @@ Node >=22.12, pnpm 10.28.0. Depuis la racine :
 pnpm install --frozen-lockfile
 pnpm check
 pnpm build
-pnpm --filter @warband/vscode package linux-x64
-pnpm --filter @warband/vscode package win32-x64
+pnpm --filter @redwidow/vscode package linux-x64
+pnpm --filter @redwidow/vscode package win32-x64
 ```
 
 La cible Windows nécessite les distributions natives optionnelles correspondantes.

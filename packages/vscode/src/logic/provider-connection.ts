@@ -5,7 +5,7 @@ import {
   opencodeAuthFile,
   type ProviderOption,
   secretsFromEnv,
-} from "@warband/core";
+} from "@redwidow/core";
 import { providerChoices } from "./chat-capabilities.js";
 import type { EngineAuth, EngineController, EngineHandlers } from "./controller.js";
 import type { Provider } from "./effort.js";

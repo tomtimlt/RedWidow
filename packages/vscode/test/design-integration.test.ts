@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import type { Finding } from "@warband/core";
+import type { Finding } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { chatHtml } from "../src/logic/html.js";
@@ -64,9 +64,9 @@ describe("contrats de la refonte", () => {
   });
   it("les indicateurs comptent la page sans déduire une progression d’intrusion", () => {
     const source = readFileSync(new URL("../media/ui.js", import.meta.url), "utf8");
-    const sandbox: { WarbandUI?: { conversationActivity(view: unknown): unknown } } = {};
+    const sandbox: { RedWidowUI?: { conversationActivity(view: unknown): unknown } } = {};
     runInNewContext(source, sandbox);
-    const activity = sandbox.WarbandUI?.conversationActivity({
+    const activity = sandbox.RedWidowUI?.conversationActivity({
       items: [{ kind: "user" }, { kind: "tool", status: "pending" }],
       approvals: [{}],
       busy: true,
@@ -102,5 +102,5 @@ it("l’hôte, le manifeste et les cartes proposent les mêmes jeux de couleurs"
   const manifest = JSON.parse(
     readFileSync(new URL("../extension.manifest.json", import.meta.url), "utf8"),
   );
-  expect(manifest.contributes.configuration.properties["warband.palette"].enum).toEqual(ids);
+  expect(manifest.contributes.configuration.properties["redwidow.palette"].enum).toEqual(ids);
 });

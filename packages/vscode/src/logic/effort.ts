@@ -1,5 +1,5 @@
-import { EFFORTS, type Effort } from "@warband/core";
-import { t } from "@warband/messages";
+import { EFFORTS, type Effort } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 
 /** Fournisseur sélectionné pour la conversation. */
 export type Provider = "claude" | "openai" | "opencode";
@@ -22,7 +22,7 @@ export interface EffortLevel {
   providers?: readonly Provider[];
 }
 
-/** Réglages du préréglage Ultracode (réglages machine `warband.ultracode.*`). */
+/** Réglages du préréglage Ultracode (réglages machine `redwidow.ultracode.*`). */
 export interface UltracodeLimits {
   maxTurns?: number;
   maxBudgetUsd?: number;
@@ -38,7 +38,7 @@ export function ultracodeTip(limits: UltracodeLimits | undefined): string {
     limits?.maxBudgetUsd === undefined
       ? t("sans plafond de dépense")
       : t`dépense plafonnée à ${limits.maxBudgetUsd} $`;
-  return t`Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables (${turns}, ${budget}). Réglages : warband.ultracode.maxTurns et warband.ultracode.maxBudgetUsd.${t(SUFFIX)}`;
+  return t`Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables (${turns}, ${budget}). Réglages : redwidow.ultracode.maxTurns et redwidow.ultracode.maxBudgetUsd.${t(SUFFIX)}`;
 }
 
 const SUFFIX = " L'effet exact dépend du modèle.";
@@ -102,7 +102,7 @@ export const levelsFor = (provider: Provider): EffortLevel[] =>
 
 /**
  * Paramètres de run d'un choix : effort du SDK et, pour Ultracode seulement, les plafonds du préréglage
- * (les plafonds de base `warband.maxTurns` s'appliquent sinon, côté appelant).
+ * (les plafonds de base `redwidow.maxTurns` s'appliquent sinon, côté appelant).
  */
 export function resolveEffort(
   choice: EffortChoice,

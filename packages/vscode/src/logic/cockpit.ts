@@ -26,8 +26,8 @@ import {
   runProcess,
   shortContainerName,
   visibleContainerNames,
-} from "@warband/core";
-import { formatError, getUiLocale, t } from "@warband/messages";
+} from "@redwidow/core";
+import { formatError, getUiLocale, t } from "@redwidow/messages";
 import { PRODUCT_NAME, productTitleSuffix } from "./brand.js";
 import { listFolderNames, suggestName } from "./container-root.js";
 import { projectVisibility, setProjectPrimary } from "./project-controls.js";
@@ -425,7 +425,7 @@ export interface CockpitDeps {
   createDocker?: () => DockerList;
   readProj?: typeof readProjects;
   setProjectPrimaryFn?: typeof setProjectPrimary;
-  /** Racine commune (réglage machine `warband.root`) ; sert au nom suggéré et à l'affichage. */
+  /** Racine commune (réglage machine `redwidow.root`) ; sert au nom suggéré et à l'affichage. */
   containersRoot?: () => string | undefined;
   /** Noms des entrées de `<racine>/conteneurs`. */
   listRootFolders?: (containersDir: string) => Promise<string[]>;
@@ -682,7 +682,7 @@ export async function listCockpitImages(
     });
   return [
     ...new Set([
-      "warband/kali:complete-1",
+      "redwidow/kali:complete-1",
       "kalilinux/kali-rolling:latest",
       ...imageRefs(await docker.images()),
     ]),

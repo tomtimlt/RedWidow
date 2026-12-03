@@ -1,5 +1,5 @@
-import { CodedError, type Finding, type PendingApproval } from "@warband/core";
-import { formatReason, setUiLocale } from "@warband/messages";
+import { CodedError, type Finding, type PendingApproval } from "@redwidow/core";
+import { formatReason, setUiLocale } from "@redwidow/messages";
 import { afterEach, describe, expect, it } from "vitest";
 import { alwaysConfirmText, toCard } from "../src/logic/approval.js";
 import { attachmentMessage, withAttachments } from "../src/logic/attachments.js";

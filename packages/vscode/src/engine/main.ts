@@ -9,14 +9,14 @@ import {
   integrationToolset as openCodeIntegration,
   kaliToolset as openCodeKali,
   webToolset as openCodeWeb,
-} from "@warband/agent-opencode";
+} from "@redwidow/agent-opencode";
 import {
   burpToolset as claudeBurp,
   deskToolset as claudeDesk,
   integrationToolset as claudeIntegration,
   createSdkRunner,
   createSpecTools,
-} from "@warband/agent-sdk";
+} from "@redwidow/agent-sdk";
 import {
   type AgentProfile,
   activeProject,
@@ -44,7 +44,7 @@ import {
   type StoredProject,
   visibleContainerNames,
   writeProgramDraft,
-} from "@warband/core";
+} from "@redwidow/core";
 import { matchesFingerprint } from "../logic/integrity.js";
 import { PROTOCOL_VERSION } from "../logic/protocol.js";
 import { createBurpBackend } from "./burp-client.js";

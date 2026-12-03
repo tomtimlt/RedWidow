@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createUiTranslator, type Locale } from "@warband/messages";
+import { createUiTranslator, type Locale } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 
 const source = readFileSync(new URL("../media/chat.js", import.meta.url), "utf8");
@@ -9,8 +9,8 @@ const uiSource = readFileSync(new URL("../media/ui.js", import.meta.url), "utf8"
 describe("libellés du chat FR / EN", () => {
   it("traduit les statuts, activités et pluriels sans modifier les commandes ni leurs sorties", () => {
     let locale: Locale = "fr";
-    const ui = runInNewContext(`${uiSource}\nWarbandUI`, {
-      WarbandI18n: { t: createUiTranslator(() => locale), getLocale: () => locale },
+    const ui = runInNewContext(`${uiSource}\nRedWidowUI`, {
+      RedWidowI18n: { t: createUiTranslator(() => locale), getLocale: () => locale },
     });
     const view = {
       busy: true,
@@ -142,7 +142,7 @@ describe("libellés du chat FR / EN", () => {
     );
     const context = {
       t: createUiTranslator(() => locale),
-      WarbandI18n: {
+      RedWidowI18n: {
         t: createUiTranslator(() => locale),
         getLocale: () => locale,
         setLocale: (value: Locale) => {
