@@ -7,13 +7,13 @@ const src = (pkg: string) =>
 export default defineConfig({
   resolve: {
     alias: {
-      "@warband/agent-opencode": src("agent-opencode"),
-      "@warband/agent-sdk": src("agent-sdk"),
-      "@warband/cli": fileURLToPath(new URL("./packages/cli/src/main.ts", import.meta.url)),
-      "@warband/core": src("core"),
-      "@warband/export-html": src("export-html"),
-      "@warband/messages": src("messages"),
-      "@warband/vscode": fileURLToPath(
+      "@redwidow/agent-opencode": src("agent-opencode"),
+      "@redwidow/agent-sdk": src("agent-sdk"),
+      "@redwidow/cli": fileURLToPath(new URL("./packages/cli/src/main.ts", import.meta.url)),
+      "@redwidow/core": src("core"),
+      "@redwidow/export-html": src("export-html"),
+      "@redwidow/messages": src("messages"),
+      "@redwidow/vscode": fileURLToPath(
         new URL("./packages/vscode/src/logic/integrity.ts", import.meta.url),
       ),
     },

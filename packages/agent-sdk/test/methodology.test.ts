@@ -5,7 +5,7 @@ import {
   createRecorder,
   DEFAULT_POLICY,
   LEARNING_SYSTEM_PROMPT,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createSdkRunner } from "../src/index.js";
 

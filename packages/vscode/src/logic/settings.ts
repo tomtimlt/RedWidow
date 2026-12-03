@@ -6,7 +6,7 @@ import {
   MCP_CATALOG,
   type ProviderOption,
   parseIntegrations,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { CapabilitySettings } from "./chat-capabilities.js";
 import type { UltracodeLimits } from "./effort.js";
 import { type OpencodeProviders, parseOpencodeProviders } from "./opencode-providers.js";
@@ -54,7 +54,7 @@ export interface ChatSettings {
   ultracode?: UltracodeLimits;
 }
 
-/** Lit et valide les réglages (`get` renvoie la valeur machine de `warband.<clé>`). Lève `CodedError`. */
+/** Lit et valide les réglages (`get` renvoie la valeur machine de `redwidow.<clé>`). Lève `CodedError`. */
 export function resolveSettings(get: (key: string) => unknown): ChatSettings {
   const out: ChatSettings = {};
   const providers = get("opencodeProviders");

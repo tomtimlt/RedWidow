@@ -1,4 +1,4 @@
-import { createProject, setActiveProject } from "@warband/core";
+import { createProject, setActiveProject } from "@redwidow/core";
 
 /** Projet de test à dossier libre, lié à un conteneur puis activé (le code de production passe par un partage, ADR 0053). */
 export async function createSelectedProject(

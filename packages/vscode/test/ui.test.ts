@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { EXEGOL_EXEC_TOOL } from "@warband/core";
+import { EXEGOL_EXEC_TOOL } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 
 interface UiApi {
@@ -90,7 +90,7 @@ interface MonitorRow {
 }
 // Le paquet est « type: module » : ui.js est évalué comme script sans `module`, il se publie donc sur globalThis (comme dans la webview).
 createRequire(import.meta.url)("../media/ui.js");
-const ui = (globalThis as unknown as { WarbandUI: UiApi }).WarbandUI;
+const ui = (globalThis as unknown as { RedWidowUI: UiApi }).RedWidowUI;
 
 const opts = (...disabled: boolean[]) => disabled.map((d) => ({ disabled: d }));
 
@@ -133,20 +133,20 @@ describe("jauge de contexte", () => {
     expect(ui.formatTokens(999_000)).toBe("999 k");
   });
   it("jetons : millions selon la langue de l'interface", () => {
-    const g = globalThis as unknown as { WarbandI18n: { getLocale: () => string } | undefined };
-    const avant = g.WarbandI18n;
+    const g = globalThis as unknown as { RedWidowI18n: { getLocale: () => string } | undefined };
+    const avant = g.RedWidowI18n;
     try {
-      g.WarbandI18n = { getLocale: () => "fr" };
+      g.RedWidowI18n = { getLocale: () => "fr" };
       expect(ui.formatTokens(1_000_000)).toBe("1 M");
       expect(ui.formatTokens(1_200_000)).toBe("1,2 M");
       expect(ui.formatTokens(2_000_000)).toBe("2 M");
       expect(ui.formatTokens(999_600)).toBe("1 M");
-      g.WarbandI18n = { getLocale: () => "en" };
+      g.RedWidowI18n = { getLocale: () => "en" };
       expect(ui.formatTokens(1_200_000)).toBe("1.2 M");
       expect(ui.formatTokens(1_000_000)).toBe("1 M");
       expect(ui.formatTokens(2_000_000)).toBe("2 M");
     } finally {
-      g.WarbandI18n = avant;
+      g.RedWidowI18n = avant;
     }
   });
 });

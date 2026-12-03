@@ -1,4 +1,4 @@
-# Idées pour warband
+# Idées pour RedWidow
 
 Réserve d'idées, non triée par priorité. Rien ici n'est décidé : toute entrée
 retenue passe par `architect` (voie moteur) ou `cadre` (voie produit), et une
@@ -120,7 +120,7 @@ plusieurs transports : les réserves historiques ci-dessous ne remplacent pas
 cette vérification actuelle. Le raccordement réseau reste à réaliser.
 
 Exegol tient déjà des trouvailles par projet (`packages/core/src/exegol/findings.ts`) ;
-SysReptor en fait un rapport de pentest. Une trouvaille warband (type,
+SysReptor en fait un rapport de pentest. Une trouvaille RedWidow (type,
 libellé, état) correspond plutôt à une **note** SysReptor qu'à un *finding*
 (qui attend CVSS, description, remédiation, modèle de rapport).
 
@@ -216,15 +216,15 @@ Les pros se fichent que l'IA "discute" ; ils veulent qu'elle leur fasse gagner d
 
 1. **Le "Scope Enforcement" (Garde-fou de périmètre absolu)**
    * **L'idée :** Avant de commencer, l'utilisateur importe un fichier `scope.txt` (liste d'IP/domaines autorisés pour la mission).
-   * **En pratique :** Le moteur de Warband (la *Gate*) intercepte **toutes** les commandes. Si l'agent tape `nmap 8.8.8.8` et que ce n'est pas dans le scope, la gate refuse catégoriquement, même si l'utilisateur clique sur "Autoriser". C'est la sécurité légale ultime pour un freelance ou un cabinet.
+   * **En pratique :** Le moteur de RedWidow (la *Gate*) intercepte **toutes** les commandes. Si l'agent tape `nmap 8.8.8.8` et que ce n'est pas dans le scope, la gate refuse catégoriquement, même si l'utilisateur clique sur "Autoriser". C'est la sécurité légale ultime pour un freelance ou un cabinet.
 
 2. **L'OPSEC et le "Client-Safe Mode" (Masquage des données)**
    * **L'idée :** Les pros ne peuvent pas envoyer les IP clients ou les mots de passe trouvés à OpenAI/Anthropic (RGPD/NDA).
-   * **En pratique :** Warband intercepte les prompts avant l'envoi au LLM et remplace les vraies IP par `[IP_CIBLE_1]` et les hashs par `[HASH_1]`. Quand la réponse revient, il remet les vraies valeurs localement.
+   * **En pratique :** RedWidow intercepte les prompts avant l'envoi au LLM et remplace les vraies IP par `[IP_CIBLE_1]` et les hashs par `[HASH_1]`. Quand la réponse revient, il remet les vraies valeurs localement.
 
 3. **L'Export de Rapport Automatique (Markdown/PDF)**
    * **L'idée :** Tu as ton carnet de trouvailles avec MITRE ATT&CK.
-   * **En pratique :** Un bouton "Générer le rapport". Warband compile toutes les commandes exécutées, les outputs pertinents, les notes MITRE et les captures d'écran du terminal dans un beau document Markdown structuré, prêt à être collé dans Obsidian, Dradis ou Ghostwriter.
+   * **En pratique :** Un bouton "Générer le rapport". RedWidow compile toutes les commandes exécutées, les outputs pertinents, les notes MITRE et les captures d'écran du terminal dans un beau document Markdown structuré, prêt à être collé dans Obsidian, Dradis ou Ghostwriter.
 
 4. **Le "Loot Extractor" (Extraction de butin)**
    * **L'idée :** Quand tu lances `secretsdump.py` ou `gobuster`, l'output est énorme.
@@ -246,7 +246,7 @@ Les débutants ont besoin d'être rassurés, guidés, et de ne pas casser leur m
 
 2. **Le "CTF Mode" (Chasse aux Flags)**
    * **L'idée :** En CTF, on cherche des flags (`flag{...}`, `HTB{...}`).
-   * **En pratique :** Warband surveille les sorties terminal en arrière-plan. Dès qu'une regex de flag est détectée, l'interface déclenche une notification visuelle (genre confettis ou bordure verte) et ajoute le flag dans une liste "Flags capturés" sur le côté. L'agent peut même dire : *"J'ai trouvé le user.txt, on cherche le root maintenant ?"*
+   * **En pratique :** RedWidow surveille les sorties terminal en arrière-plan. Dès qu'une regex de flag est détectée, l'interface déclenche une notification visuelle (genre confettis ou bordure verte) et ajoute le flag dans une liste "Flags capturés" sur le côté. L'agent peut même dire : *"J'ai trouvé le user.txt, on cherche le root maintenant ?"*
 
 3. **Le "Nudge System" (Le coup de pouce sans spoiler)**
    * **L'idée :** Quand un débutant bloque, il demande la réponse. C'est nul pour apprendre.
@@ -274,4 +274,4 @@ Ne cherche pas à tout faire d'un coup. Ton architecture événementielle te per
 *   **Priorité 1 pour les pros :** Le Scope Enforcement. C'est le truc qui va faire dire "Ok, cet outil est safe pour mes clients".
 *   **Priorité 2 pour les débutants :** L'explication des commandes dans la carte d'approbation. Ça coûte presque rien à coder (c'est juste un prompt) et ça transforme l'outil en professeur.
 
-Tu as une base saine. Choisis une ou deux idées qui te parlent le plus, et intègre-les à ton README. Le positionnement de Warband sera béton.
+Tu as une base saine. Choisis une ou deux idées qui te parlent le plus, et intègre-les à ton README. Le positionnement de RedWidow sera béton.

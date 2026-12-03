@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { type FileHandle, lstat, open, readdir, realpath, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
-import { type EngineEvent, validateEvent } from "@warband/core";
+import { type EngineEvent, validateEvent } from "@redwidow/core";
 import { isRunId, MAX_JOURNAL_BYTES, MAX_LINE_CHARS } from "./history.js";
 
 /** Accès disque aux journaux : les noms de fichier ne viennent que d'un `runId` validé (UUID). */

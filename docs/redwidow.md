@@ -2,7 +2,7 @@
 
 La première refonte (0.3.71) provient de l’atelier `design/ui-vscode`, commit
 `f26842cdd8e1649d0c32f0cd8151d3826baaa641`. L’atelier est autonome,
-avec données fictives et commandes `warbandDesign.*` : il n’est pas fusionné dans
+avec données fictives et commandes `redwidowDesign.*` : il n’est pas fusionné dans
 le moteur. L’intégration conserve les actions réelles et les validations de la
 0.3.70, y compris l’Audit, les fournisseurs OpenCode, le menu + et FR/EN.
 
@@ -45,10 +45,8 @@ publicité n’est ajouté au produit.
 - icône PNG native de la petite araignée pour la fiche de l’extension, SVG monochrome pour
   la barre d’activité.
 
-Les identifiants `warband`, `warband.*`, le publisher, les chemins, les projets,
-les secrets et les paramètres restent stables. Les titres de terminaux des
-anciens noms **Warband** et **Venator Ops** restent reconnus. Les fichiers de
-livraison conservent le préfixe `warband-` pour la même extension installée.
+Les noms des commandes, réglages, terminaux et artefacts utilisent RedWidow.
+Voir la [note d’identité](identite-redwidow.md) pour mettre à jour une installation.
 
 La CSP reste inchangée ; `spider.js` est un cinquième script local sous nonce.
 Réglages et Kill chain chargent aussi l’araignée locale sous nonce avant
@@ -56,7 +54,7 @@ leur script de vue. Aucun code de démonstration de l’atelier n’est ajouté 
 lueurs du cerveau sont obtenues par opacité ; l’aura anime un angle CSS typé.
 Aucune permission, gate ou option SDK n’est modifiée.
 
-Les captures promotionnelles Venator Ops restent des références historiques.
+Les visuels du README présentent l’identité RedWidow.
 Le travail graphique encore à reprendre est détaillé dans le
 [brief destiné à Claude](brief-claude-redwidow.md), avec les chemins et formats.
 

@@ -1,4 +1,4 @@
-import { AGENT_PROFILES, MCP_CATALOG } from "@warband/core";
+import { AGENT_PROFILES, MCP_CATALOG } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import {

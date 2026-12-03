@@ -1,4 +1,4 @@
-import { createExegolTargets, createRecorder } from "@warband/core";
+import { createExegolTargets, createRecorder } from "@redwidow/core";
 import { describe, expect, it, vi } from "vitest";
 import {
   coursToolset,

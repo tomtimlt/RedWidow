@@ -97,23 +97,23 @@ jobs:
         if: steps.tag.outputs.skip != 'true'
 
       # Linux : le binaire du SDK installé par défaut est celui du runner.
-      - run: pnpm --filter @warband/vscode package linux-x64
+      - run: pnpm --filter @redwidow/vscode package linux-x64
         if: steps.tag.outputs.skip != 'true'
 
       # Windows : deuxième installation avec les paquets optionnels de la cible (esbuild reste celui du runner).
       - run: pnpm install --frozen-lockfile --os=win32 --cpu=x64
         if: steps.tag.outputs.skip != 'true'
-      - run: pnpm --filter @warband/vscode package win32-x64
+      - run: pnpm --filter @redwidow/vscode package win32-x64
         if: steps.tag.outputs.skip != 'true'
 
       # macOS (Apple Silicon puis Intel) : même principe, paquets optionnels de la cible.
       - run: pnpm install --frozen-lockfile --os=darwin --cpu=arm64
         if: steps.tag.outputs.skip != 'true'
-      - run: pnpm --filter @warband/vscode package darwin-arm64
+      - run: pnpm --filter @redwidow/vscode package darwin-arm64
         if: steps.tag.outputs.skip != 'true'
       - run: pnpm install --frozen-lockfile --os=darwin --cpu=x64
         if: steps.tag.outputs.skip != 'true'
-      - run: pnpm --filter @warband/vscode package darwin-x64
+      - run: pnpm --filter @redwidow/vscode package darwin-x64
         if: steps.tag.outputs.skip != 'true'
 
       - name: Empreintes SHA-256

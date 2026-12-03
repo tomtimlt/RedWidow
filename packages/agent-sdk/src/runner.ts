@@ -37,8 +37,8 @@ import {
   type TaskUsage,
   withAgentMethodology,
   withWebResearchGuidance,
-} from "@warband/core";
-import { formatReason } from "@warband/messages";
+} from "@redwidow/core";
+import { formatReason } from "@redwidow/messages";
 import { ToolCallRegistry, toolUseIdFromExtra } from "./correlation.js";
 import { SUBAGENT_LAUNCH_TOOLS, subagentDefinitions } from "./subagents.js";
 import type { ResolvedCall, Toolset } from "./toolset.js";
@@ -128,8 +128,8 @@ export interface SdkRunnerOptions {
 /** Outils natifs exposés par défaut : lecture seule. */
 export const DEFAULT_BUILTIN_TOOLS: readonly string[] = ["Read", "Glob", "Grep"];
 
-/** Préfixe des refus renvoyés au modèle ; le motif suit, libellé en français par `@warband/messages`. */
-const REFUSAL_PREFIX = "Refusé par warband : ";
+/** Préfixe des refus renvoyés au modèle ; le motif suit, libellé en français par `@redwidow/messages`. */
+const REFUSAL_PREFIX = "Refusé par RedWidow : ";
 
 /** Une approbation interactive peut attendre longtemps : le hook ne doit pas expirer avant l'humain. */
 const HOOK_TIMEOUT_S = 24 * 60 * 60;

@@ -25,7 +25,7 @@ unlink de la webview utilise également ce parcours confirmé ; son bouton ambig
 ## MCP Burp Suite
 
 Le serveur officiel PortSwigger est un programme externe installé et démarré
-par l’utilisateur dans Burp. Warband ne lance ni Java, ni commande de configuration
+par l’utilisateur dans Burp. RedWidow ne lance ni Java, ni commande de configuration
 arbitraire. Connexion désactivée par défaut, paramètres machine utilisateur seuls :
 port entier, SSE /sse ou Streamable HTTP /mcp, exclusivement sur 127.0.0.1.
 Aucun réglage de dépôt ne peut activer le serveur. Le transport réel est celui du
@@ -57,7 +57,7 @@ corps sensibles et précisent qu’un timeout ne prouve pas l’arrêt dans Burp
 Les réglages sont propagés au prochain moteur sans changer l’identité du fil.
 Désactiver Burp arrête le tour actif pour couper ses outils ; une nouvelle consigne
 recrée le moteur sans Burp. Le projet ouvert dans Burp reste choisi dans Burp :
-aucune association implicite avec le projet Warband ni autorisation de cible.
+aucune association implicite avec le projet RedWidow ni autorisation de cible.
 Les résultats et arguments rejoignent le journal et son masquage habituel.
 
 ## Validation et limites

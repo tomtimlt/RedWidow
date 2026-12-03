@@ -29,7 +29,7 @@ import {
   suspendEngagement,
   type TeardownItemView,
   type TeardownStatus,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /**
  * Contrôles de la page « Engagement » (ADR 0041) côté hôte de l'extension. Seul module de

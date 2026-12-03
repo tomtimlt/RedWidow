@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CodedError, ValidationError } from "@warband/core";
-import { formatError } from "@warband/messages";
+import { CodedError, ValidationError } from "@redwidow/core";
+import { formatError } from "@redwidow/messages";
 import { afterAll, describe, expect, it } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import {
@@ -71,7 +71,7 @@ describe("planEditorShell", () => {
   });
 
   it("deuxième shell : suffixe (2)", () => {
-    expect(planEditorShell("htb1", containers, ["Warband : exegol-htb1"])).toEqual({
+    expect(planEditorShell("htb1", containers, ["RedWidow : exegol-htb1"])).toEqual({
       action: "launch",
       name: "exegol-htb1",
       title: "RedWidow : exegol-htb1 (2)",
@@ -80,7 +80,7 @@ describe("planEditorShell", () => {
 
   it("trou d'indice : réutilise le plus petit libre", () => {
     expect(
-      planEditorShell("htb1", containers, ["Warband : exegol-htb1", "Warband : exegol-htb1 (3)"]),
+      planEditorShell("htb1", containers, ["RedWidow : exegol-htb1", "RedWidow : exegol-htb1 (3)"]),
     ).toEqual({
       action: "launch",
       name: "exegol-htb1",
@@ -90,12 +90,12 @@ describe("planEditorShell", () => {
 
   it("nom avec point : titre exact uniquement", () => {
     const dotted = [{ name: "my.box", state: "running" as const }];
-    expect(planEditorShell("my.box", dotted, ["Warband : my.box"])).toEqual({
+    expect(planEditorShell("my.box", dotted, ["RedWidow : my.box"])).toEqual({
       action: "launch",
       name: "my.box",
       title: "RedWidow : my.box (2)",
     });
-    expect(planEditorShell("my.box", dotted, ["Warband : my.box (2)"])).toEqual({
+    expect(planEditorShell("my.box", dotted, ["RedWidow : my.box (2)"])).toEqual({
       action: "launch",
       name: "my.box",
       title: "RedWidow : my.box",
@@ -104,29 +104,29 @@ describe("planEditorShell", () => {
 
   it("cinquième demande : reveal du dernier titre suivi", () => {
     const open = [
-      "Warband : exegol-htb1",
-      "Warband : exegol-htb1 (2)",
-      "Warband : exegol-htb1 (3)",
-      "Warband : exegol-htb1 (4)",
+      "RedWidow : exegol-htb1",
+      "RedWidow : exegol-htb1 (2)",
+      "RedWidow : exegol-htb1 (3)",
+      "RedWidow : exegol-htb1 (4)",
     ];
     expect(planEditorShell("htb1", containers, open)).toEqual({
       action: "reveal",
-      title: "Warband : exegol-htb1 (4)",
+      title: "RedWidow : exegol-htb1 (4)",
     });
     expect(
       planEditorShell("htb1", containers, [
         ...open,
-        "Warband : autre",
-        "Warband : exegol-htb1 (2)",
+        "RedWidow : autre",
+        "RedWidow : exegol-htb1 (2)",
       ]),
     ).toEqual({
       action: "reveal",
-      title: "Warband : exegol-htb1 (2)",
+      title: "RedWidow : exegol-htb1 (2)",
     });
   });
 
   it("anciens et nouveaux shells partagent les indices et la limite", () => {
-    const open = ["Warband : exegol-htb1", "RedWidow : exegol-htb1 (3)"];
+    const open = ["RedWidow : exegol-htb1", "RedWidow : exegol-htb1 (3)"];
     expect(planEditorShell("htb1", containers, open)).toEqual({
       action: "launch",
       name: "exegol-htb1",
@@ -136,17 +136,17 @@ describe("planEditorShell", () => {
       planEditorShell("htb1", containers, [
         ...open,
         "RedWidow : exegol-htb1 (2)",
-        "Warband : exegol-htb1 (4)",
+        "RedWidow : exegol-htb1 (4)",
       ]),
-    ).toEqual({ action: "reveal", title: "Warband : exegol-htb1 (4)" });
+    ).toEqual({ action: "reveal", title: "RedWidow : exegol-htb1 (4)" });
   });
 
   it("un titre à indice identique compte chaque terminal physique vers la limite", () => {
     expect(
       planEditorShell("htb1", containers, [
-        "Warband : exegol-htb1",
         "RedWidow : exegol-htb1",
-        "Warband : exegol-htb1 (2)",
+        "RedWidow : exegol-htb1",
+        "RedWidow : exegol-htb1 (2)",
         "RedWidow : exegol-htb1 (2)",
       ]),
     ).toEqual({ action: "reveal", title: "RedWidow : exegol-htb1 (2)" });
@@ -155,7 +155,7 @@ describe("planEditorShell", () => {
   it("ignore les faux préfixes et les titres d'un autre conteneur", () => {
     expect(
       planEditorShell("htb1", containers, [
-        "Warband bis : exegol-htb1",
+        "RedWidow bis : exegol-htb1",
         "RedWidow bis : exegol-htb1 (2)",
         "RedWidow : exegol-htb1-autre (3)",
         "Autre RedWidow : exegol-htb1 (4)",
@@ -1177,7 +1177,7 @@ describe("imageRefs", () => {
       }),
     });
     expect(refs).toEqual([
-      "warband/kali:complete-1",
+      "redwidow/kali:complete-1",
       "kalilinux/kali-rolling:latest",
       "kali:latest",
     ]);

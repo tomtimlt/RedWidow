@@ -1,7 +1,7 @@
 // Webview cockpit : état système et conteneurs. DOM sûr (textContent), pas de réseau.
 (() => {
   const t = (message, ...values) => {
-    if (globalThis.WarbandI18n) return globalThis.WarbandI18n.t(message, ...values);
+    if (globalThis.RedWidowI18n) return globalThis.RedWidowI18n.t(message, ...values);
     return typeof message === "string"
       ? message
       : message.reduce((text, part, i) => text + (i ? values[i - 1] : "") + part, "");
@@ -75,7 +75,7 @@
     node.textContent = t.length > max ? `${t.slice(0, max - 1)}…` : t;
   };
 
-  const icon = (name) => window.WarbandIcons.create(name, { className: "ico" });
+  const icon = (name) => window.RedWidowIcons.create(name, { className: "ico" });
 
   const button = (cls, label, iconName, onClick) => {
     const b = el("button", cls);
@@ -115,7 +115,7 @@
     name: "",
     // Faux tant que l'utilisateur n'a pas modifié le nom proposé par l'hôte.
     nameTouched: false,
-    image: "warband/kali:complete-1",
+    image: "redwidow/kali:complete-1",
     exegolImage: "free",
     vpn: false,
     vpnLabel: "",
@@ -248,13 +248,13 @@
     while (select.firstChild) select.removeChild(select.firstChild);
     const choices = [
       [
-        "warband/kali:complete-1",
+        "redwidow/kali:complete-1",
         t("Kali RedWidow complète — MCP et outils prêts (construction locale)"),
       ],
       ["kalilinux/kali-rolling:latest", t("Kali officielle — image minimale")],
       ...form.images
         .filter(
-          (ref) => !["warband/kali:complete-1", "kalilinux/kali-rolling:latest"].includes(ref),
+          (ref) => !["redwidow/kali:complete-1", "kalilinux/kali-rolling:latest"].includes(ref),
         )
         .map((ref) => [ref, ref]),
     ];
@@ -1049,9 +1049,9 @@
     if (typeof msg !== "object" || msg === null) return;
     if (msg.type === "locale" && (msg.locale === "fr" || msg.locale === "en")) {
       const restore = captureLocaleState();
-      globalThis.WarbandI18n?.setLocale(msg.locale);
+      globalThis.RedWidowI18n?.setLocale(msg.locale);
       rerender();
-      globalThis.WarbandI18n?.applyStatic(document);
+      globalThis.RedWidowI18n?.applyStatic(document);
       restore();
       return;
     }

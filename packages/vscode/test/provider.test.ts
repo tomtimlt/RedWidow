@@ -1,4 +1,4 @@
-import type { EngineEvent, ModelOption } from "@warband/core";
+import type { EngineEvent, ModelOption } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import type { ChatView } from "../src/logic/chat.js";

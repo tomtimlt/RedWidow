@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { EngineEvent, ErrorInfo } from "@warband/core";
+import type { EngineEvent, ErrorInfo } from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createEngineController } from "../src/logic/controller.js";
 
@@ -32,7 +32,7 @@ process.on("message", (m) => {
 let dir: string;
 let enginePath: string;
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "warband-ctl-sub-"));
+  dir = await mkdtemp(join(tmpdir(), "redwidow-ctl-sub-"));
   enginePath = join(dir, "engine-fake.mjs");
   await writeFile(enginePath, FAKE_ENGINE);
 });

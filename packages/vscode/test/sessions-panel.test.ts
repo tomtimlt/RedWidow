@@ -64,8 +64,8 @@ describe("panneau Sessions", () => {
     const start = extension.indexOf("const openSessions = ");
     const body = extension.slice(start, extension.indexOf("Fiche programme (ADR 0040)", start));
     expect(body).toContain("openEditorChat(message.chatId)");
-    expect(body).toContain('executeCommand("warband.chat.focus")');
+    expect(body).toContain('executeCommand("redwidow.chat.focus")');
     expect(body).not.toMatch(/approv|decide|resolve|allow|deny/i);
-    expect(extension).toContain('registerCommand("warband.openSessions"');
+    expect(extension).toContain('registerCommand("redwidow.openSessions"');
   });
 });

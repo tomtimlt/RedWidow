@@ -1,4 +1,4 @@
-import type { EngineEvent } from "@warband/core";
+import type { EngineEvent } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 

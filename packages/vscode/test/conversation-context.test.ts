@@ -62,7 +62,7 @@ describe("transfert du seul fil courant", () => {
       size: async () => 0,
       remove: async () => {},
       removeAll: async () => {},
-      scan: async (id: string, visit: (event: import("@warband/core").EngineEvent) => boolean) => {
+      scan: async (id: string, visit: (event: import("@redwidow/core").EngineEvent) => boolean) => {
         if (id !== runId) return { invalid: 0, missing: true };
         const emit = (payload: object, n: number) =>
           visit({
@@ -73,7 +73,7 @@ describe("transfert du seul fil courant", () => {
             ts: "2026-10-01T00:00:00Z",
             parentId: null,
             ...payload,
-          } as import("@warband/core").EngineEvent);
+          } as import("@redwidow/core").EngineEvent);
         emit({ kind: "user.message", text: "objectif initial" }, 0);
         for (let i = 1; i <= 10000; i++)
           emit({ kind: "tool.requested", toolUseId: `t${i}`, tool: "Read", input: {} }, i);

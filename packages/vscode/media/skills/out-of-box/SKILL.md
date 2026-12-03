@@ -1,5 +1,5 @@
 ---
-name: warband-out-of-box
+name: redwidow-out-of-box
 description: Profil méthodologique Pentest pour une mission autorisée.
 license: MIT
 ---
@@ -34,8 +34,8 @@ Noter les faits et les essais significatifs dans la kill chain, avec référence
 
 Livrer les notes et constats utiles, les preuves, les limites, les tâches actives et la prochaine action éventuelle. Ne pas annoncer un succès sans observation ni prolonger une mission dont l’objectif est atteint. Respecter immédiatement un arrêt demandé. Le bilan nomme ce qui a été fait et ce qui reste inconnu, sans reprendre automatiquement la gravité d’un scanner. Pour une mission bloquée, préciser la dépendance à fournir et conserver un point de reprise. Vérifier les écritures avant d’annoncer un fichier ; laisser la décision de publication ou de transmission à l’utilisateur.
 
-Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
+Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
 
 Source de méthode : https://github.com/obra/superpowers/blob/2ce8aa15d05bd57213e6f746f953aafb7ded7a8b/skills/systematic-debugging/SKILL.md
 
-Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.
+Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.

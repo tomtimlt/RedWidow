@@ -1,4 +1,4 @@
-import type { AuthInfo, AuthMode, EngineEvent } from "@warband/core";
+import type { AuthInfo, AuthMode, EngineEvent } from "@redwidow/core";
 import {
   DEFAULT_LOCALE,
   describeAuth,
@@ -6,7 +6,7 @@ import {
   formatReason,
   type Locale,
   summarizeOutput,
-} from "@warband/messages";
+} from "@redwidow/messages";
 import { stripControl } from "./sanitize.js";
 
 export { summarizeOutput };

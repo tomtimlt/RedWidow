@@ -1,4 +1,4 @@
-import type { PendingApproval, PolicyVerdict } from "@warband/core";
+import type { PendingApproval, PolicyVerdict } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   alwaysConfirmText,

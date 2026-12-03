@@ -134,11 +134,11 @@ describe("DockerClient", () => {
 
     it("dossier non partagé : docker.pathNotShared avec le chemin (antislashs simplifiés)", () => {
       const out =
-        'docker: Error response from daemon: the path "C:\\\\Me\\\\Test-Warband\\\\Kali\\\\Kali-2" is not shared from the host; add it in Settings > Resources > File Sharing before using it in a container';
+        'docker: Error response from daemon: the path "C:\\\\Me\\\\Test-RedWidow\\\\Kali\\\\Kali-2" is not shared from the host; add it in Settings > Resources > File Sharing before using it in a container';
       const err = dockerFailure("docker", "run", res([], [out]));
       expect(err).toBeInstanceOf(DockerError);
       expect(err.code).toBe("docker.pathNotShared");
-      expect(err.params).toEqual({ path: "C:\\Me\\Test-Warband\\Kali\\Kali-2" });
+      expect(err.params).toEqual({ path: "C:\\Me\\Test-RedWidow\\Kali\\Kali-2" });
       expect(err.result.code).toBe(1);
     });
 
@@ -377,7 +377,7 @@ describe("parsing de la sortie docker", () => {
     );
   });
   it("inspect : JSON invalide → docker.unexpectedOutput", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-bad-docker-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-bad-docker-"));
     const script = join(dir, "docker.mjs");
     await writeFile(script, 'console.log("not json");\n');
     const docker = createDockerClient({
@@ -431,9 +431,9 @@ describe("createKaliContainer", () => {
 
   it("monte le réel sur /workspace, borne les journaux Docker et renvoie l'identifiant", async () => {
     const { fake, docker } = await setup();
-    const dir = await mkdtemp(join(tmpdir(), "warband-kali-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-"));
     const real = realpathSync.native(dir);
-    const via = await mkdtemp(join(tmpdir(), "warband-kali-via-"));
+    const via = await mkdtemp(join(tmpdir(), "redwidow-kali-via-"));
     const source = join(via, "lien");
     if (process.platform === "win32") await symlink(dir, source, "dir");
     else await symlink(dir, source);
@@ -451,7 +451,7 @@ describe("createKaliContainer", () => {
         "--name",
         "lab",
         "--label",
-        "io.warband.runtime=kali",
+        "io.redwidow.runtime=kali",
         "--log-driver",
         "json-file",
         "--log-opt",
@@ -478,11 +478,11 @@ describe("createKaliContainer", () => {
     await expect(run("kali", "lab", "relatif")).rejects.toMatchObject(sourceError("relative"));
     await expect(run("kali", "lab", "./a")).rejects.toMatchObject(sourceError("relative"));
     await expect(run("kali", "lab", "~/a")).rejects.toMatchObject(sourceError("relative"));
-    const marked = join(tmpdir(), "warband-secret,bind");
+    const marked = join(tmpdir(), "redwidow-secret,bind");
     const comma = await run("kali", "lab", marked).catch((e: unknown) => e);
     expect(comma).toMatchObject(sourceError("delimiter"));
     expect((comma as ValidationError).params).toEqual({ field: "source", reason: "delimiter" });
-    expect((comma as ValidationError).message).not.toContain("warband-secret");
+    expect((comma as ValidationError).message).not.toContain("redwidow-secret");
     await expect(run("kali", "lab", `/tmp/\0b`)).rejects.toMatchObject(sourceError("delimiter"));
     await expect(run("kali", "lab", "/tmp/a\rb")).rejects.toMatchObject(sourceError("delimiter"));
     await expect(run("kali", "lab", "/tmp/a\nb")).rejects.toMatchObject(sourceError("delimiter"));
@@ -500,13 +500,13 @@ describe("createKaliContainer", () => {
 
   it("refuse un fichier ou un absolu absent, sans spawn", async () => {
     const { fake, docker } = await setup();
-    const dir = await mkdtemp(join(tmpdir(), "warband-kali-file-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-file-"));
     const file = join(dir, "fichier");
     await writeFile(file, "x");
     await expect(
       docker.createKaliContainer({ image: "kali", name: "lab", source: file }),
     ).rejects.toMatchObject(sourceError("notDirectory"));
-    const absent = join(tmpdir(), `warband-kali-absent-${process.pid}`);
+    const absent = join(tmpdir(), `redwidow-kali-absent-${process.pid}`);
     await expect(
       docker.createKaliContainer({ image: "kali", name: "lab", source: absent }),
     ).rejects.toMatchObject(sourceError("missing"));
@@ -515,7 +515,7 @@ describe("createKaliContainer", () => {
 
   it.skipIf(process.platform !== "linux")("lien vers / : root, sans spawn", async () => {
     const { fake, docker } = await setup();
-    const dir = await mkdtemp(join(tmpdir(), "warband-kali-link-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-kali-link-"));
     const link = join(dir, "vers-racine");
     await symlink("/", link);
     await expect(

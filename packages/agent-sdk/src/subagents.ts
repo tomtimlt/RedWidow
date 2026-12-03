@@ -5,7 +5,7 @@ import {
   SUBAGENT_PROMPT,
   SUBAGENT_TASK_TOOL,
   SUBAGENT_TYPE,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /**
  * Sous-agents proposés par l'agent et validés par l'utilisateur (ADR 0054), côté Claude Agent SDK.

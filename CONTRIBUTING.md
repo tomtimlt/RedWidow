@@ -1,6 +1,6 @@
-# Contribuer à Venator Ops
+# Contribuer à RedWidow
 
-Le projet portait auparavant le nom Warband. Le nom affiché devient Venator Ops ; les identifiants techniques (`warband.warband`, `warband.*`), les paquets et les chemins de configuration restent stables pour préserver les installations et les données existantes. Voir le [périmètre de la transition](docs/venator-ops.md).
+RedWidow est le nom affiché du projet. Les paquets internes utilisent le scope `@redwidow/`. La [note d’identité](docs/identite-redwidow.md) décrit les nouveaux identifiants et les étapes de mise à jour des installations existantes.
 
 Pour installer et utiliser l’extension, commence par le [README](README.md). Cette page concerne la modification du code et la construction des paquets.
 
@@ -19,8 +19,8 @@ pnpm build
 ## Construire les VSIX
 
 ```sh
-pnpm --filter @warband/vscode package linux-x64
-pnpm --filter @warband/vscode package win32-x64
+pnpm --filter @redwidow/vscode package linux-x64
+pnpm --filter @redwidow/vscode package win32-x64
 ```
 
 Les paquets sont créés dans `packages/vscode/`, avec la version de `packages/vscode/extension.manifest.json`. Chaque VSIX embarque les binaires correspondant à sa plateforme. Pour l’installer, utilise **Extensions → … → Installer à partir de VSIX…** dans VS Code.

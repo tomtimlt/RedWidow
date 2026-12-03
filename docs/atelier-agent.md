@@ -2,20 +2,20 @@
 
 ## Ouvrir l’espace de travail
 
-La commande **Warband : ouvrir ou restaurer l’espace Warband** ouvre le chat
+La commande **RedWidow : ouvrir ou restaurer l’espace RedWidow** ouvre le chat
 latéral, la Kill Chain dans le groupe supérieur et le Monitor dans le groupe
 inférieur. Le terminal reste accessible par son icône et peut partager les onglets
 du groupe supérieur. Le premier accès propose cette disposition automatiquement
 seulement dans une fenêtre sans onglet ; les fenêtres déjà occupées ne sont pas
 réorganisées. VS Code conserve ensuite sa disposition et ses onglets. La commande
-explicite restaure deux groupes ; aucun fichier n’est fermé ou sauvegardé par Warband.
+explicite restaure deux groupes ; aucun fichier n’est fermé ou sauvegardé par RedWidow.
 
 Dans **Réglages → Projet**, utiliser **Préparer et vérifier les fichiers de mission**.
 Cela crée notes, scripts, resultats, preuves et rapports sans écraser les fichiers.
 Un chemin existant incompatible ou symbolique est refusé. Le diagnostic affiche
 le montage constaté pour les conteneurs liés : dossier hôte → /workspace. Un
 montage absent ou différent doit être corrigé avant de compter sur la présence
-locale des résultats. Warband ne déplace pas automatiquement les fichiers anciens
+locale des résultats. RedWidow ne déplace pas automatiquement les fichiers anciens
 restés dans /tmp ou /root et ne modifie pas un conteneur existant.
 
 L’Explorateur VS Code travaille sur le dossier hôte partagé. Ce n’est pas un mode
@@ -38,7 +38,7 @@ n’augmente pas les limites des pièces jointes du chat (10 fichiers, 64 Kio ch
 
 ## Catalogue MCP et profils spécialisés
 
-**Contrôle système → Catalogue MCP**, ou **Warband : catalogue des intégrations
+**Contrôle système → Catalogue MCP**, ou **RedWidow : catalogue des intégrations
 MCP**, ouvre les connecteurs Playwright, Filesystem, MarkItDown, SysReptor,
 Serena, Semgrep, Trivy, BloodHound, Ghidra et WireMCP. Le dépôt de chaque serveur
 est accessible depuis la fiche. Quatre services maximum par projet, connexion
@@ -47,7 +47,7 @@ utilisateur machine, indexés par UUID de projet ; un dépôt ne peut pas active
 serveur. Un projet sans réglage n’hérite pas des services d’un autre projet.
 Modifier une connexion arrête les tours actifs ; le prochain moteur relit le choix.
 
-Warband fournit le connecteur, pas les logiciels tiers ni leurs comptes. Les
+RedWidow fournit le connecteur, pas les logiciels tiers ni leurs comptes. Les
 services doivent être installés et démarrés séparément. Le catalogue ne signifie
 pas qu’un serveur est joignable. Le bouton de test initialise la connexion et lit
 le catalogue réel, sans appel au modèle ni outil distant exécuté. Une connexion
@@ -66,7 +66,7 @@ Exemples de parcours, à adapter à la version installée :
 - **AD, reverse, réseau** : BloodHound, Ghidra ou WireMCP avec leurs applications
   et données. Certains connecteurs communautaires sont uniquement stdio : une
   passerelle locale stdio/HTTP distincte est alors nécessaire. Cette version de
-  Warband ne lance aucun programme stdio arbitraire ni commande npx/Java.
+  RedWidow ne lance aucun programme stdio arbitraire ni commande npx/Java.
 
 Le moteur expose deux outils par service actif : `list_tools` puis `call_tool`.
 Les schémas réels sont découverts à la demande, pas copiés tous dans le prompt.
@@ -80,7 +80,7 @@ L’Apprentissage reste limité aux cours, sans ces connecteurs.
 
 **Choisir un skill / profil agent** sélectionne Mentor, Bug bounty, Out of the box,
 Red team ou HTB. Un seul résumé court est ajouté au système au prochain tour.
-Les profils Warband sont des adaptations méthodologiques, pas cinq skills
+Les profils RedWidow sont des adaptations méthodologiques, pas cinq skills
 upstream portant exactement ces noms. Ils ne contiennent pas de recette offensive
 ni d’autorisation d’outil. Le contrat commun de preuve, tâches longues, Kill Chain
 et rapport continue à s’appliquer.
@@ -105,7 +105,7 @@ sont tracées, au lieu d’exposer des centaines de skills techniques.
 
 Les textes upstream sont conservés comme données de référence, avec URL, licence
 et bornage signalé. Leurs exemples de commandes, outils propriétaires, références
-non chargées et demandes de délégation ne créent aucune capacité dans Warband.
+non chargées et demandes de délégation ne créent aucune capacité dans RedWidow.
 Le scope, la confidentialité et les contrôles du moteur priment. Les licences
 complètes sont distribuées dans media/skills ; ces données ne sont pas relicenciées
 en MIT avec le code de l’extension. Aucune mise à jour distante silencieuse.

@@ -32,11 +32,11 @@ import {
   WEB_SERVER_NAME,
   type WebProgram,
   webToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Contexte fourni à un toolset à chaque run. */
 export interface OpencodeToolContext {
-  accounts?: import("@warband/core").TestAccounts;
+  accounts?: import("@redwidow/core").TestAccounts;
   recorder: Recorder;
   missionDesk?: MissionDesk;
   /** Tableau des sous-agents (ADR 0054), présent seulement si le mode est actif pour la course. */

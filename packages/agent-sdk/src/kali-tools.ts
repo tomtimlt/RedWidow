@@ -7,7 +7,7 @@ import {
   KALI_TOOL_PREFIX,
   kaliToolSpecs,
   taskToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { createSpecTools, type ResolveParent } from "./docker-tools.js";
 import type { Toolset } from "./toolset.js";
 

@@ -195,8 +195,8 @@
     Refuser: "Deny",
     Toujours: "Always",
     "Modèle par défaut": "Default model",
-    "Réglage warband.model, sinon le modèle du binaire.":
-      "The warband.model setting, otherwise the binary’s default model.",
+    "Réglage redwidow.model, sinon le modèle du binaire.":
+      "The redwidow.model setting, otherwise the binary’s default model.",
     Gratuit: "Free",
     "Modèle annoncé « Free » par le fournisseur.": "Model advertised as “Free” by the provider.",
     actuel: "current",
@@ -775,8 +775,8 @@
     "Aucun dossier ouvert : pas de politique du dépôt.": "No folder open: no repository policy.",
     "Approuvez d'abord ce dossier (Workspace Trust) pour approuver sa politique.":
       "Trust this folder first (Workspace Trust) to approve its policy.",
-    "Aucune politique du dépôt (.warband/policy.json).":
-      "No repository policy (.warband/policy.json).",
+    "Aucune politique du dépôt (.redwidow/policy.json).":
+      "No repository policy (.redwidow/policy.json).",
     "Politique du dépôt invalide, rien n'a été approuvé : {0}":
       "Invalid repository policy, nothing was approved: {0}",
     "La politique a changé avant l'approbation : rien n'a été approuvé. Relisez-la.":
@@ -889,8 +889,8 @@
     "Choisissez un projet avant de configurer ses services MCP.":
       "Choose a project before configuring its MCP services.",
     "Le projet a changé pendant la configuration.": "The project changed during configuration.",
-    "Configuration des intégrations invalide. Corrigez le réglage utilisateur warband.integrationsByProject.":
-      "Invalid integration configuration. Fix the warband.integrationsByProject user setting.",
+    "Configuration des intégrations invalide. Corrigez le réglage utilisateur redwidow.integrationsByProject.":
+      "Invalid integration configuration. Fix the redwidow.integrationsByProject user setting.",
     configuré: "configured",
     "non configuré": "not configured",
     "Catalogue MCP — services externes locaux": "MCP catalog — local external services",
@@ -1196,8 +1196,8 @@
     "sans plafond de dépense": "no spending limit",
     "dépense plafonnée à {0} $": "spending capped at {0} USD",
     " L'effet exact dépend du modèle.": " The exact effect depends on the model.",
-    "Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables ({0}, {1}). Réglages : warband.ultracode.maxTurns et warband.ultracode.maxBudgetUsd.{2}":
-      "Preset: “Max” reasoning (same capabilities as Max, not a separate model mode) with adjustable extended limits ({0}, {1}). Settings: warband.ultracode.maxTurns and warband.ultracode.maxBudgetUsd.{2}",
+    "Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables ({0}, {1}). Réglages : redwidow.ultracode.maxTurns et redwidow.ultracode.maxBudgetUsd.{2}":
+      "Preset: “Max” reasoning (same capabilities as Max, not a separate model mode) with adjustable extended limits ({0}, {1}). Settings: redwidow.ultracode.maxTurns and redwidow.ultracode.maxBudgetUsd.{2}",
     "Réponses rapides et économes, réflexion minimale.{0}":
       "Fast, economical responses with minimal reasoning.{0}",
     "Équilibre entre vitesse et réflexion.{0}": "A balance between speed and reasoning.{0}",
@@ -1560,8 +1560,8 @@
     Intégrations: "Integrations",
     Fournisseurs: "Providers",
     "Limites par défaut": "Default limits",
-    "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (warband.maxTurns, warband.ultracode.*). Le niveau d’effort se choisit dans le chat.":
-      "Global values for all projects, read from the VS Code settings (warband.maxTurns, warband.ultracode.*). The effort level is chosen in the chat.",
+    "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (redwidow.maxTurns, redwidow.ultracode.*). Le niveau d’effort se choisit dans le chat.":
+      "Global values for all projects, read from the VS Code settings (redwidow.maxTurns, redwidow.ultracode.*). The effort level is chosen in the chat.",
     "Tours maximum": "Maximum turns",
     "Ultracode : tours maximum": "Ultracode: maximum turns",
     "Ultracode : budget maximum": "Ultracode: maximum budget",
@@ -1821,6 +1821,6 @@
     }
   }
   Object.assign(globalThis, {
-    WarbandI18n: { t, auditLabel, setLocale: setUiLocale, getLocale: getUiLocale, applyStatic },
+    RedWidowI18n: { t, auditLabel, setLocale: setUiLocale, getLocale: getUiLocale, applyStatic },
   });
 })();

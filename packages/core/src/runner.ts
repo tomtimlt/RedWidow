@@ -105,7 +105,7 @@ export interface RunSummary {
 
 /**
  * Contrat d'un moteur d'agent. Le cœur ne connaît aucun SDK : un adaptateur
- * (ex. `@warband/agent-sdk`) l'implémente et traduit son flux en événements.
+ * (ex. `@redwidow/agent-sdk`) l'implémente et traduit son flux en événements.
  */
 export interface ProviderOption {
   id: string;

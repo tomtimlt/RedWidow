@@ -20,7 +20,7 @@ afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "warband-path-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-path-"));
   dirs.push(dir);
   const a = await appendFinding(dir, project, { kind: "host", label: "A", state: "confirmed" });
   const b = await appendFinding(dir, project, { kind: "step", label: "B", state: "hypothesis" });
@@ -117,14 +117,14 @@ it("la gate autorise l'annotation autonome mais conserve un refus explicite", as
 
 it("l'outil autonome ne prend ni projet ni patch de statut depuis le modèle", async () => {
   const { exegolToolSpecs, createExegolTargets } = await import("../src/index.js");
-  const root = await mkdtemp(join(tmpdir(), "warband-path-tool-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-path-tool-"));
   dirs.push(root);
   const previous = process.env.XDG_CONFIG_HOME;
   process.env.XDG_CONFIG_HOME = root;
   try {
     const targets = createExegolTargets();
     targets.note("mission", [], project);
-    const dir = join(root, "warband");
+    const dir = join(root, "redwidow");
     const a = await appendFinding(dir, project, {
       kind: "host",
       label: "Hôte",

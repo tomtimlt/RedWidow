@@ -1,4 +1,4 @@
-# Venator Ops — consignes Codex / GPT
+# RedWidow — consignes Codex / GPT
 
 ## Langue et périmètre
 
@@ -10,7 +10,7 @@ Codex ni importer leurs restrictions de fournisseurs ou de facturation.
 
 ## Comprendre le projet avant d'agir
 
-Venator Ops (anciennement Warband) est une extension VS Code et une CLI d'orchestration d'agents IA pour
+RedWidow est une extension VS Code et une CLI d'orchestration d'agents IA pour
 des missions de pentest autorisées et l'apprentissage. L'utilisateur garde
 le contrôle des actions sensibles par une gate d'approbation écrite en code.
 Les actions alimentent un journal JSONL, un graphe causal et des trouvailles
@@ -20,7 +20,7 @@ Repères :
 
 - `README.md` : présentation et premiers pas pour les utilisateurs.
 - `CONTRIBUTING.md` : installation de développement, compilation et repères techniques.
-- `docs/venator-ops.md` : identité publique et compatibilité des identifiants Warband.
+- `docs/identite-redwidow.md` : nom public et compatibilité des installations.
 - `docs/profils-agent.md`, `docs/personas-preparation.md` : usages et source canonique des profils.
 - `docs/profils-evaluation.md` : scénarios d’évaluation, pas un résultat de benchmark.
 - `docs/etat-du-projet.md` : parcours central, inventaire et prochaines étapes ;
@@ -77,7 +77,7 @@ souhaité manque, garder le modèle GPT courant et indiquer cette limite ; ne
 pas inventer d'alias ni basculer vers un autre fournisseur. Choisir un effort
 élevé pour les décisions et revues sensibles si ce réglage est disponible.
 Les identifiants ci-dessus concernent uniquement l'outillage de développement,
-pas les modèles proposés aux utilisateurs de Warband.
+pas les modèles proposés aux utilisateurs de RedWidow.
 
 Préférer le travail dans la session principale pour préserver le quota utilisateur.
 Ne déléguer qu’un lot court indispensable, sans équipe parallèle ni délégation récursive.
@@ -167,8 +167,8 @@ Pipeline permanente validée par l'utilisateur le 30 octobre 2026 :
    un brouillon GitHub visant le commit exact des sources compilées. Le tag
    `vX.Y.Z` doit correspondre à `extension.manifest.json`. Préserver les tags
    existants ; laisser la publication finale à l'utilisateur.
-4. Déposer la livraison en accès privé dans le dossier **Warband** à la racine
-   du Google Drive connecté. Réutiliser le dossier vérifié ; ranger les versions
+4. Déposer la livraison en accès privé dans le dossier de livraison existant à la racine
+   du Google Drive connecté. Réutiliser le dossier vérifié et ranger les versions
    sans écraser les précédentes. L'utilisateur autorise durablement cet envoi,
    y compris sources, patch, journaux de construction et artefacts du projet.
 5. Si le connecteur refuse les gros fichiers (100 Mio actuellement), découper

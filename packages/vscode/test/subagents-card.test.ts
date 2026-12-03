@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createUiTranslator } from "@warband/messages";
+import { createUiTranslator } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 
 /**

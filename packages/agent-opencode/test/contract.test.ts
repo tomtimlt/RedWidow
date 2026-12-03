@@ -14,7 +14,7 @@ import {
   createRecorder,
   createSubagentBoard,
   type EngineEvent,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { createOpencodeRunner, dockerToolset } from "../src/index.js";
 import { fakeDocker, harness } from "./helpers.js";

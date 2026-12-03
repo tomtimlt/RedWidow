@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { getUiLocale, setUiLocale, t } from "@warband/messages";
+import { getUiLocale, setUiLocale, t } from "@redwidow/messages";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseStudioMessage, studioLabel } from "../src/logic/studio.js";
 
@@ -32,7 +32,7 @@ describe("langue des réglages transmise à l’hôte", () => {
     setUiLocale("en");
     expect(studioLabel("appearance")).toBe("Appearance");
     expect(t`Le conteneur ${container} est arrêté.`).toBe(`Container ${container} is stopped.`);
-    expect(t`${"Venator Ops"} · Réglages`).toBe("Venator Ops · Settings");
+    expect(t`${"RedWidow"} · Réglages`).toBe("RedWidow · Settings");
     setUiLocale("fr");
     expect(studioLabel("appearance")).toBe("Apparence");
   });
@@ -59,7 +59,7 @@ describe("localisation native VS Code", () => {
   });
 
   it("propose fr/en avec une préférence application indépendante de la langue native", () => {
-    const language = manifest.contributes.configuration.properties["warband.language"];
+    const language = manifest.contributes.configuration.properties["redwidow.language"];
     expect(language.enum).toEqual(["fr", "en"]);
     expect(language.default).toBe("en");
     expect(language.scope).toBe("application");

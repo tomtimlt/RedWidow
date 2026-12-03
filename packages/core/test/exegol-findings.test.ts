@@ -168,8 +168,8 @@ describe("trouvailles Exegol", () => {
         { kind: "host", label: "vu", state: "confirmed", projectId: OTHER },
         { parentId: null, correlation: undefined, signal: undefined },
       );
-      expect(await readFindings(join(root, "warband"), ID)).toHaveLength(1);
-      expect(await readFindings(join(root, "warband"), OTHER)).toEqual([]);
+      expect(await readFindings(join(root, "redwidow"), ID)).toHaveLength(1);
+      expect(await readFindings(join(root, "redwidow"), OTHER)).toEqual([]);
     } finally {
       if (prev === undefined) delete process.env.XDG_CONFIG_HOME;
       else process.env.XDG_CONFIG_HOME = prev;
@@ -196,8 +196,8 @@ describe("trouvailles Exegol", () => {
       targets.note("observé", [], ID);
       await remember?.run({ text: "premier", projectId: OTHER, path: "/etc" }, ctx);
       await remember?.run({ text: "second", projectId: OTHER }, ctx);
-      expect(await readSummary(join(root, "warband"), ID)).toBe("second");
-      expect(await readSummary(join(root, "warband"), OTHER)).toBe("");
+      expect(await readSummary(join(root, "redwidow"), ID)).toBe("second");
+      expect(await readSummary(join(root, "redwidow"), OTHER)).toBe("");
     } finally {
       if (prev === undefined) delete process.env.XDG_CONFIG_HOME;
       else process.env.XDG_CONFIG_HOME = prev;
@@ -238,21 +238,21 @@ it("note : titre borné dans le schéma, erreur dédiée et réessai sans perte"
     });
     expect(await readdir(d)).toEqual([]);
     await note.run({ ...input, label: "a".repeat(200) }, ctx);
-    const saved = await readFindings(join(d, "warband"), ID);
+    const saved = await readFindings(join(d, "redwidow"), ID);
     expect(saved).toHaveLength(1);
     await expect(
-      appendFinding(join(d, "warband"), ID, {
+      appendFinding(join(d, "redwidow"), ID, {
         kind: "step",
         label: "b".repeat(201),
         state: "confirmed",
       }),
     ).rejects.toMatchObject({ code: "finding.labelInvalid" });
-    expect(await readFindings(join(d, "warband"), ID)).toEqual(saved);
+    expect(await readFindings(join(d, "redwidow"), ID)).toEqual(saved);
     await note.run(
       { ...input, label: "Sous-domaines — résultats dans /workspace/subfinder_cesi.fr.txt" },
       ctx,
     );
-    expect(await readFindings(join(d, "warband"), ID)).toHaveLength(2);
+    expect(await readFindings(join(d, "redwidow"), ID)).toHaveLength(2);
   } finally {
     if (root === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = root;
@@ -320,7 +320,7 @@ describe("modification des trouvailles", () => {
     const prev = process.env.XDG_CONFIG_HOME;
     process.env.XDG_CONFIG_HOME = root;
     try {
-      const d = join(root, "warband");
+      const d = join(root, "redwidow");
       const a = await appendFinding(d, ID, { kind: "host", label: "a", state: "confirmed" });
       const foreign = await appendFinding(d, OTHER, {
         kind: "host",
@@ -445,7 +445,7 @@ describe("suppression des trouvailles", () => {
     const prev = process.env.XDG_CONFIG_HOME;
     process.env.XDG_CONFIG_HOME = root;
     try {
-      const d = join(root, "warband");
+      const d = join(root, "redwidow");
       await write(d, [base]);
       await write(d, [base], OTHER);
       const targets = createExegolTargets();
@@ -483,7 +483,7 @@ describe("suppression des trouvailles", () => {
     const prev = process.env.XDG_CONFIG_HOME;
     process.env.XDG_CONFIG_HOME = root;
     try {
-      const d = join(root, "warband");
+      const d = join(root, "redwidow");
       await write(d, [base]);
       const targets = createExegolTargets();
       targets.note("observé", [], ID);
@@ -514,7 +514,7 @@ describe("suppression des trouvailles", () => {
     const prev = process.env.XDG_CONFIG_HOME;
     process.env.XDG_CONFIG_HOME = root;
     try {
-      const d = join(root, "warband");
+      const d = join(root, "redwidow");
       await write(d, [base]);
       await write(d, [base], OTHER);
       const targets = createExegolTargets();

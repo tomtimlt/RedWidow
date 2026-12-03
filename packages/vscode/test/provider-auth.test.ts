@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { openAiSubscriptionReady } from "../src/logic/provider-auth.js";
 
 it("l’abonnement OpenAI exige un cache OAuth natif ; API, cache absent et contenu invalide restent déconnectés", async () => {
-  const root = await mkdtemp(join(tmpdir(), "warband-oauth-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-oauth-"));
   const env = { XDG_DATA_HOME: root };
   const path = join(root, "opencode", "auth.json");
   try {

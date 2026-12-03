@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@warband/core";
+import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState, MAX_OUTPUT_CHARS } from "../src/logic/chat.js";
 import { replayEvents } from "../src/logic/history.js";
@@ -129,11 +129,11 @@ describe("présentation des sorties Kali", () => {
     require("../media/ui.js");
     const ui = (
       globalThis as unknown as {
-        WarbandUI: {
+        RedWidowUI: {
           monitorRows(view: unknown): { output: string; status: string; tone: string }[];
         };
       }
-    ).WarbandUI;
+    ).RedWidowUI;
     const [row] = ui.monitorRows(live.view());
     expect(row).toMatchObject({ output: item.output, status: "erreur", tone: "err" });
     expect(events[2]).toHaveProperty("output", raw);

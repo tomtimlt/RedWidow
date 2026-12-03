@@ -1,4 +1,4 @@
-import type { AuthInfo, EngineEvent } from "@warband/core";
+import type { AuthInfo, EngineEvent } from "@redwidow/core";
 import { DEFAULT_LOCALE, type Locale } from "./catalog.js";
 import { formatError, formatReason, MESSAGES } from "./format.js";
 
