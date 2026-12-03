@@ -1,5 +1,5 @@
 import { setTimeout } from "node:timers/promises";
-import { CodedError, type LabelPrefixContainer, lookupContainer } from "@warband/core";
+import { CodedError, type LabelPrefixContainer, lookupContainer } from "@redwidow/core";
 
 /**
  * Suivi du démarrage d'un conteneur Exegol non lié (aucune liaison, aucun projet exigé) : même

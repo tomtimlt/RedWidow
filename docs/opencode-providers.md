@@ -15,7 +15,7 @@ Aucun secret ne transite par la webview.
 
 ## Réglage avancé et isolation
 
-Le réglage machine `warband.opencodeProviders` ajoute désormais des fournisseurs
+Le réglage machine `redwidow.opencodeProviders` ajoute désormais des fournisseurs
 compatibles au serveur isolé ; il ne réimporte pas la configuration globale.
 Le catalogue, les tours et l'apprentissage reçoivent la même configuration
 validée. Les entrées ne sont transmises ni à Claude ni au mode OpenAI officiel.
@@ -24,8 +24,8 @@ Exemple de réglage utilisateur VS Code pour une instance Ollama déjà démarr�
 
 ```json
 {
-  "warband.opencodeProviders": {
-    "venator-local": {
+  "redwidow.opencodeProviders": {
+    "redwidow-local": {
       "name": "Ollama local",
       "npm": "@ai-sdk/openai-compatible",
       "options": { "baseURL": "http://127.0.0.1:11434/v1" },
@@ -43,12 +43,12 @@ puis actualiser les modèles. La déclaration n'installe ni
 ne télécharge un modèle. Une URL HTTPS compatible suit le même format. HTTP
 est accepté pour les endpoints locaux/LAN explicitement choisis.
 
-Les identifiants de fournisseur commencent par `venator-`. Aucun secret ne doit
+Les identifiants de fournisseur commencent par `redwidow-`. Aucun secret ne doit
 être placé dans ce réglage : ni clé API, ni header, ni URL avec identifiants,
 paramètres ou fragment. Les interpolations de fichiers ou d'environnement et
 les paquets npm arbitraires sont refusés. Pour une authentification nécessaire,
 utiliser « Configurer » dans Contrôle système et le même
-identifiant de fournisseur `venator-…` dans l'authentification native ; le cache
+identifiant de fournisseur `redwidow-…` dans l'authentification native ; le cache
 reste géré par OpenCode. Ce terminal charge les fournisseurs validés avec une
 configuration temporaire isolée, supprimée à sa fermeture. Un endpoint local
 sans clé reste soumis à la disponibilité réelle dans le catalogue OpenCode ;
@@ -69,7 +69,7 @@ Après chaque modification du réglage, actualiser explicitement les modèles du
 chat pour remplacer le catalogue en cache.
 
 Vérification locale sans inférence : le binaire Linux OpenCode 1.19.0 expose un
-fournisseur `venator-…` déclaré avec ce format dans `models` et `/provider`, y
+fournisseur `redwidow-…` déclaré avec ce format dans `models` et `/provider`, y
 compris sans clé API, comme fournisseur connecté provenant de la configuration.
 Cette lecture ne vérifie ni la présence du modèle dans Ollama, ni un tour
 conversationnel, ni le comportement natif Windows.

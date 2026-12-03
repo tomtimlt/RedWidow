@@ -1,4 +1,4 @@
-import { createRecorder } from "@warband/core";
+import { createRecorder } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { exportChat } from "../src/logic/chat-export.js";
 

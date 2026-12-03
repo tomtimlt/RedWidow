@@ -1,4 +1,4 @@
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { KNOWN_NATIVE_TOOLS } from "./names.js";
 
 type Obj = Record<string, unknown>;

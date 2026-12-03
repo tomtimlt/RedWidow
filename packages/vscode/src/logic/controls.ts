@@ -3,8 +3,8 @@ import {
   type ModelOption,
   parseSupervision,
   type SupervisionLevel,
-} from "@warband/core";
-import { t } from "@warband/messages";
+} from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import {
   clampEffort,
   type EffortChoice,
@@ -21,7 +21,7 @@ import { isModelId, isReasoningVariant } from "./models.js";
 
 /** Préférences de la conversation (persistées côté extension, jamais dans l'espace de travail). */
 export interface Prefs {
-  /** `null` : modèle par défaut (réglage machine `warband.model`, sinon celui du binaire). */
+  /** `null` : modèle par défaut (réglage machine `redwidow.model`, sinon celui du binaire). */
   model: string | null;
   /** `null` = « Auto » : aucun effort n'est transmis, le modèle garde son défaut (tant que le curseur n'a pas été touché). */
   effort: EffortChoice | null;

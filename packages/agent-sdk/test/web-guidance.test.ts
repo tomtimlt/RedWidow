@@ -5,7 +5,7 @@ import {
   createRecorder,
   DEFAULT_POLICY,
   WEB_RESEARCH_GUIDANCE,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createSdkRunner, webToolset } from "../src/index.js";
 

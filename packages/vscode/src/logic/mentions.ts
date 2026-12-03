@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, isAbsolute, relative, resolve } from "node:path";
-import { checkPathAccess, type Finding } from "@warband/core";
+import { checkPathAccess, type Finding } from "@redwidow/core";
 import { MAX_ATTACHMENT_BYTES, parseAttachments, type TextAttachment } from "./attachments.js";
 
 /** Nombre maximal de fichiers proposés par le menu `@`. */

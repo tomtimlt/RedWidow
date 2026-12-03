@@ -19,7 +19,7 @@ import { createProjectTargets } from "./project-targets.js";
 /** Attente maximale d'un créneau de rythme avant de rendre `program.paced`. */
 export const MAX_PACE_WAIT_MS = 90_000;
 const REQUEST_TIMEOUT_MS = 25_000;
-const DEFAULT_USER_AGENT = "Warband/0.3 (http_request)";
+const DEFAULT_USER_AGENT = "RedWidow/0.3 (http_request)";
 const MAX_BODY = 1024 * 1024;
 
 /** Accès de l'outil à la fiche programme du projet actif et à son contrôleur de rythme. */
@@ -295,7 +295,7 @@ export async function runHttpRequest(
   let saved: { bodyFile?: string | undefined; splitFile?: string | undefined; note?: string } = {};
   if (response.body.length > 64 * 1024 || minified) {
     const capture = createOutputCapture(program.outputRoot?.(), {
-      prefix: "warband-http-",
+      prefix: "redwidow-http-",
       files: { stdout: "body.txt", stderr: "body.split.txt" },
       keep: true,
     });

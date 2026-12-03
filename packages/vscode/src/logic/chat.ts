@@ -1,5 +1,5 @@
-import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@warband/core";
-import { formatError, formatReason, getUiLocale, t } from "@warband/messages";
+import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@redwidow/core";
+import { formatError, formatReason, getUiLocale, t } from "@redwidow/messages";
 import { type ApprovalCard, cleanText, describeInput } from "./approval.js";
 import type { ChatControls } from "./controls.js";
 import { type Block, parseMarkdown } from "./markdown.js";

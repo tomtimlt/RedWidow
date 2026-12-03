@@ -4,4 +4,4 @@ export {
   type ToolCall,
   ToolCallRegistry,
   toolUseIdFromExtra,
-} from "@warband/core";
+} from "@redwidow/core";

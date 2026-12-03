@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AuditStore, createRecorder, createTestAccounts } from "@warband/core";
+import { AuditStore, createRecorder, createTestAccounts } from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuditCapture, auditTerminalText, terminalOverlap } from "../src/logic/audit-capture.js";
 import { auditHtml, exportAuditBundle } from "../src/logic/audit-export.js";
@@ -16,7 +16,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((r) => rm(r, { recursive: true, force: true })));
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "venator-audit-ui-"));
+  const root = await mkdtemp(join(tmpdir(), "redwidow-audit-ui-"));
   roots.push(root);
   const config = join(root, "config");
   const store = new AuditStore(config);

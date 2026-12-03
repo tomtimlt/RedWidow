@@ -1,4 +1,4 @@
-import { createExegolTargets, createRecorder } from "@warband/core";
+import { createExegolTargets, createRecorder } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { runnerOptions } from "../src/engine/runner-options.js";
 

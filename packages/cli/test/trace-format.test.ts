@@ -1,4 +1,4 @@
-import { analyzeTrace, type EngineEvent } from "@warband/core";
+import { analyzeTrace, type EngineEvent } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { formatTraceReport } from "../src/trace-format.js";
 

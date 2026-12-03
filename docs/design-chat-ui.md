@@ -1,8 +1,8 @@
 # Spécification de design : webviews VS Code (chat, cockpit, studio)
 
-## Identité publique — Venator Ops 0.3.66
+## Identité publique — RedWidow 0.3.66
 
-Le [cadrage Venator Ops](venator-ops.md) précise le mot-symbole, l’accueil et la
+Le [cadrage RedWidow](identite-redwidow.md) précise le mot-symbole, l’accueil et la
 compatibilité des anciens noms de terminaux. Il conserve les thèmes, palettes,
 contrôles et contrats de sécurité des décisions précédentes.
 
@@ -54,7 +54,7 @@ Fil du chat, en CSS seulement :
 
 Hors de cet amendement : protocoles, `approval.ts`, `Choice`, `postMessage`, ids, keyframes, `chat.ts`, `extension.ts`, `html.ts`, `markdown.ts`, `chat.js`.
 
-Les quatre webviews (chat, cockpit, studio, panneau éditeur) chargent la même feuille `media/chat.css` (`extension.ts:530,589,732,952`) : la charte ci-dessous s'applique à toutes, sous réserve de la section 0. Direction artistique : celle du logo Warband. Un seul accent, le jaune de marque ; un secondaire, le gris ardoise ; formes anguleuses, esprit terminal ; mouvement sobre et fonctionnel.
+Les quatre webviews (chat, cockpit, studio, panneau éditeur) chargent la même feuille `media/chat.css` (`extension.ts:530,589,732,952`) : la charte ci-dessous s'applique à toutes, sous réserve de la section 0. Direction artistique : celle du logo RedWidow. Un seul accent, le jaune de marque ; un secondaire, le gris ardoise ; formes anguleuses, esprit terminal ; mouvement sobre et fonctionnel.
 
 - Statut : charte D.A. décidée (cadre), 2026-10-18, sur choix de l'utilisateur (accent jaune unique, formes anguleuses, animations sobres, logo revu). Remplace §1, §2 et la ligne « Rayons » de `design-studio-ui.md` §3. Cadre inchangé : ADR 0004 §C (CSP à nonce, `textContent`, aucune ressource distante), ADR 0005 (modèle, effort).
 - Validé par l'utilisateur (2026-10-18) : logo redessiné selon §3 (pas de fichier source externe) ; petite taille réduite au chevron de tête et au curseur ; attente d'approbation en orange du thème (`--jn-warn`), toujours avec libellé.
@@ -169,7 +169,7 @@ Aucun élément plus large que son conteneur ; textes longs en `ellipsis`. Popov
 
 ## Annexe : plan initial et réponses (2026-10-15)
 
-Logique pure dans **`media/ui.js`** (script classique, second `<script nonce src>`, `module.exports` si `module` existe, sinon `globalThis.WarbandUI`), testée par vitest via `createRequire`. Pas de bundler. Lots U1 (jetons, composer, responsive, boutons), U2 (sélecteur et Configurer : `listboxKey`, `filterModels`, `placePopover`, `effortPct`), U3 (`bodyClasses`, `activityLabel`), U4 (prévisualisation avec CSP, `#csp-violation`, `preview-shots.mjs` via `EDGE_BIN`, profil de performance dans VS Code : aucune entrée Layout au repos, repaint limité à `#thinking`, < 3 % CPU, 0 % vue cachée ; clavier et NVDA sur les deux popovers).
+Logique pure dans **`media/ui.js`** (script classique, second `<script nonce src>`, `module.exports` si `module` existe, sinon `globalThis.RedWidowUI`), testée par vitest via `createRequire`. Pas de bundler. Lots U1 (jetons, composer, responsive, boutons), U2 (sélecteur et Configurer : `listboxKey`, `filterModels`, `placePopover`, `effortPct`), U3 (`bodyClasses`, `activityLabel`), U4 (prévisualisation avec CSP, `#csp-violation`, `preview-shots.mjs` via `EDGE_BIN`, profil de performance dans VS Code : aucune entrée Layout au repos, repaint limité à `#thinking`, < 3 % CPU, 0 % vue cachée ; clavier et NVDA sur les deux popovers).
 
 - `workbench.reduceMotion` : le média `prefers-reduced-motion` suffit (interrupteur CSS, classe `reduce-motion` pilotée par `matchMedia`). Pas de champ `reduceMotion` dans la vue.
 - État réseau : champ `sandboxNetwork` (`none` | `bridge` | `null`). « réseau activé » si `bridge`, « Coupé » si bac à sable en `none`, « Sans objet » sans bac à sable ; l'en-tête reprend « réseau activé » seulement en `bridge`.

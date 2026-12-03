@@ -24,160 +24,160 @@
   "contributes": {
     "commands": [
       {
-        "command": "warband.openAudit",
+        "command": "redwidow.openAudit",
         "title": "%command.openAudit%"
       },
       {
-        "command": "warband.exportAudit",
+        "command": "redwidow.exportAudit",
         "title": "%command.exportAudit%"
       },
       {
-        "command": "warband.listProjectEvidence",
+        "command": "redwidow.listProjectEvidence",
         "title": "%command.listProjectEvidence%"
       },
       {
-        "command": "warband.captureEditorEvidence",
+        "command": "redwidow.captureEditorEvidence",
         "title": "%command.captureEditorEvidence%"
       },
       {
-        "command": "warband.captureTerminalEvidence",
+        "command": "redwidow.captureTerminalEvidence",
         "title": "%command.captureTerminalEvidence%"
       },
       {
-        "command": "warband.missionContext",
+        "command": "redwidow.missionContext",
         "title": "%command.missionContext%"
       },
       {
-        "command": "warband.exportKillchain",
+        "command": "redwidow.exportKillchain",
         "title": "%command.exportKillchain%"
       },
       {
-        "command": "warband.exportReport",
+        "command": "redwidow.exportReport",
         "title": "%command.exportReport%"
       },
       {
-        "command": "warband.trustRepoPolicy",
+        "command": "redwidow.trustRepoPolicy",
         "title": "%command.trustRepoPolicy%"
       },
       {
-        "command": "warband.openWorkspace",
+        "command": "redwidow.openWorkspace",
         "title": "%command.openWorkspace%"
       },
       {
-        "command": "warband.prepareMission",
+        "command": "redwidow.prepareMission",
         "title": "%command.prepareMission%"
       },
       {
-        "command": "warband.chooseProfile",
+        "command": "redwidow.chooseProfile",
         "title": "%command.chooseProfile%"
       },
       {
-        "command": "warband.configureIntegrations",
+        "command": "redwidow.configureIntegrations",
         "title": "%command.configureIntegrations%"
       },
       {
-        "command": "warband.launcher",
+        "command": "redwidow.launcher",
         "title": "%command.launcher%",
         "icon": "$(rocket)"
       },
       {
-        "command": "warband.openChat",
+        "command": "redwidow.openChat",
         "title": "%command.openChat%",
         "icon": "media/logo-small.svg"
       },
       {
-        "command": "warband.openCockpit",
+        "command": "redwidow.openCockpit",
         "title": "%command.openCockpit%",
         "icon": "$(dashboard)"
       },
       {
-        "command": "warband.openProgram",
+        "command": "redwidow.openProgram",
         "title": "%command.openProgram%",
         "icon": "$(checklist)"
       },
       {
-        "command": "warband.openEngagement",
+        "command": "redwidow.openEngagement",
         "title": "%command.openEngagement%",
         "icon": "$(shield)"
       },
       {
-        "command": "warband.openSessions",
+        "command": "redwidow.openSessions",
         "title": "%command.openSessions%",
         "icon": "$(layout)"
       },
       {
-        "command": "warband.openStudio",
+        "command": "redwidow.openStudio",
         "title": "%command.openStudio%",
         "icon": "$(settings-gear)"
       },
       {
-        "command": "warband.openTerminal",
+        "command": "redwidow.openTerminal",
         "title": "%command.openTerminal%",
         "icon": "$(terminal)"
       },
       {
-        "command": "warband.openMonitor",
+        "command": "redwidow.openMonitor",
         "title": "%command.openMonitor%",
         "icon": "$(pulse)"
       },
       {
-        "command": "warband.openKillchain",
+        "command": "redwidow.openKillchain",
         "title": "%command.openKillchain%",
         "icon": "$(type-hierarchy)"
       },
       {
-        "command": "warband.focusChat",
+        "command": "redwidow.focusChat",
         "title": "%command.focusChat%",
         "icon": "$(comment)"
       },
       {
-        "command": "warband.setToken",
+        "command": "redwidow.setToken",
         "title": "%command.setToken%",
         "icon": "$(key)"
       },
       {
-        "command": "warband.clearToken",
+        "command": "redwidow.clearToken",
         "title": "%command.clearToken%"
       },
       {
-        "command": "warband.diagnostic",
+        "command": "redwidow.diagnostic",
         "title": "%command.diagnostic%",
         "icon": "$(pulse)"
       },
       {
-        "command": "warband.configureBurp",
+        "command": "redwidow.configureBurp",
         "title": "%command.configureBurp%"
       },
       {
-        "command": "warband.testBurp",
+        "command": "redwidow.testBurp",
         "title": "%command.testBurp%"
       },
       {
-        "command": "warband.choosePalette",
+        "command": "redwidow.choosePalette",
         "title": "%command.choosePalette%"
       },
       {
-        "command": "warband.previewReport",
+        "command": "redwidow.previewReport",
         "title": "%command.previewReport%"
       },
       {
-        "command": "warband.exportAttackFlow",
+        "command": "redwidow.exportAttackFlow",
         "title": "%command.exportAttackFlow%"
       },
       {
-        "command": "warband.configureProvider",
+        "command": "redwidow.configureProvider",
         "title": "%command.configureProvider%"
       },
       {
-        "command": "warband.disableBypass",
+        "command": "redwidow.disableBypass",
         "title": "%command.disableBypass%"
       },
       {
-        "command": "warband.revealPendingApproval",
+        "command": "redwidow.revealPendingApproval",
         "title": "%command.revealPendingApproval%"
       },
       {
-        "command": "warband.exportChat",
+        "command": "redwidow.exportChat",
         "title": "Exporter le fil",
         "category": "RedWidow"
       }
@@ -185,228 +185,228 @@
     "menus": {
       "view/title": [
         {
-          "command": "warband.openStudio",
-          "when": "view == warband.chat",
+          "command": "redwidow.openStudio",
+          "when": "view == redwidow.chat",
           "group": "navigation@1"
         },
         {
-          "command": "warband.openProgram",
-          "when": "view == warband.chat",
+          "command": "redwidow.openProgram",
+          "when": "view == redwidow.chat",
           "group": "navigation@2"
         },
         {
-          "command": "warband.openCockpit",
-          "when": "view == warband.chat",
+          "command": "redwidow.openCockpit",
+          "when": "view == redwidow.chat",
           "group": "navigation@3"
         },
         {
-          "command": "warband.openTerminal",
-          "when": "view == warband.chat",
+          "command": "redwidow.openTerminal",
+          "when": "view == redwidow.chat",
           "group": "navigation@4"
         },
         {
-          "command": "warband.openKillchain",
-          "when": "view == warband.chat",
+          "command": "redwidow.openKillchain",
+          "when": "view == redwidow.chat",
           "group": "navigation@5"
         },
         {
-          "command": "warband.openChat",
-          "when": "view == warband.chat",
+          "command": "redwidow.openChat",
+          "when": "view == redwidow.chat",
           "group": "1_more@1"
         },
         {
-          "command": "warband.openMonitor",
-          "when": "view == warband.chat",
+          "command": "redwidow.openMonitor",
+          "when": "view == redwidow.chat",
           "group": "1_more@2"
         },
         {
-          "command": "warband.openSessions",
-          "when": "view == warband.chat",
+          "command": "redwidow.openSessions",
+          "when": "view == redwidow.chat",
           "group": "1_more@3"
         },
         {
-          "command": "warband.launcher",
-          "when": "view == warband.chat",
+          "command": "redwidow.launcher",
+          "when": "view == redwidow.chat",
           "group": "1_more@4"
         }
       ],
       "editor/title": [
         {
-          "command": "warband.openStudio",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openStudio",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@6"
         },
         {
-          "command": "warband.openProgram",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openProgram",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "1_more@4"
         },
         {
-          "command": "warband.openCockpit",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openCockpit",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@4"
         },
         {
-          "command": "warband.openTerminal",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openTerminal",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@2"
         },
         {
-          "command": "warband.openKillchain",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openKillchain",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@5"
         },
         {
-          "command": "warband.openChat",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openChat",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@1"
         },
         {
-          "command": "warband.openMonitor",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openMonitor",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@3"
         },
         {
-          "command": "warband.openSessions",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.openSessions",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "1_more@3"
         },
         {
-          "command": "warband.launcher",
-          "when": "activeWebviewPanelId =~ /^warband\\./",
+          "command": "redwidow.launcher",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "1_more@4"
         }
       ],
       "commandPalette": [
         {
-          "command": "warband.openAudit",
+          "command": "redwidow.openAudit",
           "when": "false"
         },
         {
-          "command": "warband.exportAudit",
+          "command": "redwidow.exportAudit",
           "when": "false"
         },
         {
-          "command": "warband.listProjectEvidence",
+          "command": "redwidow.listProjectEvidence",
           "when": "false"
         },
         {
-          "command": "warband.exportKillchain",
+          "command": "redwidow.exportKillchain",
           "when": "false"
         },
         {
-          "command": "warband.exportReport",
+          "command": "redwidow.exportReport",
           "when": "false"
         },
         {
-          "command": "warband.openWorkspace",
+          "command": "redwidow.openWorkspace",
           "when": "false"
         },
         {
-          "command": "warband.prepareMission",
+          "command": "redwidow.prepareMission",
           "when": "false"
         },
         {
-          "command": "warband.chooseProfile",
+          "command": "redwidow.chooseProfile",
           "when": "false"
         },
         {
-          "command": "warband.configureIntegrations",
+          "command": "redwidow.configureIntegrations",
           "when": "false"
         },
         {
-          "command": "warband.openTerminal",
+          "command": "redwidow.openTerminal",
           "when": "false"
         },
         {
-          "command": "warband.openMonitor",
+          "command": "redwidow.openMonitor",
           "when": "false"
         },
         {
-          "command": "warband.openKillchain",
+          "command": "redwidow.openKillchain",
           "when": "false"
         },
         {
-          "command": "warband.focusChat",
+          "command": "redwidow.focusChat",
           "when": "false"
         },
         {
-          "command": "warband.configureBurp",
+          "command": "redwidow.configureBurp",
           "when": "false"
         },
         {
-          "command": "warband.testBurp",
+          "command": "redwidow.testBurp",
           "when": "false"
         },
         {
-          "command": "warband.choosePalette",
+          "command": "redwidow.choosePalette",
           "when": "false"
         },
         {
-          "command": "warband.previewReport",
+          "command": "redwidow.previewReport",
           "when": "false"
         },
         {
-          "command": "warband.exportAttackFlow",
+          "command": "redwidow.exportAttackFlow",
           "when": "false"
         },
         {
-          "command": "warband.configureProvider",
+          "command": "redwidow.configureProvider",
           "when": "false"
         },
         {
-          "command": "warband.disableBypass",
-          "when": "warband.bypassActive"
+          "command": "redwidow.disableBypass",
+          "when": "redwidow.bypassActive"
         },
         {
-          "command": "warband.revealPendingApproval",
+          "command": "redwidow.revealPendingApproval",
           "when": "false"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "warband.launcher",
+        "command": "redwidow.launcher",
         "key": "alt+j alt+j",
         "mac": "ctrl+j ctrl+j"
       },
       {
-        "command": "warband.focusChat",
+        "command": "redwidow.focusChat",
         "key": "alt+j c",
         "mac": "ctrl+j c"
       },
       {
-        "command": "warband.openChat",
+        "command": "redwidow.openChat",
         "key": "alt+j n",
         "mac": "ctrl+j n"
       },
       {
-        "command": "warband.openTerminal",
+        "command": "redwidow.openTerminal",
         "key": "alt+j t",
         "mac": "ctrl+j t"
       },
       {
-        "command": "warband.openCockpit",
+        "command": "redwidow.openCockpit",
         "key": "alt+j k",
         "mac": "ctrl+j k"
       },
       {
-        "command": "warband.openMonitor",
+        "command": "redwidow.openMonitor",
         "key": "alt+j m",
         "mac": "ctrl+j m"
       },
       {
-        "command": "warband.openKillchain",
+        "command": "redwidow.openKillchain",
         "key": "alt+j g",
         "mac": "ctrl+j g"
       },
       {
-        "command": "warband.openStudio",
+        "command": "redwidow.openStudio",
         "key": "alt+j s",
         "mac": "ctrl+j s"
       },
       {
-        "command": "warband.openSessions",
+        "command": "redwidow.openSessions",
         "key": "alt+j e",
         "mac": "ctrl+j e"
       }
@@ -414,17 +414,17 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "warband",
+          "id": "redwidow",
           "title": "RedWidow",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "warband": [
+      "redwidow": [
         {
           "type": "webview",
-          "id": "warband.chat",
+          "id": "redwidow.chat",
           "name": "Chat"
         }
       ]
@@ -432,39 +432,39 @@
     "configuration": {
       "title": "RedWidow",
       "properties": {
-        "warband.opencodeProviders": {
+        "redwidow.opencodeProviders": {
           "type": "object",
           "default": {},
           "scope": "machine",
           "description": "%config.opencodeProviders%"
         },
-        "warband.containers.root": {
+        "redwidow.containers.root": {
           "type": "string",
           "default": "",
           "scope": "machine",
           "description": "%config.containers.root%"
         },
-        "warband.profile": {
+        "redwidow.profile": {
           "type": "string",
           "enum": ["", "mentor", "bug-bounty", "out-of-box", "red-team", "htb"],
           "default": "out-of-box",
           "scope": "machine",
           "description": "%config.profile%"
         },
-        "warband.integrationsByProject": {
+        "redwidow.integrationsByProject": {
           "type": "object",
           "default": {},
           "maxProperties": 32,
           "scope": "machine",
           "description": "%config.integrationsByProject%"
         },
-        "warband.burp.enabled": {
+        "redwidow.burp.enabled": {
           "type": "boolean",
           "default": false,
           "scope": "machine",
           "description": "%config.burp.enabled%"
         },
-        "warband.burp.port": {
+        "redwidow.burp.port": {
           "type": "integer",
           "minimum": 1,
           "maximum": 65535,
@@ -472,7 +472,7 @@
           "scope": "machine",
           "description": "%config.burp.port%"
         },
-        "warband.burp.transport": {
+        "redwidow.burp.transport": {
           "type": "string",
           "enum": ["sse", "http"],
           "default": "sse",
@@ -480,7 +480,7 @@
           "enumDescriptions": ["%config.burp.transport.enum.0%", "%config.burp.transport.enum.1%"],
           "description": "%config.burp.transport%"
         },
-        "warband.terminalPrompt": {
+        "redwidow.terminalPrompt": {
           "type": "string",
           "enum": ["native", "redwidow", "compact", "minimal"],
           "default": "native",
@@ -493,7 +493,7 @@
             "%config.terminalPrompt.enum.3%"
           ]
         },
-        "warband.palette": {
+        "redwidow.palette": {
           "type": "string",
           "enum": [
             "widow",
@@ -549,34 +549,34 @@
           "scope": "window",
           "description": "%config.palette%"
         },
-        "warband.model": {
+        "redwidow.model": {
           "type": "string",
           "default": "",
           "scope": "machine",
           "markdownDescription": "%config.model%"
         },
-        "warband.maxTurns": {
+        "redwidow.maxTurns": {
           "type": "integer",
           "minimum": 0,
           "default": 0,
           "scope": "machine",
           "markdownDescription": "%config.maxTurns%"
         },
-        "warband.ultracode.maxTurns": {
+        "redwidow.ultracode.maxTurns": {
           "type": "integer",
           "minimum": 0,
           "default": 0,
           "scope": "machine",
           "markdownDescription": "%config.ultracode.maxTurns%"
         },
-        "warband.ultracode.maxBudgetUsd": {
+        "redwidow.ultracode.maxBudgetUsd": {
           "type": "number",
           "minimum": 0,
           "default": 0,
           "scope": "machine",
           "markdownDescription": "%config.ultracode.maxBudgetUsd%"
         },
-        "warband.language": {
+        "redwidow.language": {
           "type": "string",
           "enum": ["fr", "en"],
           "enumDescriptions": ["%config.language.enum.0%", "%config.language.enum.1%"],
@@ -584,7 +584,7 @@
           "scope": "application",
           "description": "%config.language%"
         },
-        "warband.chat.providers": {
+        "redwidow.chat.providers": {
           "type": "array",
           "items": {
             "type": "string"
@@ -594,7 +594,7 @@
           "scope": "machine",
           "description": "%config.chat.providers%"
         },
-        "warband.chat.skills": {
+        "redwidow.chat.skills": {
           "type": "array",
           "items": {
             "type": "string"
@@ -604,7 +604,7 @@
           "scope": "machine",
           "description": "%config.chat.skills%"
         },
-        "warband.chat.integrations": {
+        "redwidow.chat.integrations": {
           "type": "array",
           "items": {
             "type": "string"
@@ -614,7 +614,7 @@
           "scope": "machine",
           "description": "%config.chat.integrations%"
         },
-        "warband.chat.webSearch": {
+        "redwidow.chat.webSearch": {
           "type": "boolean",
           "default": true,
           "scope": "machine",

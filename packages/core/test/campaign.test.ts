@@ -32,7 +32,7 @@ import {
 const ID = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const allowAll = { default: "allow" as const, rules: [{ tool: "*", decision: "allow" as const }] };
-const dir = () => mkdtemp(join(tmpdir(), "warband-campaign-"));
+const dir = () => mkdtemp(join(tmpdir(), "redwidow-campaign-"));
 
 const plan = (over: Record<string, unknown> = {}) => ({
   version: 1,

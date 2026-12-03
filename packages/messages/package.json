@@ -1,9 +1,9 @@
 {
-  "name": "@warband/messages",
+  "name": "@redwidow/messages",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Libellés de warband : traduit les codes du cœur (motifs, erreurs, événements) en texte lisible.",
+  "description": "Libellés de RedWidow : traduit les codes du cœur (motifs, erreurs, événements) en texte lisible.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -18,6 +18,6 @@
     "dist"
   ],
   "dependencies": {
-    "@warband/core": "workspace:*"
+    "@redwidow/core": "workspace:*"
   }
 }

@@ -142,14 +142,14 @@ export function buildAttackFlow(
     start_refs: starts,
     description:
       "Étapes marquées confirmées uniquement ; liens causaux limités au chemin retenu. Les hypothèses, échecs, credentials et loot sont omis.",
-    x_warband_omitted: { findings: omitted, links: omittedLinks },
+    x_redwidow_omitted: { findings: omitted, links: omittedLinks },
   };
   return {
     type: "bundle",
     id: `bundle--${randomUUID()}`,
     objects: [
       ...structuredClone(OFFICIAL),
-      { ...common, type: "identity", id: creator, name: "Venator Ops", identity_class: "system" },
+      { ...common, type: "identity", id: creator, name: "RedWidow", identity_class: "system" },
       flow,
       ...actions.values(),
       ...assets.values(),

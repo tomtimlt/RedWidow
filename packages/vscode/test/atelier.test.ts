@@ -11,7 +11,7 @@ import {
   isRememberable,
   MCP_CATALOG,
   parseIntegrations,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterEach, expect, it } from "vitest";
 import { projectFileSpecs } from "../src/engine/project-files.js";
 import { prepareMissionFolder } from "../src/logic/mission-folder.js";
@@ -22,7 +22,7 @@ import { resolveSettings } from "../src/logic/settings.js";
 const config = { id: "playwright", port: 9877, transport: "http", path: "/mcp" } as const;
 const dirs: string[] = [];
 const temp = async () => {
-  const path = await mkdtemp(join(tmpdir(), "warband-desk-"));
+  const path = await mkdtemp(join(tmpdir(), "redwidow-desk-"));
   dirs.push(path);
   return path;
 };

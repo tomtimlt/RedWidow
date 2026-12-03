@@ -6,7 +6,7 @@ import {
   parseMentions,
   promptForTargets,
   type StoredProject,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Seule une liaison manuelle peut proposer une autre cible après un défaut de montage. */
 export async function recoverWorkspaceLink<T>(

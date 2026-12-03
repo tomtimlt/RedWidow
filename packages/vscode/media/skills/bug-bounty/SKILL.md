@@ -1,5 +1,5 @@
 ---
-name: warband-bug-bounty
+name: redwidow-bug-bounty
 description: Profil méthodologique Bug bounty pour une mission autorisée.
 license: CC-BY-SA-4.0
 ---
@@ -54,8 +54,8 @@ Viser la preuve minimale : une requête et une réponse expurgées. Privilégier
 
 Générer le rapport depuis la matrice et le journal en une passe ; chiffres mesurés, pas estimés. Contenu : titre, actif, préconditions, reproduction, attendu et observé, impact prouvé, limites, correction. Sans preuve suffisante, livrer une « piste qualifiée ». Distinguer règles du programme et contraintes auto-imposées. Relire contre les contradictions avant de rendre. Regrouper les doublons sans gonfler le nombre de failles. Préparer un rapport ne vaut pas permission de le soumettre.
 
-Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
+Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
 
 Source de méthode : https://github.com/trailofbits/skills/blob/2be6433b39e009cd2b6fd3be1895f6b1faa5af9a/plugins/audit-context-building/skills/audit-context-building/SKILL.md
 
-Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.
+Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.

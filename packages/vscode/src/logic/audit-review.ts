@@ -1,4 +1,4 @@
-import { type AuditReview, type AuditStore, auditReviewSchema } from "@warband/core";
+import { type AuditReview, type AuditStore, auditReviewSchema } from "@redwidow/core";
 
 /** Les références viennent du registre de l’hôte, jamais d’un champ libre de la webview. */
 export async function reviewAuditTest(options: {

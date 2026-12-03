@@ -10,8 +10,8 @@ L’atelier étant une extension de démonstration sans ascendance commune avec 
 production, son habillage est porté sélectivement. Les palettes, géométries SVG,
 polices locales et l’araignée sont repris ; CSS fusionné à trois voies depuis
 `fa4f5db`, ajouts de production conservés. Les scripts de simulation, règles
-virtuelles et paramètres `warbandDesign.*` ne sont pas intégrés. Identifiants
-`warband.*` et publisher stables, trois noms de terminaux reconnus. CSP inchangée,
+virtuelles et paramètres `redwidowDesign.*` ne sont pas intégrés. Identifiants
+`redwidow.*` et publisher stables, trois noms de terminaux reconnus. CSP inchangée,
 nouveau script local sous nonce et contrôles de mouvement conservés.
 
 L’historique utilisait une clé et un dossier distincts pour chaque chat. Un index

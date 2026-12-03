@@ -10,7 +10,7 @@ La reprise d'une conversation d'un autre projet est déjà refusée (`logic/sess
 
 ## Décision
 1. L'index de l'historique passe dans `context.globalState` sous une nouvelle clé, et les nouveaux journaux dans `context.globalStorageUri/runs`. L'historique devient commun à toutes les fenêtres et à tous les projets.
-2. Migration à l'activation : l'index de `workspaceState` (`warband.history.shared.v1` et les anciennes clés) est fusionné dans l'index global. Les anciens journaux restent lisibles à leur emplacement d'origine (`storageUri/runs`) : la lecture essaie le dossier global, puis l'ancien. Chaque projet migre la première fois que sa fenêtre s'ouvre.
+2. Migration à l'activation : l'index de `workspaceState` (`redwidow.history.shared.v1` et les anciennes clés) est fusionné dans l'index global. Les anciens journaux restent lisibles à leur emplacement d'origine (`storageUri/runs`) : la lecture essaie le dossier global, puis l'ancien. Chaque projet migre la première fois que sa fenêtre s'ouvre.
 3. `globalState` est partagé entre fenêtres : une mise à jour relit l'état stocké avant d'appliquer son changement, pour ne pas écraser l'écriture d'une autre fenêtre. `historyRefresh` relit l'index.
 4. Une conversation d'un autre projet s'ouvre en lecture seule. « Reprendre » affiche un avertissement modal qui nomme son projet. Si l'utilisateur confirme, on change de projet par le même chemin que le Studio (mêmes refus si des tours tournent, `resetAllBypass`, ouverture du dossier du projet). La conversation est mémorisée pour être rouverte en lecture seule dans la fenêtre du projet. L'utilisateur la reprend alors depuis là, sous la politique de ce projet.
 

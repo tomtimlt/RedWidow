@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { type BurpBackend, type BurpConfig, CodedError, isBurpConfig } from "@warband/core";
+import { type BurpBackend, type BurpConfig, CodedError, isBurpConfig } from "@redwidow/core";
 
 /** Transport local de l’extension ; aucune dépendance MCP dans le cœur. */
 export function createBurpBackend(config: BurpConfig): BurpBackend {
@@ -56,7 +56,7 @@ export function createBurpBackend(config: BurpConfig): BurpBackend {
         headers: response.headers,
       });
     };
-    const client = new Client({ name: "warband-burp", version: "1.0.0" });
+    const client = new Client({ name: "redwidow-burp", version: "1.0.0" });
     const transport =
       config.transport === "sse"
         ? new SSEClientTransport(url, { fetch: localFetch })

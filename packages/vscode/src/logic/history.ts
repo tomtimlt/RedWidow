@@ -1,5 +1,5 @@
-import { type EngineEvent, parseJournal, promptForTargets, stripControl } from "@warband/core";
-import { t } from "@warband/messages";
+import { type EngineEvent, parseJournal, promptForTargets, stripControl } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import type { ChatState } from "./chat.js";
 import { type EffortChoice, isProvider, type Provider, parseEffortChoice } from "./effort.js";
 import { isModelId, isReasoningVariant } from "./models.js";

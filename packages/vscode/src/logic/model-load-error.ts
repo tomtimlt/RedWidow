@@ -1,5 +1,5 @@
-import { CodedError, type ErrorInfo } from "@warband/core";
-import { t } from "@warband/messages";
+import { CodedError, type ErrorInfo } from "@redwidow/core";
+import { t } from "@redwidow/messages";
 import { PRODUCT_NAME } from "./brand.js";
 
 /** Garde le diagnostic IPC sans prendre le message brut comme texte d'interface. */

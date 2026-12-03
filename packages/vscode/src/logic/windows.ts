@@ -1,4 +1,4 @@
-/** Panneaux de droite mémorisés (`workspaceState`, clé `warband.windows`). */
+/** Panneaux de droite mémorisés (`workspaceState`, clé `redwidow.windows`). */
 
 export const WINDOW_KINDS = [
   "chat",
@@ -25,7 +25,7 @@ const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "killc
 
 /**
  * Liste validée. Entrée inconnue, clé en trop, chatId ou container invalides, singleton doublé : ignorés.
- * `warband.layout` n'est pas lu ici.
+ * `redwidow.layout` n'est pas lu ici.
  */
 export function parseWindows(raw: unknown): WindowEntry[] {
   if (!Array.isArray(raw)) return [];

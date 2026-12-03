@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
-import { createProject, importProgramDraft, setActiveProject } from "@warband/core";
+import { createProject, importProgramDraft, setActiveProject } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { loadCockpitView, parseCockpitMessage } from "../src/logic/cockpit.js";
 import { programHtml } from "../src/logic/html.js";
@@ -247,7 +247,7 @@ describe("interface de la fiche : messages et rendu", () => {
   });
 
   it("le cockpit expose l'état de la fiche du projet actif", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-pctl-cockpit-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-pctl-cockpit-"));
     const project = await createProject(dir, { containers: ["kali-1"], name: "p", workspace: dir });
     await setActiveProject(dir, project.id);
     await importProgramDraft(

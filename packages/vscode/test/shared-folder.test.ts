@@ -6,7 +6,7 @@ import { projectInSharedFolder } from "../src/logic/shared-folder.js";
 
 let base: string;
 beforeEach(() => {
-  base = realpathSync.native(mkdtempSync(join(tmpdir(), "warband-shared-")));
+  base = realpathSync.native(mkdtempSync(join(tmpdir(), "redwidow-shared-")));
 });
 afterEach(() => rmSync(base, { recursive: true, force: true }));
 

@@ -67,7 +67,7 @@ devenir le répertoire des commandes de mission.
   mises à jour inutiles, échec possible alors que le conteneur était prêt.
 - **Installer depuis le premier appel de l'agent.** Mélange une action de
   mission et la préparation de l'environnement ; l'erreur arrive trop tard.
-- **Image Warband préconstruite obligatoire.** Reproductibilité intéressante,
+- **Image RedWidow préconstruite obligatoire.** Reproductibilité intéressante,
   mais impose de maintenir et distribuer une image et exclut les images Kali
   locales du propriétaire. Une image personnalisée contenant les prérequis
   reste compatible et évite l'installation conditionnelle.

@@ -53,7 +53,7 @@ describe("export Attack Flow", () => {
     expect(result.objects.filter((o) => o.type === "attack-asset")).toHaveLength(1);
     expect(result.objects.find((o) => o.type === "attack-flow")).toMatchObject({
       start_refs: [actions[0]?.id],
-      x_warband_omitted: { findings: 4 },
+      x_redwidow_omitted: { findings: 4 },
     });
     expect(JSON.stringify(result)).not.toContain("secret ultra privé");
     expect(JSON.stringify(result)).not.toContain("données secrètes");
@@ -142,7 +142,7 @@ describe("export Attack Flow", () => {
       const stix = JSON.parse(
         readFileSync(new URL("fixtures/attack-flow-schema-stix.json", import.meta.url), "utf8"),
       );
-      const directory = mkdtempSync(join(tmpdir(), "warband-attack-flow-"));
+      const directory = mkdtempSync(join(tmpdir(), "redwidow-attack-flow-"));
       const input = join(directory, "input.json");
       writeFileSync(input, JSON.stringify({ schema, stix, bundle: bundle() }));
       const result = spawnSync(

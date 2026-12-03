@@ -7,7 +7,7 @@ import {
   spawnOptionsForTree,
   terminateProcessTree,
   trackProcessTree,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /**
  * Variables réseau transmises au serveur en plus de `safeEnv` : proxys et

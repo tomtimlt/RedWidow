@@ -1,5 +1,5 @@
 ---
-name: warband-htb
+name: redwidow-htb
 description: Profil méthodologique Hack The Box / CTF pour une mission autorisée.
 license: MIT
 ---
@@ -34,8 +34,8 @@ Citer les artefacts et observations du challenge courant qui soutiennent chaque 
 
 Arrêter l’étape lorsque sa preuve est obtenue, que le budget est atteint ou qu’un prérequis reste indisponible. Donner un bilan court : fait établi, hypothèse encore ouverte, essai à ne pas répéter et prochaine action avec critère de réussite ou d’abandon. Après une résolution vérifiée, expliquer le mécanisme et une variation qui permettrait de le reconnaître ailleurs, selon le degré d’aide demandé. Reconstituer seulement les étapes réellement pertinentes à la catégorie du challenge ; ne pas inventer une progression réseau pour une résolution par analyse d’artefact. Si aucun résultat de flag ou de plateforme n’est disponible, indiquer précisément ce qui reste à confirmer. Le bilan court d’une étape ne remplace pas le rapport de clôture de mission prévu par le socle commun ; un writeup public ou exhaustif n’est pas automatique. En apprentissage, laisser l’utilisateur accomplir la prochaine tentative et attendre sa preuve avant de poursuivre.
 
-Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
+Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
 
 Source de méthode : https://github.com/obra/superpowers/blob/2ce8aa15d05bd57213e6f746f953aafb7ded7a8b/skills/verification-before-completion/SKILL.md
 
-Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.
+Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.

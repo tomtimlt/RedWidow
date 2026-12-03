@@ -2,7 +2,7 @@
 // chat.js par un second <script nonce src> (design-chat-ui.md §5). Aucune dépendance.
 ((root) => {
   const t = (...args) =>
-    root.WarbandI18n?.t(...args) ??
+    root.RedWidowI18n?.t(...args) ??
     (typeof args[0] === "string"
       ? args[0]
       : args[0].reduce((out, part, i) => out + part + (args[i + 1] ?? ""), ""));
@@ -325,7 +325,7 @@
         push.unlimited === true
           ? "∞"
           : new Date(push.expiresAt).toLocaleTimeString(
-              root.WarbandI18n?.getLocale() === "en" ? "en-GB" : "fr-FR",
+              root.RedWidowI18n?.getLocale() === "en" ? "en-GB" : "fr-FR",
               {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -494,7 +494,7 @@
     if (v < 999_500) return v < 1000 ? String(v) : `${Math.round(v / 1000)} k`;
     const millions = Math.round(v / 100_000) / 10;
     const text = Number.isInteger(millions) ? String(millions) : millions.toFixed(1);
-    const fr = String(root.WarbandI18n?.getLocale?.() ?? "fr").startsWith("fr");
+    const fr = String(root.RedWidowI18n?.getLocale?.() ?? "fr").startsWith("fr");
     return `${fr ? text.replace(".", ",") : text} M`;
   }
 
@@ -571,5 +571,5 @@
     safeTerminals,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.WarbandUI = api;
+  else root.RedWidowUI = api;
 })(globalThis);

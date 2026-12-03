@@ -11,7 +11,7 @@ const platform = process.platform === "win32" ? "windows" : "linux";
 const require = createRequire(import.meta.url);
 const native = dirname(require.resolve(`opencode-${platform}-x64-baseline/package.json`));
 const binary = join(native, "bin", process.platform === "win32" ? "opencode.exe" : "opencode");
-const root = await mkdtemp(join(tmpdir(), "warband-opencode-catalog-"));
+const root = await mkdtemp(join(tmpdir(), "redwidow-opencode-catalog-"));
 const env = {
   ...safeEnv(process.env),
   HOME: root,

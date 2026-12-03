@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 const uiSource = readFileSync(new URL("../media/ui.js", import.meta.url), "utf8");
-const ui = runInNewContext(`${uiSource}\nWarbandUI;`);
+const ui = runInNewContext(`${uiSource}\nRedWidowUI;`);
 const source = readFileSync(new URL("../media/chat.js", import.meta.url), "utf8");
 const placement = source.slice(
   source.indexOf("  function place(pop, anchor) {"),

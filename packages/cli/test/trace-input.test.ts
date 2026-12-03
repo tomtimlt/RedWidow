@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { analyzeTrace, createRecorder } from "@warband/core";
+import { analyzeTrace, createRecorder } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { parseTraceInput, readTraceInput } from "../src/trace-input.js";
 

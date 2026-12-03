@@ -62,7 +62,7 @@ describe("cache Docker réservé à l'affichage des réglages", () => {
     }
     const source = readFileSync(new URL("../src/extension/extension.ts", import.meta.url), "utf8");
     for (const name of ["cockpit", "studio", "killchain", "monitor", "engagement"]) {
-      const start = source.indexOf(`"warband.${name}",`);
+      const start = source.indexOf(`"redwidow.${name}",`);
       expect(start).toBeGreaterThan(0);
       expect(source.slice(start, start + 500)).toContain("retainContextWhenHidden: true");
     }

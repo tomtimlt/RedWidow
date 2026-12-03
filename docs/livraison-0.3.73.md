@@ -1,7 +1,7 @@
 # RedWidow 0.3.73 — chats indépendants et Red Team — Expert
 
 Cette livraison réunit les lots locaux P0/P1/P2 et la P4. L’identité technique
-`warband.*`, les projets et l’historique existants sont conservés.
+`redwidow.*`, les projets et l’historique existants sont conservés.
 
 ## Changements
 
@@ -41,5 +41,5 @@ Installer le VSIX correspondant à sa plateforme depuis VS Code, commande
 
 La livraison comporte les paquets `linux-x64` et `win32-x64`, leurs empreintes,
 les sources exactes et les justificatifs de validation. Le brouillon GitHub vise
-le commit compilé. Le kit est déposé dans le dossier Drive privé Warband ; la
+le commit compilé. Le kit est déposé dans le dossier Drive privé RedWidow ; la
 publication finale reste à l’utilisateur.

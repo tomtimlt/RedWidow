@@ -1,9 +1,9 @@
-# Interface Warband — refonte du 25 octobre 2026
+# Interface RedWidow — refonte du 25 octobre 2026
 
 ## Décision
 
 Les trois captures fournies par le propriétaire servent de référence pour la
-densité, la hiérarchie et la finition de toute l’interface. Warband adopte une
+densité, la hiérarchie et la finition de toute l’interface. RedWidow adopte une
 présentation sobre intégrée à VS Code : surfaces neutres, typographie lisible,
 icônes SVG fines, outils compacts et commandes regroupées. Cette décision
 remplace les prescriptions visuelles historiques contradictoires de

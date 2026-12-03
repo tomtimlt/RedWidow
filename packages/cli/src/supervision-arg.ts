@@ -1,4 +1,4 @@
-import { isSupervisionLevel, type SupervisionLevel } from "@warband/core";
+import { isSupervisionLevel, type SupervisionLevel } from "@redwidow/core";
 import { InvalidArgumentError } from "commander";
 import type { Translator } from "./locale.js";
 

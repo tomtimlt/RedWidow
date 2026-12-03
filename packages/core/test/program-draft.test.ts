@@ -18,7 +18,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 const URL_PAGE = "https://example.com/program";
 const PAGE_TEXT = "Rules.\n  Scope:   *.Example.com  and api.example.com\nPace: be careful";
 
-const dir = () => mkdtemp(join(tmpdir(), "warband-draft-"));
+const dir = () => mkdtemp(join(tmpdir(), "redwidow-draft-"));
 
 function setup(configDir: string, projectId: string | null = ID) {
   const recorder = createRecorder({ runId: "run", redact: false });
