@@ -31,15 +31,15 @@ import {
   WEB_SERVER_NAME,
   type WebProgram,
   webToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Contexte fourni à un toolset à chaque run. */
 export interface OpencodeToolContext {
-  accounts?: import("@warband/core").TestAccounts;
+  accounts?: import("@redwidow/core").TestAccounts;
   recorder: Recorder;
   missionDesk?: MissionDesk;
   /** Rôle du run dans une campagne multi-agents (ADR 0054) ; absent : aucun outil de campagne. */
-  multiAgent?: import("@warband/core").CampaignRunRole;
+  multiAgent?: import("@redwidow/core").CampaignRunRole;
 }
 
 /**

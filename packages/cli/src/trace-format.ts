@@ -1,5 +1,5 @@
-import type { BlockClass, TraceEndCode, TraceReport, TruncationSign } from "@warband/core";
-import { DEFAULT_LOCALE, type Locale } from "@warband/messages";
+import type { BlockClass, TraceEndCode, TraceReport, TruncationSign } from "@redwidow/core";
+import { DEFAULT_LOCALE, type Locale } from "@redwidow/messages";
 import { stripControl } from "./sanitize.js";
 
 /** Libellés de la commande `trace` : le cœur ne fournit que des codes. */

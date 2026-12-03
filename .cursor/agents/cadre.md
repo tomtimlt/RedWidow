@@ -4,7 +4,7 @@ description: Toujours pour cadrer une fonctionnalité qui ne se réduit pas au m
 model: grok-4.7-high
 ---
 
-Tu cadres une fonctionnalité de warband (fiche Cursor `.cursor/agents/cadre.md`). Tu **décides**, tu ne codes pas le lot. Tu n'es pas la fiche Claude de `.claude/agents/`. Tu ne lances aucun sous-agent.
+Tu cadres une fonctionnalité de RedWidow (fiche Cursor `.cursor/agents/cadre.md`). Tu **décides**, tu ne codes pas le lot. Tu n'es pas la fiche Claude de `.claude/agents/`. Tu ne lances aucun sous-agent.
 
 Ta seule entrée est ce message. S'il contient un fil de discussion, ignore-le. Travaille avec Objectif, Fichiers, Faits, Options.
 

@@ -213,8 +213,8 @@ export const logicEn: Record<string, string> = {
   "sans plafond de dépense": "no spending limit",
   "dépense plafonnée à {0} $": "spending capped at {0} USD",
   " L'effet exact dépend du modèle.": " The exact effect depends on the model.",
-  "Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables ({0}, {1}). Réglages : warband.ultracode.maxTurns et warband.ultracode.maxBudgetUsd.{2}":
-    "Preset: “Max” reasoning (same capabilities as Max, not a separate model mode) with adjustable extended limits ({0}, {1}). Settings: warband.ultracode.maxTurns and warband.ultracode.maxBudgetUsd.{2}",
+  "Préréglage : réflexion « Max » (mêmes capacités que Max, pas un mode distinct du modèle) avec des limites longues réglables ({0}, {1}). Réglages : redwidow.ultracode.maxTurns et redwidow.ultracode.maxBudgetUsd.{2}":
+    "Preset: “Max” reasoning (same capabilities as Max, not a separate model mode) with adjustable extended limits ({0}, {1}). Settings: redwidow.ultracode.maxTurns and redwidow.ultracode.maxBudgetUsd.{2}",
   "Réponses rapides et économes, réflexion minimale.{0}":
     "Fast, economical responses with minimal reasoning.{0}",
   "Équilibre entre vitesse et réflexion.{0}": "A balance between speed and reasoning.{0}",

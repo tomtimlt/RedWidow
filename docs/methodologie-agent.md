@@ -1,6 +1,6 @@
 # Méthode commune des agents — 0.3.57
 
-Warband transmet automatiquement le skill **Conduite vérifiable d'une mission**
+RedWidow transmet automatiquement le skill **Conduite vérifiable d'une mission**
 aux agents Claude, OpenAI et OpenCode, quel que soit le modèle choisi, depuis
 VS Code comme depuis la CLI. Il n'est pas nécessaire de le recopier dans la
 consigne utilisateur ni de demander à l'agent de le charger. Il accompagne
@@ -91,14 +91,14 @@ des autorisations. Le modèle peut encore mal suivre une règle ou manquer une
 piste : la réussite d'un challenge Hard ne se déduit pas des tests logiciels.
 
 Claude reçoit le skill dans son contexte système et via `SubagentStart`.
-Le serveur OpenCode lancé par Warband charge un `SKILL.md` temporaire constant
+Le serveur OpenCode lancé par RedWidow charge un `SKILL.md` temporaire constant
 dans ses instructions communes, pour le parent et les sous-agents, sans écraser
 leurs rôles. Le fichier ne contient aucun état de mission et est retiré à la
 fermeture normale ou en erreur ; un arrêt brutal peut laisser ce texte constant
 dans le répertoire temporaire. Le mode OpenAI utilise ce même adaptateur.
 
 Un serveur OpenCode **externe** fourni par un appelant de la bibliothèque
-reçoit la méthode dans le prompt de la session Warband. Sa configuration globale
+reçoit la méthode dans le prompt de la session RedWidow. Sa configuration globale
 n'est pas modifiée : la propagation à ses propres sous-agents n'est pas garantie.
 L'extension utilise le serveur géré et bénéficie de la propagation commune.
 

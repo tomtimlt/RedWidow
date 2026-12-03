@@ -1,4 +1,4 @@
-import { fingerprint, type Vault, type VaultKeyState } from "@warband/core";
+import { fingerprint, type Vault, type VaultKeyState } from "@redwidow/core";
 
 /**
  * Vue d'un coffre pour la webview des réglages (ADR 0056, lot 3). Fonction pure : seuls le rang, le libellé,

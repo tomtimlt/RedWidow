@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TERMINAL_CONTEXT_MARK } from "@warband/core";
+import { TERMINAL_CONTEXT_MARK } from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import { createChatState } from "../src/logic/chat.js";
@@ -245,7 +245,7 @@ describe("relecture d'un journal hostile", () => {
 describe("accès disque aux journaux", () => {
   let dir: string;
   beforeAll(async () => {
-    dir = await mkdtemp(join(tmpdir(), "warband-hist-"));
+    dir = await mkdtemp(join(tmpdir(), "redwidow-hist-"));
     await mkdir(join(dir, "runs"));
   });
   afterAll(() => rm(dir, { recursive: true, force: true }));

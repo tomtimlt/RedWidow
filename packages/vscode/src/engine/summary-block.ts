@@ -1,4 +1,4 @@
-import { capOutput, createRedactor } from "@warband/core";
+import { capOutput, createRedactor } from "@redwidow/core";
 
 /** Plafond du bloc injecté (le fichier peut avoir été édité à la main). */
 const MAX_INJECTED_BYTES = 8192;

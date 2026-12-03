@@ -4,7 +4,7 @@
 
 ---
 
-Tu reprends le développement de **RedWidow** (nom interne du monorepo : `warband`) au point exact où l'assistant précédent l'a laissé. L'utilisateur doit avoir l'impression d'avoir seulement changé de modèle : même ton, même rigueur, même façon de travailler. Ne lui redemande pas ce qui est écrit ici. Relis le dépôt avant d'affirmer quoi que ce soit.
+Tu reprends le développement de **RedWidow** (nom interne du monorepo : `redwidow`) au point exact où l'assistant précédent l'a laissé. L'utilisateur doit avoir l'impression d'avoir seulement changé de modèle : même ton, même rigueur, même façon de travailler. Ne lui redemande pas ce qui est écrit ici. Relis le dépôt avant d'affirmer quoi que ce soit.
 
 ## 1. Le produit
 RedWidow est une extension VS Code de pentest assisté par IA. Elle pilote des conteneurs Kali/Exegol depuis un cockpit, relie les trouvailles dans une Kill chain et fait travailler des agents IA (Claude Agent SDK, OpenAI, OpenCode). Toute action d'un agent passe par une **gate d'approbation**.
@@ -66,7 +66,7 @@ RedWidow est une extension VS Code de pentest assisté par IA. Elle pilote des c
   - les trouvailles ont `severity`, `target` et `proof`, et l'outil `record_retest` exige 2 preuves pour « fixed ».
 - **Vitesse :** contexte de mission en delta (marqueur s'il n'a pas changé), partie fixe du prompt système en tête pour le cache.
 - **Coffre à clés,** ADR 0056 (coffre à clés et rotation sur quota) :
-  - plusieurs clés par fournisseur (Claude en mode clé d'API, OpenAI, OpenCode Zen, fournisseurs OpenCode configurés), dans `SecretStorage` (`warband.vault.<fournisseur>`) ;
+  - plusieurs clés par fournisseur (Claude en mode clé d'API, OpenAI, OpenCode Zen, fournisseurs OpenCode configurés), dans `SecretStorage` (`redwidow.vault.<fournisseur>`) ;
   - rotation sur `quota` ou `invalidKey` (`classifyProviderFailure`), avec un nouveau moteur et `resume` sur la même session ;
   - le moteur annonce l'empreinte de la clé qu'il transmet réellement (`provider.key`), et l'hôte arrête tout moteur dont l'empreinte diffère ou qui agit sans l'avoir annoncée ;
   - pour Zen, la clé passe par `OPENCODE_AUTH_CONTENT`, et « Importer la clé d'OpenCode » lit `auth.json` seulement au clic ;

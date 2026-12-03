@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BypassState, PendingApproval } from "@warband/core";
+import type { BypassState, PendingApproval } from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isCampaignActive } from "../src/logic/campaign-host.js";
 import { createCampaignSpawner } from "../src/logic/campaign-spawn.js";
@@ -174,7 +174,7 @@ describe("envoi de prompt et campagne (lot 3b)", () => {
 
   it("un seul run simple : le mode actif avec apprentissage n'emprunte pas la campagne", async () => {
     const f = makeFactory();
-    const { session } = chat(f, { learningKey: "warband.learning.x" });
+    const { session } = chat(f, { learningKey: "redwidow.learning.x" });
     sessions.push(session);
     session.setMultiAgent(true);
     session.setLearning(true);
@@ -634,7 +634,7 @@ describe("branchement webview et vue de campagne (lot 4b)", () => {
   });
 
   it("le runId du journal de campagne est ajouté aux runIds de la conversation", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-camp-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-camp-"));
     try {
       const f = makeFactory();
       const stored = new Map<string, unknown>();
@@ -648,7 +648,7 @@ describe("branchement webview et vue de campagne (lot 4b)", () => {
         onView: () => undefined,
         createController: f.create,
         history: {
-          key: "warband.history",
+          key: "redwidow.history",
           index: { get: (k) => stored.get(k), set: (k, v) => stored.set(k, v) },
           files: {
             dir,
@@ -666,7 +666,7 @@ describe("branchement webview et vue de campagne (lot 4b)", () => {
       await planner0(f);
       const journals = (await readdir(dir)).map((name) => name.replace(/\.jsonl$/, ""));
       expect(journals).toHaveLength(1);
-      const rows = stored.get("warband.history") as { runIds: string[] }[];
+      const rows = stored.get("redwidow.history") as { runIds: string[] }[];
       expect(rows[0]?.runIds).toContain(journals[0]);
       session.stopCampaign();
     } finally {

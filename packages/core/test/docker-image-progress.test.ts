@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type DockerImageProgress,
-  ensureWarbandKaliImage,
+  ensureRedWidowKaliImage,
   pullDockerImage,
-  WARBAND_KALI_DOCKERFILE,
+  REDWIDOW_KALI_DOCKERFILE,
 } from "../src/docker/image-progress.js";
 import { createRecorder } from "../src/recorder.js";
 
@@ -25,7 +25,7 @@ afterEach(async () => {
 async function serve(write: (response: ServerResponse) => void) {
   const socket = join(
     tmpdir(),
-    `warband-pull-${process.pid}-${Math.random().toString(16).slice(2)}.sock`,
+    `redwidow-pull-${process.pid}-${Math.random().toString(16).slice(2)}.sock`,
   );
   server = createServer((request, response) => {
     expect(request.method).toBe("POST");
@@ -94,7 +94,7 @@ describe.skipIf(process.platform === "win32")("pull Docker JSON", () => {
     });
     mocks.run.mockResolvedValue({ code: 1, stdout: [], stderr: [] });
     await expect(
-      ensureWarbandKaliImage({ recorder, endpoint, signal: controller.signal }),
+      ensureRedWidowKaliImage({ recorder, endpoint, signal: controller.signal }),
     ).rejects.toBeDefined();
     expect(mocks.run).toHaveBeenCalledTimes(1);
   });
@@ -103,7 +103,7 @@ describe.skipIf(process.platform === "win32")("pull Docker JSON", () => {
     mocks.run
       .mockResolvedValueOnce({ code: 1, stdout: [], stderr: [] })
       .mockResolvedValueOnce({ code: 0, stdout: [], stderr: [] });
-    expect(await ensureWarbandKaliImage({ recorder, endpoint })).toBe("warband/kali:complete-1");
+    expect(await ensureRedWidowKaliImage({ recorder, endpoint })).toBe("redwidow/kali:complete-1");
     expect(mocks.run.mock.calls[1]).toEqual([
       [
         "/docker",
@@ -112,11 +112,11 @@ describe.skipIf(process.platform === "win32")("pull Docker JSON", () => {
         "plain",
         "--pull=false",
         "-t",
-        "warband/kali:complete-1",
+        "redwidow/kali:complete-1",
         "-",
       ],
       expect.objectContaining({
-        stdin: WARBAND_KALI_DOCKERFILE,
+        stdin: REDWIDOW_KALI_DOCKERFILE,
         maxJournaledLines: 2000,
         maxLineLength: 4096,
       }),
@@ -126,7 +126,7 @@ describe.skipIf(process.platform === "win32")("pull Docker JSON", () => {
 it("la recette autonome correspond à la recette intégrée", async () => {
   expect(
     await readFile(new URL("../../../containers/kali/Dockerfile", import.meta.url), "utf8"),
-  ).toBe(WARBAND_KALI_DOCKERFILE);
+  ).toBe(REDWIDOW_KALI_DOCKERFILE);
 });
 it("conserve le contexte distant dans la CLI sans métriques", async () => {
   mocks.run.mockResolvedValue({ code: 0, stdout: [], stderr: [] });
@@ -144,13 +144,13 @@ it("conserve le contexte distant dans la CLI sans métriques", async () => {
 });
 it("réutilise une image locale et ne lance ni pull ni build", async () => {
   mocks.run.mockResolvedValue({ code: 0, stdout: [], stderr: [] });
-  expect(await ensureWarbandKaliImage({ recorder })).toBe("warband/kali:complete-1");
+  expect(await ensureRedWidowKaliImage({ recorder })).toBe("redwidow/kali:complete-1");
   expect(mocks.run).toHaveBeenCalledTimes(1);
   expect(mocks.run.mock.calls[0]?.[0]).toEqual([
     "/docker",
     "image",
     "inspect",
-    "warband/kali:complete-1",
+    "redwidow/kali:complete-1",
   ]);
 });
 it("respecte DOCKER_CONTEXT avant DOCKER_HOST", async () => {
@@ -177,7 +177,7 @@ it("une annulation préalable empêche tout processus", async () => {
   const controller = new AbortController();
   controller.abort();
   await expect(
-    ensureWarbandKaliImage({ recorder, signal: controller.signal }),
+    ensureRedWidowKaliImage({ recorder, signal: controller.signal }),
   ).rejects.toBeDefined();
   expect(mocks.run).not.toHaveBeenCalled();
 });
@@ -190,7 +190,7 @@ it("un échec de build donne un message complet (binaire, code, dernières ligne
       stdout: [],
       stderr: ["#5 [2/4] RUN apt-get update", "E: Unable to fetch some archives"],
     });
-  const error = await ensureWarbandKaliImage({ recorder, endpoint: "ssh://remote" }).catch(
+  const error = await ensureRedWidowKaliImage({ recorder, endpoint: "ssh://remote" }).catch(
     (e: unknown) => e,
   );
   expect(error).toMatchObject({

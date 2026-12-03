@@ -5,7 +5,7 @@ import {
   createRecorder,
   DEFAULT_POLICY,
   type MissionDesk,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createSdkRunner, deskToolset } from "../src/index.js";
 

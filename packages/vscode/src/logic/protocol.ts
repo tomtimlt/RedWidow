@@ -28,7 +28,7 @@ import {
   VAULT_PROVIDER_ID,
   validateEvent,
   vaultEnvName,
-} from "@warband/core";
+} from "@redwidow/core";
 import { type ConversationContext, isConversationContext } from "./conversation-context.js";
 import { isProvider, type Provider, parseEffort } from "./effort.js";
 import { isModelId, parseModelOptions, parseProviderOptions } from "./models.js";

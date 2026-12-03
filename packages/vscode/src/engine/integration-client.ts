@@ -6,7 +6,7 @@ import {
   CodedError,
   type IntegrationConfig,
   parseIntegrations,
-} from "@warband/core";
+} from "@redwidow/core";
 
 /** Transport local de l’extension ; aucune dépendance MCP dans le cœur. */
 export function createIntegrationBackend(config: IntegrationConfig): BurpBackend {
@@ -61,7 +61,7 @@ export function createIntegrationBackend(config: IntegrationConfig): BurpBackend
         headers: response.headers,
       });
     };
-    const client = new Client({ name: "warband-burp", version: "1.0.0" });
+    const client = new Client({ name: "redwidow-burp", version: "1.0.0" });
     const transport =
       config.transport === "sse"
         ? new SSEClientTransport(url, { fetch: localFetch })

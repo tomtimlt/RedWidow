@@ -1,4 +1,4 @@
-import type { EngineEvent } from "@warband/core";
+import type { EngineEvent } from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isCampaignActive } from "../src/logic/campaign-host.js";
 import { createCampaignSpawner } from "../src/logic/campaign-spawn.js";

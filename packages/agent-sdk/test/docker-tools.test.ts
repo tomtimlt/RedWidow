@@ -1,4 +1,4 @@
-import { createDockerClient, createRecorder, type EngineEvent } from "@warband/core";
+import { createDockerClient, createRecorder, type EngineEvent } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createDockerTools } from "../src/index.js";
 import { fakeDocker } from "./helpers.js";

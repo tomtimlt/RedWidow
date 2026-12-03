@@ -72,8 +72,8 @@ export const chatEn: Record<string, string> = {
   Refuser: "Deny",
   Toujours: "Always",
   "Modèle par défaut": "Default model",
-  "Réglage warband.model, sinon le modèle du binaire.":
-    "The warband.model setting, otherwise the binary’s default model.",
+  "Réglage redwidow.model, sinon le modèle du binaire.":
+    "The redwidow.model setting, otherwise the binary’s default model.",
   Gratuit: "Free",
   "Modèle annoncé « Free » par le fournisseur.": "Model advertised as “Free” by the provider.",
   actuel: "current",

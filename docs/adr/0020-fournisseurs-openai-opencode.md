@@ -32,7 +32,7 @@ catalogue), `packages/agent-opencode/src/config.ts` (configuration imposée),
   destination, plugins ou paramètres incompatibles. Ne jamais journaliser
   les secrets ni les identifiants de compte.
 - Conserver une entrée OpenCode utilisant ses fournisseurs configurés, sous
-  les permissions traduites vers la gate Warband.
+  les permissions traduites vers la gate RedWidow.
 - Découvrir les modèles au runtime sans inférence. Borner le chargement
   global à 45 secondes, lecture de connexion comprise, annuler les requêtes
   HTTP abandonnées et permettre de réessayer. Utiliser des messages fixes
@@ -67,7 +67,7 @@ catalogue), `packages/agent-opencode/src/config.ts` (configuration imposée),
 ## Conséquences et validation
 
 Deux binaires doivent être empaquetés et vérifiés ; les comptes OAuth restent
-gérés dans leur stockage OpenCode. Effacer la connexion OpenAI Warband conserve
+gérés dans leur stockage OpenCode. Effacer la connexion OpenAI RedWidow conserve
 ce cache ; la déconnexion complète passe par `auth logout`.
 
 Pour le lot 0.3.30, le catalogue réel de 11 modèles avait été lu sans inférence.

@@ -1,6 +1,6 @@
 // Traduire au moment de produire les libellés, sans toucher aux données métier.
 function studioT(message, ...values) {
-  if (globalThis.WarbandI18n) return globalThis.WarbandI18n.t(message, ...values);
+  if (globalThis.RedWidowI18n) return globalThis.RedWidowI18n.t(message, ...values);
   return typeof message === "string"
     ? message
     : message.reduce((text, part, i) => text + (i ? values[i - 1] : "") + part, "");
@@ -360,7 +360,7 @@ function coverageModel(coverage, filter) {
     rows: cells.filter((cell) => wanted === null || cell?.state === wanted),
   };
 }
-globalThis.WarbandStudio = {
+globalThis.RedWidowStudio = {
   coverageModel,
   COVERAGE_STATES,
   STUDIO_GROUPS,
@@ -508,7 +508,7 @@ function start() {
       current,
       navModel(current, findings),
       activeProject?.name ?? view.projectSummary?.projectName ?? null,
-      globalThis.WarbandI18n?.getLocale() ?? "fr",
+      globalThis.RedWidowI18n?.getLocale() ?? "fr",
     ]);
     if (signature === navSignature && nav.firstChild) return;
     navSignature = signature;
@@ -527,7 +527,7 @@ function start() {
       option.value = value;
       locale.append(option);
     }
-    locale.value = globalThis.WarbandI18n?.getLocale() ?? "fr";
+    locale.value = globalThis.RedWidowI18n?.getLocale() ?? "fr";
     locale.addEventListener("change", () => {
       if (locale.value === "fr" || locale.value === "en")
         vscode.postMessage({ type: "setLocale", locale: locale.value });
@@ -557,7 +557,7 @@ function start() {
         b.dataset.page = item.id;
         if (item.current) b.setAttribute("aria-current", "page");
         b.append(
-          window.WarbandIcons.create(item.icon, { className: "ico" }),
+          window.RedWidowIcons.create(item.icon, { className: "ico" }),
           el("span", "btn-text", item.label),
         );
         // Fiche programme et Engagement s'ouvrent dans leur propre onglet : la flèche le signale.
@@ -638,7 +638,7 @@ function start() {
       card.dataset.prompt = id;
       card.setAttribute("role", "radio");
       const title = el("span", "prompt-title", t(label));
-      const check = decorative(window.WarbandIcons.create("check"));
+      const check = decorative(window.RedWidowIcons.create("check"));
       check.classList.add("prompt-check");
       title.append(check);
       const preview = el("pre", "prompt-preview", example);
@@ -1123,8 +1123,8 @@ function start() {
       card.dataset.palette = id;
       card.setAttribute("role", "radio");
       const logo =
-        window.WarbandSpider?.createMini("brand rw-spider rw-mini pal-logo") ??
-        window.WarbandIcons.createBrand("brand pal-logo");
+        window.RedWidowSpider?.createMini("brand rw-spider rw-mini pal-logo") ??
+        window.RedWidowIcons.createBrand("brand pal-logo");
       const swatches = el("span", "pal-sw");
       swatches.setAttribute("aria-hidden", "true");
       for (let i = 0; i < 6; i++) swatches.append(el("i"));
@@ -1138,7 +1138,7 @@ function start() {
       const text = el("span", "pal-text");
       text.append(el("span", "pal-name", t(label)), el("span", "pal-desc", t(detail)));
       const check = decorative(el("span", "pal-check"));
-      check.append(window.WarbandIcons.create("check"));
+      check.append(window.RedWidowIcons.create("check"));
       card.append(preview, text, check);
       return card;
     });
@@ -1244,21 +1244,21 @@ function start() {
     const fit = el("button", "ghost kc-btn");
     fit.type = "button";
     fit.title = t("Ajuster le graphe à la fenêtre (0)");
-    fit.append(window.WarbandIcons.create("fit"), el("span", "btn-text", t("Ajuster")));
+    fit.append(window.RedWidowIcons.create("fit"), el("span", "btn-text", t("Ajuster")));
     const zoomOut = el("button", "ghost kc-btn kc-zoom");
     zoomOut.type = "button";
     zoomOut.title = t("Dézoomer (−)");
     zoomOut.setAttribute("aria-label", t("Dézoomer"));
-    zoomOut.append(window.WarbandIcons.create("minus"));
+    zoomOut.append(window.RedWidowIcons.create("minus"));
     const zoomIn = el("button", "ghost kc-btn kc-zoom");
     zoomIn.type = "button";
     zoomIn.title = t("Zoomer (+)");
     zoomIn.setAttribute("aria-label", t("Zoomer"));
-    zoomIn.append(window.WarbandIcons.create("plus"));
+    zoomIn.append(window.RedWidowIcons.create("plus"));
     bar.append(fit, zoomOut, zoomIn);
     const report = el("button", "ghost kc-btn kc-report");
     report.append(
-      window.WarbandIcons.create("file"),
+      window.RedWidowIcons.create("file"),
       el("span", "btn-text", t("Exporter le brouillon")),
     );
     report.type = "button";
@@ -1270,7 +1270,7 @@ function start() {
     bar.append(report);
     const preview = el("button", "ghost kc-btn kc-report-preview");
     preview.append(
-      window.WarbandIcons.create("file"),
+      window.RedWidowIcons.create("file"),
       el("span", "btn-text", t("Aperçu du rapport")),
     );
     preview.type = "button";
@@ -1281,7 +1281,7 @@ function start() {
     bar.append(preview);
     const image = el("button", "ghost kc-btn kc-image");
     image.append(
-      window.WarbandIcons.create("image"),
+      window.RedWidowIcons.create("image"),
       el("span", "btn-text", t("Exporter l’image")),
     );
     image.type = "button";
@@ -1349,7 +1349,7 @@ function start() {
     replay.type = "button";
     replay.title = t("Visualiser les liens retenus, étape par étape. Aucune commande exécutée.");
     replay.setAttribute("aria-pressed", "false");
-    replay.append(window.WarbandIcons.create("play"), el("span", "btn-text", t("Rejouer")));
+    replay.append(window.RedWidowIcons.create("play"), el("span", "btn-text", t("Rejouer")));
     image.after(replay);
     const replayStatus = el("span", "kc-replay-status");
     replayStatus.setAttribute("role", "status");
@@ -1571,7 +1571,7 @@ function start() {
       for (const { path } of edgeElements) path.classList.remove("is-lit");
       viewport.classList.remove("is-replaying");
       replay.setAttribute("aria-pressed", "false");
-      replay.firstChild.replaceWith(window.WarbandIcons.create("play"));
+      replay.firstChild.replaceWith(window.RedWidowIcons.create("play"));
       replay.lastChild.textContent = t("Rejouer");
     };
     cancelReplay = stopReplay;
@@ -1608,7 +1608,7 @@ function start() {
       clearSelection();
       viewport.classList.add("is-replaying");
       replay.setAttribute("aria-pressed", "true");
-      replay.firstChild.replaceWith(window.WarbandIcons.create("stop"));
+      replay.firstChild.replaceWith(window.RedWidowIcons.create("stop"));
       replay.lastChild.textContent = t("Arrêter");
       replayStep(0);
     });
@@ -1620,7 +1620,7 @@ function start() {
     legendToggle.setAttribute("aria-controls", "kc-legend-body");
     legendToggle.append(
       el("span", "btn-text", t("Légende")),
-      window.WarbandIcons.create("caret", "caret"),
+      window.RedWidowIcons.create("caret", "caret"),
     );
     legendHead.append(legendToggle);
     const legendBody = el("div", "kc-legend-body");
@@ -2004,7 +2004,7 @@ function start() {
     return part;
   }
   function auditPage(view, project) {
-    const label = (value) => globalThis.WarbandI18n?.auditLabel(value) ?? value;
+    const label = (value) => globalThis.RedWidowI18n?.auditLabel(value) ?? value;
     const sec = el("section", "studio-card audit-page");
     sec.append(el("h2", "", t("Audit")));
     if (!project) {
@@ -2301,7 +2301,7 @@ function start() {
     const nextPageFingerprint = JSON.stringify([
       page,
       project,
-      globalThis.WarbandI18n?.getLocale() ?? "fr",
+      globalThis.RedWidowI18n?.getLocale() ?? "fr",
       (pageFields[page] ?? []).map((key) => view[key]),
     ]);
     if (!killchainOnly) paintNav(page, view.findings, view);
@@ -2336,7 +2336,7 @@ function start() {
         ? JSON.stringify([
             view.findings ?? [],
             view.evidence ?? [],
-            globalThis.WarbandI18n?.getLocale() ?? "fr",
+            globalThis.RedWidowI18n?.getLocale() ?? "fr",
           ])
         : null;
     showGraphError("");
@@ -2881,7 +2881,7 @@ function start() {
         const manage = el("button", "secondary");
         manage.type = "button";
         manage.append(
-          window.WarbandIcons.create("sliders"),
+          window.RedWidowIcons.create("sliders"),
           el("span", "btn-text", t("Gérer les econtainers")),
         );
         manage.addEventListener("click", () => vscode.postMessage({ type: "openCockpit" }));
@@ -2904,7 +2904,7 @@ function start() {
       const row = (k, v, tone, icon) => {
         const tile = el("div", `studio-tile tone-${tone}`);
         const head = el("dt", "studio-tile-label");
-        head.append(window.WarbandIcons.create(icon, "ico studio-tile-ico"), el("span", "", k));
+        head.append(window.RedWidowIcons.create(icon, "ico studio-tile-ico"), el("span", "", k));
         const value = el("dd", "studio-tile-value");
         value.append(decorative(el("span", "dot")), el("span", "", v));
         tile.append(head, value);
@@ -2941,7 +2941,7 @@ function start() {
             "p",
             "studio-help",
             t(
-              "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (warband.maxTurns, warband.ultracode.*). Le niveau d’effort se choisit dans le chat.",
+              "Valeurs globales pour tous les projets, lues depuis les paramètres VS Code (redwidow.maxTurns, redwidow.ultracode.*). Le niveau d’effort se choisit dans le chat.",
             ),
           ),
         );
@@ -2954,7 +2954,7 @@ function start() {
           const tile = el("div", `studio-tile tone-${typeof v === "number" ? "ok" : "idle"}`);
           const head = el("dt", "studio-tile-label");
           head.append(
-            window.WarbandIcons.create("settings", "ico studio-tile-ico"),
+            window.RedWidowIcons.create("settings", "ico studio-tile-ico"),
             el("span", "", k),
           );
           const value = el("dd", "studio-tile-value");
@@ -2982,7 +2982,7 @@ function start() {
             `studio-row studio-space ${c.state === "running" ? "is-running" : "is-stopped"}`,
           );
           li.append(
-            window.WarbandIcons.create("container", "ico studio-space-ico"),
+            window.RedWidowIcons.create("container", "ico studio-space-ico"),
             el("span", "studio-ellipsis", c.name),
             el("span", "studio-state", c.state === "running" ? t("en cours") : t("arrêté")),
           );
@@ -3078,9 +3078,9 @@ function start() {
     const msg = event.data;
     if (msg?.type === "locale" && (msg.locale === "fr" || msg.locale === "en")) {
       const restore = captureLocaleState();
-      globalThis.WarbandI18n?.setLocale(msg.locale);
+      globalThis.RedWidowI18n?.setLocale(msg.locale);
       if (lastView) render(lastView, true);
-      globalThis.WarbandI18n?.applyStatic(document);
+      globalThis.RedWidowI18n?.applyStatic(document);
       restore();
       return;
     }

@@ -8,12 +8,12 @@ describe("vaultEnvName", () => {
   });
 
   it("fournisseur OpenCode : identifiant en majuscules, tirets en soulignés, nom valide", () => {
-    const name = vaultEnvName("venator-acme_2");
-    expect(name).toBe("VENATOR_ACME_2_API_KEY");
+    const name = vaultEnvName("redwidow-acme_2");
+    expect(name).toBe("REDWIDOW_ACME_2_API_KEY");
     expect(VAULT_ENV_NAME.test(name)).toBe(true);
   });
 
-  it.each(["", "Venator-A", "-a", "a b", "a;b", "a=b", "é", "x".repeat(65)])(
+  it.each(["", "RedWidow-A", "-a", "a b", "a;b", "a=b", "é", "x".repeat(65)])(
     "refuse l'identifiant %j (vault.invalid)",
     (id) => {
       expect(() => vaultEnvName(id)).toThrowError(CodedError);

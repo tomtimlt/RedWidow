@@ -3,7 +3,7 @@ import {
   WEB_SERVER_NAME,
   type WebProgram,
   webToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { createSpecTools, type ResolveParent } from "./docker-tools.js";
 import type { Toolset } from "./toolset.js";
 

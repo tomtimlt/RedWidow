@@ -8,14 +8,14 @@
   `exports` du projet. Les pensées sont exclues par défaut et les résultats
   limités à 4 Kio par appel. Le ZIP d’audit contient aussi `chat.md`.
 - Audit : conservation des fins de tour et des continuations. La commande
-  `warband --lang fr trace <audit.zip>` lit les journaux du ZIP ou un fichier
+  `redwidow --lang fr trace <audit.zip>` lit les journaux du ZIP ou un fichier
   JSONL d’audit enveloppé, avec un seul avertissement de séquence reconstituée.
 - Rythme HTTP partagé entre hôtes d’un même groupe d’IP résolues. Une suspicion
   de bannissement après réponse saine impose cinq minutes de pause au groupe ;
   un second signal pendant cette pause l’arrête. Arrêts et pauses sont persistés.
   La reprise explicite d’un membre reprend le groupe. Les anciens fichiers
   d’arrêts par hôte restent lisibles.
-- Gros corps HTTP : conservation sous `outputs/warband-http-…/body.txt`, avec
+- Gros corps HTTP : conservation sous `outputs/redwidow-http-…/body.txt`, avec
   un fichier à lignes courtes pour la recherche dans les réponses minifiées.
   Les chemins de relecture sont indiqués au modèle. Plafond de sauvegarde : 32 Mio.
 - Relances du bureau dans les résultats des outils, en cours de tour : technologie

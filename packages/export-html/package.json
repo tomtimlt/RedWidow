@@ -1,9 +1,9 @@
 {
-  "name": "@warband/export-html",
+  "name": "@redwidow/export-html",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Export HTML autonome du graphe d'événements warband.",
+  "description": "Export HTML autonome du graphe d'événements RedWidow.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -18,7 +18,7 @@
     "dist"
   ],
   "dependencies": {
-    "@warband/core": "workspace:*",
-    "@warband/messages": "workspace:*"
+    "@redwidow/core": "workspace:*",
+    "@redwidow/messages": "workspace:*"
   }
 }

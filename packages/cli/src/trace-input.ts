@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { type EngineEvent, type JournalContents, parseJournal } from "@warband/core";
+import { type EngineEvent, type JournalContents, parseJournal } from "@redwidow/core";
 import { type Entry, open, type ZipFile } from "yauzl";
 
 export interface TraceInput extends JournalContents {

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { ModelOption } from "@warband/core";
+import type { ModelOption } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
@@ -195,7 +195,7 @@ function buildView(state: PreviewState) {
         kind: "tool.requested",
         toolUseId: "3",
         tool: "Bash",
-        input: { command: "pnpm test --filter @warband/vscode" },
+        input: { command: "pnpm test --filter @redwidow/vscode" },
       });
     }
   }

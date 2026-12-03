@@ -17,7 +17,7 @@ import {
   type Recorder,
   reason,
   restoreCampaignCoordinator,
-} from "@warband/core";
+} from "@redwidow/core";
 import { type ApprovalCard, answerFor, type Choice, cleanText, toCard } from "./approval.js";
 import type { FromEngine, MultiAgentParams, ToEngine } from "./protocol.js";
 

@@ -5,8 +5,8 @@ import { open, realpath, rename, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { type AuditStore, type AuditView, listEvidence } from "@warband/core";
-import { auditLabel, type Locale, uiText } from "@warband/messages";
+import { type AuditStore, type AuditView, listEvidence } from "@redwidow/core";
+import { auditLabel, type Locale, uiText } from "@redwidow/messages";
 import { ZipFile } from "yazl";
 
 const escapeHtml = (value: unknown) =>
@@ -101,7 +101,7 @@ export async function exportAuditBundle(options: {
   manifest.files = entries;
   // Les types de yazl 2 omettent son héritage EventEmitter.
   const archive = new ZipFile() as ZipFile & EventEmitter,
-    temporary = join(parent, `.venator-audit-${randomUUID()}.tmp`);
+    temporary = join(parent, `.redwidow-audit-${randomUUID()}.tmp`);
   const inputs = new Set<Readable>();
   archive.on("error", (error: Error) => (archive.outputStream as Readable).destroy(error));
   const writing = pipeline(

@@ -98,7 +98,7 @@ const text = (v: string | number | undefined): string => (v === undefined ? "?" 
 const providerDiagnostic = (p: Record<string, string | number>, includeMessage: boolean): string =>
   `${p.provider === undefined ? "" : `\nFournisseur : ${text(p.provider)}`}${p.model === undefined ? "" : `\nModèle : ${text(p.model)}`}${p.tokenSource === undefined ? "" : `\nSource des identifiants : ${p.tokenSource === "indeterminate" ? "indéterminée (OpenCode)" : text(p.tokenSource)}`}${p.sourceFile === undefined ? "" : `\nCache OpenCode recherché : ${text(p.sourceFile)}`}${includeMessage && p.message !== undefined ? `\nMessage : ${text(p.message)}` : ""}`;
 
-const REPO_HINT = "Après relecture : warband policy trust";
+const REPO_HINT = "Après relecture : redwidow policy trust";
 
 /** Catalogue complet : `REASON_CODES` est testé contre lui. */
 export const reasons: Catalog = {
@@ -176,7 +176,7 @@ export const reasons: Catalog = {
     `plafond de dépense dépassé : ${text(p.spent)} $ dépensés pour ${text(p.limit)} $ autorisés`,
 
   "opencode.unsafeConfig": (p) =>
-    `configuration OpenCode trop permissive (${text(p.setting)}) : warband exige « ask » ou « deny » pour tous les outils`,
+    `configuration OpenCode trop permissive (${text(p.setting)}) : RedWidow exige « ask » ou « deny » pour tous les outils`,
   "extension.binaryMismatch": () =>
     "binaire claude absent ou altéré (empreinte SHA-256 différente) : refusé",
   "ipc.invalidMessage": (p) => `message du moteur invalide (${text(p.field)}) : ignoré`,

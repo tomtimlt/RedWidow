@@ -1,10 +1,10 @@
-# Venator Ops 0.3.70 — Audit automatique de mission
+# RedWidow 0.3.70 — Audit automatique de mission
 
 Branche `temp/0.3.70-audit-auto`, base `7b2988326e25cff9a62a55f8ca04e47f5c02524c`.
 
 T01/T02/T05/T06 : chronologie filtrable, registre de contrôles sourcés, conservation
 séparée du chat et export client local. La capture des actions et des terminaux
-Venator associés démarre automatiquement avec le projet, même sans IA. L’agent
+RedWidow associés démarre automatiquement avec le projet, même sans IA. L’agent
 peut annoter un contrôle via `record_test` ; seule une qualification dans la page
 Audit porte la mention « Revu par l’opérateur ». Une exécution réussie reste un
 brouillon sans conclusion automatique.

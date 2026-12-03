@@ -1,1 +1,1 @@
-export { stripControl } from "@warband/core";
+export { stripControl } from "@redwidow/core";

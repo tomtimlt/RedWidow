@@ -11,7 +11,7 @@ export const OUTPUT_MAX_LINES = OUTPUT_HEAD_LINES + OUTPUT_TAIL_LINES;
 /** Plafond de sécurité de chaque fichier sauvegardé (comme les tâches). */
 export const OUTPUT_MAX_BYTES = 32 * 1024 * 1024;
 /** Préfixe des dossiers de sortie des commandes synchrones. */
-export const OUTPUT_DIR_PREFIX = "warband-exec-";
+export const OUTPUT_DIR_PREFIX = "redwidow-exec-";
 /** Racine vue du conteneur (le dossier du projet y est monté quand le partage est vérifié). */
 export const CONTAINER_OUTPUTS = "/workspace/outputs";
 
@@ -57,7 +57,7 @@ interface StreamState {
 
 /**
  * Capture une sortie de commande : lignes de tête et de queue en mémoire (bornées), octets bruts
- * dans un fichier sous `<racine>/warband-exec-<id>/`. Sans racine ou si le dossier est
+ * dans un fichier sous `<racine>/redwidow-exec-<id>/`. Sans racine ou si le dossier est
  * inutilisable (lien symbolique, droits), l'extrait reste produit mais rien n'est sauvegardé.
  */
 export function createOutputCapture(

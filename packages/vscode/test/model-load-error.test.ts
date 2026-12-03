@@ -1,4 +1,4 @@
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { ModelProbeError, modelLoadFailure } from "../src/logic/model-load-error.js";
 

@@ -55,7 +55,7 @@ describe("preuves explicites", () => {
 
   it("plafonne et signale l'expansion du masquage aux limites sans bloquer lecture ni migration", async () => {
     const d = await dir();
-    const key = "WARBAND_EVIDENCE_EXPANSION_SECRET";
+    const key = "REDWIDOW_EVIDENCE_EXPANSION_SECRET";
     const previous = process.env[key];
     delete process.env[key];
     try {
@@ -94,7 +94,7 @@ describe("preuves explicites", () => {
   it("remasque les captures quand un secret est ajouté à l'environnement puis migre au prochain ajout", async () => {
     const d = await dir();
     const secret = "ancienne-valeur-devenue-sensible";
-    const key = "WARBAND_EVIDENCE_TEST_SECRET";
+    const key = "REDWIDOW_EVIDENCE_TEST_SECRET";
     const previous = process.env[key];
     delete process.env[key];
     try {

@@ -4,8 +4,8 @@ import {
   kaliToolset,
   type SdkRunnerOptions,
   webToolset,
-} from "@warband/agent-sdk";
-import type { createExegolTargets, WebProgram } from "@warband/core";
+} from "@redwidow/agent-sdk";
+import type { createExegolTargets, WebProgram } from "@redwidow/core";
 import type { StartParams } from "../logic/protocol.js";
 
 /**

@@ -14,7 +14,7 @@ import {
   programDigest,
   type RunContext,
   renderProfileSkill,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import {

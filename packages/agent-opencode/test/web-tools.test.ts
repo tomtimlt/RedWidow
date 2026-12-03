@@ -7,7 +7,7 @@ import {
   createRecorder,
   DEFAULT_POLICY,
   webToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import { startToolServer, webToolset } from "../src/index.js";
 

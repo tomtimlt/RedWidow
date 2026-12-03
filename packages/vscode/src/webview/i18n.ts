@@ -26,5 +26,5 @@ function applyStatic(root: ProductRoot = document): void {
   }
 }
 Object.assign(globalThis, {
-  WarbandI18n: { t, auditLabel, setLocale: setUiLocale, getLocale: getUiLocale, applyStatic },
+  RedWidowI18n: { t, auditLabel, setLocale: setUiLocale, getLocale: getUiLocale, applyStatic },
 });

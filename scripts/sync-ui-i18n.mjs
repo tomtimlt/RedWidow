@@ -20,7 +20,7 @@ const result = await build({
   charset: "utf8",
 });
 // Fichier temporaire : le wrapper natif de Biome n’hérite pas d’un pipe stdin imbriqué.
-const temporary = await mkdtemp(join(tmpdir(), "venator-i18n-"));
+const temporary = await mkdtemp(join(tmpdir(), "redwidow-i18n-"));
 let text;
 try {
   const input = join(temporary, "i18n.js");

@@ -1,5 +1,5 @@
-import { stripControl } from "@warband/core";
-import { createUiTranslator, getUiLocale, type Locale } from "@warband/messages";
+import { stripControl } from "@redwidow/core";
+import { createUiTranslator, getUiLocale, type Locale } from "@redwidow/messages";
 
 const SANDBOX_TOOL_PREFIX = "mcp__sandbox__";
 

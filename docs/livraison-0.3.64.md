@@ -1,6 +1,6 @@
-# Warband 0.3.64 — tous les raccourcis de navigation
+# RedWidow 0.3.64 — tous les raccourcis de navigation
 
-La barre de titre du chat latéral et celle des panneaux Warband déclarent désormais les sept actions de navigation : Terminal, Chat, Monitor, Cockpit, Kill Chain, Réglages et Lanceur. La capture précédente ne montrait que les trois premières, seules déclarées dans les menus natifs. Les actions conservent leurs commandes et raccourcis clavier existants.
+La barre de titre du chat latéral et celle des panneaux RedWidow déclarent désormais les sept actions de navigation : Terminal, Chat, Monitor, Cockpit, Kill Chain, Réglages et Lanceur. La capture précédente ne montrait que les trois premières, seules déclarées dans les menus natifs. Les actions conservent leurs commandes et raccourcis clavier existants.
 
 Le rendu et l’éventuel débordement d’une barre de titre native restent gérés par VS Code selon la largeur disponible. Cette correction expose toutes les actions dans le groupe de navigation ; elle ne supprime aucun bouton existant.
 

@@ -1,4 +1,4 @@
-import { MISSION_CONTEXT_UNCHANGED } from "@warband/core";
+import { MISSION_CONTEXT_UNCHANGED } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createOpencodeRunner, deskToolset } from "../src/index.js";
 import { assistantMessage, fakeOpencode, harness, type Stage, userMessage } from "./helpers.js";

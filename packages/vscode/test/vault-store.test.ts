@@ -1,4 +1,4 @@
-import { CodedError, fingerprint, MAX_VAULT_KEYS } from "@warband/core";
+import { CodedError, fingerprint, MAX_VAULT_KEYS } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import {
   createVaultStore,
@@ -40,7 +40,7 @@ const code = async (promise: Promise<unknown>): Promise<string | undefined> => {
 };
 
 describe("coffre à clés : stockage", () => {
-  it("ajoute des clés, dans l'ordre, sous warband.vault.<fournisseur>", async () => {
+  it("ajoute des clés, dans l'ordre, sous redwidow.vault.<fournisseur>", async () => {
     const { secrets, data } = memorySecrets();
     const store = createVaultStore(secrets);
     const a = await store.add("claude", "  sk-claude-aaaaaaaa  ", "perso");
@@ -49,7 +49,7 @@ describe("coffre à clés : stockage", () => {
     expect(vault.keys.map((k) => k.id)).toEqual([a.id, b.id]);
     expect(vault.keys[0]).toMatchObject({ value: "sk-claude-aaaaaaaa", label: "perso" });
     expect(vault.keys[0]?.state).toBe("active");
-    expect([...data.keys()]).toEqual(["warband.vault.claude"]);
+    expect([...data.keys()]).toEqual(["redwidow.vault.claude"]);
   });
 
   it("refuse un doublon (vault.duplicate), une valeur vide ou trop longue (vault.invalid)", async () => {
@@ -70,14 +70,14 @@ describe("coffre à clés : stockage", () => {
 
   it("valide le fournisseur : claude, openai ou fournisseur OpenCode configuré au nom valide", async () => {
     const store = createVaultStore(memorySecrets().secrets, {
-      opencodeProviders: () => ["venator-acme", "Venator-Mauvais"],
+      opencodeProviders: () => ["redwidow-acme", "RedWidow-Mauvais"],
     });
-    await store.add("venator-acme", "sk-acme-1111");
-    for (const provider of ["inconnu", "venator-absent", "Venator-Mauvais", "../x", ""])
+    await store.add("redwidow-acme", "sk-acme-1111");
+    for (const provider of ["inconnu", "redwidow-absent", "RedWidow-Mauvais", "../x", ""])
       expect(await code(store.add(provider, "sk-x-1111")), provider).toBe("vault.invalid");
     expect(store.supports("claude")).toBe(true);
-    expect(store.supports("venator-acme")).toBe(true);
-    expect(store.supports("venator-absent")).toBe(false);
+    expect(store.supports("redwidow-acme")).toBe(true);
+    expect(store.supports("redwidow-absent")).toBe(false);
   });
 
   it("des écritures concurrentes ne perdent aucune clé", async () => {
@@ -179,18 +179,18 @@ describe("coffre à clés : stockage", () => {
 
   it("allValues rend les valeurs de tous les coffres, pour le masquage", async () => {
     const store = createVaultStore(memorySecrets().secrets, {
-      opencodeProviders: () => ["venator-acme"],
+      opencodeProviders: () => ["redwidow-acme"],
     });
     await store.add("claude", "sk-claude-1111");
     await store.add("openai", "sk-openai-2222");
-    await store.add("venator-acme", "plain-acme-value-3333");
+    await store.add("redwidow-acme", "plain-acme-value-3333");
     expect((await store.allValues()).sort()).toEqual(
       ["sk-claude-1111", "sk-openai-2222", "plain-acme-value-3333"].sort(),
     );
   });
 
   it("un coffre corrompu est refusé (vault.invalid) sans exposer son contenu", async () => {
-    const { secrets } = memorySecrets({ "warband.vault.claude": '{"keys":[{"id":"x"}]}' });
+    const { secrets } = memorySecrets({ "redwidow.vault.claude": '{"keys":[{"id":"x"}]}' });
     const store = createVaultStore(secrets);
     expect(await code(store.get("claude"))).toBe("vault.invalid");
     try {
@@ -231,7 +231,7 @@ describe("coffre à clés : migration de l'ancienne clé unique", () => {
       [LEGACY_TOKEN_KIND_KEY]: "subscription",
     });
     expect((await createVaultStore(oauth.secrets).get("claude")).keys).toEqual([]);
-    expect([...oauth.data.keys()].some((k) => k.startsWith("warband.vault."))).toBe(false);
+    expect([...oauth.data.keys()].some((k) => k.startsWith("redwidow.vault."))).toBe(false);
   });
 
   it("sans ancienne clé, get ne crée aucune entrée", async () => {

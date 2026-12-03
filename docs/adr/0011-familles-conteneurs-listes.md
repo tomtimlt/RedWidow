@@ -15,27 +15,27 @@ Cette liste est l'autorité de plusieurs chemins :
 - `link` (`packages/core/src/project.ts:80-90`) persiste le conteneur dédié du projet ;
 - `controlListedContainer` (`packages/vscode/src/logic/cockpit.ts:393-416`) fait `docker start` ou `docker stop` sur le nom renvoyé par la liste.
 
-`lookupContainer` (`targets.ts:32-45`) ne construit jamais un nom. `EXEGOL_PREFIX` ne sert qu'au nom court. Il n'existe ni filtre par nom d'image, ni label `io.warband.runtime`.
+`lookupContainer` (`targets.ts:32-45`) ne construit jamais un nom. `EXEGOL_PREFIX` ne sert qu'au nom court. Il n'existe ni filtre par nom d'image, ni label `io.redwidow.runtime`.
 
-Décision de produit déjà prise : Exegol reste reconnu seulement par le préfixe de clé `org.exegol.`. Sans ce préfixe, la famille est `kali` si `io.warband.runtime` vaut exactement `kali`, sinon si la référence d'image contient `kali`. Le reste est absent de la liste. Ce lot ne crée pas de conteneur, ne pose pas de label, ne monte rien et ne retire pas `/start`.
+Décision de produit déjà prise : Exegol reste reconnu seulement par le préfixe de clé `org.exegol.`. Sans ce préfixe, la famille est `kali` si `io.redwidow.runtime` vaut exactement `kali`, sinon si la référence d'image contient `kali`. Le reste est absent de la liste. Ce lot ne crée pas de conteneur, ne pose pas de label, ne monte rien et ne retire pas `/start`.
 
 ## Décision
 
 1. **Une liste, un champ `family`.** `LabelPrefixContainer` gagne `family: "exegol" | "kali"`, obligatoire. Les noms `listLabelPrefix`, `parseDockerLabelPrefixInspect` et `LabelPrefixContainer` restent. Le commentaire de la méthode dit que la liste contient les deux familles.
-2. **Signaux sur la ligne, famille dans le parseur.** Le format `docker inspect --format` n'imprime une ligne que pour un candidat, et seulement avec les clés déjà admises plus deux booléens littéraux : `"exegol":true` si une clé a les 11 premiers caractères `org.exegol.` ; `"runtimeKali":true` si une clé est exactement `io.warband.runtime` et que sa valeur est exactement `kali`. La comparaison de la valeur reste dans le modèle ; la valeur n'est pas interpolée (`$v` n'apparaît que dans `eq`). L'image est déjà émise par `json .Config.Image`. Le sous-chaîne `kali` côté modèle utilise `split` et `len` (fonctions du format Docker), pas `contains`. Le parseur est le seul à calculer `family`, dans cet ordre : signal `exegol`, sinon signal `runtimeKali`, sinon `image.includes("kali")` sensible à la casse, sinon la ligne est écartée. Il n'accepte pas une clé `family` en entrée. `exegol` ou `runtimeKali` autre que le booléen `true` est `docker.unexpectedOutput`, sans recopier le corps.
+2. **Signaux sur la ligne, famille dans le parseur.** Le format `docker inspect --format` n'imprime une ligne que pour un candidat, et seulement avec les clés déjà admises plus deux booléens littéraux : `"exegol":true` si une clé a les 11 premiers caractères `org.exegol.` ; `"runtimeKali":true` si une clé est exactement `io.redwidow.runtime` et que sa valeur est exactement `kali`. La comparaison de la valeur reste dans le modèle ; la valeur n'est pas interpolée (`$v` n'apparaît que dans `eq`). L'image est déjà émise par `json .Config.Image`. Le sous-chaîne `kali` côté modèle utilise `split` et `len` (fonctions du format Docker), pas `contains`. Le parseur est le seul à calculer `family`, dans cet ordre : signal `exegol`, sinon signal `runtimeKali`, sinon `image.includes("kali")` sensible à la casse, sinon la ligne est écartée. Il n'accepte pas une clé `family` en entrée. `exegol` ou `runtimeKali` autre que le booléen `true` est `docker.unexpectedOutput`, sans recopier le corps.
 3. **Autorité inchangée hors de la liste.** `resolveExegolContainer` ignore toute entrée dont `family` n'est pas `"exegol"` (champ absent inclus). Ce lot refusait `link` quand `family !== "exegol"` (`project.notExegol`, après `project.notFound` et avant `project.notRunning`). L'ADR 0014 lève ce refus pour un Kali `running` avec `/workspace` et ouvre l'exécution par mcp-kali-server, pas par `resolveExegolContainer`. `lookupContainer` et `controlListedContainer` ne filtrent pas la famille : start et stop exécutent le nom de la liste. `DockerClient.run` et l'outil MCP `run` ne changent pas.
 
 ## Alternatives écartées
 
 - **Émettre `family` depuis le modèle Go.** Le critère de précédence ne serait pas testable sans Docker, et une ligne pourrait imposer la famille.
 - **Classer Exegol par le nom d'image.** Contredit la décision de produit : seul le préfixe de clé classe Exegol.
-- **Laisser `exec` et `link` suivre toute la liste.** Une image dont le nom contient `kali`, ou un label `io.warband.runtime=kali` posé par quiconque lance `docker run`, deviendrait une cible d'exécution ou un projet dédié. Le label n'est pas une autorité d'exécution au-delà de ce qu'Exegol faisait déjà ; on ne l'étend pas à Kali dans ce lot.
+- **Laisser `exec` et `link` suivre toute la liste.** Une image dont le nom contient `kali`, ou un label `io.redwidow.runtime=kali` posé par quiconque lance `docker run`, deviendrait une cible d'exécution ou un projet dédié. Le label n'est pas une autorité d'exécution au-delà de ce qu'Exegol faisait déjà ; on ne l'étend pas à Kali dans ce lot.
 - **Renommer `listLabelPrefix`.** L'appel est l'autorité citée par l'ADR 0007. Le commentaire corrige le sens ; le renommage est un autre lot.
 - **Nouveau code `exegol.containerDenied` pour `link`.** Le libellé parle du message en cours et des `@`, pas d'un lien de projet.
 
 ## Conséquences
 
-- Un conteneur `org.exegol.` reste `exegol` même si l'image contient `kali` et même si `io.warband.runtime` vaut `kali`.
+- Un conteneur `org.exegol.` reste `exegol` même si l'image contient `kali` et même si `io.redwidow.runtime` vaut `kali`.
 - `kali` dans la référence est sensible à la casse et non borné par des séparateurs : `kalilinux/kali-rolling` est retenu, `Kali` ne l'est pas, et une référence non liée qui contient ces quatre lettres l'est aussi.
 - Les lignes écartées par le modèle n'entrent pas au journal. Une ligne bien formée mais sans famille est absente du tableau retourné ; elle a déjà pu être journalisée si le modèle l'a imprimée. Une ligne mal formée échoue tout l'appel, comme aujourd'hui.
 - Le cockpit pourra proposer « lier » un Kali qui a `/workspace`. Ce lot faisait refuser `link`. L'ADR 0014 l'accepte et ouvre les outils du serveur Kali. L'exec Exegol (`mcp__exegol__exec`) ne vise toujours pas un Kali.

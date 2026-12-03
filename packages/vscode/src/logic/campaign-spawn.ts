@@ -5,7 +5,7 @@ import {
   errorInfo,
   fingerprint,
   type ProviderFailureInput,
-} from "@warband/core";
+} from "@redwidow/core";
 import type { EngineHandle, EngineSpec } from "./campaign-host.js";
 import type {
   EngineAuth,

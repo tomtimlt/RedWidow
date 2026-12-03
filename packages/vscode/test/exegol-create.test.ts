@@ -141,7 +141,7 @@ describe("création Exegol", () => {
     }
   });
   it("vérifie les fichiers hôte et ne transmet aucun chemin au processus de découverte", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "warband-exegol-"));
+    const dir = await mkdtemp(join(tmpdir(), "redwidow-exegol-"));
     dirs.push(dir);
     const vpn = join(dir, "client.ovpn");
     await writeFile(vpn, "secret non lu");

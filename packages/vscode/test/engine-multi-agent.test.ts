@@ -6,7 +6,7 @@ import {
   CAMPAIGN_PLANNER_GUIDANCE,
   CAMPAIGN_WORKER_GUIDANCE,
   campaignToolSpecs,
-} from "@warband/core";
+} from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type EngineChannel, runEngine } from "../src/engine/engine.js";
 import type { FromEngine } from "../src/logic/protocol.js";
@@ -36,7 +36,7 @@ const idleRunner: AgentRunner = {
 
 let cwd: string;
 beforeAll(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "warband-engine-ma-"));
+  cwd = await mkdtemp(join(tmpdir(), "redwidow-engine-ma-"));
 });
 afterAll(() => rm(cwd, { recursive: true, force: true }));
 

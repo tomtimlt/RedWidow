@@ -1,6 +1,6 @@
 import { open } from "node:fs/promises";
-import { zenKeyFromAuthContent } from "@warband/agent-opencode";
-import { CodedError } from "@warband/core";
+import { zenKeyFromAuthContent } from "@redwidow/agent-opencode";
+import { CodedError } from "@redwidow/core";
 import type { VaultStore } from "./vault-store.js";
 
 /**

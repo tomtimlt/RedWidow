@@ -5,8 +5,8 @@ conclusion. Il fonctionne sans dépendre du fournisseur ou de la puissance du mo
 
 ## Utilisation
 
-1. Activer un projet et lui associer ses conteneurs dans Venator.
-2. Travailler avec l’agent ou ouvrir un terminal depuis Venator. La collecte démarre
+1. Activer un projet et lui associer ses conteneurs dans RedWidow.
+2. Travailler avec l’agent ou ouvrir un terminal depuis RedWidow. La collecte démarre
    automatiquement ; aucune demande au modèle n’est nécessaire.
 3. Ouvrir **Réglages → Audit**, ou cliquer sur l’état **Audit** de la barre VS Code.
    Filtrer par acteur, type d’événement, dates locales ou texte : cible, outil,
@@ -15,7 +15,7 @@ conclusion. Il fonctionne sans dépendre du fournisseur ou de la puissance du mo
    cible, contexte de test/accès, méthode et observations. Choisir **Constat**,
    **Non observé** ou **Non concluant**, puis **Enregistrer ma qualification**.
 5. **Exporter le dossier d’audit** produit un ZIP local. L’empreinte du ZIP apparaît
-   dans Output → Venator Ops. Aucun serveur de rapport ne reçoit cet export.
+   dans Output → RedWidow. Aucun serveur de rapport ne reçoit cet export.
 
 Les captures de preuve explicites depuis une sélection d’éditeur ou un terminal
 restent disponibles et durables. Leur inventaire et leur texte masqué sont inclus
@@ -42,7 +42,7 @@ la qualification précédente reste visible dans les traces.
 
 ## Terminaux manuels
 
-Seuls les terminaux créés par cette fenêtre Venator et appartenant à un conteneur
+Seuls les terminaux créés par cette fenêtre RedWidow et appartenant à un conteneur
 associé au projet sont suivis. Leur attribution est fixée à l’ouverture. Aucun
 terminal extérieur, navigateur, Burp ou poste complet n’est enregistré par cette
 première capture manuelle.
@@ -82,7 +82,7 @@ pas exhaustif au-delà de cette fenêtre**, y compris dans `tests.json`. Le ZIP
 conserve l’ensemble des fichiers JSONL retenus, figés par taille en octets pendant
 l’export. Il comprend :
 
-- `index.html` : aperçu autonome et filtrable, utilisable sans Venator ni IA ;
+- `index.html` : aperçu autonome et filtrable, utilisable sans RedWidow ni IA ;
 - `tests.json` : aperçu du registre, auteurs, conclusions, dates et références ;
 - `evidence.json` : inventaire et texte des preuves explicites conservées ;
 - `journals/*.jsonl` : fichiers de traces retenus ;

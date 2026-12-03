@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { EngineEvent } from "@warband/core";
+import type { EngineEvent } from "@redwidow/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import { createChatState, MAX_ITEMS, monitorChatView } from "../src/logic/chat.js";
@@ -26,7 +26,7 @@ const event = (seq: number, payload: object, runId = RUN): EngineEvent =>
     ...payload,
   }) as EngineEvent;
 async function journal(events: (EngineEvent | string)[]) {
-  const dir = await mkdtemp(join(tmpdir(), "warband-pages-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-pages-"));
   dirs.push(dir);
   await writeFile(
     join(dir, `${RUN}.jsonl`),

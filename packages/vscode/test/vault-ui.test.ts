@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { type EngineEvent, newKeyId, type Vault } from "@warband/core";
-import { createUiTranslator, UI_EN } from "@warband/messages";
+import { type EngineEvent, newKeyId, type Vault } from "@redwidow/core";
+import { createUiTranslator, UI_EN } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { chatHtml } from "../src/logic/html.js";
@@ -155,7 +155,7 @@ function renderProviders(view: Record<string, unknown>, locale: "fr" | "en" = "f
   const translate = createUiTranslator(() => locale);
   runInNewContext(read("../media/studio.js"), {
     acquireVsCodeApi: () => ({ postMessage: (m: Record<string, unknown>) => sent.push(m) }),
-    WarbandI18n: { t: translate, getLocale: () => locale, auditLabel: (v: string) => v },
+    RedWidowI18n: { t: translate, getLocale: () => locale, auditLabel: (v: string) => v },
     document: {
       body: new Node("body"),
       activeElement: null,
@@ -166,7 +166,7 @@ function renderProviders(view: Record<string, unknown>, locale: "fr" | "en" = "f
       createElement: (tag: string) => new Node(tag),
     },
     window: {
-      WarbandIcons: { create: () => new Node("svg") },
+      RedWidowIcons: { create: () => new Node("svg") },
       addEventListener: (type: string, listener: typeof receive) => {
         if (type === "message") receive = listener;
       },

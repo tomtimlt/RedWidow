@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createUiTranslator } from "@warband/messages";
+import { createUiTranslator } from "@redwidow/messages";
 import { describe, expect, it } from "vitest";
 
 const source = readFileSync(new URL("../src/extension/extension.ts", import.meta.url), "utf8");
@@ -17,8 +17,8 @@ describe("lanceur", () => {
       expect(launcher).toContain(`label: t("${label}"), kind: vscode.QuickPickItemKind.Separator`);
     }
     for (const [label, command] of [
-      ["$(history) Journal d’audit", "warband.openAudit"],
-      ["$(preview) Aperçu du rapport", "warband.previewReport"],
+      ["$(history) Journal d’audit", "redwidow.openAudit"],
+      ["$(preview) Aperçu du rapport", "redwidow.previewReport"],
     ]) {
       expect(launcher).toContain(
         `label: t("${label}"),\n        run: () => vscode.commands.executeCommand("${command}")`,

@@ -1,4 +1,4 @@
-# Atelier Warband — lot demandé le 28 octobre 2026
+# Atelier RedWidow — lot demandé le 28 octobre 2026
 
 Autorisé : implémenter, valider, pousser sous tomtimlt et publier après contrôle des deux VSIX.
 Travail dans la session principale, sans sous-agents.

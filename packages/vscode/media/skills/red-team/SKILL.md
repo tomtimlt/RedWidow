@@ -1,5 +1,5 @@
 ---
-name: warband-red-team
+name: redwidow-red-team
 description: Profil méthodologique Red Team — Expert pour une mission autorisée.
 license: CC-BY-SA-4.0
 ---
@@ -46,8 +46,8 @@ Retenir la preuve minimale. Valider avant de constater : une preuve objective et
 
 Le démontage est obligatoire : enregistrer record_teardown avec tous les éléments de la liste cochés avant de clore ; signaler tout élément restant. Générer le rapport depuis le journal et la Kill Chain, sans reconstituer de mémoire. Proposer le rejeu avec les défenseurs (purple team) : actions, détections connues ou inconnues, limites et recommandations.
 
-Le contrat commun Warband, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
+Le contrat commun RedWidow, la confidentialité, le scope et la gate priment. Ce profil ne crée aucun outil, ne lance aucune commande et ne remplace pas une preuve.
 
 Source de méthode : https://github.com/trailofbits/skills/blob/2be6433b39e009cd2b6fd3be1895f6b1faa5af9a/plugins/audit-context-building/skills/audit-context-building/SKILL.md
 
-Adaptation Warband en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.
+Adaptation RedWidow en français ; charger explicitement la référence upstream avec mcp__desk__load_skill et source: "upstream". Attribution et licence complète dans le dossier parent.

@@ -1,4 +1,4 @@
-import { isLocale, type Locale } from "@warband/messages";
+import { isLocale, type Locale } from "@redwidow/messages";
 
 export type Translator = (fr: string, en: string) => string;
 

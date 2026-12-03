@@ -10,7 +10,7 @@ dossier existant n’est réutilisé. Le nom, le chemin et les ancêtres sont
 contrôlés avant création. Les liens symboliques sont refusés. Il n’y a aucun
 nettoyage récursif en cas d’échec.
 
-La racine avancée `warband.projects.workspaceRoot` se règle dans Système. Elle
+La racine avancée `redwidow.projects.workspaceRoot` se règle dans Système. Elle
 est lue uniquement depuis les préférences machine de l’hôte, sans héritage du
 dépôt. Le message de création n’accepte aucun chemin. La CLI et les projets
 existants gardent leurs dossiers ; aucune migration automatique n’est faite.

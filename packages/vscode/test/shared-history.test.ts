@@ -109,9 +109,9 @@ describe("historique commun aux chats", () => {
     const a = row(),
       b = row(),
       h = host({
-        "warband.history": [a],
-        "warband.history.sidebar": [a],
-        "warband.history.chat2": [b],
+        "redwidow.history": [a],
+        "redwidow.history.sidebar": [a],
+        "redwidow.history.chat2": [b],
       });
     const global = host();
     const shared = createSharedHistoryIndex(global, undefined, h);
@@ -122,7 +122,7 @@ describe("historique commun aux chats", () => {
         .sort(),
     ).toEqual([a.id, b.id].sort());
     expect(shared.legacyChats).toEqual(["chat2"]);
-    expect(h.get("warband.history")).toEqual([a]);
+    expect(h.get("redwidow.history")).toEqual([a]);
     await shared.index.set(SHARED_HISTORY_KEY, []);
     await shared.flush();
     expect(createSharedHistoryIndex(global, undefined, h).index.get(SHARED_HISTORY_KEY)).toEqual(
@@ -136,7 +136,7 @@ describe("historique commun aux chats", () => {
     const shared = createSharedHistoryIndex(
       host(),
       undefined,
-      host({ "warband.history": [a], "warband.history.chat2": [b] }),
+      host({ "redwidow.history": [a], "redwidow.history.chat2": [b] }),
     );
     expect(shared.index.get(SHARED_HISTORY_KEY)[0]).toMatchObject({
       provider: "opencode",
@@ -146,8 +146,8 @@ describe("historique commun aux chats", () => {
       host(),
       undefined,
       host({
-        "warband.history": [a],
-        "warband.history.chat2": [{ ...b, projectId: randomUUID() }],
+        "redwidow.history": [a],
+        "redwidow.history.chat2": [{ ...b, projectId: randomUUID() }],
       }),
     );
     expect(foreign.index.get(SHARED_HISTORY_KEY)[0]?.runIds).toEqual(a.runIds);
@@ -185,8 +185,8 @@ describe("historique commun aux chats", () => {
         host(),
         undefined,
         host({
-          "warband.history.sidebar": [row({ projectId: one })],
-          "warband.history.chat2": [row({ projectId: two })],
+          "redwidow.history.sidebar": [row({ projectId: one })],
+          "redwidow.history.chat2": [row({ projectId: two })],
         }),
       );
     const a = session(shared, "sidebar");
@@ -205,7 +205,7 @@ describe("historique commun aux chats", () => {
       shared = createSharedHistoryIndex(
         host(),
         undefined,
-        host({ "warband.history.sidebar": [entry] }),
+        host({ "redwidow.history.sidebar": [entry] }),
       );
     let canRemove = false;
     const a = session(shared, "sidebar", { canRemove: () => canRemove });

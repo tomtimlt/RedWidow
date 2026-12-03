@@ -1,4 +1,4 @@
-import { t } from "@warband/messages";
+import { t } from "@redwidow/messages";
 /** Préférence purement visuelle ; toute valeur inconnue retombe sur la palette par défaut. */
 export const PALETTES = [
   ["widow", "Widow", "Noir profond et cramoisi : la marque RedWidow"],

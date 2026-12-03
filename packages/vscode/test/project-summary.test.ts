@@ -1,13 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createProject, readSummary, setActiveProject, USER_PROJECT_FILE } from "@warband/core";
+import { createProject, readSummary, setActiveProject, USER_PROJECT_FILE } from "@redwidow/core";
 import { afterEach, expect, it } from "vitest";
 import { readProjectSummary, saveProjectSummary } from "../src/logic/project-summary.js";
 
 const dirs: string[] = [];
 const temp = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "warband-summary-ui-"));
+  const dir = await mkdtemp(join(tmpdir(), "redwidow-summary-ui-"));
   dirs.push(dir);
   return dir;
 };

@@ -1,4 +1,4 @@
-import type { AgentCampaignPort, MissionDesk } from "@warband/core";
+import type { AgentCampaignPort, MissionDesk } from "@redwidow/core";
 import { expect, it } from "vitest";
 import { createOpencodeRunner, deskToolset, type OpencodeToolset } from "../src/index.js";
 import { fakeOpencode, harness, userMessage } from "./helpers.js";

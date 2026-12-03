@@ -1,8 +1,8 @@
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { effectiveServerEnv, zenAuthContent } from "@warband/agent-opencode";
-import { type AgentRunner, type EngineEvent, fingerprint } from "@warband/core";
+import { effectiveServerEnv, zenAuthContent } from "@redwidow/agent-opencode";
+import { type AgentRunner, type EngineEvent, fingerprint } from "@redwidow/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   effectiveKey,
@@ -70,7 +70,7 @@ describe("coffre : OpenCode Zen éligible dès que OpenCode est activé", () => 
 });
 
 describe("transmission par OPENCODE_AUTH_CONTENT", () => {
-  const processEnv = { PATH: "/bin", OPENCODE_API_KEY: ONE, VENATOR_X_API_KEY: TWO };
+  const processEnv = { PATH: "/bin", OPENCODE_API_KEY: ONE, REDWIDOW_X_API_KEY: TWO };
 
   it("la clé du coffre devient OPENCODE_AUTH_CONTENT ; aucune variable *_API_KEY ne passe", async () => {
     const options = opencodeCredentialOptions("opencode", VAULT);
@@ -82,7 +82,7 @@ describe("transmission par OPENCODE_AUTH_CONTENT", () => {
       opencode: { type: "api", key: ONE },
     });
     expect(env).not.toHaveProperty("OPENCODE_API_KEY");
-    expect(env).not.toHaveProperty("VENATOR_X_API_KEY");
+    expect(env).not.toHaveProperty("REDWIDOW_X_API_KEY");
   });
 
   it("un OPENCODE_AUTH_CONTENT de l'environnement source est écarté au profit de la clé du coffre", async () => {
@@ -126,9 +126,9 @@ describe("transmission par OPENCODE_AUTH_CONTENT", () => {
   });
 
   it("un fournisseur OpenCode configuré garde le chemin passEnv", () => {
-    const vault = { provider: "venator-acme", name: "VENATOR_ACME_API_KEY", rank: 1 };
+    const vault = { provider: "redwidow-acme", name: "REDWIDOW_ACME_API_KEY", rank: 1 };
     expect(opencodeCredentialOptions("opencode", vault)).toMatchObject({
-      passEnv: ["VENATOR_ACME_API_KEY"],
+      passEnv: ["REDWIDOW_ACME_API_KEY"],
     });
     expect(opencodeProviderConfig({}, VAULT)).toEqual({});
   });
@@ -182,7 +182,7 @@ describe("masquage de la valeur nue dans le journal du moteur", () => {
   }
   let cwd: string;
   beforeAll(async () => {
-    cwd = await mkdtemp(join(tmpdir(), "warband-zen-"));
+    cwd = await mkdtemp(join(tmpdir(), "redwidow-zen-"));
   });
   afterAll(() => rm(cwd, { recursive: true, force: true }));
 
@@ -216,7 +216,7 @@ describe("import explicite depuis auth.json", () => {
     await Promise.all(roots.splice(0).map((r) => rm(r, { recursive: true, force: true })));
   });
   async function authFile(content?: string): Promise<string> {
-    const root = await mkdtemp(join(tmpdir(), "warband-import-"));
+    const root = await mkdtemp(join(tmpdir(), "redwidow-import-"));
     roots.push(root);
     await mkdir(join(root, "opencode"));
     const file = join(root, "opencode", "auth.json");
@@ -337,7 +337,7 @@ describe("rotation sur « Free usage exceeded »", () => {
     await store.add("opencode", TWO);
     let view!: ChatView;
     const prefs = new Map<string, unknown>([
-      ["warband.prefs.chat.default", { provider: "opencode", model: "opencode/big-pickle" }],
+      ["redwidow.prefs.chat.default", { provider: "opencode", model: "opencode/big-pickle" }],
     ]);
     const session = createChatSession({
       cwd: "/w",

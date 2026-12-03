@@ -1,4 +1,4 @@
-import { CodedError } from "@warband/core";
+import { CodedError } from "@redwidow/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createIpcCampaignPort } from "../src/engine/campaign-port.js";
 import type { FromEngine, ToEngine } from "../src/logic/protocol.js";
