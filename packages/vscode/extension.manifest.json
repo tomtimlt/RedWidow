@@ -83,7 +83,7 @@
       {
         "command": "redwidow.openChat",
         "title": "%command.openChat%",
-        "icon": "media/logo-small.svg"
+        "icon": "$(add)"
       },
       {
         "command": "redwidow.openCockpit",

@@ -5,7 +5,7 @@
 #effort:focus-visible {
   outline: none;
 }
-#history-btn {
+#bar #reset {
   margin-left: auto;
 }
 #sandbox {
@@ -22,15 +22,13 @@
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
-/* Message de l'utilisateur : bloc voilé à liseré d'accent. */
+/* Le message envoyé se détache du fil dans une bulle alignée à droite. */
 .msg.user {
-  align-self: stretch;
   max-width: 100%;
-  padding: 10px 14px 10px 16px;
+  padding: 10px 14px;
   background: var(--jn-raise);
   border: 1px solid var(--jn-line);
-  border-radius: var(--jn-r-md);
-  box-shadow: inset var(--jn-rail) 0 0 var(--jn-sig);
+  border-radius: var(--jn-r-lg);
   white-space: pre-wrap;
 }
 .msg.agent {
@@ -59,15 +57,12 @@
   min-width: 0;
 }
 .msg-row.user {
-  align-self: stretch;
-  flex-direction: row;
+  align-self: flex-end;
+  max-width: min(85%, calc(100% - 60px), 620px);
 }
 .msg-row.agent {
   align-self: stretch;
   gap: 10px;
-}
-#log > .tool-group {
-  margin-left: var(--jn-indent);
 }
 /* Avatar de l'agent : le logo, aligné sur la première ligne de la réponse. */
 .msg-avatar {
@@ -107,6 +102,9 @@
 .msg-row:hover > .msg-copy,
 .msg-row:focus-within > .msg-copy {
   opacity: 1;
+}
+.msg-row.user > .msg-copy {
+  inset-inline: auto calc(100% + 4px);
 }
 .msg-copy:hover:not(:disabled) {
   color: var(--vscode-foreground);
@@ -190,7 +188,7 @@
 /* Accueil */
 .welcome {
   margin: auto;
-  max-width: 30em;
+  max-width: 42rem;
   width: 100%;
   text-align: center;
   display: flex;
@@ -201,9 +199,12 @@
 }
 .welcome-spider {
   flex: none;
-  width: 120px;
+  width: 72px;
   height: auto;
   margin-bottom: var(--jn-s2);
+}
+.welcome .welcome-tagline {
+  font-size: clamp(22px, 4cqw, 30px);
 }
 #title .brand.rw-mini {
   width: 26px;
@@ -224,9 +225,9 @@ body.learning .rw-spider .rw-crosshair {
   opacity: 0.25;
 }
 .examples {
-  align-self: stretch;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   margin: var(--jn-s4) 0 var(--jn-s2);
   gap: 6px;
 }
@@ -242,12 +243,36 @@ button.example:focus-visible::after {
 /* Les tâches consécutives forment un seul journal à filets. */
 .tool-group {
   align-self: stretch;
-  display: flex;
-  flex-direction: column;
+  margin-inline-start: var(--jn-indent);
   border: 1px solid var(--jn-line);
   border-radius: var(--jn-r-md);
   background: transparent;
-  overflow: hidden;
+}
+.tool-group-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--jn-s2);
+  min-height: 30px;
+  padding: 4px var(--jn-s2);
+  color: var(--jn-muted);
+  border-radius: var(--jn-r-md);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--jn-fs-sm);
+}
+.tool-group-summary::-webkit-details-marker {
+  display: none;
+}
+.tool-group-summary:hover,
+.tool-group-summary:focus-visible {
+  color: var(--vscode-foreground);
+  background: var(--jn-raise);
+}
+.tool-group[open] > .tool-group-summary .tool-group-chevron {
+  transform: rotate(90deg);
+}
+.tool-group-body {
+  border-top: 1px solid var(--jn-line);
 }
 .tool + .tool {
   border-top: 1px solid var(--jn-line);
@@ -351,8 +376,11 @@ button.example:focus-visible::after {
   gap: 6px;
   padding: 4px 12px 12px 30px;
 }
-body.running #thinking {
+#thinking:not([hidden]) {
   display: flex;
+  width: auto;
+  margin-bottom: 0;
+  margin-inline: var(--jn-indent) 0;
 }
 .thinking-mark {
   width: 20px;
@@ -1368,13 +1396,26 @@ body.no-provider #send {
 #timeline-latest {
   color: var(--jn-accent);
 }
+#timeline [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
 #timeline-status {
-  margin-left: auto;
-  padding: 0 6px;
+  margin-inline-end: auto;
+  flex: 1 1 120px;
+  min-width: 0;
   font-family: var(--jn-mono);
   font-size: var(--jn-fs-xs);
   color: var(--jn-muted);
   overflow-wrap: anywhere;
+}
+#timeline-status:empty {
+  display: none;
+}
+.msg-row.is-exchange-target {
+  outline: 1px solid var(--jn-focus);
+  outline-offset: 3px;
+  border-radius: var(--jn-r-md);
 }
 /* Badges d'en-tête : apprentissage, automatique */
 #learning-badge {
@@ -2289,6 +2330,17 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   }
   /* Outils du compositeur et barre */
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    #toolbar
+    .tool-btn
+    .ico {
+    transition:
+      color var(--jn-d1) var(--jn-ease-io),
+      transform var(--jn-d1) var(--jn-ease-out);
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tool-group-chevron {
+    transition: transform var(--jn-d1) var(--jn-ease-out);
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
     .tool-btn:hover:not(:disabled)
     .ico {
     transform: translateY(-1px) scale(1.1);
@@ -2469,22 +2521,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light).running #thinking {
     animation: jn-pop-in var(--jn-d2) var(--jn-ease-out) 1;
-  }
-  /* Liseré lumineux qui parcourt le haut du compositeur pendant l'activité. */
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light).running:not(
-    .waiting,
-    .paused
-  ) #composer::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 18px;
-    right: 18px;
-    height: 1px;
-    pointer-events: none;
-    background:
-      linear-gradient(90deg, transparent, var(--jn-sig), transparent) 0 0 / 40% 100% no-repeat;
-    animation: jn-sweep 2.4s var(--jn-ease-io) infinite;
   }
 }
 @keyframes rw-leg-in {
@@ -2677,14 +2713,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   30% {
     transform: translateY(-3px);
     opacity: 1;
-  }
-}
-@keyframes jn-sweep {
-  from {
-    background-position: -60% 0;
-  }
-  to {
-    background-position: 160% 0;
   }
 }
 /* Mot-symbole : capitales mono espacées, esprit terminal. */
@@ -3057,13 +3085,26 @@ body.vscode-high-contrast-light .welcome-spider {
   border-color: var(--jn-bypass-edge);
 }
 
-#bar .chat-header-action {
+#toolbar .input-action {
   display: inline-flex;
   align-items: center;
   gap: var(--jn-s1);
+  flex: none;
+  width: auto;
+  padding-inline: var(--jn-s2);
   white-space: nowrap;
 }
 
+@container app (max-width: 599px) {
+  #toolbar .input-action {
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+  #toolbar .input-action .caret {
+    display: none;
+  }
+}
 #tools-pop:not(:popover-open) {
   display: none;
 }
@@ -3080,6 +3121,7 @@ body.vscode-high-contrast-light .welcome-spider {
 .conversation-only
   :is(
     #composer-menu-btn,
+    #environment-graph,
     #selected-resources,
     #roe,
     #container-warning,
@@ -3099,10 +3141,6 @@ body.vscode-high-contrast-light .welcome-spider {
   padding: var(--jn-s1) var(--jn-gutter);
   color: var(--vscode-descriptionForeground, var(--jn-muted));
   border-bottom: 1px solid var(--jn-line);
-}
-
-#environment-summary:not([hidden]) ~ #thinking {
-  display: none;
 }
 
 #environment-graph {

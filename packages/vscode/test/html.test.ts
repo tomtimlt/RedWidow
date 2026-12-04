@@ -115,8 +115,9 @@ describe("scripts de la webview", () => {
       }
     }
   });
-  it("le chat n'écoute plus le défilement : le suivi du Monitor vit dans viewer.js", () => {
-    expect([...js.matchAll(/addEventListener\(\s*["']scroll/g)]).toHaveLength(0);
+  it("le chat écoute le défilement du fil pour les flèches d’échange", () => {
+    expect([...js.matchAll(/addEventListener\(\s*["']scroll/g)]).toHaveLength(1);
+    expect(js).toMatch(/log\.addEventListener\(\s*["']scroll/);
     expect(ui).not.toMatch(/addEventListener\(\s*["']scroll/);
     expect(read("../media/viewer.js")).toMatch(/addEventListener\(\s*["']scroll/);
   });
@@ -154,7 +155,7 @@ describe("manifeste de l'extension", () => {
     expect(m.capabilities.untrustedWorkspaces.supported).toBe(false);
     expect(m.capabilities.virtualWorkspaces).toBe(false);
   });
-  it("le lanceur et les commandes réutilisent l’onglet du chat principal", () => {
+  it("le lanceur retrouve le chat principal et la commande Nouveau chat ouvre un onglet distinct", () => {
     const launcher = m.contributes.views.redwidow.find(
       (view: { id: string }) => view.id === "redwidow.chat",
     );
@@ -164,10 +165,10 @@ describe("manifeste de l'extension", () => {
     expect(host).toMatch(
       /onDidChangeVisibility\(\(\{ visible \}\) => \{\s*if \(visible\) openEditorChat\(SIDEBAR_CHAT\)/,
     );
-    for (const command of ["openChat", "focusChat"])
-      expect(host).toContain(
-        `registerCommand("redwidow.${command}", () => openEditorChat(SIDEBAR_CHAT))`,
-      );
+    expect(host).toContain(
+      'registerCommand("redwidow.focusChat", () => openEditorChat(SIDEBAR_CHAT))',
+    );
+    expect(host).toContain('registerCommand("redwidow.openChat", () => openEditorChat())');
     expect(host).toMatch(/if \(current\?\.panel\) \{\s*current\.panel\.reveal\(\);/);
   });
   it("les réglages gardent leur scope prévu", () => {
@@ -219,22 +220,33 @@ describe("composer et Configurer (lot P1)", () => {
     expect(studio).toContain("Aucun conteneur pour l’instant");
     expect(html).not.toMatch(/\bmcp\b|jauge|compact|pièce jointe active/i);
   });
-  it("le bandeau ouvre les outils et le compositeur reste centré sur le message", () => {
+  it("le compositeur rassemble les outils, les réglages, l’historique et le terminal", () => {
     const header = section('id="bar"', 'id="container-warning"');
-    for (const id of ["terminal-btn", "history-btn", "tools-btn", "cfg-btn"])
-      expect(header).toContain(`id="${id}"`);
+    const toolbar = section('id="toolbar"', "</form>");
+    for (const id of ["terminal-btn", "history-btn", "tools-btn", "cfg-btn"]) {
+      expect(toolbar).toContain(`id="${id}"`);
+      expect(header).not.toContain(`id="${id}"`);
+    }
     const tools = section('id="tools-pop"', 'id="composer-menu"');
     for (const id of ["monitor-btn", "killchain-btn", "report-btn", "cockpit-btn"])
       expect(tools).toContain(`id="${id}"`);
-    const toolbar = section('id="toolbar"', "</form>");
     expect(toolbar).toContain('id="send"');
-    expect(toolbar).not.toMatch(/model-chip|cfg-btn|context-gauge/);
+    expect(toolbar).not.toMatch(/model-chip|context-gauge/);
     const settings = section('id="cfg-pop"', "</body>");
     expect(settings).toContain('id="model-chip"');
     expect(settings).toContain('id="provider"');
     expect(js).toContain('vscode.postMessage({ type: "openMonitor" })');
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openMonitor":\s*openMonitor\(\);/);
+  });
+  it("la navigation d’échange place trois boutons nommés sous le fil", () => {
+    const nav = section('id="timeline"', "</nav>");
+    expect(html.indexOf('id="timeline"')).toBeGreaterThan(html.indexOf("</main>"));
+    expect(nav).toContain('aria-label="Échange précédent"');
+    expect(nav).toContain('aria-label="Échange suivant"');
+    expect(nav).toContain('aria-label="Revenir au direct"');
+    expect(nav).toContain('data-icon="send"');
+    expect(nav).toContain('data-icon="down"');
   });
   it("les boutons @, # et / existent, le dernier ouvre le menu", () => {
     expect(tag("mention-btn")).toContain('aria-controls="mention-pop"');
@@ -313,7 +325,8 @@ describe("composer et Configurer (lot P1)", () => {
   });
   it("D2 : plus d'élément .sweep ni de curseur ▍ dans #thinking, plus de classes sweep/pop posées par chat.js", () => {
     expect(html).not.toContain("sweep");
-    expect(section('id="thinking"', 'id="composer"')).not.toMatch(/cursor|▍/);
+    expect(section('id="log"', "</main>")).toContain('id="thinking" role="status" hidden');
+    expect(section('id="thinking"', "</main>")).not.toMatch(/cursor|▍/);
     expect(js).not.toMatch(/\.sweep|"sweep"|"pop"|modelFx|pop-[ab]/);
   });
   it("la bordure orange suit la présence d'une carte dans #approvals", () => {
@@ -544,8 +557,8 @@ describe("HTML localisé des webviews", () => {
     expect(english).toContain('<html lang="en">');
     expect(french).toContain('aria-label="Votre consigne"');
     expect(english).toContain('aria-label="Your instruction"');
-    expect(english).toContain('placeholder="Your instruction…"');
-    expect(english).toContain('data-i18n-placeholder="Votre consigne…"');
+    expect(english).toContain('placeholder="Write a message…"');
+    expect(english).toContain('data-i18n-placeholder="Écrivez un message…"');
     expect(english).toContain('data-i18n="Tout effacer">Clear all</span>');
     expect(english).toContain('id="send"');
     expect(english).toContain(

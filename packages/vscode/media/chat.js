@@ -7,6 +7,9 @@
       : key.reduce((out, part, i) => out + part + (values[i] ?? ""), "");
   const $ = (id) => document.getElementById(id);
   const log = $("log");
+  const thinking = $("thinking");
+  const thinkingLabel = $("thinking-label");
+  const thinkingClock = $("thinking-clock");
   const savedUi = vscode.getState?.();
   const validSavedUi =
     savedUi &&
@@ -50,9 +53,9 @@
     return node;
   };
   const exampleKeys = [
-    "Fais un nmap peu verbeux et résume les ports ouverts",
-    "Parmi les services trouvés, lesquels valent un test en premier ?",
-    "Cherche les pages qui prennent un paramètre et sentent l'injection",
+    "Aide-moi à rédiger un message",
+    "Explique-moi un concept",
+    "Aide-moi à résumer un texte",
   ];
   const statusLabels = () => ({
     pending: t("en cours"),
@@ -321,6 +324,15 @@
     return node;
   }
   const toolGroups = new Map();
+  function createToolGroup() {
+    const node = el("details", "tool-group");
+    const summary = el("summary", "tool-group-summary");
+    const label = el("span", "tool-group-label");
+    const body = el("div", "tool-group-body");
+    summary.append(svg("chevronRight", "ico tool-group-chevron"), svg("tool", "ico"), label);
+    node.append(summary, body);
+    return { node, body, label };
+  }
   function stableChildren(parent, nodes) {
     const wanted = new Set(nodes);
     for (const child of [...parent.children]) if (!wanted.has(child)) child.remove();
@@ -338,16 +350,20 @@
     let grouped = [];
     const activeGroups = new Set();
     const finishGroup = () => {
-      if (group) stableChildren(group, grouped);
+      if (!group) return;
+      const count = grouped.length;
+      const label = count === 1 ? t("1 appel d’outil") : t("{0} appels d’outils", { 0: count });
+      if (group.label.textContent !== label) group.label.textContent = label;
+      stableChildren(group.body, grouped);
     };
     for (const item of items) {
       if (item.kind === "tool") {
         if (!group) {
-          group = toolGroups.get(item.id) ?? el("div", "tool-group");
+          group = toolGroups.get(item.id) ?? createToolGroup();
           toolGroups.set(item.id, group);
           activeGroups.add(item.id);
           grouped = [];
-          nodes.push(group);
+          nodes.push(group.node);
         }
         grouped.push(renderItem(item));
         continue;
@@ -379,22 +395,9 @@
       mark.removeAttribute("height");
       box.append(mark);
     }
-    const tagline = el(
-      "h2",
-      "welcome-tagline",
-      t("Le pentest dans VS Code, avec l’IA à la demande."),
-    );
+    const tagline = el("h2", "welcome-tagline", t("Comment puis-je vous aider ?"));
     tagline.setAttribute("lang", globalThis.RedWidowI18n?.getLocale() ?? "fr");
-    box.append(
-      tagline,
-      el(
-        "p",
-        "hint",
-        t(
-          "Pilote tes conteneurs depuis le cockpit, travaille dans les terminaux et relie tes trouvailles dans la Kill chain. L’IA intervient à la demande et reste optionnelle.",
-        ),
-      ),
-    );
+    box.append(tagline);
     const list = el("div", "examples");
     for (const key of exampleKeys) {
       const text = t(key);
@@ -1621,7 +1624,7 @@
         }
         const open = el("button", "hist-open", h.title);
         open.type = "button";
-        open.title = t("Ouvrir en lecture seule");
+        open.title = t("Ouvrir la conversation");
         open.addEventListener("click", () => {
           vscode.postMessage({ type: "historyOpen", id: h.id });
           setHistoryOpen(false);
@@ -1768,18 +1771,11 @@
   const retryEnvironment = () => environment === "docker-unavailable" || environment === "unknown";
   function paintEnvironment(view) {
     if (!environmentSummary || !environmentText || !environmentAction) return;
-    const activity = view?.stopping
-      ? t("Arrêt en cours…")
-      : view?.approvals?.length
-        ? t("En attente de votre accord")
-        : view?.busy
-          ? UI.activityLabel(view)
-          : "";
-    const status = view?.conversationOnly ? null : environment;
-    const message = activity || (status ? t(environmentLabels[status]) : "");
+    const status = view?.conversationOnly || view?.busy || view?.stopping ? null : environment;
+    const message = status ? t(environmentLabels[status]) : "";
     environmentSummary.hidden = !message;
     if (environmentText.textContent !== message) environmentText.textContent = message;
-    environmentAction.hidden = !!activity || !status || status === "checking" || status === "ready";
+    environmentAction.hidden = !status || status === "checking" || status === "ready";
     if (!environmentAction.hidden) {
       environmentAction.textContent = retryEnvironment()
         ? t("Réessayer")
@@ -1816,7 +1812,7 @@
       const h = Math.floor(total / 3600);
       text = `T+${h ? `${h}:` : ""}${pad2(Math.floor(total / 60) % 60)}:${pad2(total % 60)}`;
     }
-    $("thinking-clock").textContent = text;
+    thinkingClock.textContent = text;
   }
   function paintClock() {
     missionStart =
@@ -1839,55 +1835,110 @@
   let sent = [];
   let shownNodes = -1;
   const timeline = $("timeline");
+  const previousExchange = $("timeline-older");
+  const nextExchange = $("timeline-newer");
+  const latestExchange = $("timeline-latest");
   let exchangePosition = null;
   let exchangeRevision = 0;
+  let jumpToLatest = false;
+  function selectExchange(row) {
+    exchangePosition?.classList.remove("is-exchange-target");
+    exchangePosition = row;
+    row?.classList.add("is-exchange-target");
+  }
   for (const event of ["wheel", "touchstart", "pointerdown"]) {
     log.addEventListener(
       event,
       () => {
-        exchangePosition = null;
+        selectExchange(null);
+        renderPaging(lastView?.paging);
       },
       { passive: true },
     );
   }
-  function readingExchange() {
+  const messagesInLog = () => [...log.querySelectorAll("[data-exchange-id]")];
+  const atLiveEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 16;
+  function readingExchange(rows) {
     if (exchangePosition?.isConnected) return exchangePosition;
-    const rows = [...log.querySelectorAll("[data-exchange-id]")];
+    if (atLiveEnd()) return rows.at(-1);
     const top = log.getBoundingClientRect().top;
     return rows.find((row) => row.getBoundingClientRect().bottom > top) ?? rows.at(-1);
   }
-  for (const direction of ["older", "newer", "latest"]) {
-    $(`timeline-${direction}`).addEventListener("click", () => {
-      if (direction === "latest") {
-        exchangePosition = null;
-        vscode.postMessage({ type: "timelinePage", direction });
-        return;
-      }
-      const row = readingExchange();
-      if (row)
-        vscode.postMessage({
-          type: "timelineExchange",
-          direction,
-          id: Number(row.dataset.exchangeId),
-          ...(row.dataset.source && { source: row.dataset.source }),
-        });
+  function moveExchange(direction) {
+    const button = direction === "older" ? previousExchange : nextExchange;
+    if (timeline.hidden || button.getAttribute("aria-disabled") === "true") return;
+    const rows = messagesInLog();
+    const row = readingExchange(rows);
+    if (!row) return;
+    const adjacent = rows[rows.indexOf(row) + (direction === "older" ? -1 : 1)];
+    if (adjacent) {
+      selectExchange(adjacent);
+      adjacent.scrollIntoView({ block: "start" });
+      renderPaging(lastView?.paging);
+      return;
+    }
+    vscode.postMessage({
+      type: "timelineExchange",
+      direction,
+      id: Number(row.dataset.exchangeId),
+      ...(row.dataset.source && { source: row.dataset.source }),
     });
   }
-  function renderPaging(paging, view) {
-    $("timeline-older").firstElementChild.textContent = t("Échange précédent");
-    $("timeline-newer").firstElementChild.textContent = t("Échange suivant");
-    const hasMessages = (view.items ?? []).some(
-      (item) => item.kind === "user" || item.kind === "agent",
-    );
+  previousExchange.addEventListener("click", () => moveExchange("older"));
+  nextExchange.addEventListener("click", () => moveExchange("newer"));
+  latestExchange.addEventListener("click", () => {
+    selectExchange(null);
+    previousExchange.focus({ preventScroll: true });
+    if (!lastView?.paging?.archived) {
+      log.scrollTop = log.scrollHeight;
+      renderPaging(lastView?.paging);
+      return;
+    }
+    jumpToLatest = true;
+    vscode.postMessage({ type: "timelinePage", direction: "latest" });
+  });
+  function moveExchangeFromKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || timeline.hidden) return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    moveExchange(event.key === "ArrowUp" ? "older" : "newer");
+  }
+  timeline.addEventListener("keydown", moveExchangeFromKey);
+  log.addEventListener("keydown", (event) => {
+    if (event.target === log) moveExchangeFromKey(event);
+  });
+  let scrollFrame = 0;
+  log.addEventListener(
+    "scroll",
+    () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        renderPaging(lastView?.paging);
+      });
+    },
+    { passive: true },
+  );
+  function renderPaging(paging) {
+    const rows = messagesInLog();
+    const row = readingExchange(rows);
+    const index = rows.indexOf(row);
     timeline.hidden =
-      !paging || (!hasMessages && !paging.earlier && !paging.archived && !paging.error);
-    $("timeline-older").disabled = !!paging?.loading || !hasMessages;
-    $("timeline-newer").hidden = false;
-    $("timeline-newer").disabled = !!paging?.loading || !hasMessages;
-    $("timeline-latest").hidden = !paging?.archived && !exchangePosition;
-    $("timeline-status").textContent = paging?.loading
+      !paging || (rows.length < 2 && !paging.earlier && !paging.archived && !paging.error);
+    previousExchange.setAttribute(
+      "aria-disabled",
+      String(!row || !!paging?.loading || (index === 0 && !(paging?.earlier || paging?.before))),
+    );
+    nextExchange.setAttribute(
+      "aria-disabled",
+      String(!row || !!paging?.loading || (index === rows.length - 1 && !paging?.archived)),
+    );
+    latestExchange.hidden = !paging?.archived && !exchangePosition?.isConnected && atLiveEnd();
+    const text = paging?.loading
       ? t("Chargement…")
       : (paging?.error ?? (paging?.archived ? t("Messages précédents") : ""));
+    const status = $("timeline-status");
+    if (status.textContent !== text) status.textContent = text;
   }
   let pageBefore = null;
   let resourcesFingerprint;
@@ -1917,12 +1968,14 @@
       resourcesFingerprint = resourceKey;
       renderCapabilities(view.capabilities, view);
     }
-    paintMission(UI.conversationActivity(view));
+    const showProjectActivity =
+      !view.conversationOnly &&
+      (view.approvals.length > 0 || view.items.some((item) => item.kind === "tool"));
+    paintMission(showProjectActivity ? UI.conversationActivity(view) : null);
     const nextBefore = view.paging?.before ?? null;
     const pageChanged = nextBefore !== pageBefore;
     pageBefore = nextBefore;
     if (pageChanged) log.scrollTop = 0;
-    renderPaging(view.paging, view);
     const users = (view.items ?? []).filter((it) => it.kind === "user").map((it) => it.text);
     const nextSent = UI.syncRecallEntries(sent, users);
     if (nextSent.length < sent.length || nextSent[0] !== sent[0]) {
@@ -1949,7 +2002,7 @@
     renderReadonly(view.readonly);
     const atBottom = pageChanged
       ? nextBefore === null
-      : log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      : !exchangePosition?.isConnected && log.scrollHeight - log.scrollTop - log.clientHeight < 40;
     const top = log.scrollTop;
     const nodes = view.items.length === 0 ? [welcome(view.sandbox)] : renderItems(view.items);
     const added = nodes.length - shownNodes;
@@ -1957,6 +2010,18 @@
       for (const n of nodes.slice(shownNodes)) n.classList.add("enter");
     }
     shownNodes = view.items.length === 0 ? 0 : nodes.length;
+    const liveActivity = !view.readonly && !view.paging?.archived && (view.busy || view.stopping);
+    thinking.hidden = !liveActivity;
+    if (liveActivity) {
+      const label = view.stopping
+        ? t("Arrêt en cours…")
+        : view.approvals?.length || view.retry
+          ? UI.activityLabel(view)
+          : t("Réflexion");
+      if (thinkingLabel.textContent !== label) thinkingLabel.textContent = label;
+      if (nodes.at(-1)?.classList.contains("tool-group")) nodes.splice(-1, 0, thinking);
+      else nodes.push(thinking);
+    }
     stableChildren(log, nodes);
     const visible2 = Array.isArray(view.approvals) ? view.approvals : [];
     let replacedCardFocus = null;
@@ -2017,7 +2082,6 @@
     paintEnvironment(view);
     paintAttachments();
     applyBody();
-    if (view.busy) $("thinking-label").textContent = UI.activityLabel(view);
     if (view.items.length === 0) toolStatus.clear();
     log.setAttribute("aria-busy", view.busy ? "true" : "false");
     log.scrollTop = atBottom ? log.scrollHeight : top;
@@ -2028,17 +2092,21 @@
     }
     if (view.exchangeTarget && view.exchangeTarget.revision !== exchangeRevision) {
       exchangeRevision = view.exchangeTarget.revision;
-      const target = [...log.querySelectorAll("[data-exchange-id]")].find((node) =>
+      const target = messagesInLog().find((node) =>
         view.exchangeTarget.source
           ? node.dataset.source === view.exchangeTarget.source
           : Number(node.dataset.exchangeId) === view.exchangeTarget.id,
       );
       if (target) {
-        exchangePosition = target;
+        selectExchange(target);
         target.scrollIntoView({ block: "start" });
-        $("timeline-latest").hidden = false;
       }
     }
+    if (jumpToLatest && !view.paging?.archived) {
+      jumpToLatest = false;
+      log.scrollTop = log.scrollHeight;
+    }
+    renderPaging(view.paging);
   }
   // Une bascule ne réinitialise aucune conversation ni décision locale de la gate.
   function switchLocale(locale) {
@@ -2140,8 +2208,12 @@
         recall = { index: -1, draft: "" };
         shownNodes = -1;
         pageBefore = null;
+        selectExchange(null);
+        exchangeRevision = 0;
+        jumpToLatest = false;
         approvalNodes.clear();
         itemNodes.clear();
+        toolGroups.clear();
         openTools.clear();
         toolStatus.clear();
         log.replaceChildren();

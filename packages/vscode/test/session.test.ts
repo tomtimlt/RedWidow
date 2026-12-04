@@ -745,6 +745,7 @@ describe("historique (F4)", () => {
   function withHistory(
     key = "redwidow.history",
     readHistoryProjects?: () => Promise<import("../src/logic/history.js").HistoryProjects>,
+    conversationOnly = false,
   ) {
     const stored = new Map<string, unknown>();
     const written = new Map<string, string>();
@@ -755,6 +756,7 @@ describe("historique (F4)", () => {
     const f = t.f;
     const session = createChatSession({
       cwd: "/w",
+      conversationOnly,
       enginePath: "/e.mjs",
       engineArgs: [],
       ...(readHistoryProjects && { readHistoryProjects }),
@@ -794,6 +796,40 @@ describe("historique (F4)", () => {
       view: () => session.view(),
     };
   }
+
+  it("isole les chats sans outils et reprend leur historique sans réutiliser la session du fournisseur", async () => {
+    const first = withHistory(undefined, undefined, true);
+    const second = withHistory(undefined, undefined, true);
+    await Promise.all([first.session.send("Premier sujet"), second.session.send("Autre sujet")]);
+    expect(first.view().busy).toBe(true);
+    expect(second.view().busy).toBe(true);
+    expect(first.f.calls).toContainEqual(["prompt", "Premier sujet"]);
+    expect(second.f.calls).toContainEqual(["prompt", "Autre sujet"]);
+    expect(first.f.started).toMatchObject({ mode: "conversation" });
+    expect(second.f.started).toMatchObject({ mode: "conversation" });
+    first.f.handlers.onStarted?.({ runId: RUN1, policySource: null });
+    first.f.handlers.onEnded?.({ status: "success", sessionId: "S1" } as never);
+    first.written.set(RUN1, jline({ kind: "user.message", text: "Premier sujet" }, 0));
+    const id = first.view().history[0]?.id;
+    expect(second.view().busy).toBe(true);
+    const archived = first.stored.get("redwidow.history");
+    const projectChat = withHistory();
+    projectChat.stored.set("redwidow.history", archived);
+    projectChat.written.set(RUN1, jline({ kind: "user.message", text: "Premier sujet" }, 0));
+    await projectChat.session.refreshHistoryProjects();
+    await projectChat.session.openConversation(id);
+    expect(projectChat.view().readonly?.canResume).toBe(false);
+    await projectChat.session.resumeConversation();
+    expect(projectChat.view().readonly?.id).toBe(id);
+    await first.session.openConversation(id);
+    await first.session.resumeConversation();
+    await first.session.send("Suite");
+    expect(first.f.starts.at(-1)).toMatchObject({
+      mode: "conversation",
+      conversationContext: { messages: [{ role: "user", text: "Premier sujet" }] },
+    });
+    expect(first.f.starts.at(-1)).not.toHaveProperty("resume");
+  });
 
   it.each(["reset", "stop", "dispose"] as const)(
     "%s invalide un envoi en attente de lecture des projets",

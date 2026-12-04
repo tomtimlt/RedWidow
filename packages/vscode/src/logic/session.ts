@@ -420,6 +420,10 @@ export function createChatSession(deps: ChatSessionDeps) {
   const history = deps.history;
   const historyKey = history?.key ?? DEFAULT_HISTORY_KEY;
   const parseHistory = (raw: unknown) => parseIndex(raw, history?.maxEntries);
+  const canResumeInChat = (meta: ConversationMeta) =>
+    deps.conversationOnly
+      ? meta.conversationOnly || (meta.projectId === undefined && meta.tools === 0)
+      : !meta.conversationOnly;
   let index: ConversationMeta[] = history ? parseHistory(history.index.get(historyKey)) : [];
   let current: ConversationMeta | null = null;
   // Invalide les lectures de projet/navigation en attente après arrêt ou nouvelle action.
@@ -504,6 +508,7 @@ export function createChatSession(deps: ChatSessionDeps) {
     current = {
       id: randomUUID(),
       ...(history.owner && { historyOwner: history.owner }),
+      ...(deps.conversationOnly && { conversationOnly: true }),
       ...(isRunId(historyProjects.activeId) && { projectId: historyProjects.activeId }),
       title: titleFrom(firstPrompt),
       createdAt: now,
@@ -1588,8 +1593,9 @@ export function createChatSession(deps: ChatSessionDeps) {
         invalid,
         truncated,
         canResume:
-          meta.sessionId !== null ||
-          state.view().items.some((item) => item.kind === "user" || item.kind === "agent"),
+          canResumeInChat(meta) &&
+          (meta.sessionId !== null ||
+            state.view().items.some((item) => item.kind === "user" || item.kind === "agent")),
       });
       refresh();
     },
@@ -1599,7 +1605,7 @@ export function createChatSession(deps: ChatSessionDeps) {
       latestPage();
       const info = state.readonly;
       const meta = info ? index.find((c) => c.id === info.id) : undefined;
-      if (!meta) return;
+      if (!meta || !canResumeInChat(meta)) return;
       const revision = ++navigationRev;
       const projectsReady = await reloadHistoryProjects(revision);
       if (revision !== navigationRev) return;
@@ -1633,14 +1639,16 @@ export function createChatSession(deps: ChatSessionDeps) {
         modelsMessage = undefined;
       }
       current = meta;
-      sessionId = meta.sessionId ?? undefined;
-      transferContext = meta.sessionId === null;
+      if (deps.conversationOnly) current.conversationOnly = true;
+      sessionId = deps.conversationOnly ? undefined : (meta.sessionId ?? undefined);
+      transferContext = sessionId === undefined;
       state.setReadonly(null);
-      state.notice(
-        meta.sessionId === null
-          ? t("Session introuvable : le prochain message démarre une nouvelle session.")
-          : t("Conversation reprise dans son projet : la politique actuelle s'applique."),
-      );
+      if (!deps.conversationOnly)
+        state.notice(
+          meta.sessionId === null
+            ? t("Session introuvable : le prochain message démarre une nouvelle session.")
+            : t("Conversation reprise dans son projet : la politique actuelle s'applique."),
+        );
       refresh();
       if (providerChanged) await loadModels();
     },

@@ -29,6 +29,8 @@ export interface ConversationMeta {
   id: string;
   /** Origine de conservation, sans rôle dans les permissions ou le contexte du modèle. */
   historyOwner?: string;
+  /** Conversation créée dans le mode sans outils. */
+  conversationOnly?: true;
   title: string;
   createdAt: string;
   updatedAt: string;
@@ -79,6 +81,7 @@ export function parseIndex(raw: unknown, maxEntries = MAX_CONVERSATIONS * 2): Co
           historyOwner: item.historyOwner,
         }),
       ...(isRunId(item.projectId) && { projectId: item.projectId }),
+      ...(item.conversationOnly === true && { conversationOnly: true }),
       title,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,

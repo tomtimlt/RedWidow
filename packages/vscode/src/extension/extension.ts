@@ -356,10 +356,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const SIDEBAR_CHAT = "sidebar";
   const CHAT_ID = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
   interface Slot {
+    number: number;
     session?: ChatSession;
     panel?: vscode.WebviewPanel;
   }
   const slots = new Map<string, Slot>();
+  let nextChatNumber = 2;
   // ADR 0049 : l'historique est commun à tous les projets (état et stockage globaux) ; l'ancien index de
   // la fenêtre (`workspaceState`) et ses journaux (`storageUri/runs`) sont migrés puis lus en repli.
   const sharedHistory = createSharedHistoryIndex(
@@ -749,10 +751,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return n;
   };
   const chatName = (id: string) => {
-    if (id === SIDEBAR_CHAT) return "Chat";
-    const ids = [...slots.keys()].filter((key) => key !== SIDEBAR_CHAT);
-    const n = ids.indexOf(id);
-    return `Chat ${n < 0 ? ids.length + 2 : n + 2}`;
+    const number = slots.get(id)?.number;
+    return number !== undefined && number > 1 ? `Chat ${number}` : "Chat";
   };
   const accountKey = (projectId: string) =>
     `redwidow.testAccounts.${createHash("sha256").update(projectId).digest("hex")}`;
@@ -774,18 +774,45 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const project = windowProject(file);
     return project ? readTestAccounts(project.id) : [];
   };
+  const releaseChat = (id: string, slot: Slot) => {
+    slot.session?.dispose();
+    approvalWatch.drop(id);
+    bypassHosts.get(id)?.dispose();
+    bypassHosts.delete(id);
+    slots.delete(id);
+  };
+  const chatForConversation = (conversation: string) =>
+    [...slots.entries()].find(([, slot]) => {
+      const view = slot.session?.view();
+      return view?.conversation === conversation && !view.readonly;
+    });
   const getSession = (id = SIDEBAR_CHAT, purpose?: "programDraft"): ChatSession => {
     const existing = slots.get(id)?.session;
     if (existing) return existing;
     if (!CHAT_ID.test(id)) throw new Error(t("Identifiant de chat refusé."));
-    if (seats(id !== SIDEBAR_CHAT) >= CHAT_CAP) throw new Error(t("Quatre chats au maximum."));
+    if (seats(id !== SIDEBAR_CHAT) >= CHAT_CAP) {
+      // Les conversations terminées restent accessibles dans l'historique après libération du siège.
+      const idle = [...slots.entries()].find(([key, slot]) => {
+        const view = slot.session?.view();
+        return (
+          key !== SIDEBAR_CHAT &&
+          !slot.panel &&
+          view?.conversationOnly &&
+          !view.busy &&
+          !view.stopping
+        );
+      });
+      if (idle) releaseChat(idle[0], idle[1]);
+      if (seats(id !== SIDEBAR_CHAT) >= CHAT_CAP) throw new Error(t("Quatre chats au maximum."));
+    }
     const sessionFolder = folder?.uri.fsPath;
+    const conversationOnly = sessionFolder === undefined || (id !== SIDEBAR_CHAT && !purpose);
     const historyKey = GLOBAL_HISTORY_KEY;
     // Préférences et mode apprentissage propres à chaque chat.
     const learningKey = `redwidow.learning.${id}`;
     const session = createChatSession({
-      cwd: sessionFolder ?? context.extensionPath,
-      conversationOnly: sessionFolder === undefined,
+      cwd: conversationOnly ? context.extensionPath : sessionFolder,
+      conversationOnly,
       ...(folder && { workspaceLabel: folder.name }),
       enginePath: join(context.extensionPath, "run-engine.mjs"),
       engineArgs: [context.extensionPath],
@@ -793,7 +820,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         purpose === "programDraft" ? () => programDraftSettings(readSettings()) : readSettings,
       onProviders: acceptProviders,
       onMountIssue: (issue) => showMountIssue(issue),
-      ...(folder && { bypass: getBypass(id) }),
+      ...(!conversationOnly && { bypass: getBypass(id) }),
       prefsKey: `redwidow.prefs.chat.${id}`,
       getToken,
       getTestAccounts: activeTestAccounts,
@@ -876,7 +903,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
       onLog: (text) => out.append(text),
     });
-    const slot = slots.get(id) ?? {};
+    const slot = slots.get(id) ?? { number: id === SIDEBAR_CHAT ? 1 : nextChatNumber++ };
     slot.session = session;
     slots.set(id, slot);
     if (id === SIDEBAR_CHAT) void openPendingConversation(session);
@@ -1526,25 +1553,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return await s.timelineExchange(message.direction, message.id, message.source);
         case "historyRefresh":
           return await s.refreshHistoryProjects();
-        case "historyOpen":
+        case "historyOpen": {
+          const owner = chatForConversation(message.id);
+          if (owner?.[1].session?.view().conversationOnly) {
+            openEditorChat(owner[0]);
+            return;
+          }
           return await s.openConversation(message.id);
+        }
         case "historyResume":
           if (projectChanging) return;
           if ((!conversationOnly && !(await projectWorkspaceReady())) || projectChanging) return;
           {
             const conversation = s.view().readonly?.id;
-            const existing =
-              conversation &&
-              [...slots.entries()].find(
-                ([other, slot]) =>
-                  other !== id &&
-                  slot.session
-                    ?.view()
-                    .history.some((row) => row.id === conversation && row.current),
-              );
+            const existing = conversation && chatForConversation(conversation);
             if (existing) {
-              if (existing[0] === SIDEBAR_CHAT) openEditorChat(SIDEBAR_CHAT);
-              else existing[1].panel?.reveal();
+              openEditorChat(existing[0]);
               return;
             }
           }
@@ -2289,7 +2313,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return id;
   };
   const openEditorChat = (existing?: string): void => {
-    if (!folder && availableFolders().length > 1) {
+    if (
+      existing === SIDEBAR_CHAT &&
+      !slots.has(existing) &&
+      !folder &&
+      availableFolders().length > 1
+    ) {
       void chooseWindowFolder()
         .then((selected) => {
           if (selected) openEditorChat(existing);
@@ -2332,18 +2361,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     panel.title = `${PRODUCT_NAME} · ${chatName(id)}`;
     mountChatHtml(panel.webview);
     panel.onDidDispose(() => {
+      delete slot.panel;
+      if (slot.session?.view().conversationOnly) {
+        if (activeId === id) setActive(SIDEBAR_CHAT);
+        scheduleSessions();
+        void saveWindows();
+        return;
+      }
       if (id === SIDEBAR_CHAT) {
-        delete slot.panel;
         slot.session?.stop();
         bypassHosts.get(id)?.reset();
         scheduleSessions();
         return;
       }
-      slot.session?.dispose();
-      approvalWatch.drop(id);
-      bypassHosts.get(id)?.dispose();
-      bypassHosts.delete(id);
-      slots.delete(id);
+      releaseChat(id, slot);
       if (activeId === id) setActive(SIDEBAR_CHAT);
       else pushMonitor();
       scheduleSessions();
@@ -5124,7 +5155,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         ),
       );
     }),
-    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat(SIDEBAR_CHAT)),
+    vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat()),
     vscode.commands.registerCommand("redwidow.openCockpit", () => openCockpit()),
     vscode.commands.registerCommand("redwidow.openProgram", () => openProgram()),
     vscode.commands.registerCommand("redwidow.openEngagement", () => openEngagement()),

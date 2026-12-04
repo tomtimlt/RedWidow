@@ -13,7 +13,7 @@
   "command.chooseProfile": "RedWidow : choisir un skill / profil agent",
   "command.configureIntegrations": "RedWidow : catalogue des intégrations MCP",
   "command.launcher": "RedWidow : lanceur",
-  "command.openChat": "RedWidow : ouvrir le chat principal",
+  "command.openChat": "RedWidow : nouveau chat",
   "command.openCockpit": "RedWidow : ouvrir le cockpit",
   "command.openStudio": "RedWidow : ouvrir les réglages",
   "command.openTerminal": "RedWidow : ouvrir un terminal",
