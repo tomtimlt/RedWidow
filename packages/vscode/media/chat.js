@@ -237,7 +237,6 @@
     row.append(body, copyButton(text));
     return row;
   }
-  // Progression de la mission : rail de phases sous l'en-tête.
   $("link-container").addEventListener("click", () => vscode.postMessage({ type: "openCockpit" }));
   let linkedContainerCount = null;
   let environment = null;
@@ -261,34 +260,6 @@
           card.append(button);
         }
         return [card];
-      }),
-    );
-  }
-  function paintMission(mission) {
-    const nav = $("mission");
-    const phases = Array.isArray(mission?.phases) ? mission.phases : [];
-    nav.hidden = phases.length === 0;
-    const STATE = {
-      done: t("terminée"),
-      current: t("en cours"),
-      wait: t("en attente d'accord"),
-      todo: t("à venir"),
-    };
-    $("mission-steps").replaceChildren(
-      ...phases.map((tactic, i) => {
-        const li = el("li", `mission-step is-${tactic.state}`);
-        if (tactic.state === "current" || tactic.state === "wait")
-          li.setAttribute("aria-current", "step");
-        const mark = el("span", "mission-mark");
-        mark.setAttribute("aria-hidden", "true");
-        if (tactic.state === "done") mark.append(svg("check", "ico"));
-        else mark.textContent = String(i + 1);
-        li.append(
-          mark,
-          el("span", "mission-label", tactic.label),
-          el("span", "sr-only", ` : ${STATE[tactic.state] ?? tactic.state}`),
-        );
-        return li;
       }),
     );
   }
@@ -963,7 +934,9 @@
       renderCapabilities(lastCapabilities);
     },
     focus() {
-      composerMenu.querySelector("button:not(:disabled),input:not(:disabled)")?.focus();
+      [...composerMenu.querySelectorAll("button:not(:disabled),input:not(:disabled)")]
+        .find((control) => !control.closest("[hidden]"))
+        ?.focus();
     },
   });
   composerMenu.addEventListener("click", (event) => {
@@ -1146,10 +1119,11 @@
   $("export-chat-btn")?.addEventListener("click", () => vscode.postMessage({ type: "exportChat" }));
   const toolsPop = $("tools-pop");
   const toolsBtn = $("tools-btn");
+  const environmentBtn = $("environment-btn");
   if (toolsPop && toolsBtn) {
     wirePop(toolsPop, toolsBtn, {
       render() {},
-      focus: () => $("monitor-btn").focus(),
+      focus: () => (environmentBtn.hidden ? $("monitor-btn") : environmentBtn).focus(),
     });
   }
   $("terminal-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openTerminal" }));
@@ -1711,6 +1685,8 @@
     unknown: "État de l’environnement indisponible",
     checking: "Vérification de l’environnement…",
   };
+  const environmentPage = $("environment-page");
+  const environmentBack = $("environment-back");
   const graph = $("environment-graph");
   const graphNodes = $("environment-graph-nodes");
   let graphLast = null;
@@ -1738,9 +1714,9 @@
     }
     const followEnd = graphNodes.scrollHeight - graphNodes.scrollTop - graphNodes.clientHeight < 32;
     graphNodes.append(node);
-    if (graph.open && followEnd) graphNodes.scrollTop = graphNodes.scrollHeight;
+    if (!environmentPage.hidden && followEnd) graphNodes.scrollTop = graphNodes.scrollHeight;
     $("environment-graph-empty").hidden = true;
-    if (graph.open && !document.hidden && !motion.matches) {
+    if (!environmentPage.hidden && !document.hidden && !motion.matches) {
       node.classList.add("arrived");
       node.addEventListener("animationend", () => node.classList.remove("arrived"), { once: true });
     }
@@ -1757,9 +1733,35 @@
   function clearGraphAnimation() {
     for (const node of graphNodes.querySelectorAll(".arrived")) node.classList.remove("arrived");
   }
-  graph.addEventListener("toggle", () => {
-    if (!graph.open) clearGraphAnimation();
-    else graphNodes.scrollTop = graphNodes.scrollHeight;
+  let chatScroll = 0;
+  let followChat = true;
+  function showEnvironment(open) {
+    if (open === !environmentPage.hidden) return;
+    if (open) {
+      chatScroll = log.scrollTop;
+      followChat = log.scrollHeight - chatScroll - log.clientHeight < 16;
+    }
+    environmentPage.hidden = !open;
+    document.body.classList.toggle("environment-view", open);
+    if (open) {
+      graphNodes.scrollTop = graphNodes.scrollHeight;
+      environmentBack.focus();
+    } else {
+      clearGraphAnimation();
+      log.scrollTop = followChat ? log.scrollHeight : chatScroll;
+      toolsBtn.focus({ preventScroll: true });
+    }
+  }
+  environmentBtn.addEventListener("click", () => {
+    if (environmentBtn.hidden) return;
+    toolsPop.hidePopover();
+    showEnvironment(true);
+  });
+  environmentBack.addEventListener("click", () => showEnvironment(false));
+  environmentPage.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    showEnvironment(false);
   });
   document.addEventListener("visibilitychange", () => {
     graph.classList.toggle("graph-paused", document.hidden);
@@ -1771,7 +1773,7 @@
   const retryEnvironment = () => environment === "docker-unavailable" || environment === "unknown";
   function paintEnvironment(view) {
     if (!environmentSummary || !environmentText || !environmentAction) return;
-    const status = view?.conversationOnly || view?.busy || view?.stopping ? null : environment;
+    const status = view?.conversationOnly ? null : environment;
     const message = status ? t(environmentLabels[status]) : "";
     environmentSummary.hidden = !message;
     if (environmentText.textContent !== message) environmentText.textContent = message;
@@ -1834,10 +1836,6 @@
   let recall = { index: -1, draft: "" };
   let sent = [];
   let shownNodes = -1;
-  const timeline = $("timeline");
-  const previousExchange = $("timeline-older");
-  const nextExchange = $("timeline-newer");
-  const latestExchange = $("timeline-latest");
   let exchangePosition = null;
   let exchangeRevision = 0;
   let jumpToLatest = false;
@@ -1846,16 +1844,9 @@
     exchangePosition = row;
     row?.classList.add("is-exchange-target");
   }
-  for (const event of ["wheel", "touchstart", "pointerdown"]) {
-    log.addEventListener(
-      event,
-      () => {
-        selectExchange(null);
-        renderPaging(lastView?.paging);
-      },
-      { passive: true },
-    );
-  }
+  for (const event of ["wheel", "touchstart", "pointerdown"])
+    log.addEventListener(event, () => selectExchange(null), { passive: true });
+
   const messagesInLog = () => [...log.querySelectorAll("[data-exchange-id]")];
   const atLiveEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 16;
   function readingExchange(rows) {
@@ -1865,79 +1856,47 @@
     return rows.find((row) => row.getBoundingClientRect().bottom > top) ?? rows.at(-1);
   }
   function moveExchange(direction) {
-    const button = direction === "older" ? previousExchange : nextExchange;
-    if (timeline.hidden || button.getAttribute("aria-disabled") === "true") return;
+    const paging = lastView?.paging;
+    if (paging?.loading) return false;
     const rows = messagesInLog();
     const row = readingExchange(rows);
-    if (!row) return;
+    if (!row) return false;
     const adjacent = rows[rows.indexOf(row) + (direction === "older" ? -1 : 1)];
     if (adjacent) {
       selectExchange(adjacent);
       adjacent.scrollIntoView({ block: "start" });
-      renderPaging(lastView?.paging);
-      return;
+      return true;
     }
+    const canPage = direction === "older" ? paging?.earlier || paging?.before : paging?.archived;
+    if (!canPage) return false;
     vscode.postMessage({
       type: "timelineExchange",
       direction,
       id: Number(row.dataset.exchangeId),
       ...(row.dataset.source && { source: row.dataset.source }),
     });
+    return true;
   }
-  previousExchange.addEventListener("click", () => moveExchange("older"));
-  nextExchange.addEventListener("click", () => moveExchange("newer"));
-  latestExchange.addEventListener("click", () => {
-    selectExchange(null);
-    previousExchange.focus({ preventScroll: true });
-    if (!lastView?.paging?.archived) {
-      log.scrollTop = log.scrollHeight;
-      renderPaging(lastView?.paging);
+  log.addEventListener("keydown", (event) => {
+    if (event.target !== log || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      if (moveExchange(event.key === "ArrowUp" ? "older" : "newer")) event.preventDefault();
       return;
     }
+    if (event.key !== "End") return;
+    selectExchange(null);
+    if (!lastView?.paging?.archived) return;
+    event.preventDefault();
     jumpToLatest = true;
     vscode.postMessage({ type: "timelinePage", direction: "latest" });
   });
-  function moveExchangeFromKey(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || timeline.hidden) return;
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    moveExchange(event.key === "ArrowUp" ? "older" : "newer");
-  }
-  timeline.addEventListener("keydown", moveExchangeFromKey);
-  log.addEventListener("keydown", (event) => {
-    if (event.target === log) moveExchangeFromKey(event);
-  });
-  let scrollFrame = 0;
-  log.addEventListener(
-    "scroll",
-    () => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        renderPaging(lastView?.paging);
-      });
-    },
-    { passive: true },
-  );
   function renderPaging(paging) {
-    const rows = messagesInLog();
-    const row = readingExchange(rows);
-    const index = rows.indexOf(row);
-    timeline.hidden =
-      !paging || (rows.length < 2 && !paging.earlier && !paging.archived && !paging.error);
-    previousExchange.setAttribute(
-      "aria-disabled",
-      String(!row || !!paging?.loading || (index === 0 && !(paging?.earlier || paging?.before))),
-    );
-    nextExchange.setAttribute(
-      "aria-disabled",
-      String(!row || !!paging?.loading || (index === rows.length - 1 && !paging?.archived)),
-    );
-    latestExchange.hidden = !paging?.archived && !exchangePosition?.isConnected && atLiveEnd();
     const text = paging?.loading
       ? t("Chargement…")
       : (paging?.error ?? (paging?.archived ? t("Messages précédents") : ""));
     const status = $("timeline-status");
+    status.hidden = !text;
     if (status.textContent !== text) status.textContent = text;
   }
   let pageBefore = null;
@@ -1968,10 +1927,6 @@
       resourcesFingerprint = resourceKey;
       renderCapabilities(view.capabilities, view);
     }
-    const showProjectActivity =
-      !view.conversationOnly &&
-      (view.approvals.length > 0 || view.items.some((item) => item.kind === "tool"));
-    paintMission(showProjectActivity ? UI.conversationActivity(view) : null);
     const nextBefore = view.paging?.before ?? null;
     const pageChanged = nextBefore !== pageBefore;
     pageBefore = nextBefore;
@@ -2051,8 +2006,10 @@
     const fresh = visible2.findIndex((c) => !seenCards.has(c.toolUseId));
     seenCards.clear();
     for (const c of visible2) seenCards.add(c.toolUseId);
-    if (fresh >= 0) cards[fresh]?.focus();
-    else replacedCardFocus?.focus({ preventScroll: true });
+    if (fresh >= 0) {
+      showEnvironment(false);
+      cards[fresh]?.focus();
+    } else replacedCardFocus?.focus({ preventScroll: true });
     const sb = $("sandbox");
     if (view.sandbox) {
       sb.textContent =
@@ -2063,6 +2020,10 @@
     sb.hidden = !view.sandbox;
     document.body.classList.toggle("awaiting", approvals.childElementCount > 0);
     document.body.classList.toggle("conversation-only", view.conversationOnly === true);
+    environmentBtn.hidden = view.conversationOnly === true;
+    if (view.conversationOnly) showEnvironment(false);
+    $("composer-project-context").hidden = view.conversationOnly === true;
+    $("composer-project-tools").hidden = view.conversationOnly === true;
     if (view.conversationOnly || typeof view.workspaceLabel === "string") {
       const title = $("context-title");
       title.textContent = view.conversationOnly
@@ -2262,7 +2223,7 @@
           null,
           l("Vérification terminée"),
         );
-        if (graph.open && !document.hidden && !motion.matches) {
+        if (!environmentPage.hidden && !document.hidden && !motion.matches) {
           const finished = pending;
           finished.classList.add("arrived");
           finished.addEventListener("animationend", () => finished.classList.remove("arrived"), {
@@ -2622,7 +2583,7 @@
       !e.metaKey
     ) {
       const next = UI.inputRecall(
-        { index: recall.index, draft: recall.draft, findings: sent, current: input.value },
+        { index: recall.index, draft: recall.draft, entries: sent, current: input.value },
         e.key === "ArrowUp" ? "up" : "down",
         caretLine(),
       );

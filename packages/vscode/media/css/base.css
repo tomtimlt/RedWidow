@@ -1548,24 +1548,6 @@ input::placeholder {
   border-radius: var(--jn-r-md);
   font-size: var(--jn-fs-sm);
 }
-#timeline {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--jn-s1);
-  padding-block: 2px;
-}
-#timeline button {
-  width: 30px;
-  min-width: 30px;
-  min-height: 30px;
-  padding: 0;
-  border: 1px solid var(--jn-line);
-  border-radius: var(--jn-r-pill);
-  background: var(--jn-raise);
-}
 body.awaiting #composer {
   border-color: var(
     --vscode-editorWarning-foreground,
@@ -1617,8 +1599,8 @@ body.bypass-pending #composer {
   #form,
   #readonly,
   #no-provider,
-  #timeline {
-    width: min(760px, calc(100% - 2 * var(--jn-gutter)));
+  #timeline-status {
+    width: min(var(--jn-chat-width, 760px), calc(100% - 2 * var(--jn-gutter)));
     margin-inline: auto;
   }
   body > * {

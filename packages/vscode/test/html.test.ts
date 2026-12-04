@@ -115,9 +115,8 @@ describe("scripts de la webview", () => {
       }
     }
   });
-  it("le chat écoute le défilement du fil pour les flèches d’échange", () => {
-    expect([...js.matchAll(/addEventListener\(\s*["']scroll/g)]).toHaveLength(1);
-    expect(js).toMatch(/log\.addEventListener\(\s*["']scroll/);
+  it("le chat écoute les touches du fil pour naviguer entre les échanges", () => {
+    expect(js).toMatch(/log\.addEventListener\(\s*["']keydown/);
     expect(ui).not.toMatch(/addEventListener\(\s*["']scroll/);
     expect(read("../media/viewer.js")).toMatch(/addEventListener\(\s*["']scroll/);
   });
@@ -239,14 +238,21 @@ describe("composer et Configurer (lot P1)", () => {
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openMonitor":\s*openMonitor\(\);/);
   });
-  it("la navigation d’échange place trois boutons nommés sous le fil", () => {
-    const nav = section('id="timeline"', "</nav>");
-    expect(html.indexOf('id="timeline"')).toBeGreaterThan(html.indexOf("</main>"));
-    expect(nav).toContain('aria-label="Échange précédent"');
-    expect(nav).toContain('aria-label="Échange suivant"');
-    expect(nav).toContain('aria-label="Revenir au direct"');
-    expect(nav).toContain('data-icon="send"');
-    expect(nav).toContain('data-icon="down"');
+  it("annonce les touches du fil et garde le bouton plus dans le compositeur", () => {
+    expect(tag("log")).toContain('aria-keyshortcuts="ArrowUp ArrowDown End"');
+    expect(html).not.toMatch(/id="timeline-(?:older|newer|latest)"/);
+    expect(section('id="toolbar"', "</form>")).toContain('id="composer-menu-btn"');
+    expect(tag("composer-menu-btn")).toContain('popovertarget="composer-menu"');
+  });
+  it("affiche le graphe sur une page Environnement accessible depuis Outils", () => {
+    const page = section('id="environment-page"', '<aside id="container-warning"');
+    expect(page).toContain('aria-labelledby="environment-title" hidden');
+    expect(page).toContain('id="environment-graph"');
+    expect(page).toContain('id="environment-back"');
+    expect(section('id="tools-pop"', 'id="composer-menu"')).toContain(
+      'aria-controls="environment-page"',
+    );
+    expect(html).not.toContain('id="mission"');
   });
   it("les boutons @, # et / existent, le dernier ouvre le menu", () => {
     expect(tag("mention-btn")).toContain('aria-controls="mention-pop"');

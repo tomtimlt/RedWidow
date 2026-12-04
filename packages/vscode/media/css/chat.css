@@ -1,6 +1,9 @@
 /*
  * Page de chat (et Monitor, Sortie, Rapport, qui réutilisent la même page). Chargée après base.css.
  */
+body:has(#composer) {
+  --jn-chat-width: 600px;
+}
 #effort:focus,
 #effort:focus-visible {
   outline: none;
@@ -525,13 +528,19 @@ body.paused .thinking-dots {
   box-shadow: 0 0 0 1px var(--jn-focus);
 }
 #toolbar #send {
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  flex: none;
   padding: 0;
-}
-#toolbar #send {
   border-radius: var(--jn-r-pill);
+}
+#toolbar #send .ico {
+  width: 20px;
+  height: 20px;
+}
+#toolbar #send [data-icon="send"] {
+  stroke-width: 2.8;
 }
 #toolbar #send:active:not(:disabled) {
   transform: translateY(1px);
@@ -1393,24 +1402,13 @@ body.no-provider #input,
 body.no-provider #send {
   opacity: 0.5;
 }
-#timeline-latest {
-  color: var(--jn-accent);
-}
-#timeline [aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: default;
-}
 #timeline-status {
-  margin-inline-end: auto;
-  flex: 1 1 120px;
+  flex: none;
   min-width: 0;
   font-family: var(--jn-mono);
   font-size: var(--jn-fs-xs);
   color: var(--jn-muted);
   overflow-wrap: anywhere;
-}
-#timeline-status:empty {
-  display: none;
 }
 .msg-row.is-exchange-target {
   outline: 1px solid var(--jn-focus);
@@ -1682,117 +1680,6 @@ body.vscode-high-contrast-light .card {
   font-variant-numeric: tabular-nums;
   color: var(--jn-muted);
 }
-/* ───────────────────────────── Progression de la mission ───────────────────────────── */
-#mission {
-  flex: none;
-  margin-top: var(--jn-s2);
-}
-#mission-steps {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  border: 1px solid var(--jn-line);
-  border-radius: var(--jn-r-pill);
-  background: var(--jn-raise);
-  overflow-x: auto;
-}
-.mission-step {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 26px;
-  padding: 0 10px;
-  border-radius: var(--jn-r-pill);
-  color: var(--jn-muted);
-  font-size: var(--jn-fs-xs);
-  font-weight: 550;
-  white-space: nowrap;
-}
-.mission-step + .mission-step::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  width: 12px;
-  height: 1px;
-  background: var(--jn-line-strong);
-}
-.mission-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--jn-line-strong);
-  border-radius: 50%;
-  font-family: var(--jn-mono);
-  font-size: var(--jn-fs-2xs);
-  font-weight: 700;
-}
-.mission-mark .ico {
-  width: 11px;
-  height: 11px;
-}
-.mission-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mission-step.is-done {
-  color: var(--vscode-foreground);
-}
-.mission-step.is-done .mission-mark {
-  border-color: transparent;
-  background: var(--jn-sig);
-  color: var(--vscode-editor-background);
-}
-.mission-step.is-current,
-.mission-step.is-wait {
-  background: var(--jn-sig-tint);
-  color: var(--vscode-foreground);
-  font-weight: 650;
-}
-.mission-step.is-current .mission-mark {
-  border-color: var(--jn-sig);
-  color: var(--jn-sig);
-}
-.mission-step.is-wait {
-  background: color-mix(in srgb, var(--jn-warn) 14%, transparent);
-}
-.mission-step.is-wait .mission-mark {
-  border-color: var(--jn-warn);
-  color: var(--jn-warn);
-}
-@container app (max-width: 419px) {
-  .mission-step:not(.is-current, .is-wait) .mission-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .mission-step {
-    flex: 0 1 auto;
-    padding: 0 6px;
-  }
-  .mission-step.is-current,
-  .mission-step.is-wait {
-    flex: 1 1 auto;
-  }
-}
-@container app (min-width: 600px) {
-  #mission {
-    width: min(760px, calc(100% - 2 * var(--jn-gutter)));
-    margin-inline: auto;
-  }
-}
 /* ───────────────────────────── Aura du bypass ─────────────────────────────
  * Contour et lueur de la vue entière tant que le bypass est actif ; en
  * pointillés quand il attend la confirmation de l'agent. */
@@ -1861,14 +1748,6 @@ body[data-palette]:where(
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-body[data-palette]:where(
-    :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
-  )
-  .mission-step.is-done
-  .mission-mark {
-  background: var(--jn-grad);
-  color: var(--jn-on-brand);
 }
 body[data-palette]:where(
     :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
@@ -2078,34 +1957,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   i:nth-child(2) {
   background: var(--jn-rb-4);
 }
-/* Activité observée : trois compteurs. */
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-.mission-step:nth-child(1) {
-  --jn-step: var(--jn-rb-3);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .mission-step:nth-child(2) {
-  --jn-step: var(--jn-rb-4);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .mission-step:nth-child(3) {
-  --jn-step: var(--jn-rb-5);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .mission-step.is-done
-  .mission-mark {
-  background: var(--jn-step);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .mission-step.is-current
-  .mission-mark {
-  border-color: var(--jn-step);
-  color: var(--jn-step);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .mission-step.is-current {
-  background: color-mix(in srgb, var(--jn-step) 14%, transparent);
-}
 /* Effort : dégradé fixe sur toute la piste, découpé jusqu'à la pastille. */
 body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
 #effort-scale::before {
@@ -2305,15 +2156,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
     #toolbar
-    #send:disabled,
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    #form:has(#input:placeholder-shown)
-    #toolbar
-    #send {
-    transform: scale(0.88);
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    #toolbar
     #send:hover:not(:disabled) {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--jn-accent-fill) 28%, transparent);
   }
@@ -2380,11 +2222,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
     #effort-auto:hover:not(:disabled)
     .ico {
     transform: rotate(120deg);
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .mission-step.is-current
-    .mission-mark {
-    animation: jn-live 1.8s var(--jn-ease-io) infinite;
   }
   /* Bypass : respiration de l'aura, plus vive dans les 10 dernières minutes. */
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light).bypass-on::after {
@@ -2956,6 +2793,8 @@ body.vscode-high-contrast-light .brand-ops {
 #composer-menu-btn {
   border-radius: 50%;
   flex: 0 0 28px;
+  border-color: var(--jn-line-strong);
+  background: var(--jn-raise);
 }
 /* La loupe et la saisie occupent deux colonnes, sans superposition. */
 #model-pop .pop-search {
@@ -3120,8 +2959,6 @@ body.vscode-high-contrast-light .welcome-spider {
 
 .conversation-only
   :is(
-    #composer-menu-btn,
-    #environment-graph,
     #selected-resources,
     #roe,
     #container-warning,
@@ -3140,17 +2977,50 @@ body.vscode-high-contrast-light .welcome-spider {
   gap: var(--jn-s1) var(--jn-s2);
   padding: var(--jn-s1) var(--jn-gutter);
   color: var(--vscode-descriptionForeground, var(--jn-muted));
-  border-bottom: 1px solid var(--jn-line);
+  background: var(--jn-raise);
+  border-radius: var(--jn-r-md);
 }
-
+body.environment-view > :not(#environment-page) {
+  display: none;
+}
+#environment-page:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--jn-s4);
+  min-height: 0;
+  width: min(600px, calc(100% - 2 * var(--jn-gutter)));
+  margin-inline: auto;
+  padding-block: var(--jn-s4);
+}
+.environment-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--jn-s3);
+}
+.environment-header h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--jn-s2);
+  margin: 0;
+  font-size: var(--jn-fs-xl);
+}
+.environment-header h1 .ico {
+  color: var(--jn-sig);
+}
+#environment-back .ico {
+  transform: rotate(180deg);
+}
 #environment-graph {
-  border-bottom: 1px solid var(--jn-line);
-  padding: var(--jn-s1) var(--jn-gutter);
-  color: var(--vscode-foreground);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
-
-#environment-graph summary {
-  cursor: pointer;
+#environment-graph-title {
+  margin: 0;
+  font-size: var(--jn-fs);
 }
 #environment-graph p {
   color: var(--vscode-descriptionForeground);
@@ -3160,7 +3030,7 @@ body.vscode-high-contrast-light .welcome-spider {
   list-style: none;
   margin: var(--jn-s2) 0;
   padding: 0;
-  max-height: 12rem;
+  min-height: 0;
   overflow: auto;
 }
 .environment-graph-node {
@@ -3212,13 +3082,13 @@ body.vscode-high-contrast-light .welcome-spider {
   border-left: 1px solid var(--vscode-panel-border, var(--jn-line));
 }
 @media (prefers-reduced-motion: no-preference) {
-  #environment-graph[open]:not(.graph-paused) .environment-graph-node.arrived {
+  #environment-graph:not(.graph-paused) .environment-graph-node.arrived {
     animation: environment-arrive var(--jn-d2) var(--jn-ease-out);
   }
-  #environment-graph[open]:not(.graph-paused) .environment-graph-node.arrived.finished {
+  #environment-graph:not(.graph-paused) .environment-graph-node.arrived.finished {
     animation: environment-finish var(--jn-d2) var(--jn-ease-out);
   }
-  #environment-graph[open]:not(.graph-paused) .environment-graph-node.active::before {
+  #environment-graph:not(.graph-paused) .environment-graph-node.active::before {
     animation: environment-active 1.4s ease-in-out infinite;
   }
 }

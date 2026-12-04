@@ -13,6 +13,8 @@ export const resourcesEn: Record<string, string> = {
   "Configuration invalide : identifiants et ports distincts requis.":
     "Invalid configuration: distinct IDs and ports are required.",
   "Ajouter des outils et du contexte": "Add tools and context",
+  "Ajouter des options": "Add options",
+  "Exporter le fil": "Export conversation",
   "Outils et contexte": "Tools and context",
   Ajouter: "Add",
   Fichiers: "Files",

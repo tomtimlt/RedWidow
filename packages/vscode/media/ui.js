@@ -459,32 +459,6 @@
     );
   }
 
-  /** Compteurs observés de la fenêtre courante ; ne prétend pas mesurer les objectifs de la mission. */
-  function conversationActivity(view) {
-    const items = itemsOf(view);
-    if (!items.length && !view?.busy) return null;
-    const tools = items.filter((item) => item.kind === "tool");
-    const pending = tools.filter((item) => item.status === "pending").length;
-    const approvals = Array.isArray(view?.approvals) ? view.approvals.length : 0;
-    const messages = items.filter((item) => item.kind === "user" || item.kind === "agent").length;
-    return {
-      phases: [
-        {
-          label: messages !== 1 ? t`${messages} messages` : t`${messages} message`,
-          state: view?.busy ? "current" : "done",
-        },
-        {
-          label: `${tools.length !== 1 ? t`${tools.length} outils` : t`${tools.length} outil`}${pending ? t` · ${pending} en cours` : ""}`,
-          state: pending ? "current" : tools.length ? "done" : "todo",
-        },
-        {
-          label:
-            approvals > 1 ? t`${approvals} accords en attente` : t`${approvals} accord en attente`,
-          state: approvals ? "wait" : "todo",
-        },
-      ],
-    };
-  }
   /**
    * Jetons en notation courte : `850`, `42 k` (arrondi au millier), `1,2 M` (millions, une décimale,
    * virgule en français, point sinon ; `1 M` si entier). Jamais de chiffre inventé.
@@ -547,7 +521,6 @@
     formatTokens,
     contextGauge,
     safeMentionResults,
-    conversationActivity,
     EXEC_TOOL,
     toolIcon,
     bypassView,
