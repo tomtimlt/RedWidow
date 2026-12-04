@@ -146,7 +146,7 @@
       "These files will be sent to the provider. Only their names appear in the conversation. Do not attach secrets.",
     "Partage du projet non vérifié : terminal ouvert dans /workspace. {0}":
       "Project share could not be verified: terminal opened in /workspace. {0}",
-    "Le pentest dans VS Code, avec l’IA à la demande.": "Pentest in VS Code, with AI on call.",
+    "Comment puis-je vous aider ?": "How can I help?",
     Copié: "Copied",
     Échec: "Failed",
     Copier: "Copy",
@@ -171,14 +171,9 @@
     approuvé: "approved",
     "en attente": "pending",
     actuelle: "current",
-    "Fais un nmap peu verbeux et résume les ports ouverts":
-      "Run a quiet nmap scan and summarize the open ports",
-    "Parmi les services trouvés, lesquels valent un test en premier ?":
-      "Which of the discovered services should we test first?",
-    "Cherche les pages qui prennent un paramètre et sentent l'injection":
-      "Find pages that accept parameters and look vulnerable to injection",
-    "Pilote tes conteneurs depuis le cockpit, travaille dans les terminaux et relie tes trouvailles dans la Kill chain. L’IA intervient à la demande et reste optionnelle.":
-      "Manage your containers from the cockpit, work in terminals and connect your findings in the Kill chain. AI is available on request and remains optional.",
+    "Aide-moi à rédiger un message": "Help me write a message",
+    "Explique-moi un concept": "Explain a concept to me",
+    "Aide-moi à résumer un texte": "Help me summarize a text",
     Exécution: "Execution",
     Réseau: "Network",
     Mémorisable: "Can be remembered",
@@ -251,6 +246,7 @@
     "Aucune conversation enregistrée.": "No saved conversations.",
     "Nouveau titre": "New title",
     "Ouvrir en lecture seule": "Open read-only",
+    "Ouvrir la conversation": "Open conversation",
     Renommer: "Rename",
     Supprimer: "Delete",
     " · journal tronqué": " · truncated log",
@@ -286,6 +282,8 @@
     "Fournisseur indisponible · nouvelle tentative en attente":
       "Provider unavailable · retry pending",
     Réflexion: "Thinking",
+    "1 appel d’outil": "1 tool call",
+    "{0} appels d’outils": "{0} tool calls",
     "En attente : actif dès que l'agent le confirme.": "Pending: active once the agent confirms.",
     "Bypass désactivé avant confirmation.": "Bypass disabled before confirmation.",
     "Bypass terminé.": "Bypass ended.",
@@ -318,7 +316,8 @@
     "Nouvelle conversation": "New conversation",
     Nouvelle: "New",
     " conversation": " conversation",
-    "Activité de la conversation": "Conversation activity",
+    Environnement: "Environment",
+    "Retour au chat": "Back to chat",
     "Tout effacer": "Clear all",
     "Fermer l'historique (Échap)": "Close history (Escape)",
     "Fermer l'historique": "Close history",
@@ -349,7 +348,7 @@
     "Autorisations demandées": "Requested approvals",
     "Fichiers joints": "Attachments",
     "Votre consigne": "Your instruction",
-    "Votre consigne…": "Your instruction…",
+    "Écrivez un message…": "Write a message…",
     "Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne":
       "Enter to send, Shift+Enter for a new line",
     "Joindre des fichiers texte (10 fichiers, 64 Kio chacun)":
@@ -372,6 +371,11 @@
     "Conteneur associé introuvable": "Linked container not found",
     "Le partage du conteneur ne correspond pas au projet":
       "The container share does not match the project",
+    "Graphe de l’environnement": "Environment graph",
+    "Observations locales depuis l’ouverture du chat": "Local observations since the chat opened",
+    "Aucune observation pour le moment": "No observations yet",
+    "Vérification terminée": "Check finished",
+    "Heure locale": "Local time",
     "Environnement prêt": "Environment ready",
     "État de l’environnement indisponible": "Environment status unavailable",
     "Vérification de l’environnement…": "Checking the environment…",
@@ -1407,6 +1411,8 @@
     "Configuration invalide : identifiants et ports distincts requis.":
       "Invalid configuration: distinct IDs and ports are required.",
     "Ajouter des outils et du contexte": "Add tools and context",
+    "Ajouter des options": "Add options",
+    "Exporter le fil": "Export conversation",
     "Outils et contexte": "Tools and context",
     Ajouter: "Add",
     Fichiers: "Files",
