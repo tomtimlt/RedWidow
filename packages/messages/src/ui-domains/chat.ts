@@ -245,6 +245,11 @@ export const chatEn: Record<string, string> = {
   "Conteneur associé introuvable": "Linked container not found",
   "Le partage du conteneur ne correspond pas au projet":
     "The container share does not match the project",
+  "Graphe de l’environnement": "Environment graph",
+  "Observations locales depuis l’ouverture du chat": "Local observations since the chat opened",
+  "Aucune observation pour le moment": "No observations yet",
+  "Vérification terminée": "Check finished",
+  "Heure locale": "Local time",
   "Environnement prêt": "Environment ready",
   "État de l’environnement indisponible": "Environment status unavailable",
   "Vérification de l’environnement…": "Checking the environment…",

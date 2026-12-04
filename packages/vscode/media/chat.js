@@ -1708,6 +1708,63 @@
     unknown: "État de l’environnement indisponible",
     checking: "Vérification de l’environnement…",
   };
+  const graph = $("environment-graph");
+  const graphNodes = $("environment-graph-nodes");
+  let graphLast = null;
+  const graphPending = new Map();
+  function recordEnvironment(key, checkId = null) {
+    const requested = checkId !== null;
+    if (!requested && graphLast === key) return;
+    if (requested && graphPending.has(checkId)) return;
+    const node = el("li", "environment-graph-node");
+    const label = el(
+      "span",
+      "environment-graph-label",
+      l(requested ? "Vérification de l’environnement…" : environmentLabels[key]),
+    );
+    const time = document.createElement("time");
+    const now = new Date();
+    time.dateTime = now.toISOString();
+    time.textContent = now.toLocaleTimeString();
+    productAttribute(time, "title", l("Heure locale"));
+    const phase = el("span", "environment-graph-phase");
+    node.append(label, time, phase);
+    if (requested) {
+      node.classList.add("active");
+      graphPending.set(checkId, node);
+    }
+    const followEnd = graphNodes.scrollHeight - graphNodes.scrollTop - graphNodes.clientHeight < 32;
+    graphNodes.append(node);
+    if (graph.open && followEnd) graphNodes.scrollTop = graphNodes.scrollHeight;
+    $("environment-graph-empty").hidden = true;
+    if (graph.open && !document.hidden && !motion.matches) {
+      node.classList.add("arrived");
+      node.addEventListener("animationend", () => node.classList.remove("arrived"), { once: true });
+    }
+    if (graphNodes.children.length > 30) {
+      const oldest = graphNodes.firstElementChild;
+      for (const [id, pending] of graphPending) if (pending === oldest) graphPending.delete(id);
+      oldest.remove();
+      for (const binding of productBindings) {
+        if (!binding.node.isConnected) productBindings.delete(binding);
+      }
+    }
+    graphLast = key;
+  }
+  function clearGraphAnimation() {
+    for (const node of graphNodes.querySelectorAll(".arrived")) node.classList.remove("arrived");
+  }
+  graph.addEventListener("toggle", () => {
+    if (!graph.open) clearGraphAnimation();
+    else graphNodes.scrollTop = graphNodes.scrollHeight;
+  });
+  document.addEventListener("visibilitychange", () => {
+    graph.classList.toggle("graph-paused", document.hidden);
+    if (document.hidden) clearGraphAnimation();
+  });
+  motion.addEventListener("change", () => {
+    if (motion.matches) clearGraphAnimation();
+  });
   const retryEnvironment = () => environment === "docker-unavailable" || environment === "unknown";
   function paintEnvironment(view) {
     if (!environmentSummary || !environmentText || !environmentAction) return;
@@ -2121,6 +2178,27 @@
       contextTitle.textContent = message.text.slice(0, 120);
       contextTitle.title = contextTitle.textContent;
       contextTitle.hidden = contextTitle.textContent.length === 0;
+    } else if (message && message.type === "environmentCheckStarted") {
+      if (Number.isSafeInteger(message.checkId)) recordEnvironment("checking", message.checkId);
+    } else if (message && message.type === "environmentCheckFinished") {
+      const pending = graphPending.get(message.checkId);
+      if (pending) {
+        pending.classList.remove("active");
+        pending.classList.add("finished");
+        productAttribute(
+          pending.querySelector(".environment-graph-phase"),
+          null,
+          l("Vérification terminée"),
+        );
+        if (graph.open && !document.hidden && !motion.matches) {
+          const finished = pending;
+          finished.classList.add("arrived");
+          finished.addEventListener("animationend", () => finished.classList.remove("arrived"), {
+            once: true,
+          });
+        }
+        graphPending.delete(message.checkId);
+      }
     } else if (message && message.type === "containerLinks") {
       paintContainerLinks(message.items);
     } else if (message && message.type === "containers") {
@@ -2129,6 +2207,7 @@
         Object.hasOwn(environmentLabels, message.environment)
       ) {
         environment = message.environment;
+        recordEnvironment(environment);
         paintEnvironment(lastView);
       }
       if (Number.isInteger(message.linkedCount)) {

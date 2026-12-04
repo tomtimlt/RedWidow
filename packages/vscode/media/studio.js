@@ -398,7 +398,7 @@ function start() {
   const killchainOnly = document.body.classList.contains("killchain-full");
   const nav = killchainOnly ? null : document.getElementById("studio-nav");
   const main = document.getElementById("studio-main");
-  let legendCollapsed = null;
+  let legendCollapsed = true;
   let graphPose = null;
   let graphProject;
   let graphFingerprint = null;
@@ -1563,16 +1563,11 @@ function start() {
     const setLegendCollapsed = (collapsed) => {
       legendCollapsed = collapsed;
       aside.classList.toggle("is-collapsed", collapsed);
-      wrap.classList.toggle("legend-collapsed", collapsed);
       legendToggle.setAttribute("aria-expanded", String(!collapsed));
       legendBody.hidden = collapsed;
       legendToggle.title = collapsed ? t("Déplier la légende") : t("Replier la légende");
     };
     legendToggle.addEventListener("click", () => setLegendCollapsed(!legendCollapsed));
-    if (legendCollapsed === null) {
-      legendCollapsed =
-        typeof matchMedia === "function" && matchMedia("(max-width: 640px)").matches;
-    }
     setLegendCollapsed(legendCollapsed);
     wrap.append(bar, viewport, aside, selection);
     let scale = graphPose?.scale ?? 1;

@@ -1578,8 +1578,11 @@ it("légende : repli réel, filtres combinés, reset et conservation au rafraîc
     { id: "b", kind: "loot", state: "hypothesis", label: "Butin", from: ["a"] },
   ];
   receive({ ...deleteFindingView, findings });
-  find("kc-legend-toggle").fire("click");
   expect(find("kc-legend-body").hidden).toBe(true);
+  expect(find("kc-legend-toggle").attributes.get("aria-expanded")).toBe("false");
+  find("kc-legend-toggle").fire("click");
+  expect(find("kc-legend-body").hidden).toBe(false);
+  expect(find("kc-legend-toggle").attributes.get("aria-expanded")).toBe("true");
   const loot = main.find((n) => n.dataset.filterValue === "loot")!;
   loot.fire("click");
   expect(loot.attributes.get("aria-pressed")).toBe("true");
@@ -1590,6 +1593,7 @@ it("légende : repli réel, filtres combinés, reset et conservation au rafraîc
   const failed = main.find((n) => n.dataset.filterValue === "failed")!;
   failed.fire("click");
   expect(failed.attributes.get("aria-pressed")).toBe("true");
+  find("kc-legend-toggle").fire("click");
   receive({
     ...deleteFindingView,
     findings: [...findings, { id: "c", kind: "site", state: "confirmed", label: "Site" }],
@@ -1598,6 +1602,7 @@ it("légende : repli réel, filtres combinés, reset et conservation au rafraîc
   expect(main.find((n) => n.dataset.filterValue === "loot")?.attributes.get("aria-pressed")).toBe(
     "true",
   );
+  find("kc-legend-toggle").fire("click");
   find("kc-filter-reset").fire("click");
   expect(find("kc-filter-reset").disabled).toBe(true);
 });

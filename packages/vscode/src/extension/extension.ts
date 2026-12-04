@@ -1201,6 +1201,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return { ...empty, ...(!rows && { environment: "unknown" as const }) };
     }
   };
+  let environmentCheckId = 0;
+  const replyEnvironment = async (reply: (message: unknown) => void) => {
+    const checkId = ++environmentCheckId;
+    reply({ type: "environmentCheckStarted", checkId });
+    const result = await containersMessage();
+    reply({ type: "environmentCheckFinished", checkId });
+    reply(result);
+  };
   const broadcastContainers = (
     containers: readonly { name: string; state: "running" | "stopped" }[],
   ) => {
@@ -1272,7 +1280,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           if (!conversationOnly) reply(getBypass(id).snapshot());
           reply({ type: "view", view: s.view(), chatId: id });
           if (!conversationOnly) {
-            reply(await containersMessage());
+            await replyEnvironment(reply);
             reply(await terminalsMessage());
           }
           await s.refreshHistoryProjects();
@@ -1329,7 +1337,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "refreshTerminals":
           return reply(await terminalsMessage());
         case "refreshEnvironment":
-          if (visible()) reply(await containersMessage());
+          if (visible()) await replyEnvironment(reply);
           return;
         case "mentionQuery": {
           const folders = mentionFolders();

@@ -3104,3 +3104,101 @@ body.vscode-high-contrast-light .welcome-spider {
 #environment-summary:not([hidden]) ~ #thinking {
   display: none;
 }
+
+#environment-graph {
+  border-bottom: 1px solid var(--jn-line);
+  padding: var(--jn-s1) var(--jn-gutter);
+  color: var(--vscode-foreground);
+}
+
+#environment-graph summary {
+  cursor: pointer;
+}
+#environment-graph p {
+  color: var(--vscode-descriptionForeground);
+  margin: var(--jn-s1) 0;
+}
+#environment-graph-nodes {
+  list-style: none;
+  margin: var(--jn-s2) 0;
+  padding: 0;
+  max-height: 12rem;
+  overflow: auto;
+}
+.environment-graph-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--jn-s2);
+  margin: 0 0 var(--jn-s2) 1rem;
+  padding: var(--jn-s2);
+  border: 1px solid var(--vscode-panel-border, var(--jn-line));
+  border-radius: 6px;
+  background: var(--vscode-editor-background);
+}
+.environment-graph-node::before {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  left: -1.05rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--vscode-textLink-foreground);
+}
+.environment-graph-node.active {
+  border-color: var(--vscode-focusBorder, var(--jn-focus));
+  background: color-mix(in srgb, var(--jn-widget) 90%, var(--jn-focus));
+}
+.environment-graph-node.active::before {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+.environment-graph-node.finished::before {
+  background: var(--vscode-testing-iconPassed, var(--jn-ok));
+}
+.environment-graph-node time,
+.environment-graph-phase {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+}
+.environment-graph-phase {
+  grid-column: 1 / -1;
+}
+.environment-graph-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: -0.78rem;
+  top: 1.4rem;
+  bottom: calc(-1 * var(--jn-s2) - 0.8rem);
+  border-left: 1px solid var(--vscode-panel-border, var(--jn-line));
+}
+@media (prefers-reduced-motion: no-preference) {
+  #environment-graph[open]:not(.graph-paused) .environment-graph-node.arrived {
+    animation: environment-arrive var(--jn-d2) var(--jn-ease-out);
+  }
+  #environment-graph[open]:not(.graph-paused) .environment-graph-node.arrived.finished {
+    animation: environment-finish var(--jn-d2) var(--jn-ease-out);
+  }
+  #environment-graph[open]:not(.graph-paused) .environment-graph-node.active::before {
+    animation: environment-active 1.4s ease-in-out infinite;
+  }
+}
+@keyframes environment-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes environment-finish {
+  35% {
+    transform: translateX(3px);
+    opacity: 0.75;
+  }
+}
+@keyframes environment-active {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
