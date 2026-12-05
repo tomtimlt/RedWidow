@@ -1773,6 +1773,7 @@
   $("provider").addEventListener("change", (event) => {
     if (!ctl?.locked) vscode.postMessage({ type: "selectProvider", id: event.target.value });
   });
+  $("open-main-chat").addEventListener("click", () => vscode.postMessage({ type: "openMainChat" }));
   $("no-provider-add").addEventListener("click", () => vscode.postMessage({ type: "addProvider" }));
   const MANAGED = ["running", "waiting", "paused", "readonly", "reduce-motion"];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -2029,6 +2030,11 @@
       title.title = title.textContent;
       title.hidden = false;
     }
+    // Bandeau persistant : l'état « sans outils » doit être évident, avec une sortie vers le chat du projet.
+    $("conversation-only-notice").hidden = view.conversationOnly !== true;
+    $("conversation-only-with-project").hidden = view.mainChatAvailable !== true;
+    $("conversation-only-no-folder").hidden = view.mainChatAvailable === true;
+    $("open-main-chat").hidden = view.mainChatAvailable !== true;
     const noProvider = !!view.noProvider;
     $("no-provider").hidden = !noProvider;
     ctlGroup.hidden = !view.controls || noProvider;

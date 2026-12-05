@@ -1267,7 +1267,8 @@ body.vscode-high-contrast-light .effort-knob {
   box-shadow: inset var(--jn-rail) 0 0 var(--jn-accent);
 }
 #readonly-text,
-#no-provider-text {
+#no-provider-text,
+#conversation-only-text {
   flex: 1 1 12em;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -1276,6 +1277,16 @@ body.vscode-high-contrast-light .effort-knob {
   border: 1px solid color-mix(in srgb, var(--jn-warn) 50%, transparent);
   background: color-mix(in srgb, var(--jn-warn) 8%, transparent);
   box-shadow: inset 3px 0 0 var(--jn-warn);
+}
+#conversation-only-notice {
+  border: 1px solid var(--jn-line);
+  background: var(--jn-raise);
+  box-shadow: inset 3px 0 0 var(--jn-focus);
+  color: var(--vscode-foreground);
+}
+#conversation-only-notice[hidden],
+#conversation-only-text [hidden] {
+  display: none;
 }
 body.no-provider #input,
 body.no-provider #send {

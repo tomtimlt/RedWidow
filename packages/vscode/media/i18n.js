@@ -424,7 +424,12 @@
     "S'applique au message suivant": "Applies to the next message",
     "Effort et encadrement": "Effort and oversight",
     "Plus d'actions": "More actions",
-    "Nouveau chat dans un onglet": "New chat in a tab",
+    "Conversation libre dans un onglet (sans outils)": "Free conversation in a tab (no tools)",
+    "Conversation libre : l'agent n'a ni outils ni accès au projet.":
+      "Free conversation: the agent has no tools and no access to the project.",
+    "Conversation libre : ouvrez un dossier de projet pour donner des outils à l'agent.":
+      "Free conversation: open a project folder to give the agent tools.",
+    "Ouvrir le chat du projet": "Open the project chat",
     "Grille des sessions": "Sessions grid",
     "Mission : vue d'ensemble": "Mission: overview",
     "Fiche d'engagement": "Engagement sheet",
@@ -895,7 +900,8 @@
     "{0} : ouvrir un terminal": "{0}: open a terminal",
     "Le conteneur {0} est arrêté.": "Container {0} is stopped.",
     "$(comment) Chat latéral": "$(comment) Sidebar chat",
-    "$(comment-discussion) Nouveau chat": "$(comment-discussion) New chat",
+    "$(comment-discussion) Conversation libre (sans outils)":
+      "$(comment-discussion) Free conversation (no tools)",
     "$(settings-gear) Réglages": "$(settings-gear) Settings",
     "$(dashboard) Cockpit": "$(dashboard) Cockpit",
     "$(pulse) Monitor": "$(pulse) Monitor",

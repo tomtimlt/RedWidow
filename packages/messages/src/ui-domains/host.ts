@@ -181,7 +181,8 @@ export const hostEn: Record<string, string> = {
   "{0} : ouvrir un terminal": "{0}: open a terminal",
   "Le conteneur {0} est arrêté.": "Container {0} is stopped.",
   "$(comment) Chat latéral": "$(comment) Sidebar chat",
-  "$(comment-discussion) Nouveau chat": "$(comment-discussion) New chat",
+  "$(comment-discussion) Conversation libre (sans outils)":
+    "$(comment-discussion) Free conversation (no tools)",
   "$(settings-gear) Réglages": "$(settings-gear) Settings",
   "$(dashboard) Cockpit": "$(dashboard) Cockpit",
   "$(pulse) Monitor": "$(pulse) Monitor",

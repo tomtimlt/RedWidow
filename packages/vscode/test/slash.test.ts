@@ -184,3 +184,11 @@ describe("autocomplétion de la webview", () => {
     expect(js).not.toContain("slash-btn");
   });
 });
+
+describe("/nouveau : libellé explicite", () => {
+  it("annonce une conversation libre sans outils, id et commande inchangés", () => {
+    const entry = SLASH_COMMANDS.find((c) => c.id === "nouveau");
+    expect(entry?.description).toBe("Conversation libre dans un onglet (sans outils)");
+    expect(entry?.command).toBe("redwidow.openChat");
+  });
+});

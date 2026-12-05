@@ -26,7 +26,7 @@ export const LAUNCHER_GROUPS: readonly LauncherGroup[] = [
     entries: [
       { label: "$(comment) Chat principal", command: "redwidow.focusChat", shortcut: "focusChat" },
       {
-        label: "$(comment-discussion) Nouveau chat",
+        label: "$(comment-discussion) Conversation libre (sans outils)",
         command: "redwidow.openChat",
         shortcut: "openChat",
       },

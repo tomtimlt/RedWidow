@@ -105,6 +105,8 @@ export type WebviewMessage =
   | { type: "openCockpit" }
   /** Ouvre la grille des sessions (menu « … » de l'en-tête). Aucun champ. */
   | { type: "openSessions" }
+  /** Bandeau « conversation libre » : ouvre le chat principal du projet. Aucun champ ; l'hôte seul agit. */
+  | { type: "openMainChat" }
   | { type: "openTerminal" }
   | { type: "openReport" }
   | { type: "linkMention" | "ignoreLinkMention"; name: string }
@@ -319,6 +321,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "openReport":
     case "openCockpit":
     case "openSessions":
+    case "openMainChat":
       return only("type") ? { type: m.type } : null;
     case "slash":
       return only("type", "id") && isSlashId(m.id) ? { type: "slash", id: m.id } : null;

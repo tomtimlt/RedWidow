@@ -1519,7 +1519,8 @@ input::placeholder {
 }
 /* ───────────────────────────── Bandeaux d'état ───────────────────────────── */
 #readonly,
-#no-provider {
+#no-provider,
+#conversation-only-notice {
   display: flex;
   flex: none;
   gap: var(--jn-s2);
@@ -1581,6 +1582,7 @@ body.bypass-pending #composer {
   #form,
   #readonly,
   #no-provider,
+  #conversation-only-notice,
   #timeline-status {
     width: min(var(--jn-chat-width, 760px), calc(100% - 2 * var(--jn-gutter)));
     margin-inline: auto;

@@ -110,6 +110,8 @@ const STATES = [
   "chat-settings-pop",
   "chat-slash-open",
   "chat-slash-filtered",
+  // Chat secondaire « Nouveau chat » : conversation libre, bandeau et sortie vers le chat du projet.
+  "chat-conversation-libre",
   // État final du chat (lot 14) : plus de menu Outils, portes Mission et Cockpit.
   "chat-final",
 ] as const;
@@ -349,6 +351,7 @@ function buildView(state: PreviewState) {
   s.setBusy(busy);
   return {
     ...s.view(),
+    ...(state === "chat-conversation-libre" && { conversationOnly: true, mainChatAvailable: true }),
     approvals:
       vitrine && !accueil
         ? [

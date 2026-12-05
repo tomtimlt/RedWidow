@@ -27,7 +27,11 @@ export interface SlashCommand {
 
 export const SLASH_COMMANDS = [
   { id: "clear", description: "Nouvelle conversation", command: null },
-  { id: "nouveau", description: "Nouveau chat dans un onglet", command: "redwidow.openChat" },
+  {
+    id: "nouveau",
+    description: "Conversation libre dans un onglet (sans outils)",
+    command: "redwidow.openChat",
+  },
   { id: "sessions", description: "Grille des sessions", command: "redwidow.openSessions" },
   {
     id: "mission",

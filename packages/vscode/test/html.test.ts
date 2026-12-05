@@ -767,3 +767,26 @@ describe("HTML localisé des webviews", () => {
     );
   });
 });
+
+describe("Bandeau « conversation libre »", () => {
+  const html = chatHtml(opts);
+  const js = read("../media/chat.js");
+  it("est masqué par défaut, sans style inline, avec le texte et le bouton attendus", () => {
+    const notice = /<div id="conversation-only-notice"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(notice).toContain(" hidden");
+    expect(notice).not.toContain("style=");
+    expect(html).toContain("Conversation libre : l'agent n'a ni outils ni accès au projet.");
+    expect(html).toContain(
+      "Conversation libre : ouvrez un dossier de projet pour donner des outils à l'agent.",
+    );
+    expect(/<button id="open-main-chat"[^>]*>/.exec(html)?.[0]).toBeDefined();
+    expect(html).toContain("Ouvrir le chat du projet");
+  });
+  it("la webview n'envoie que { type: \"openMainChat\" } et l'hôte lance redwidow.focusChat", () => {
+    expect(js).toContain('vscode.postMessage({ type: "openMainChat" })');
+    expect(js).toContain('$("conversation-only-notice").hidden = view.conversationOnly !== true');
+    expect(read("../src/extension/extension.ts")).toMatch(
+      /case "openMainChat":[\s\S]*?executeCommand\("redwidow\.focusChat"\)/,
+    );
+  });
+});

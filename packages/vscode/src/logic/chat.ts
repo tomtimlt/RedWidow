@@ -149,6 +149,8 @@ export interface ReadonlyInfo {
 /** Ce que la webview affiche : uniquement des chaînes déjà neutralisées, jamais de HTML. */
 export interface ChatView {
   conversationOnly?: boolean;
+  /** Le chat principal du projet existe : le bandeau « conversation libre » propose d'y aller (posé par l'hôte). */
+  mainChatAvailable?: boolean;
   historyProjectKey?: string;
   workspaceLabel?: string;
   capabilities?: {
@@ -496,4 +498,12 @@ export function monitorChatView(view: ChatView, toolUseId?: string): ChatView {
     controls: null,
     history: [],
   };
+}
+
+/**
+ * Le bandeau « conversation libre » peut renvoyer vers le chat principal : seulement depuis un chat secondaire
+ * et si un dossier de projet est ouvert (sinon le chat principal n'a pas plus d'outils).
+ */
+export function mainChatAvailable(isMainChat: boolean, sessionFolder: string | undefined): boolean {
+  return !isMainChat && sessionFolder !== undefined;
 }

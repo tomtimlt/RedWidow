@@ -245,3 +245,13 @@ it("valide ensemble l'identifiant d'envoi texte et la conversation", () => {
   expect(parseWebviewMessage({ ...message, requestId: undefined })).toBeNull();
   expect(parseWebviewMessage({ ...message, extra: true })).toBeNull();
 });
+
+describe("parseWebviewMessage : openMainChat (bandeau conversation libre)", () => {
+  it("accepte le message sans champ", () => {
+    expect(parseWebviewMessage({ type: "openMainChat" })).toEqual({ type: "openMainChat" });
+  });
+  it("refuse tout champ en trop (aucune donnée de la webview n'est exécutée)", () => {
+    expect(parseWebviewMessage({ type: "openMainChat", command: "x" })).toBeNull();
+    expect(parseWebviewMessage({ type: "openMainChat", id: "sidebar" })).toBeNull();
+  });
+});

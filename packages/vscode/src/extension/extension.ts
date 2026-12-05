@@ -56,7 +56,7 @@ import { exportAuditBundle } from "../logic/audit-export.js";
 import { reviewAuditTest } from "../logic/audit-review.js";
 import { PRODUCT_NAME, productTitleSuffix } from "../logic/brand.js";
 import { type BypassPush, createBypassHost, formatRemaining } from "../logic/bypass.js";
-import { type ChatView, monitorChatView } from "../logic/chat.js";
+import { type ChatView, mainChatAvailable, monitorChatView } from "../logic/chat.js";
 import {
   applyCapabilityToggle,
   type CapabilityToggle,
@@ -875,6 +875,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const sessionFolder = folder?.uri.fsPath;
     const conversationOnly = sessionFolder === undefined || (id !== SIDEBAR_CHAT && !purpose);
+    const withMainChatHint = (view: ChatView): ChatView => ({
+      ...view,
+      mainChatAvailable: mainChatAvailable(id === SIDEBAR_CHAT, sessionFolder),
+    });
     const historyKey = GLOBAL_HISTORY_KEY;
     // Préférences et mode apprentissage propres à chaque chat.
     const learningKey = `redwidow.learning.${id}`;
@@ -937,7 +941,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const action = t("Toujours autoriser");
         return (await vscode.window.showWarningMessage(text, { modal: true }, action)) === action;
       },
-      onView: (view) => {
+      onView: (rawView) => {
+        const view = withMainChatHint(rawView);
         const message = { type: "view", view, chatId: id };
         const slot = slots.get(id);
         if (id === SIDEBAR_CHAT) post(message);
@@ -1400,7 +1405,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       switch (message.type) {
         case "ready":
           if (!conversationOnly) reply(getBypass(id).snapshot());
-          reply({ type: "view", view: s.view(), chatId: id });
+          reply({
+            type: "view",
+            view: {
+              ...s.view(),
+              mainChatAvailable: mainChatAvailable(id === SIDEBAR_CHAT, folder?.uri.fsPath),
+            },
+            chatId: id,
+          });
           if (!conversationOnly) {
             await replyEnvironment(reply);
             reply(await terminalsMessage());
@@ -1775,6 +1787,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return;
         case "openSessions":
           openSessions();
+          return;
+        case "openMainChat":
+          // Sortie du bandeau « conversation libre » : même commande que l'entrée « Chat principal ».
+          await vscode.commands.executeCommand("redwidow.focusChat");
           return;
       }
     } catch (error) {
