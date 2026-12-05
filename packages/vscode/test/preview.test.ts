@@ -821,7 +821,7 @@ const writeHostPage = (
       )
       .replace(
         `<script nonce="preview" src="../media/${script}"></script>`,
-        `<script nonce="preview">${shim(t.cls, PAGE_TRIGGERS, [view], undefined)}</script>\n<script nonce="preview" src="../media/${script}"></script>`,
+        `<script nonce="preview">${shim(t.cls, PAGE_TRIGGERS, Array.isArray(view) ? view : [view], undefined)}</script>\n<script nonce="preview" src="../media/${script}"></script>`,
       );
     if (mission)
       html = injectMissionNav(html, { target: mission, navScriptUri: "../media/mission-nav.js" });
@@ -905,6 +905,25 @@ describe("pages de prévisualisation", () => {
       },
       // Même page que le Cockpit, sous le nom de l'état du lot 11 (les Conteneurs y sont).
       { name: "cockpit-containers", kind: "cockpit", view: COCKPIT_VIEW },
+      // Section Environnement (lot 13) : l'hôte envoie des codes ; la page tient le journal des observations.
+      {
+        name: "cockpit-environment",
+        kind: "cockpit",
+        view: [
+          { ...COCKPIT_VIEW, environment: "docker-unavailable" },
+          { type: "view", loading: true },
+          { ...COCKPIT_VIEW, environment: "stopped" },
+          { type: "view", loading: true },
+          { ...COCKPIT_VIEW, environment: "ready" },
+          { type: "focusSection", section: "environment" },
+        ],
+      },
+      // Même page que le Cockpit : conteneurs en marche et terminaux, environnement prêt.
+      {
+        name: "cockpit-processes",
+        kind: "cockpit",
+        view: { ...COCKPIT_VIEW, environment: "ready" },
+      },
       ...STUDIO_PAGES_PREVIEW.map((p) => ({
         name: `studio-${p}`,
         kind: "studio" as const,

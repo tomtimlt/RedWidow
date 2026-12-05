@@ -1,3 +1,4 @@
+"use strict";
 (() => {
   // ../messages/src/ui-domains/audit.ts
   var auditEn = {
@@ -617,6 +618,8 @@
     "Étapes de création": "Creation steps",
     "Création…": "Creating…",
     Réessayer: "Retry",
+    "Observations locales depuis l’ouverture du Cockpit":
+      "Local observations since the Cockpit opened",
     "Voir le conteneur": "View container",
     "Conteneur créé": "Container created",
     "Aucun conteneur pour l’instant": "No containers yet",

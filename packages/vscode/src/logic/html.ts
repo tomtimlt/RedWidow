@@ -162,22 +162,6 @@ export function chatHtml({
 </head>
 <body data-palette="${paletteOf(palette)}" data-terminal-shortcut="${terminalShortcut}">
 <header id="bar"><span id="title">${BRAND}<span class="brand-heading"><span class="brand-name"><span class="brand-ops">Red</span>Widow</span><span id="context-title" class="context-title" hidden></span></span></span><button id="roe" type="button" class="roe" popovertarget="mode-pop" aria-haspopup="menu" aria-expanded="false" data-i18n-title="Mode de supervision : choisir le mode" title="${localized("Mode de supervision : choisir le mode", locale)}" hidden><span class="roe-gauge" aria-hidden="true"><i></i><i></i><i></i></span><span class="roe-text"><span class="roe-kicker" aria-hidden="true"><span data-i18n="MODE">${localized("MODE", locale)}</span></span><span id="roe-label"><span data-i18n="Supervisé">${localized("Supervisé", locale)}</span></span></span><span id="roe-left" class="roe-left" aria-hidden="true"></span></button><span id="sandbox" class="badge" hidden></span><button id="reset" type="button" class="ghost" data-i18n-title="Nouvelle conversation" title="${localized("Nouvelle conversation", locale)}">${icon("plus")}<span class="btn-text"><span data-i18n="Nouvelle">${localized("Nouvelle", locale)}</span><span class="btn-more"><span data-i18n=" conversation">${localized(" conversation", locale)}</span></span></span></button><button id="more-btn" type="button" class="ghost icon-btn" popovertarget="more-pop" aria-haspopup="menu" aria-expanded="false" data-i18n-title="Plus d&#x27;actions" title="${localized("Plus d'actions", locale)}" data-i18n-aria-label="Plus d&#x27;actions" aria-label="${localized("Plus d'actions", locale)}">${icon("more")}</button></header>
-<section id="environment-page" aria-labelledby="environment-title" hidden>
-<header class="environment-header">
-<button id="environment-back" type="button" class="ghost">${icon("chevronRight")}<span data-i18n="Retour au chat">${localized("Retour au chat", locale)}</span></button>
-<h1 id="environment-title">${icon("container")}<span data-i18n="Environnement">${localized("Environnement", locale)}</span></h1>
-</header>
-<div id="environment-summary" hidden>
-<span id="environment-text" role="status"></span>
-<button id="environment-action" type="button" class="ghost" hidden></button>
-</div>
-<section id="environment-graph" aria-labelledby="environment-graph-title">
-<h2 id="environment-graph-title" data-i18n="Graphe de l’environnement">${localized("Graphe de l’environnement", locale)}</h2>
-<p data-i18n="Observations locales depuis l’ouverture du chat">${localized("Observations locales depuis l’ouverture du chat", locale)}</p>
-<ol id="environment-graph-nodes" aria-live="polite"></ol>
-<p id="environment-graph-empty" data-i18n="Aucune observation pour le moment">${localized("Aucune observation pour le moment", locale)}</p>
-</section>
-</section>
 <aside id="container-warning" class="container-warning" hidden><span data-i18n="Aucun conteneur lié : l'agent n'a pas de shell">${localized("Aucun conteneur lié : l'agent n'a pas de shell", locale)}</span><button id="link-container" class="ghost" type="button">${icon("link")}<span data-i18n="Lier un conteneur">${localized("Lier un conteneur", locale)}</span></button></aside>
 <aside id="container-links" aria-live="polite"></aside>
 <section id="history" data-i18n-aria-label="Historique des conversations" aria-label="${localized("Historique des conversations", locale)}" hidden><div class="hist-head"><strong><span data-i18n="Historique">${localized("Historique", locale)}</span></strong><button id="history-clear" type="button" class="ghost"><span data-i18n="Tout effacer">${localized("Tout effacer", locale)}</span></button><button id="history-close" type="button" class="ghost icon-btn" data-i18n-title="Fermer l&#x27;historique (Échap)" title="${localized("Fermer l'historique (Échap)", locale)}" data-i18n-aria-label="Fermer l&#x27;historique" aria-label="${localized("Fermer l'historique", locale)}">${icon("close")}</button></div><ul id="history-list"></ul></section>
@@ -210,7 +194,6 @@ export function chatHtml({
 
 </form>
 <div id="tools-pop" class="pop composer-menu" popover="auto" role="dialog" aria-label="${localized("Outils", locale)}">
-<button id="environment-btn" type="button" class="ghost composer-action" aria-controls="environment-page">${icon("container")}<span data-i18n="Environnement">${localized("Environnement", locale)}</span></button>
 <button id="monitor-btn" type="button" class="ghost composer-action" data-i18n-title="Monitor" title="${localized("Monitor", locale)}" data-i18n-aria-label="Monitor" aria-label="${localized("Monitor", locale)}">${icon("pulse")}<span data-i18n="Monitor">${localized("Monitor", locale)}</span></button>
 <button id="killchain-btn" type="button" class="ghost composer-action" data-i18n-title="Kill chain" title="${localized("Kill chain", locale)}" data-i18n-aria-label="Kill chain" aria-label="${localized("Kill chain", locale)}">${icon("graph")}<span data-i18n="Kill chain">${localized("Kill chain", locale)}</span></button>
 <button id="toile-btn" type="button" class="ghost composer-action" data-i18n-title="Toile" title="${localized("Toile", locale)}" data-i18n-aria-label="Toile" aria-label="${localized("Toile", locale)}">${icon("toile")}<span data-i18n="Toile">${localized("Toile", locale)}</span></button>

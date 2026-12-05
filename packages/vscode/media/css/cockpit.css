@@ -725,3 +725,73 @@ body.cockpit .cockpit-row.is-running > .dot {
     animation: cockpit-step-glow 900ms ease-in-out infinite alternate;
   }
 }
+/* ───────────────────────────── Environnement (ex-page du chat) ───────────────────────────── */
+.cockpit-environment-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jn-s1) var(--jn-s2);
+  padding: var(--jn-s1) var(--jn-gutter);
+  color: var(--vscode-descriptionForeground, var(--jn-muted));
+  background: var(--jn-raise);
+  border-radius: var(--jn-r-md);
+}
+.cockpit-environment-graph-title {
+  margin: 0;
+  font-size: var(--jn-fs);
+}
+.cockpit-environment-nodes {
+  list-style: none;
+  margin: var(--jn-s2) 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow: auto;
+}
+.cockpit-environment-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--jn-s2);
+  margin: 0 0 var(--jn-s2) 1rem;
+  padding: var(--jn-s2);
+  border: 1px solid var(--vscode-panel-border, var(--jn-line));
+  border-radius: 6px;
+  background: var(--vscode-editor-background);
+}
+.cockpit-environment-node::before {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  left: -1.05rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--vscode-textLink-foreground);
+}
+.cockpit-environment-node.active {
+  border-color: var(--vscode-focusBorder, var(--jn-focus));
+  background: color-mix(in srgb, var(--jn-widget) 90%, var(--jn-focus));
+}
+.cockpit-environment-node.active::before {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+.cockpit-environment-node.finished::before {
+  background: var(--vscode-testing-iconPassed, var(--jn-ok));
+}
+.cockpit-environment-node time,
+.cockpit-environment-phase {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+}
+.cockpit-environment-phase {
+  grid-column: 1 / -1;
+}
+.cockpit-environment-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: -0.78rem;
+  top: 1.4rem;
+  bottom: calc(-1 * var(--jn-s2) - 0.8rem);
+  border-left: 1px solid var(--vscode-panel-border, var(--jn-line));
+}

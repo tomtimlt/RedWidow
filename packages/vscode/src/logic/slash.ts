@@ -3,6 +3,9 @@
  * et exécute la commande cible, sans argument ni texte libre.
  */
 
+/** Sections du Cockpit qu'une commande « / » peut viser (liste fermée). */
+export type CockpitSection = "environment";
+
 export interface SlashCommand {
   /** Identifiant en minuscules sans accent ; la saisie est `/<id>`. */
   id: string;
@@ -15,6 +18,11 @@ export interface SlashCommand {
   command: string | null;
   /** Nécessite un projet ouvert : sans dossier, l'hôte propose d'ouvrir un dossier (comme les portes du chat). */
   needsProject?: boolean;
+  /**
+   * Ouvre le Cockpit sur cette section (la commande cible reste `redwidow.openCockpit`, sans
+   * argument) ; l'hôte lit la section dans cette table, jamais dans le message de la webview.
+   */
+  cockpitSection?: CockpitSection;
 }
 
 export const SLASH_COMMANDS = [
@@ -94,12 +102,13 @@ export const SLASH_COMMANDS = [
     command: "redwidow.openTerminal",
     needsProject: true,
   },
-  // Provisoire : l'environnement se consulte dans le Cockpit, où la page du chat sera déplacée.
+  // L'ancienne page Environnement du chat est la section Environnement du Cockpit (lot 13).
   {
     id: "environnement",
     description: "Environnement du projet",
     command: "redwidow.openCockpit",
     needsProject: true,
+    cockpitSection: "environment",
   },
   { id: "reglages", description: "Réglages", command: "redwidow.openStudio" },
   { id: "exporter", description: "Exporter le fil", command: "redwidow.exportChat" },

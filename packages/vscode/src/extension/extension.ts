@@ -198,7 +198,7 @@ import {
   SHARED_HISTORY_MAX_ENTRIES,
 } from "../logic/shared-history.js";
 import { shortcutLabel } from "../logic/shortcuts.js";
-import { findSlash, slashRegistry } from "../logic/slash.js";
+import { type CockpitSection, findSlash, slashRegistry } from "../logic/slash.js";
 import { readSources } from "../logic/sources.js";
 import {
   creationContainers,
@@ -530,6 +530,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let toileReady = false;
   let cockpitReady = false;
   let cockpitFocusPending = false;
+  /** Section du Cockpit demandée avant que la page soit prête (liste fermée, une seule pour l'instant). */
+  let cockpitSectionPending: CockpitSection | undefined;
   /** Incohérence de partage signalée par le moteur (un seul à la fois) ; effacée par un changement de projet, un déplacement ou « Masquer ». */
   let mountIssue: CockpitMountIssue | undefined;
   const withMountIssue = <V extends object>(view: V): V =>
@@ -1316,13 +1318,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }),
     };
   };
-  let environmentCheckId = 0;
+  /** Rafraîchit l'état de l'environnement du chat (bandeau « aucun conteneur lié ») ; la page d'observations est dans le Cockpit. */
   const replyEnvironment = async (reply: (message: unknown) => void) => {
-    const checkId = ++environmentCheckId;
-    reply({ type: "environmentCheckStarted", checkId });
-    const result = await containersMessage();
-    reply({ type: "environmentCheckFinished", checkId });
-    reply(result);
+    reply(await containersMessage());
   };
   const broadcastContainers = (
     containers: readonly { name: string; state: "running" | "stopped" }[],
@@ -1657,6 +1655,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             s.reset();
             return reply(await welcomeMessage(s.view()));
           }
+          // Cockpit sur une section précise : la section vient de la table fermée, jamais de la webview.
+          if (entry.cockpitSection !== undefined) {
+            openCockpit(false, entry.cockpitSection);
+            return;
+          }
           await vscode.commands.executeCommand(entry.command);
           return;
         }
@@ -1799,15 +1802,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return vscode.ViewColumn.Active;
   };
 
-  const openCockpit = (initialCreate = false) => {
+  const openCockpit = (initialCreate = false, section?: CockpitSection) => {
     if (cockpitPanel) {
       cockpitPanel.reveal();
       if (initialCreate) {
         if (cockpitReady) void cockpitPanel.webview.postMessage({ type: "focusCreate" });
         else cockpitFocusPending = true;
       }
+      if (section !== undefined) {
+        if (cockpitReady) void cockpitPanel.webview.postMessage({ type: "focusSection", section });
+        else cockpitSectionPending = section;
+      }
       return;
     }
+    if (section !== undefined) cockpitSectionPending = section;
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
       "redwidow.cockpit",
@@ -1982,6 +1990,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (cockpitFocusPending) {
           cockpitFocusPending = false;
           postCockpit({ type: "focusCreate" });
+        }
+        if (cockpitSectionPending !== undefined) {
+          postCockpit({ type: "focusSection", section: cockpitSectionPending });
+          cockpitSectionPending = undefined;
         }
         return;
       }

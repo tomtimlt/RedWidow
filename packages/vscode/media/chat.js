@@ -1196,11 +1196,10 @@
   $("sessions-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openSessions" }));
   const toolsPop = $("tools-pop");
   const toolsBtn = $("tools-btn");
-  const environmentBtn = $("environment-btn");
   if (toolsPop && toolsBtn) {
     wirePop(toolsPop, toolsBtn, {
       render() {},
-      focus: () => (environmentBtn.hidden ? $("monitor-btn") : environmentBtn).focus(),
+      focus: () => $("monitor-btn").focus(),
     });
   }
   $("terminal-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openTerminal" }));
@@ -1806,129 +1805,18 @@
   const MANAGED = ["running", "waiting", "paused", "readonly", "reduce-motion"];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastView = null;
-  const environmentSummary = $("environment-summary");
-  const environmentText = $("environment-text");
-  const environmentAction = $("environment-action");
-  const environmentLabels = {
-    unregistered: "Dossier ouvert · aucun projet enregistré",
-    unlinked: "Projet ouvert · aucun conteneur associé",
-    "docker-unavailable": "Docker est indisponible",
-    missing: "Conteneur associé introuvable",
-    incompatible: "Le partage du conteneur ne correspond pas au projet",
-    stopped: "Conteneur arrêté",
-    ready: "Environnement prêt",
-    unknown: "État de l’environnement indisponible",
-    checking: "Vérification de l’environnement…",
-  };
-  const environmentPage = $("environment-page");
-  const environmentBack = $("environment-back");
-  const graph = $("environment-graph");
-  const graphNodes = $("environment-graph-nodes");
-  let graphLast = null;
-  const graphPending = new Map();
-  function recordEnvironment(key, checkId = null) {
-    const requested = checkId !== null;
-    if (!requested && graphLast === key) return;
-    if (requested && graphPending.has(checkId)) return;
-    const node = el("li", "environment-graph-node");
-    const label = el(
-      "span",
-      "environment-graph-label",
-      l(requested ? "Vérification de l’environnement…" : environmentLabels[key]),
-    );
-    const time = document.createElement("time");
-    const now = new Date();
-    time.dateTime = now.toISOString();
-    time.textContent = now.toLocaleTimeString();
-    productAttribute(time, "title", l("Heure locale"));
-    const phase = el("span", "environment-graph-phase");
-    node.append(label, time, phase);
-    if (requested) {
-      node.classList.add("active");
-      graphPending.set(checkId, node);
-    }
-    const followEnd = graphNodes.scrollHeight - graphNodes.scrollTop - graphNodes.clientHeight < 32;
-    graphNodes.append(node);
-    if (!environmentPage.hidden && followEnd) graphNodes.scrollTop = graphNodes.scrollHeight;
-    $("environment-graph-empty").hidden = true;
-    if (!environmentPage.hidden && !document.hidden && !motion.matches) {
-      node.classList.add("arrived");
-      node.addEventListener("animationend", () => node.classList.remove("arrived"), { once: true });
-    }
-    if (graphNodes.children.length > 30) {
-      const oldest = graphNodes.firstElementChild;
-      for (const [id, pending] of graphPending) if (pending === oldest) graphPending.delete(id);
-      oldest.remove();
-      for (const binding of productBindings) {
-        if (!binding.node.isConnected) productBindings.delete(binding);
-      }
-    }
-    graphLast = key;
-  }
-  function clearGraphAnimation() {
-    for (const node of graphNodes.querySelectorAll(".arrived")) node.classList.remove("arrived");
-  }
-  let chatScroll = 0;
-  let followChat = true;
-  function showEnvironment(open) {
-    if (open === !environmentPage.hidden) return;
-    if (open) {
-      chatScroll = log.scrollTop;
-      followChat = log.scrollHeight - chatScroll - log.clientHeight < 16;
-    }
-    environmentPage.hidden = !open;
-    document.body.classList.toggle("environment-view", open);
-    if (open) {
-      graphNodes.scrollTop = graphNodes.scrollHeight;
-      environmentBack.focus();
-    } else {
-      clearGraphAnimation();
-      log.scrollTop = followChat ? log.scrollHeight : chatScroll;
-      toolsBtn.focus({ preventScroll: true });
-    }
-  }
-  environmentBtn.addEventListener("click", () => {
-    if (environmentBtn.hidden) return;
-    toolsPop.hidePopover();
-    showEnvironment(true);
-  });
-  environmentBack.addEventListener("click", () => showEnvironment(false));
-  environmentPage.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
-    event.preventDefault();
-    showEnvironment(false);
-  });
-  document.addEventListener("visibilitychange", () => {
-    graph.classList.toggle("graph-paused", document.hidden);
-    if (document.hidden) clearGraphAnimation();
-  });
-  motion.addEventListener("change", () => {
-    if (motion.matches) clearGraphAnimation();
-  });
-  const retryEnvironment = () => environment === "docker-unavailable" || environment === "unknown";
-  function paintEnvironment(view) {
-    if (!environmentSummary || !environmentText || !environmentAction) return;
-    const status = view?.conversationOnly ? null : environment;
-    const message = status ? t(environmentLabels[status]) : "";
-    environmentSummary.hidden = !message;
-    if (environmentText.textContent !== message) environmentText.textContent = message;
-    environmentAction.hidden = !status || status === "checking" || status === "ready";
-    if (!environmentAction.hidden) {
-      environmentAction.textContent = retryEnvironment()
-        ? t("Réessayer")
-        : t("Voir dans le Cockpit");
-    }
-  }
-  environmentAction?.addEventListener("click", () => {
-    if (environmentAction.hidden) return;
-    if (retryEnvironment()) {
-      environment = "checking";
-      paintEnvironment(lastView);
-      vscode.postMessage({ type: "refreshEnvironment" });
-      return;
-    }
-    vscode.postMessage({ type: "openCockpit" });
-  });
+  // États de l'environnement du projet envoyés par l'hôte (liste fermée) : ils pilotent seulement le
+  // bandeau « aucun conteneur lié ». La page d'observations est la section Environnement du Cockpit.
+  const ENVIRONMENT_STATES = [
+    "unregistered",
+    "unlinked",
+    "docker-unavailable",
+    "missing",
+    "incompatible",
+    "stopped",
+    "ready",
+    "unknown",
+  ];
   function applyBody() {
     if (!lastView) return;
     const want = UI.bodyClasses(lastView, {
@@ -2142,7 +2030,6 @@
     seenCards.clear();
     for (const c of visible2) seenCards.add(c.toolUseId);
     if (fresh >= 0) {
-      showEnvironment(false);
       cards[fresh]?.focus();
     } else replacedCardFocus?.focus({ preventScroll: true });
     const sb = $("sandbox");
@@ -2155,8 +2042,6 @@
     sb.hidden = !view.sandbox;
     document.body.classList.toggle("awaiting", approvals.childElementCount > 0);
     document.body.classList.toggle("conversation-only", view.conversationOnly === true);
-    environmentBtn.hidden = view.conversationOnly === true;
-    if (view.conversationOnly) showEnvironment(false);
     $("composer-project-context").hidden = view.conversationOnly === true;
     $("composer-project-tools").hidden = view.conversationOnly === true;
     $("cfg-tools").hidden = view.conversationOnly === true;
@@ -2176,7 +2061,6 @@
     mentionBtn.disabled = input.disabled;
     hashBtn.disabled = input.disabled;
     lastView = view;
-    paintEnvironment(view);
     paintAttachments();
     applyBody();
     if (view.items.length === 0) toolStatus.clear();
@@ -2352,38 +2236,14 @@
       contextTitle.textContent = message.text.slice(0, 120);
       contextTitle.title = contextTitle.textContent;
       contextTitle.hidden = contextTitle.textContent.length === 0;
-    } else if (message && message.type === "environmentCheckStarted") {
-      if (Number.isSafeInteger(message.checkId)) recordEnvironment("checking", message.checkId);
-    } else if (message && message.type === "environmentCheckFinished") {
-      const pending = graphPending.get(message.checkId);
-      if (pending) {
-        pending.classList.remove("active");
-        pending.classList.add("finished");
-        productAttribute(
-          pending.querySelector(".environment-graph-phase"),
-          null,
-          l("Vérification terminée"),
-        );
-        if (!environmentPage.hidden && !document.hidden && !motion.matches) {
-          const finished = pending;
-          finished.classList.add("arrived");
-          finished.addEventListener("animationend", () => finished.classList.remove("arrived"), {
-            once: true,
-          });
-        }
-        graphPending.delete(message.checkId);
-      }
     } else if (message && message.type === "containerLinks") {
       paintContainerLinks(message.items);
     } else if (message && message.type === "containers") {
       if (
         typeof message.environment === "string" &&
-        Object.hasOwn(environmentLabels, message.environment)
-      ) {
+        ENVIRONMENT_STATES.includes(message.environment)
+      )
         environment = message.environment;
-        recordEnvironment(environment);
-        paintEnvironment(lastView);
-      }
       if (Number.isInteger(message.linkedCount)) {
         linkedContainerCount = message.linkedCount;
         paintContainerWarning(linkedContainerCount === 0);

@@ -776,8 +776,116 @@
     return row?.short ?? name;
   };
 
+  // Environnement du projet (ex-page du chat) : état, nouvelle vérification et observations locales.
+  // Les clés sont une liste fermée : l'hôte envoie un code, jamais un texte.
+  const ENVIRONMENT_LABELS = {
+    unregistered: "Dossier ouvert · aucun projet enregistré",
+    unlinked: "Projet ouvert · aucun conteneur associé",
+    "docker-unavailable": "Docker est indisponible",
+    missing: "Conteneur associé introuvable",
+    incompatible: "Le partage du conteneur ne correspond pas au projet",
+    stopped: "Conteneur arrêté",
+    ready: "Environnement prêt",
+    unknown: "État de l’environnement indisponible",
+    checking: "Vérification de l’environnement…",
+  };
+  const ENVIRONMENT_LOG_MAX = 30;
+  const environmentLog = [];
+  let environmentLast = null;
+  let pendingSection = null;
+  const environmentKey = (view) =>
+    typeof view.environment === "string" &&
+    view.environment !== "checking" &&
+    Object.hasOwn(ENVIRONMENT_LABELS, view.environment)
+      ? view.environment
+      : null;
+  // Une actualisation en cours est une observation « vérification » ; elle se termine à la vue suivante.
+  function observeEnvironment(view) {
+    if (view.loading) {
+      if (!environmentLog.some((entry) => entry.checking))
+        environmentLog.push({ key: "checking", checking: true, time: new Date() });
+    } else {
+      for (const entry of environmentLog)
+        if (entry.checking) {
+          entry.checking = false;
+          entry.finished = true;
+        }
+      const key = environmentKey(view);
+      if (key !== null && key !== environmentLast) {
+        environmentLog.push({ key, time: new Date() });
+        environmentLast = key;
+      }
+    }
+    while (environmentLog.length > ENVIRONMENT_LOG_MAX) environmentLog.shift();
+  }
+  function buildEnvironment(view) {
+    const section = el("section", "cockpit-environment");
+    section.id = "cockpit-environment";
+    section.setAttribute("aria-labelledby", "cockpit-environment-title");
+    const title = heading(t("Environnement"));
+    title.id = "cockpit-environment-title";
+    title.tabIndex = -1;
+    section.append(title);
+    const key = environmentKey(view);
+    if (key !== null) {
+      const summary = el("div", "cockpit-environment-summary");
+      const text = el("span", "cockpit-environment-text", t(ENVIRONMENT_LABELS[key]));
+      text.id = "cockpit-environment-text";
+      text.setAttribute("role", "status");
+      summary.append(text);
+      // Nouvelle vérification : même message que « Actualiser », que l'ancienne page appelait « Réessayer ».
+      if (key === "docker-unavailable" || key === "unknown") {
+        const retry = button("ghost", t("Réessayer"), "refresh", () =>
+          vscode.postMessage({ type: "refresh" }),
+        );
+        retry.id = "cockpit-environment-retry";
+        summary.append(retry);
+      }
+      section.append(summary);
+    }
+    const graph = el("section", "cockpit-environment-graph");
+    graph.id = "cockpit-environment-graph";
+    graph.setAttribute("aria-labelledby", "cockpit-environment-graph-title");
+    const graphTitle = el("h3", "cockpit-environment-graph-title", t("Graphe de l’environnement"));
+    graphTitle.id = "cockpit-environment-graph-title";
+    const nodes = el("ol", "cockpit-environment-nodes");
+    nodes.id = "cockpit-environment-nodes";
+    nodes.setAttribute("aria-live", "polite");
+    for (const entry of environmentLog) {
+      const node = el("li", "cockpit-environment-node");
+      if (entry.checking) node.className += " active";
+      if (entry.finished) node.className += " finished";
+      node.append(el("span", "cockpit-environment-label", t(ENVIRONMENT_LABELS[entry.key])));
+      const time = el("time", "", entry.time.toLocaleTimeString());
+      time.title = t("Heure locale");
+      node.append(time);
+      if (entry.finished)
+        node.append(el("span", "cockpit-environment-phase", t("Vérification terminée")));
+      nodes.append(node);
+    }
+    graph.append(
+      graphTitle,
+      el("p", "cockpit-muted", t("Observations locales depuis l’ouverture du Cockpit")),
+      nodes,
+    );
+    if (environmentLog.length === 0)
+      graph.append(el("p", "cockpit-muted", t("Aucune observation pour le moment")));
+    section.append(graph);
+    return section;
+  }
+  /** Amène une section demandée par l'hôte (liste fermée) à l'écran, quand elle est affichée. */
+  function revealSection() {
+    if (pendingSection !== "environment") return;
+    const target = document.getElementById("cockpit-environment-title");
+    if (!target) return;
+    pendingSection = null;
+    target.scrollIntoView?.({ block: "start" });
+    target.focus?.({ preventScroll: true });
+  }
+
   function render(view) {
     if (!main) return;
+    observeEnvironment(view);
     if (view.loading) {
       loadingNow = true;
       // Pendant une opération, la vue précédente reste affichée avec un indicateur discret.
@@ -792,6 +900,7 @@
     loadingNow = false;
     lastView = view;
     renderFull(view);
+    revealSection();
   }
 
   function renderFull(view) {
@@ -906,6 +1015,7 @@
       status.append(eline);
     }
     main.append(status);
+    main.append(buildEnvironment(view));
     const issue = view.mountIssue;
     const issueShown =
       issue !== undefined &&
@@ -1053,6 +1163,13 @@
       rerender();
       globalThis.RedWidowI18n?.applyStatic(document);
       restore();
+      return;
+    }
+    if (msg.type === "focusSection") {
+      // Liste fermée : seule la section Environnement existe pour l'instant.
+      if (msg.section !== "environment") return;
+      pendingSection = "environment";
+      revealSection();
       return;
     }
     if (msg.type === "focusCreate") {

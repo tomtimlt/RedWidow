@@ -65,6 +65,8 @@ const ALL = [
   "mission-evidence",
   "settings-providers",
   "cockpit-containers",
+  "cockpit-environment",
+  "cockpit-processes",
   "vitrine",
   "vitrine-config",
   "vitrine-accueil",

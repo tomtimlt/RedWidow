@@ -30,6 +30,7 @@ import {
 import { formatError, getUiLocale, t } from "@redwidow/messages";
 import { PRODUCT_NAME, productTitleSuffix } from "./brand.js";
 import { listFolderNames, suggestName } from "./container-root.js";
+import { type ProjectEnvironmentStatus, projectEnvironmentStatus } from "./project-environment.js";
 import { projectInSharedFolder } from "./shared-folder.js";
 import { encodedBashScript } from "./terminal-prompt.js";
 
@@ -406,6 +407,11 @@ export interface CockpitViewPayload {
   error?: string;
   /** Projet illisible : pas de terminal. */
   projectInvalid?: boolean;
+  /**
+   * État de l'environnement du projet actif (section Environnement du Cockpit) : un code fermé calculé
+   * par l'hôte à partir de la vue, jamais un texte ni une lecture de l'environnement du poste.
+   */
+  environment?: ProjectEnvironmentStatus;
   empty?: "docker" | "list";
   /** Fiche programme du projet actif (lecture seule) : état et nombre d'hôtes arrêtés. */
   program?: { state: ProgramState; halted: number };
@@ -504,6 +510,9 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
   const exegol = resolveBin("exegol") !== null ? "present" : "absent";
 
   if (!dockerPresent) {
+    // Lecture du projet seule (pas de Docker) : distingue « aucun projet » et « aucun conteneur associé ».
+    const known = await readProj(configDir).catch(() => null);
+    const project = known === null ? null : activeProject(known);
     return {
       type: "view",
       docker: "absent",
@@ -512,6 +521,11 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
       linked: "na",
       linkedBanner: null,
       containers: [],
+      environment: projectEnvironmentStatus(project, {
+        docker: "absent",
+        daemon: "na",
+        containers: [],
+      }),
       empty: "docker",
     };
   }
@@ -529,6 +543,7 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
         linked: "na",
         linkedBanner: null,
         containers: [],
+        environment: "unknown",
         projectInvalid: true,
       };
     }
@@ -548,14 +563,20 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
   try {
     rows = await createDocker().listLabelPrefix();
   } catch (err) {
+    const project = stored === null ? null : activeProject(stored);
     return {
       type: "view",
       docker: "present",
       daemon: "unreachable",
       exegol,
-      linked: stored === null || activeProject(stored) === null ? "none" : "na",
+      linked: project === null ? "none" : "na",
       linkedBanner: null,
       containers: [],
+      environment: projectEnvironmentStatus(project, {
+        docker: "present",
+        daemon: "unreachable",
+        containers: [],
+      }),
       error: formatError(err, getUiLocale()),
     };
   }
@@ -663,6 +684,11 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
     linked,
     linkedBanner,
     containers,
+    environment: projectEnvironmentStatus(active, {
+      docker: "present",
+      daemon: "reachable",
+      containers,
+    }),
     ...(hasRoot && { containersRoot: root }),
     suggestedName: { kali: suggestName("kali", taken), exegol: suggestName("exegol", taken) },
     ...(active && { projectWorkspace: active.workspace }),

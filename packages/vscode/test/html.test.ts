@@ -300,14 +300,19 @@ describe("composer et Configurer (lot P1)", () => {
     expect(section('id="toolbar"', "</form>")).toContain('id="composer-menu-btn"');
     expect(tag("composer-menu-btn")).toContain('popovertarget="composer-menu"');
   });
-  it("affiche le graphe sur une page Environnement accessible depuis Outils", () => {
-    const page = section('id="environment-page"', '<aside id="container-warning"');
-    expect(page).toContain('aria-labelledby="environment-title" hidden');
-    expect(page).toContain('id="environment-graph"');
-    expect(page).toContain('id="environment-back"');
-    expect(section('id="tools-pop"', 'id="composer-menu"')).toContain(
-      'aria-controls="environment-page"',
-    );
+  it("la page Environnement n'est plus dans le chat : elle est la section Environnement du Cockpit (lot 13)", () => {
+    for (const id of [
+      "environment-page",
+      "environment-graph",
+      "environment-back",
+      "environment-btn",
+      "environment-summary",
+      "environment-action",
+    ])
+      expect(html, id).not.toContain(`id="${id}"`);
+    expect(section('id="tools-pop"', 'id="composer-menu"')).not.toContain("environment");
+    expect(js).not.toMatch(/environment-(?:page|graph|btn|back)|showEnvironment|paintEnvironment/);
+    expect(readCss()).not.toMatch(/#environment-|environment-view/);
     expect(html).not.toContain('id="mission"');
   });
   it("les boutons @ et # existent ; « / » s'ouvre à la frappe, sans bouton", () => {
@@ -421,7 +426,7 @@ describe("Compositeur (lot 6) : « + » pour le contexte, modèle près d'Envoye
   const plus = section('id="composer-menu"', 'id="model-pop"');
   const cfg = section('id="cfg-pop"', "<script nonce");
   const more = section('id="more-pop"', 'id="bypass-pop"');
-  const header = section('id="bar"', 'id="environment-page"');
+  const header = section('id="bar"', '<aside id="container-warning"');
 
   it("« + » ne contient que le contexte (Commandes est passé au « / » au lot 7)", () => {
     for (const id of ["attach-btn", "mention-btn", "hash-btn", "research-next"])
