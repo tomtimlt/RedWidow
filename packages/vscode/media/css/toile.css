@@ -66,6 +66,8 @@ body.toile {
   color: var(--jn-warn);
 }
 #toile-main {
+  /* Couleur de fond unie, reprise par les halos d'étiquettes et la légende pour masquer traits et points. */
+  --tl-bg: var(--vscode-editor-background);
   /* Fond à grille de points discrète ; la marque (rouge) teinte le sombre, le clair reste neutre. */
   background:
     radial-gradient(circle, var(--jn-line-strong) 1px, transparent 1.6px) 0 0 / 26px 26px,
@@ -90,6 +92,7 @@ body.toile {
   text-align: center;
 }
 .toile-legend {
+  background: var(--tl-bg);
   flex: none;
   justify-content: center;
   padding: var(--jn-s2) var(--jn-gutter);
@@ -103,6 +106,7 @@ body.toile {
   gap: var(--jn-s1);
 }
 body.vscode-dark #toile-main {
+  --tl-bg: color-mix(in srgb, var(--jn-brand) 4%, black);
   background:
     radial-gradient(circle, var(--jn-line-strong) 1px, transparent 1.6px) 0 0 / 26px 26px,
     radial-gradient(
@@ -170,13 +174,13 @@ body.vscode-dark #toile-main {
   font-size: 13px;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--vscode-editor-background);
-  stroke-width: 4px;
+  stroke: var(--tl-bg);
+  stroke-width: 7px;
   stroke-linejoin: round;
 }
 /* Badge de statut au coin : la forme (coche, croix, cadenas, point) porte le statut avec la couleur. */
 .tl-badge-bg {
-  fill: var(--vscode-editor-background);
+  fill: var(--tl-bg);
   stroke: currentColor;
   stroke-width: 1.5;
 }
@@ -240,8 +244,8 @@ body.vscode-dark #toile-main {
   font-style: italic;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--vscode-editor-background);
-  stroke-width: 4px;
+  stroke: var(--tl-bg);
+  stroke-width: 7px;
   stroke-linejoin: round;
 }
 .tl-cut {

@@ -32,6 +32,10 @@ export const TOILE_DETAILS_PER_TARGET = 6;
 export const TOILE_MAX_AGENTS = 4;
 /** Longueur maximale d'une valeur affichée (caractères). */
 export const TOILE_VALUE_MAX = 96;
+/** Écart vertical entre deux détails, en lignes. */
+export const TOILE_DETAIL_PITCH = 0.9;
+/** Rangée → position verticale, du centre vers l'extérieur : 0, +1, −1, +2, −2… */
+const offsetOf = (n: number): number => (n === 0 ? 0 : (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2));
 /** Rangées au plus par colonne (garde-fou sur des `rows` reçus). */
 const MAX_ROW = 255;
 
@@ -48,8 +52,12 @@ export interface ToileEntity {
   value: string;
   /** `null` : pas de statut (racine, sous-agent au repos). */
   status: ActivityStatus | null;
-  /** Rangée dans la colonne, fixée à l'arrivée : l'entité ne bouge plus. */
+  /** Rangée dans la colonne (colonnes 0 à 2), fixée à l'arrivée : l'entité ne bouge plus. Sans objet pour un détail. */
   row: number;
+  /** Position verticale, en lignes (1 = une rangée de cibles) : 0 au centre, rangées du centre vers l'extérieur. */
+  y: number;
+  /** Détail ou « +N » de détails : la cible dont il dépend ; `null` sinon. */
+  parent: string | null;
   /** Entité « +N » : nombre d'éléments masqués ; 0 sinon. */
   count: number;
   /** Entité « +N » : ce qu'elle regroupe (type de cible, ou `detail`) ; `null` sinon. */
@@ -76,6 +84,8 @@ export interface ToileView {
   slots: Record<string, number>;
   /** Identifiant d'entité → rangée, repassée en `previous` : une entité placée ne bouge plus. */
   rows: Record<string, number>;
+  /** Détail → position verticale, repassée en `previous` : un détail placé ne bouge que si son bloc doit descendre. */
+  ys: Record<string, number>;
 }
 
 /** Valeur coupée à `TOILE_VALUE_MAX` caractères (points de code), « … » comprise. */
@@ -176,10 +186,10 @@ function assignRows(
 /** Vue bornée de l'activité. `previous` conserve emplacements et rangées déjà attribués. */
 export function toileView(
   state: ActivityState,
-  previous?: Partial<Pick<ToileView, "slots" | "rows">>,
+  previous?: Partial<Pick<ToileView, "slots" | "rows" | "ys">>,
 ): ToileView {
   const slots = assignSlots(state, previous?.slots);
-  type Draft = Omit<ToileEntity, "row">;
+  type Draft = Omit<ToileEntity, "row" | "y" | "parent"> & { parent?: string };
   const drafts: Draft[] = [
     { id: "root", col: 0, kind: "root", value: "", status: null, count: 0, of: null },
   ];
@@ -275,6 +285,7 @@ export function toileView(
         status: d.status,
         count: 0,
         of: null,
+        parent: key,
       });
     }
     const extra = ids.length - kept.length;
@@ -287,18 +298,57 @@ export function toileView(
         status: null,
         count: extra,
         of: "detail",
+        parent: key,
       });
   }
   const rows = new Map<string, number>();
-  for (const col of [0, 1, 2, 3] as const)
+  for (const col of [0, 1, 2] as const)
     assignRows(
       drafts.filter((d) => d.col === col).map((d) => d.id),
       previous?.rows,
       rows,
     );
+  const yOf = new Map<string, number>();
+  for (const d of drafts) {
+    if (d.col === 3) continue;
+    // Les sous-agents laissent la rangée centrale libre : les liens racine → cible la traversent sans toucher une tuile.
+    yOf.set(d.id, offsetOf((rows.get(d.id) ?? 0) + (d.col === 1 ? 1 : 0)));
+  }
+  // Détails : un bloc par cible, dans l'ordre vertical des cibles, centré sur elle autant que possible.
+  const blocks = new Map<string, Draft[]>();
+  for (const d of drafts) {
+    if (d.col !== 3 || d.parent === undefined) continue;
+    blocks.set(d.parent, [...(blocks.get(d.parent) ?? []), d]);
+  }
+  const validY = (v: number | undefined): v is number =>
+    v !== undefined && Number.isFinite(v) && Math.abs(v) <= 400;
+  const ys = new Map<string, number>();
+  let floor = Number.NEGATIVE_INFINITY;
+  const parents = [...blocks.keys()].sort((a, b) => (yOf.get(a) ?? 0) - (yOf.get(b) ?? 0));
+  for (const parent of parents) {
+    const members = blocks.get(parent) ?? [];
+    const old = members.filter((m) => validY(previous?.ys?.[m.id]));
+    const fresh = members.filter((m) => !validY(previous?.ys?.[m.id]));
+    // Un bloc déjà placé ne bouge que si le bloc au-dessus le force à descendre.
+    const oldYs = old.map((m) => previous?.ys?.[m.id] ?? 0);
+    const shift = old.length > 0 ? Math.max(0, floor - Math.min(...oldYs)) : 0;
+    for (const [i, m] of old.entries()) ys.set(m.id, (oldYs[i] ?? 0) + shift);
+    const last = old.length > 0 ? Math.max(...oldYs) + shift : null;
+    const start =
+      last !== null
+        ? last + TOILE_DETAIL_PITCH
+        : Math.max(floor, (yOf.get(parent) ?? 0) - ((fresh.length - 1) * TOILE_DETAIL_PITCH) / 2);
+    for (const [i, m] of fresh.entries()) ys.set(m.id, start + i * TOILE_DETAIL_PITCH);
+    for (const m of members) floor = Math.max(floor, (ys.get(m.id) ?? 0) + TOILE_DETAIL_PITCH);
+  }
   const entities = drafts
-    .map((d) => ({ ...d, row: rows.get(d.id) ?? 0 }))
-    .sort((a, b) => a.col - b.col || a.row - b.row);
+    .map((d) => ({
+      ...d,
+      row: rows.get(d.id) ?? 0,
+      y: d.col === 3 ? (ys.get(d.id) ?? 0) : (yOf.get(d.id) ?? 0),
+      parent: d.parent ?? null,
+    }))
+    .sort((a, b) => a.col - b.col || a.y - b.y);
   // Liens : un par couple (origine, cible) ; l'action la plus récente donne le verbe, une action en cours l'emporte.
   const links = new Map<string, ToileLink>();
   const bump = (
@@ -346,6 +396,7 @@ export function toileView(
     counts: { ...state.counts },
     slots: Object.fromEntries(slots),
     rows: Object.fromEntries(rows),
+    ys: Object.fromEntries(ys),
   };
 }
 

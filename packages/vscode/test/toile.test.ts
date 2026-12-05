@@ -2,6 +2,7 @@ import { type ActivityState, applyActivity, type EngineEvent, emptyActivity } fr
 import { describe, expect, it } from "vitest";
 import {
   parseToileMessage,
+  TOILE_DETAIL_PITCH,
   TOILE_DETAILS_PER_TARGET,
   TOILE_MAX_AGENTS,
   TOILE_MAX_NODES,
@@ -147,7 +148,7 @@ describe("toileView : graphe en colonnes", () => {
 });
 
 describe("toileView : stabilité", () => {
-  it("une entité placée ne change jamais de rangée", () => {
+  it("une entité placée ne change jamais de rangée, un détail ne bouge que vers le bas", () => {
     let state = emptyActivity();
     let view = toileView(state);
     for (let i = 0; i < 60; i++) {
@@ -156,13 +157,51 @@ describe("toileView : stabilité", () => {
       for (const e of next.entities) {
         const before = view.rows[e.id];
         if (before !== undefined) expect(e.row).toBe(before);
+        const y = view.ys[e.id];
+        if (y !== undefined) expect(e.y).toBeGreaterThanOrEqual(y);
       }
-      for (const col of [0, 1, 2, 3]) {
+      for (const col of [0, 1, 2]) {
         const rows = inCol(next, col).map((e) => e.row);
         expect(new Set(rows).size).toBe(rows.length);
       }
       view = next;
     }
+  });
+
+  it("les détails sont groupés par cible, dans l'ordre vertical des cibles, sans chevauchement", () => {
+    let state = emptyActivity();
+    let view = toileView(state);
+    const hosts = ["a.local", "b.local", "c.local"];
+    for (let i = 0; i < 12; i++) {
+      const host = hosts[i % 3];
+      state = applyActivity(
+        state,
+        requested(`h${i}`, "Bash", { command: `curl -X PUT https://${host}/api/x/${i}` }),
+        P,
+      );
+      view = toileView(state, view);
+      const details = inCol(view, 3);
+      const sorted = [...details].sort((a, b) => a.y - b.y);
+      for (let k = 1; k < sorted.length; k++)
+        expect((sorted[k]?.y ?? 0) - (sorted[k - 1]?.y ?? 0)).toBeGreaterThanOrEqual(
+          TOILE_DETAIL_PITCH - 1e-9,
+        );
+      // Blocs contigus : l'ordre des parents suit l'ordre vertical des cibles.
+      const parents = sorted.map((d) => d.parent);
+      const seen: (string | null)[] = [];
+      for (const p of parents) if (seen.at(-1) !== p) seen.push(p);
+      expect(new Set(seen).size).toBe(seen.length);
+      const parentY = seen.map((p) => ent(view, p ?? "")?.y ?? 0);
+      expect(parentY).toEqual([...parentY].sort((a, b) => a - b));
+    }
+  });
+
+  it("un bloc de détails est centré sur sa cible tant que la place est libre", () => {
+    const state = put(put(put(emptyActivity(), "p1", 1), "p2", 2), "p3", 3);
+    const view = toileView(state);
+    const target = ent(view, "host:shop.local");
+    const ys = inCol(view, 3).map((d) => d.y);
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(target?.y ?? 99);
   });
 
   it("un nœud déjà placé garde son emplacement après 100 nouvelles cibles", () => {

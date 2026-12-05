@@ -104,13 +104,8 @@
     const base = String(entity.value).split(/[\\/]/).filter(Boolean).pop();
     return base ?? entity.value;
   };
-  /** Rangée → décalage vertical, du centre vers l'extérieur : 0, +1, −1, +2, −2… (stable, symétrique). */
-  const rowY = (row) => {
-    const n = Math.max(0, Math.floor(num(row)));
-    return (n === 0 ? 0 : (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2)) * ROW_H;
-  };
   const tileOf = (entity) => (entity.kind === "root" ? ROOT_TILE : TILE);
-  const posOf = (entity) => ({ x: num(entity.col) * COL_W, y: rowY(entity.row) });
+  const posOf = (entity) => ({ x: num(entity.col) * COL_W, y: num(entity.y) * ROW_H });
 
   // ───────────────────────────── Coquille : flèches et calques ─────────────────────────────
   const defs = el("defs");
@@ -346,7 +341,7 @@
     let maxY = 0;
     for (const e of entities) {
       maxCol = Math.max(maxCol, num(e.col));
-      maxY = Math.max(maxY, Math.abs(rowY(e.row)));
+      maxY = Math.max(maxY, Math.abs(num(e.y) * ROW_H));
     }
     const left = -ROOT_TILE / 2 - 70;
     const right = maxCol * COL_W + TILE / 2 + 90;
