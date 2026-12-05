@@ -214,6 +214,7 @@ import {
   withTerminalContext,
 } from "../logic/termlog.js";
 import { parseToileMessage, type ToileView, toileView } from "../logic/toile.js";
+import { welcomeSuggestions } from "../logic/welcome.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
 
 const TOKEN_KEY = "redwidow.token";
@@ -1229,6 +1230,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       projectChanging = false;
     }
   };
+  /** Conteneurs liés au projet et en marche, au dernier calcul : nourrit les suggestions d'accueil. */
+  let runningContainerNames: string[] = [];
   // Chaque proposition est attachée au projet lu à l’envoi, jamais à la seule requête de la webview.
   const proposedLinks = new Map<string, { projectId: string; names: Set<string> }>();
   /** Noms courts pour le menu `@`. Échec de lecture : liste vide (le menu n'invente rien). */
@@ -1236,6 +1239,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     rows?: readonly { name: string; state: "running" | "stopped" }[],
   ) => {
     const empty = { type: "containers" as const, items: [], linkedCount: 0 };
+    runningContainerNames = [];
     try {
       const file = await readProjects(defaultConfigDir());
       const project = windowProject(file);
@@ -1248,15 +1252,32 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const linked = (rows ?? view?.containers ?? []).filter((row) =>
         project.containers.includes(row.name),
       );
+      const items = containerMentions(linked);
+      runningContainerNames = items.filter((c) => c.state === "running").map((c) => c.name);
       return {
         type: "containers" as const,
-        items: containerMentions(linked),
+        items,
         linkedCount: linked.length,
         ...(view && { environment: projectEnvironmentStatus(project, view) }),
       };
     } catch {
       return { ...empty, ...(!rows && { environment: "unknown" as const }) };
     }
+  };
+  /** Suggestions d'accueil : des codes seulement, calculés par l'hôte d'après l'état du poste. */
+  const welcomeMessage = async (view: ChatView) => {
+    const configDir = defaultConfigDir();
+    const project = windowProject(await readProjects(configDir).catch(() => null));
+    return {
+      type: "welcome" as const,
+      suggestions: welcomeSuggestions({
+        hasProvider: !view.noProvider,
+        hasProject: !!project,
+        programEmpty: project ? programLine(configDir, project.id).state === "none" : false,
+        runningContainers: project ? runningContainerNames : [],
+        hasLastSession: view.history.some((row) => !row.current),
+      }),
+    };
   };
   let environmentCheckId = 0;
   const replyEnvironment = async (reply: (message: unknown) => void) => {
@@ -1342,7 +1363,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             reply(await terminalsMessage());
           }
           await s.refreshHistoryProjects();
-          return await s.loadModels();
+          await s.loadModels();
+          return reply(await welcomeMessage(s.view()));
         case "openCockpit":
           openCockpit();
           return;
@@ -1395,7 +1417,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "refreshTerminals":
           return reply(await terminalsMessage());
         case "refreshEnvironment":
-          if (visible()) await replyEnvironment(reply);
+          if (visible()) {
+            await replyEnvironment(reply);
+            reply(await welcomeMessage(s.view()));
+          }
           return;
         case "mentionQuery": {
           const folders = mentionFolders();
@@ -1575,7 +1600,28 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "stop":
           return s.stop();
         case "reset":
-          return s.reset();
+          s.reset();
+          return reply(await welcomeMessage(s.view()));
+        case "welcomeAction": {
+          // Liste fermée, validée par `parseWebviewMessage` : aucune donnée de la webview n'est exécutée.
+          switch (message.action) {
+            case "configure-provider":
+              openStudio("providers");
+              return;
+            case "create-project":
+              openStudio("project");
+              return;
+            case "fill-program":
+              await vscode.commands.executeCommand("redwidow.openProgram");
+              return;
+            case "resume-session": {
+              const last = s.view().history.find((row) => !row.current);
+              if (last) await s.openConversation(last.id);
+              return;
+            }
+          }
+          return;
+        }
         case "approve":
           return await s.approve(message.toolUseId, message.choice);
         case "timelinePage":

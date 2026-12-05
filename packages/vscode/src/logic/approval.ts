@@ -15,6 +15,7 @@ import {
 import { isProvider, type Provider } from "./effort.js";
 import { MENTION_KINDS, MENTION_MAX_QUERY, type MentionKind } from "./mentions.js";
 import { summarizeInput, toolLabel } from "./present.js";
+import { parseWelcomeAction, type WelcomeAction } from "./welcome.js";
 
 /** Plafond du texte d'entrée d'outil affiché dans une carte (caractères). */
 export const MAX_DETAIL_CHARS = 4000;
@@ -143,6 +144,8 @@ export type WebviewMessage =
   /** Ouvre le panneau Monitor. Aucun champ : l'hôte seul choisit la colonne. */
   | { type: "openMonitor" }
   | { type: "exportChat" }
+  /** Action d'une suggestion d'accueil : identifiant d'une liste fermée, exécuté par l'hôte seul. */
+  | { type: "welcomeAction"; action: WelcomeAction }
   /** Enregistre le contenu visible du Monitor ou d'une Sortie en texte : l'hôte choisit nom et dossier. */
   | { type: "exportText"; text: string };
 
@@ -311,6 +314,10 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "openReport":
     case "openCockpit":
       return only("type") ? { type: m.type } : null;
+    case "welcomeAction": {
+      const action = parseWelcomeAction(m.action);
+      return only("type", "action") && action !== null ? { type: "welcomeAction", action } : null;
+    }
     case "exportText":
       return only("type", "text") &&
         typeof m.text === "string" &&

@@ -6,6 +6,7 @@ import { createChatState } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
 import { chatHtml, cockpitHtml, killchainHtml, studioHtml, toileHtml } from "../src/logic/html.js";
 import { toileView } from "../src/logic/toile.js";
+import { welcomeSuggestions } from "../src/logic/welcome.js";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -87,6 +88,9 @@ const STATES = [
   "chat-mode-supervise",
   "chat-mode-menu",
   "chat-mode-bypass",
+  "chat-welcome-no-provider",
+  "chat-welcome-project",
+  "chat-welcome-container",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -102,10 +106,36 @@ const CLICK: Partial<Record<PreviewState, string>> = {
   "chat-mode-bypass": "roe",
 };
 
+/** Message `welcome` de l'hôte : les vraies suggestions (`welcomeSuggestions`) pour l'état donné. */
+const welcome = (patch: Partial<Parameters<typeof welcomeSuggestions>[0]>) => ({
+  type: "welcome",
+  suggestions: welcomeSuggestions({
+    hasProvider: true,
+    hasProject: true,
+    programEmpty: false,
+    runningContainers: [],
+    hasLastSession: true,
+    ...patch,
+  }),
+});
+
 /** Messages d'hôte ajoutés à la vue : le Bypass actif pour 2 h (échéance calculée dans la page). */
 const EXTRA_MESSAGES: Partial<Record<PreviewState, unknown[]>> = {
   "chat-mode-bypass": [{ type: "bypass", on: true, armed: false, expiresAt: "$now+7200000" }],
+  // Accueil contextuel : pas de fournisseur ; projet sans fiche ; conteneur en marche.
+  "chat-welcome-no-provider": [welcome({ hasProvider: false, hasProject: false })],
+  "chat-welcome-project": [welcome({ programEmpty: true })],
+  "chat-welcome-container": [welcome({ runningContainers: ["htb1"] })],
 };
+
+/** États d'aperçu dont la conversation est vide (écran d'accueil). */
+const WELCOME_STATES: readonly PreviewState[] = [
+  "empty",
+  "noprovider",
+  "chat-welcome-no-provider",
+  "chat-welcome-project",
+  "chat-welcome-container",
+];
 
 /** Vitrine (README) : modèles d'exemple génériques, sans identifiant réel. */
 const VITRINE_MODELS: ModelOption[] = [
@@ -181,11 +211,11 @@ function buildView(state: PreviewState) {
   const busy = state === "running" || state === "approval" || (vitrine && !accueil);
   if (!vitrine) s.setSandbox("node:22-slim");
   // Aucun jeton : chat grisé avec invite (écran d'accueil, comme au premier lancement).
-  if (state === "noprovider") s.setNoProvider(true);
+  if (state === "noprovider" || state === "chat-welcome-no-provider") s.setNoProvider(true);
   if (accueil) {
     // Écran d'accueil vide de la vitrine : aucune conversation.
   } else if (vitrine) fillVitrine(s, state === "vitrine-paysage");
-  else if (state !== "empty" && state !== "noprovider") {
+  else if (!WELCOME_STATES.includes(state)) {
     s.user("Liste les fichiers du dossier src");
     const ev = (e: unknown) => s.event(e as never);
     ev({

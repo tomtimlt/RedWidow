@@ -126,7 +126,7 @@ describe("libellés du chat FR / EN", () => {
     let renders = 0;
     const declaration = source.slice(
       source.indexOf("  const productBindings"),
-      source.indexOf("  const exampleKeys"),
+      source.indexOf("  // Suggestions d'accueil"),
     );
     const cards = source.slice(
       source.indexOf("  function cardTraits"),

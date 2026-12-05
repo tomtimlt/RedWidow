@@ -52,11 +52,36 @@
     if (text !== void 0) productAttribute(node, null, text);
     return node;
   };
-  const exampleKeys = [
-    "Aide-moi à rédiger un message",
-    "Explique-moi un concept",
-    "Aide-moi à résumer un texte",
-  ];
+  // Suggestions d'accueil : l'hôte envoie des codes ; les libellés viennent de ces tables fermées.
+  let welcomeSuggestions = [];
+  const welcomeActionLabel = (action) =>
+    action === "configure-provider"
+      ? t("Configurer un fournisseur")
+      : action === "create-project"
+        ? t("Créer un projet")
+        : action === "fill-program"
+          ? t("Remplir la fiche programme")
+          : action === "resume-session"
+            ? t("Reprendre la dernière session")
+            : null;
+  const welcomePromptText = (code, name) =>
+    code === "explore-container" && typeof name === "string" && UI.safeToken(name)
+      ? t("Explore le conteneur {0}", { 0: name })
+      : code === "killchain-next"
+        ? t("Quelles sont les prochaines étapes de la Kill chain ?")
+        : null;
+  /** Suggestions reçues de l'hôte, ramenées aux seuls codes connus (le reste est ignoré). */
+  function safeWelcome(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    for (const item of list.slice(0, 4)) {
+      if (item?.kind === "action" && welcomeActionLabel(item.action) !== null)
+        out.push({ kind: "action", action: item.action });
+      else if (item?.kind === "prompt" && welcomePromptText(item.code, item.name) !== null)
+        out.push({ kind: "prompt", code: item.code, name: item.name });
+    }
+    return out;
+  }
   const statusLabels = () => ({
     pending: t("en cours"),
     interrupted: t("interrompu ou état inconnu"),
@@ -369,19 +394,31 @@
     const tagline = el("h2", "welcome-tagline", t("Comment puis-je vous aider ?"));
     tagline.setAttribute("lang", globalThis.RedWidowI18n?.getLocale() ?? "fr");
     box.append(tagline);
-    const list = el("div", "examples");
-    for (const key of exampleKeys) {
-      const text = t(key);
-      const b = el("button", "example", text);
-      b.type = "button";
-      b.addEventListener("click", () => {
-        input.value = text;
-        grow();
-        input.focus();
-      });
-      list.append(b);
+    if (welcomeSuggestions.length > 0) {
+      const list = el("div", "examples");
+      list.id = "welcome-suggestions";
+      for (const suggestion of welcomeSuggestions) {
+        const action = suggestion.kind === "action";
+        const text = action
+          ? welcomeActionLabel(suggestion.action)
+          : welcomePromptText(suggestion.code, suggestion.name);
+        const b = el("button", "example", text);
+        b.type = "button";
+        b.dataset.suggestion = action ? suggestion.action : suggestion.code;
+        b.addEventListener("click", () => {
+          if (action) {
+            vscode.postMessage({ type: "welcomeAction", action: suggestion.action });
+            return;
+          }
+          // Un prompt n'est jamais envoyé seul : il remplit la saisie, l'utilisateur valide.
+          input.value = text;
+          grow();
+          input.focus();
+        });
+        list.append(b);
+      }
+      box.append(list);
     }
-    box.append(list);
     if (sandbox) {
       box.append(el("p", "hint", t`Bac à sable actif : les commandes tournent dans ${sandbox}.`));
     }
@@ -2211,6 +2248,9 @@
         log.replaceChildren();
       }
       render(message.view);
+    } else if (message && message.type === "welcome") {
+      welcomeSuggestions = safeWelcome(message.suggestions);
+      if (!document.hidden && lastView && lastView.items.length === 0) render(lastView);
     } else if (message && message.type === "attachmentResult") {
       if (!pendingFiles || message.requestId !== pendingFiles.requestId) return;
       const pending = pendingFiles;

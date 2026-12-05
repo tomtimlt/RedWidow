@@ -425,6 +425,11 @@
 
   const TOKEN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 
+  /** Jeton court (nom de conteneur, de terminal) : seul ce motif est affiché ou inséré dans un prompt. */
+  function safeToken(value) {
+    return typeof value === "string" && TOKEN.test(value);
+  }
+
   /** Terminaux proposés par l'hôte. Deux shells du même conteneur restent deux lignes. */
   function safeTerminals(items) {
     if (!Array.isArray(items)) return [];
@@ -540,6 +545,7 @@
     hashSpan,
     filterContainers,
     safeContainers,
+    safeToken,
     filterTerminals,
     safeTerminals,
   };
