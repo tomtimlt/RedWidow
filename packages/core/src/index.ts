@@ -1,3 +1,4 @@
+export * from "./activity/index.js";
 export * from "./agent-desk.js";
 export * from "./agent-profile-skill.js";
 export { agentProfileLabel, DEFAULT_AGENT_PROFILE } from "./agent-profiles.js";
