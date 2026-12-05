@@ -2017,6 +2017,10 @@
     $("composer-project-context").hidden = view.conversationOnly === true;
     $("composer-project-tools").hidden = view.conversationOnly === true;
     $("cfg-tools").hidden = view.conversationOnly === true;
+    // Sans projet, le menu « + » n'a rien à proposer : on retire le bouton plutôt qu'un menu vide.
+    if (view.conversationOnly === true && composerMenu.matches(":popover-open"))
+      composerMenu.hidePopover();
+    composerMenuBtn.hidden = view.conversationOnly === true;
     if (view.conversationOnly || typeof view.workspaceLabel === "string") {
       const title = $("context-title");
       title.textContent = view.conversationOnly

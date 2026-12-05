@@ -1318,7 +1318,8 @@ input::placeholder {
   position: relative;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  /* Une seule ligne : la puce modèle se tronque plutôt que de renvoyer Envoyer à la ligne. */
+  flex-wrap: nowrap;
   gap: 4px 6px;
   min-width: 0;
 }

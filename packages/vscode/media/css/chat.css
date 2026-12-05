@@ -553,6 +553,13 @@ body.paused .thinking-dots {
 }
 #model-chip {
   max-width: 100%;
+  min-width: 0;
+}
+#model-chip .chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .chip .chip-ico {
   width: 14px;
