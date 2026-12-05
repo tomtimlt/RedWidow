@@ -234,8 +234,11 @@ body.vscode-dark #toile-main {
 .tl-label {
   fill: var(--jn-muted);
   font-family: var(--jn-mono);
-  font-size: 14px;
-  text-anchor: middle;
+  font-size: 17px;
+  paint-order: stroke;
+  stroke: var(--vscode-editor-background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 /* ───────────────────────────── Badges « +N » et sous-agents ───────────────────────────── */
 .tl-badge-bg {

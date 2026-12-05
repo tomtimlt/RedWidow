@@ -23,12 +23,12 @@
     agent: "brain",
   };
   const KIND_LABEL = {
-    file: "Toile : fichiers",
-    command: "Toile : commandes",
-    host: "Toile : hôtes",
-    query: "Toile : recherches",
-    tool: "Toile : outils",
-    agent: "Toile : agents",
+    file: "Fichiers",
+    command: "Commandes",
+    host: "Hôtes",
+    query: "Recherches",
+    tool: "Outils",
+    agent: "Agents",
   };
   const STATUS_LABEL = {
     pending: "Toile : cible en cours",
@@ -37,13 +37,15 @@
     denied: "Toile : cible refusée",
   };
   const STATUSES = ["pending", "ok", "error", "denied"];
-  const RING_RADIUS = { 1: 190, 2: 330 };
-  const BADGE_RADIUS = 425;
-  const AGENT_RADIUS = 95;
+  const RING_RADIUS = { 1: 230, 2: 420 };
+  const BADGE_RADIUS = 325;
+  const WEB_EDGE = 480;
+  const AGENT_RADIUS = 120;
+  const HALF = 520;
   const AGENT_ANGLES = [45, 135, 225, 315];
-  const WEB_RINGS = [60, 130, 260, 380, 460];
-  const NODE_RADIUS = 24;
-  const LABEL_CHARS = 22;
+  const WEB_RINGS = [75, 150, 325, 480];
+  const NODE_RADIUS = 30;
+  const LABEL_CHARS = { 1: 11, 2: 18 };
 
   // Mouvement : les animations CSS sont réservées à `body:not(.reduce-motion, …)` (toile.css) ; celles pilotées
   // d'ici (course de l'araignée) passent par `motionOn()`. Mouvement réduit ou contraste élevé : tout est statique.
@@ -83,10 +85,12 @@
   };
   const num = (value) => (Number.isFinite(value) ? value : 0);
   const round = (value) => Math.round(value * 10) / 10;
-  /** Angle en degrés depuis le haut, sens horaire → point du plan. */
+  /** Étirement horizontal : la toile épouse la largeur réelle de la zone (recalculé au redimensionnement). */
+  let sx = 1;
+  /** Angle en degrés depuis le haut, sens horaire → point du plan (x étiré par `sx`). */
   const polar = (angle, radius) => {
     const rad = (num(angle) * Math.PI) / 180;
-    return { x: round(radius * Math.sin(rad)), y: round(-radius * Math.cos(rad)) };
+    return { x: round(radius * sx * Math.sin(rad)), y: round(-radius * Math.cos(rad)) };
   };
   const icon = (name, size) => {
     const node = globalThis.RedWidowIcons?.create(name, "tl-icon");
@@ -96,11 +100,15 @@
     node?.setAttribute("y", String(-size / 2));
     return node;
   };
-  const clip = (text) => {
+  const clip = (text, max) => {
     const chars = Array.from(String(text));
-    return chars.length <= LABEL_CHARS
-      ? chars.join("")
-      : `${chars.slice(0, LABEL_CHARS - 1).join("")}…`;
+    return chars.length <= max ? chars.join("") : `${chars.slice(0, max - 1).join("")}…`;
+  };
+  /** Fichier : nom seul (le chemin complet reste dans le `<title>`) ; sinon la valeur telle quelle. */
+  const shortValue = (node) => {
+    if (node.kind !== "file") return node.value;
+    const base = String(node.value).split(/[\\/]/).filter(Boolean).pop();
+    return base ?? node.value;
   };
 
   // ───────────────────────────── Fond fixe : secteurs, anneaux, araignée ─────────────────────────────
@@ -112,19 +120,31 @@
     agents: el("g", { class: "tl-agents" }),
     hub: el("g", { class: "tl-hub" }),
   };
-  for (const r of [RING_RADIUS[1], RING_RADIUS[2]])
-    layers.grid.append(el("circle", { class: "tl-ring", cx: 0, cy: 0, r }));
-  for (let i = 0; i < KINDS.length; i++) {
-    const end = polar(i * 60, BADGE_RADIUS - 40);
-    layers.grid.append(el("line", { class: "tl-sector", x1: 0, y1: 0, x2: end.x, y2: end.y }));
-  }
+  /** Filigrane, anneaux d'emplacements et secteurs : recalculés quand l'étirement `sx` change. */
+  const buildGrid = () => {
+    const parts = [];
+    for (const r of WEB_RINGS)
+      parts.push(el("ellipse", { class: "tl-web", cx: 0, cy: 0, rx: round(r * sx), ry: r }));
+    for (let i = 0; i < 12; i++) {
+      const end = polar(i * 30 + 15, WEB_EDGE);
+      parts.push(el("line", { class: "tl-web", x1: 0, y1: 0, x2: end.x, y2: end.y }));
+    }
+    for (const r of [RING_RADIUS[1], RING_RADIUS[2]])
+      parts.push(el("ellipse", { class: "tl-ring", cx: 0, cy: 0, rx: round(r * sx), ry: r }));
+    for (let i = 0; i < KINDS.length; i++) {
+      const end = polar(i * 60, WEB_EDGE);
+      parts.push(el("line", { class: "tl-sector", x1: 0, y1: 0, x2: end.x, y2: end.y }));
+    }
+    layers.grid.replaceChildren(...parts);
+  };
+  buildGrid();
   const spider = globalThis.RedWidowSpider?.create("rw-spider tl-spider");
   if (spider) {
-    for (const [key, value] of Object.entries({ x: -40, y: -50, width: 80, height: 100 }))
+    for (const [key, value] of Object.entries({ x: -50, y: -62, width: 100, height: 124 }))
       spider.setAttribute(key, String(value));
   }
   const hubTitle = el("title", {}, "");
-  layers.hub.append(hubTitle, el("circle", { class: "tl-halo", cx: 0, cy: 0, r: 64 }));
+  layers.hub.append(hubTitle, el("circle", { class: "tl-halo", cx: 0, cy: 0, r: 74 }));
   if (spider) layers.hub.append(spider);
   svg.append(layers.grid, layers.threads, layers.nodes, layers.badges, layers.agents, layers.hub);
 
@@ -194,7 +214,7 @@
       const pulse = el("circle", { class: "tl-pulse", cx: 0, cy: 0, r: NODE_RADIUS + 6 });
       const circle = el("circle", { class: "tl-node-disc", cx: 0, cy: 0, r: NODE_RADIUS });
       const glyphBox = el("g", { class: "tl-glyph-box" });
-      const label = el("text", { class: "tl-label", y: NODE_RADIUS + 18 });
+      const label = el("text", { class: "tl-label" });
       g.append(title, pulse, circle, glyphBox, label);
       layers.nodes.append(g);
       rec = { g, title, circle, glyphBox, label, status: null };
@@ -209,7 +229,22 @@
     rec.g.dataset.status = node.status;
     rec.g.dataset.slot = String(node.slot);
     rec.title.textContent = `${node.value} — ${t(STATUS_LABEL[node.status] ?? STATUS_LABEL.pending)}`;
-    rec.label.textContent = clip(node.value);
+    rec.label.textContent = clip(shortValue(node), LABEL_CHARS[node.ring] ?? LABEL_CHARS[2]);
+    // Étiquette côté extérieur, dans l'axe du rayon : ancrage selon le côté, au-dessus ou au-dessous près de l'axe vertical.
+    const dir = { x: pos.x, y: pos.y };
+    const norm = Math.hypot(dir.x, dir.y) || 1;
+    const ux = dir.x / norm;
+    const uy = dir.y / norm;
+    const gap = NODE_RADIUS + 10;
+    const side = ux > 0.4 ? "start" : ux < -0.4 ? "end" : "middle";
+    rec.label.setAttribute("text-anchor", side);
+    rec.label.setAttribute("x", String(round(side === "middle" ? 0 : ux * gap)));
+    rec.label.setAttribute(
+      "y",
+      String(
+        round(side === "middle" ? (uy < 0 ? -(NODE_RADIUS + 10) : NODE_RADIUS + 20) : uy * gap + 5),
+      ),
+    );
     if (rec.status !== node.status) {
       rec.status = node.status;
       rec.glyphBox.replaceChildren(glyphFor(node.status));
@@ -238,7 +273,7 @@
         g.append(title);
         const mini = globalThis.RedWidowSpider?.createMini("rw-spider rw-mini tl-mini");
         if (mini) {
-          for (const [key, value] of Object.entries({ x: -22, y: -18, width: 44, height: 36 }))
+          for (const [key, value] of Object.entries({ x: -28, y: -23, width: 56, height: 46 }))
             mini.setAttribute(key, String(value));
           g.append(mini);
         }
@@ -381,8 +416,8 @@
       runHub(null);
       return;
     }
-    const k = 0.8;
-    runHub({ x: round(current.to.x * k), y: round(current.to.y * k) }, current.id);
+    const k = 0.6;
+    runHub({ x: round(current.to.x * k), y: round(current.to.y * k) }, `${current.id}@${sx}`);
   };
 
   const paintBadges = (more) => {
@@ -394,7 +429,7 @@
         badgeEls.delete(kind);
         return;
       }
-      const pos = polar(index * 60 + 30, BADGE_RADIUS);
+      const pos = polar(index * 60, BADGE_RADIUS);
       if (!rec) {
         const g = el("g", { class: `tl-badge tl-kind-${kind}` });
         const title = el("title", {}, "");
@@ -457,6 +492,25 @@
       requestAnimationFrame(() => vscode.postMessage({ type: "rendered" }));
     }
   };
+
+  /** Adapte le cadre et l'étirement à la taille réelle de la zone : la toile remplit la largeur disponible. */
+  const fit = () => {
+    const w = svg.clientWidth;
+    const h = svg.clientHeight;
+    const next = w > 0 && h > 0 ? Math.min(1.7, Math.max(1, Math.round((w / h) * 20) / 20)) : 1;
+    if (next === sx && svg.hasAttribute("viewBox")) return;
+    sx = next;
+    svg.setAttribute(
+      "viewBox",
+      `${round(-HALF * sx)} ${-HALF} ${round(2 * HALF * sx)} ${2 * HALF}`,
+    );
+    buildGrid();
+    if (lastView) render(lastView, lastChat);
+  };
+  globalThis.ResizeObserver
+    ? new ResizeObserver(fit).observe(svg)
+    : window.addEventListener("resize", fit);
+  fit();
 
   window.addEventListener("message", (event) => {
     const message = event.data;
