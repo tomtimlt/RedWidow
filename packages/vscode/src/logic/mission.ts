@@ -33,7 +33,7 @@ const DEFAULT_SUB: Partial<Record<MissionTab, MissionSub>> = {
 const TAB_LABELS: Record<MissionTab, string> = {
   overview: "Vue d'ensemble",
   killchain: "Kill chain",
-  toile: "Toile",
+  toile: "Live",
   evidence: "Preuves et audit",
   report: "Rapport",
 };

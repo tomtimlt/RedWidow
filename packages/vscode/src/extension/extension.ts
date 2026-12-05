@@ -3363,7 +3363,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const payload = { type: "view", page: "toile", chatNumber, view };
     const fingerprint = JSON.stringify(payload);
     toileDirty = false;
-    panel.title = `${PRODUCT_NAME} · Toile · ${chatName(id)}`;
+    panel.title = `${PRODUCT_NAME} · Live · ${chatName(id)}`;
     if (toilePayload === fingerprint) return;
     toilePayload = fingerprint;
     firstViewMark(panel, "Toile");

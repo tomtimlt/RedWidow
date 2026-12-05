@@ -10,7 +10,7 @@ Trois espaces et des réglages, chacun derrière une seule porte.
 | Espace | Rôle | Contenu |
 |---|---|---|
 | **Chat** (vue latérale et panneaux) | Faire | Conversation, historique, sessions, commandes « / » |
-| **Mission** (un panneau à onglets, `redwidow.mission`) | Suivre et prouver | Vue d'ensemble · Kill chain · Toile · Preuves et audit · Rapport |
+| **Mission** (un panneau à onglets, `redwidow.mission`) | Suivre et prouver | Vue d'ensemble · Kill chain · Live · Preuves et audit · Rapport |
 | **Cockpit** (panneau existant) | Outiller | Conteneurs, terminaux, environnement, processus |
 | **Réglages** (panneau existant, périmètre réduit) | Configurer | Fournisseurs, Intégrations, Apparence (langue comprise), Système, Atlas |
 

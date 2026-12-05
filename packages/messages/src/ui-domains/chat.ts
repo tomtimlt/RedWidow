@@ -307,7 +307,7 @@ export const chatEn: Record<string, string> = {
   "Mission : vue d'ensemble": "Mission: overview",
   "Fiche d'engagement": "Engagement sheet",
   "Kill chain du projet": "Project Kill chain",
-  "Toile de l'activité": "Activity web",
+  "Live : activité en direct": "Live activity",
   "Monitor des commandes": "Command monitor",
   "Rapport de mission": "Mission report",
   "Preuves et audit": "Evidence and audit",

@@ -84,6 +84,54 @@ body.toile {
   min-height: 0;
   width: 100%;
   max-width: 100%;
+  /* Le glisser et la molette appartiennent au graphe : ni défilement ni zoom de page sur tactile. */
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.toile-svg.tl-grabbing {
+  cursor: grabbing;
+}
+.toile-svg:focus-visible {
+  outline: 1px solid var(--jn-accent-edge);
+  outline-offset: -2px;
+}
+/* Boutons de vue : discrets, dans le coin haut droit du graphe. */
+.toile-zoom {
+  position: absolute;
+  top: var(--jn-s2);
+  right: var(--jn-s2);
+  z-index: 1;
+  display: flex;
+  gap: var(--jn-s1);
+  padding: var(--jn-s1);
+  border: 1px solid var(--jn-line);
+  border-radius: var(--jn-r-pill);
+  background: var(--tl-bg);
+  opacity: 0.72;
+}
+.toile-zoom:hover,
+.toile-zoom:focus-within {
+  opacity: 1;
+}
+.toile-zoom button {
+  min-width: 24px;
+  padding: 2px var(--jn-s2);
+  border: 1px solid transparent;
+  border-radius: var(--jn-r-pill);
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+}
+.toile-zoom button:hover {
+  border-color: var(--jn-line-strong);
+}
+.toile-zoom button:focus-visible {
+  outline: 1px solid var(--jn-accent-edge);
+}
+.toile-zoom button {
+  font-size: var(--jn-fs-xs);
+  line-height: 1;
 }
 #toile-empty {
   position: absolute;

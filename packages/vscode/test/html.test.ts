@@ -130,7 +130,7 @@ describe("page Toile", () => {
     const base = { ...opts, scriptUri: "https://x.vscode-cdn.net/media/toile.js" };
     expect(() => toileHtml({ ...base, nonce: 'x" onload="y' })).toThrow();
     expect(() => toileHtml({ ...base, spiderUri: "x y" })).toThrow();
-    expect(toileHtml({ ...base, locale: "en" })).toContain('<title data-i18n="Toile">Web</title>');
+    expect(toileHtml({ ...base, locale: "en" })).toContain('<title data-i18n="Live">Live</title>');
   });
   it("la page ne porte aucun style inline ni innerHTML, et n'émet que ready, rendered, refresh", () => {
     const js = read("../media/toile.js");

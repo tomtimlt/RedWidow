@@ -70,7 +70,7 @@ Each place has a single door (**Mission**, **Cockpit**, **Settings** in the titl
 | Place | Role | What is inside |
 | :-- | :-- | :-- |
 | **Chat** | Do | The conversation, the history, the sessions and the `/` commands (`/mission`, `/killchain`, `/toile`, `/monitor`, `/cockpit`, `/environnement`…). The **MODE** badge switches between Supervised, Learning and Bypass. |
-| **Mission** | Follow and prove | One tab with: Overview (Project, Program sheet, Engagement, Test accounts), Kill chain, Web (Graph or List of commands), Evidence and audit, Report. |
+| **Mission** | Follow and prove | One tab with: Overview (Project, Program sheet, Engagement, Test accounts), Kill chain, Live (Graph or List of commands), Evidence and audit, Report. |
 | **Cockpit** | Equip | Containers, terminals and the Environment of the project (status and observations). |
 | **Settings** | Configure | Providers, Integrations, Appearance (language included), System, Atlas. |
 
@@ -92,7 +92,7 @@ Shortcuts (`Alt+J`, then): `C` chat, `N` new chat, `M` Mission, `K` Cockpit, `S`
 
 <img src="docs/img/readme/02-watch.png" alt="Watch: the kill chain graph of linked findings above the Monitor and its live, numbered output" width="100%">
 
-- **The command list** (Mission › Web › List, formerly the Monitor) follows every command and web request the agent makes, live, with filters.
+- **The command list** (Mission › Live › List, formerly the Monitor) follows every command and web request the agent makes, live, with filters.
 - **The kill chain** links hosts, credentials, sites, steps and loot. Every finding has a state (confirmed, hypothesis, failed) and its **MITRE ATT&CK** technique. **Replay** walks the selected path node by node, and a click on a node opens its full card.
 - **Long outputs** are kept in full and can be read back by slice or by search.
 

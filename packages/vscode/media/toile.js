@@ -32,10 +32,10 @@
     agent: "Agents",
   };
   const STATUS_LABEL = {
-    pending: "Toile : cible en cours",
-    ok: "Toile : cible réussie",
-    error: "Toile : cible en erreur",
-    denied: "Toile : cible refusée",
+    pending: "Live : cible en cours",
+    ok: "Live : cible réussie",
+    error: "Live : cible en erreur",
+    denied: "Live : cible refusée",
   };
   const VERB_LABEL = {
     read: "lit",
@@ -106,6 +106,41 @@
   };
   const tileOf = (entity) => (entity.kind === "root" ? ROOT_TILE : TILE);
   const posOf = (entity) => ({ x: num(entity.col) * COL_W, y: num(entity.y) * ROW_H });
+
+  // ───────────────────────────── Vue : zoom et déplacement (fonctions pures) ─────────────────────────────
+  // <vue-pure>
+  // Une vue est un rectangle de viewBox `{ x, y, w, h }`. `fit` est la vue qui contient tout le graphe : le zoom
+  // vaut `fit.w / view.w`, borné à [ZOOM_MIN, ZOOM_MAX], et le rapport largeur/hauteur de `fit` est conservé.
+  const ZOOM_MIN = 0.25;
+  const ZOOM_MAX = 6;
+  const clampNum = (value, min, max) => Math.min(max, Math.max(min, value));
+  /** Borne la largeur (donc le zoom) et garde le centre de la vue dans le cadre `fit` élargi d'une taille. */
+  const clampView = (view, fit) => {
+    const w = clampNum(view.w, fit.w / ZOOM_MAX, fit.w / ZOOM_MIN);
+    const h = (w * fit.h) / fit.w;
+    const cx = clampNum(view.x + view.w / 2, fit.x - fit.w, fit.x + 2 * fit.w);
+    const cy = clampNum(view.y + view.h / 2, fit.y - fit.h, fit.y + 2 * fit.h);
+    return { x: cx - w / 2, y: cy - h / 2, w, h };
+  };
+  /** Zoom d'un facteur (> 1 : rapproche) en gardant fixe le point (cx, cy), exprimé en unités du viewBox. */
+  const zoomAt = (view, factor, cx, cy, fit) => {
+    if (!(factor > 0) || !Number.isFinite(factor)) return view;
+    const w = clampNum(view.w / factor, fit.w / ZOOM_MAX, fit.w / ZOOM_MIN);
+    const scale = w / view.w;
+    return clampView(
+      {
+        x: cx - (cx - view.x) * scale,
+        y: cy - (cy - view.y) * scale,
+        w,
+        h: view.h * scale,
+      },
+      fit,
+    );
+  };
+  /** Déplacement de la vue de (dx, dy) unités du viewBox. */
+  const panBy = (view, dx, dy, fit) => clampView({ ...view, x: view.x + dx, y: view.y + dy }, fit);
+  const zoomLevel = (view, fit) => fit.w / view.w;
+  // </vue-pure>
 
   // ───────────────────────────── Coquille : flèches et calques ─────────────────────────────
   const defs = el("defs");
@@ -335,8 +370,8 @@
   };
 
   // ───────────────────────────── Cadre ─────────────────────────────
-  /** Le viewBox contient tout le graphe (zoom pour tenir), centré verticalement sur la racine. */
-  const fit = (entities) => {
+  /** Vue qui contient tout le graphe (zoom pour tenir), centrée verticalement sur la racine. */
+  const fitOf = (entities) => {
     let maxCol = 0;
     let maxY = 0;
     for (const e of entities) {
@@ -348,10 +383,52 @@
     const halfH = Math.max(MIN_H / 2, maxY + TILE / 2 + 50);
     const width = Math.max(MIN_W, right - left);
     const cx = (left + right) / 2;
-    svg.setAttribute(
-      "viewBox",
-      `${round(cx - width / 2)} ${round(-halfH)} ${round(width)} ${round(2 * halfH)}`,
-    );
+    return { x: round(cx - width / 2), y: round(-halfH), w: round(width), h: round(2 * halfH) };
+  };
+  /** Vue « tout contenir » courante ; `userView` reste `null` tant que l'utilisateur n'a pas touché à la vue. */
+  let fitView = { x: -500, y: -500, w: 1000, h: 1000 };
+  let userView = null;
+  const currentView = () => userView ?? fitView;
+  const applyView = () => {
+    const v = currentView();
+    svg.setAttribute("viewBox", `${round(v.x)} ${round(v.y)} ${round(v.w)} ${round(v.h)}`);
+  };
+  /** Position d'un point d'écran en unités du viewBox (tient compte du cadrage `meet`). */
+  const toUnits = (clientX, clientY) => {
+    const ctm = svg.getScreenCTM?.();
+    if (ctm && typeof svg.createSVGPoint === "function") {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const p = pt.matrixTransform(ctm.inverse());
+      return { x: p.x, y: p.y };
+    }
+    const v = currentView();
+    return { x: v.x + v.w / 2, y: v.y + v.h / 2 };
+  };
+  /** Pixels d'écran par unité du viewBox. */
+  const pxPerUnit = () => {
+    const ctm = svg.getScreenCTM?.();
+    return ctm && ctm.a > 0 ? ctm.a : 1;
+  };
+  const setView = (view) => {
+    userView = clampView(view, fitView);
+    applyView();
+  };
+  const fitToView = () => {
+    userView = null;
+    applyView();
+  };
+  /** Zoom immédiat (aucune animation : `prefers-reduced-motion` est donc respecté de fait). */
+  const zoomBy = (factor, clientX, clientY) => {
+    const v = currentView();
+    const c =
+      clientX === undefined ? { x: v.x + v.w / 2, y: v.y + v.h / 2 } : toUnits(clientX, clientY);
+    setView(zoomAt(v, factor, c.x, c.y, fitView));
+  };
+  const panPx = (dxPx, dyPx) => {
+    const k = pxPerUnit();
+    setView(panBy(currentView(), dxPx / k, dyPx / k, fitView));
   };
 
   const reset = () => {
@@ -368,6 +445,7 @@
     // Autre chat : le graphe repart de zéro, les éléments en cache ne lui appartiennent plus.
     if (chat !== lastChat) {
       reset();
+      userView = null;
       lastChat = chat;
     }
     lastView = view;
@@ -391,7 +469,8 @@
     }
     for (const e of entities) paintEntity(e);
     for (const l of links) paintLink(l);
-    fit(entities);
+    fitView = fitOf(entities);
+    applyView();
     paintCounts(view.counts);
     emptyEl.hidden = num(view.counts?.total) > 0;
     if (!renderedSent) {
@@ -421,6 +500,113 @@
       message.view !== null
     )
       render(message.view, message.chatNumber);
+  });
+
+  // ───────────────────────────── Interactions : molette, glisser, boutons, clavier ─────────────────────────────
+  const DRAG_THRESHOLD = 4;
+  const STEP = 1.25;
+  svg.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const factor = Math.exp(clampNum(-event.deltaY * unit, -240, 240) * 0.0022);
+      zoomBy(factor, event.clientX, event.clientY);
+    },
+    { passive: false },
+  );
+
+  /** Glisser : état du geste en cours (un seul pointeur) ; `moved` devient vrai au-delà du seuil. */
+  let drag = null;
+  /** Vrai juste après un vrai glisser : le clic qui suit le relâchement ne doit atteindre aucun nœud. */
+  let suppressClick = false;
+  svg.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      // Capture seulement une fois le glisser avéré : un simple clic garde sa cible (survol, infobulle).
+      svg.setPointerCapture?.(event.pointerId);
+      svg.classList.add("tl-grabbing");
+    }
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    // Le fond suit le curseur : la vue se déplace dans le sens inverse.
+    panPx(-dx, -dy);
+  });
+  const endDrag = (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (drag.moved) {
+      suppressClick = true;
+      setTimeout(() => {
+        suppressClick = false;
+      }, 0);
+      if (svg.hasPointerCapture?.(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+    }
+    svg.classList.remove("tl-grabbing");
+    drag = null;
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener(
+    "click",
+    (event) => {
+      if (!suppressClick) return;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true,
+  );
+  svg.addEventListener("dblclick", (event) => {
+    if (event.target instanceof Element && event.target.closest(".tl-ent")) return;
+    fitToView();
+  });
+
+  $("toile-zoom-in")?.addEventListener("click", () => zoomBy(STEP));
+  $("toile-zoom-out")?.addEventListener("click", () => zoomBy(1 / STEP));
+  $("toile-zoom-fit")?.addEventListener("click", fitToView);
+
+  svg.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const pan = 60;
+    const move = (dx, dy) => {
+      // Pas en pixels d'écran, converti en unités par `panPx`.
+      panPx(dx, dy);
+    };
+    switch (event.key) {
+      case "+":
+      case "=":
+        zoomBy(STEP);
+        break;
+      case "-":
+      case "_":
+        zoomBy(1 / STEP);
+        break;
+      case "0":
+        fitToView();
+        break;
+      case "ArrowLeft":
+        move(-pan, 0);
+        break;
+      case "ArrowRight":
+        move(pan, 0);
+        break;
+      case "ArrowUp":
+        move(0, -pan);
+        break;
+      case "ArrowDown":
+        move(0, pan);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
   });
 
   paintLegend();

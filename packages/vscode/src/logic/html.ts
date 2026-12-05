@@ -656,16 +656,21 @@ export function toileHtml({
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${baseStyleUri}">
 <link rel="stylesheet" href="${styleUri}">
-<title data-i18n="Toile">${localized("Toile", locale)}</title>
+<title data-i18n="Live">${localized("Live", locale)}</title>
 </head>
 <body class="toile" data-palette="${paletteOf(palette)}">
 <header id="toile-bar">
-<h1 id="toile-title">${icon("toile")}<span data-i18n="Toile">${localized("Toile", locale)}</span></h1>
+<h1 id="toile-title">${icon("toile")}<span data-i18n="Live">${localized("Live", locale)}</span></h1>
 <span id="toile-context" class="context-title" hidden></span>
 <ul id="toile-counts" class="toile-counts" data-i18n-aria-label="Compteurs d'activité" aria-label="${localized("Compteurs d'activité", locale)}"></ul>
 </header>
 <main id="toile-main" role="main">
-<svg id="toile-svg" class="toile-svg" viewBox="-500 -500 1000 1000" role="img" data-i18n-aria-label="Activité de l'agent sur la Toile" aria-label="${localized("Activité de l'agent sur la Toile", locale)}" focusable="false"></svg>
+<svg id="toile-svg" class="toile-svg" viewBox="-500 -500 1000 1000" role="img" data-i18n-aria-label="Activité de l'agent en direct" aria-label="${localized("Activité de l'agent en direct", locale)}" focusable="false" tabindex="0"></svg>
+<div id="toile-zoom" class="toile-zoom" role="group" data-i18n-aria-label="Zoom du graphe" aria-label="${localized("Zoom du graphe", locale)}">
+<button id="toile-zoom-in" type="button" class="ghost icon-btn" data-i18n-aria-label="Zoomer (+)" aria-label="${localized("Zoomer (+)", locale)}" data-i18n-title="Zoomer (+)" title="${localized("Zoomer (+)", locale)}">+</button>
+<button id="toile-zoom-out" type="button" class="ghost icon-btn" data-i18n-aria-label="Dézoomer (−)" aria-label="${localized("Dézoomer (−)", locale)}" data-i18n-title="Dézoomer (−)" title="${localized("Dézoomer (−)", locale)}">−</button>
+<button id="toile-zoom-fit" type="button" class="ghost" data-i18n-aria-label="Ajuster le graphe à la fenêtre (0)" aria-label="${localized("Ajuster le graphe à la fenêtre (0)", locale)}" data-i18n-title="Ajuster le graphe à la fenêtre (0)" title="${localized("Ajuster le graphe à la fenêtre (0)", locale)}"><span data-i18n="Ajuster">${localized("Ajuster", locale)}</span></button>
+</div>
 <p id="toile-empty" class="empty" data-i18n="Aucune activité pour ce chat.">${localized("Aucune activité pour ce chat.", locale)}</p>
 <ul id="toile-legend" class="toile-legend" data-i18n-aria-label="Types de cible" aria-label="${localized("Types de cible", locale)}"></ul>
 <p id="toile-status" class="sr-only" role="status" aria-live="polite"></p>

@@ -59,7 +59,7 @@ export const SLASH_COMMANDS = [
   },
   {
     id: "toile",
-    description: "Toile de l'activité",
+    description: "Live : activité en direct",
     command: "redwidow.openToile",
     needsProject: true,
   },
