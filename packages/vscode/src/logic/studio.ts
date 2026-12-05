@@ -27,6 +27,14 @@ export const STUDIO_PAGES = [
 
 export type StudioPage = (typeof STUDIO_PAGES)[number];
 
+/**
+ * Périmètre d'une page Réglages montée dans un panneau : les Réglages eux-mêmes, ou la Mission
+ * (Projet, Comptes de test, Audit). Sans effet tant que le lot 11 ne l'active pas.
+ */
+export const STUDIO_SCOPES = ["mission", "settings"] as const;
+
+export type StudioScope = (typeof STUDIO_SCOPES)[number];
+
 /** Rubrique de navigation : réglages propres à l'engagement actif, ou communs à tous les projets. */
 export type StudioGroup = "project" | "global";
 

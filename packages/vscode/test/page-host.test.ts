@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { attachPage, type PageHost } from "../src/extension/page-host.js";
+import { STUDIO_SCOPES } from "../src/logic/studio.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const source = readFileSync(join(here, "..", "src", "extension", "extension.ts"), "utf8");
@@ -116,16 +117,44 @@ describe("pages montées par l'hôte (lots 8 et 9)", () => {
       ["openProgram", "createProgramPage"],
       ["openEngagement", "createEngagementPage"],
       ["openKillchain", "createKillchainPage"],
+      ["openToile", "createToilePage"],
+      ["openMonitor", "createMonitorPage"],
+      ["openStudio", "createStudioPage"],
     ] as const) {
       const body = section(`const ${opener} = `, `const ${factory} = `);
       expect(body, opener).toContain(`attachPage(panel, ${factory}(panel`);
       // L'ouvreur ne branche plus de gestionnaire de messages lui-même.
       expect(body, opener).not.toContain("onDidReceiveMessage");
     }
+    expect(source).toMatch(/attachPage\(panel, page\)/); // Rapport
   });
 
   it("les pages implémentent le contrat PageHost", () => {
-    for (const factory of ["createProgramPage", "createEngagementPage", "createKillchainPage"])
+    for (const factory of [
+      "createProgramPage",
+      "createEngagementPage",
+      "createKillchainPage",
+      "createToilePage",
+      "createMonitorPage",
+      "createStudioPage",
+    ])
       expect(source, factory).toMatch(new RegExp(`const ${factory} = [^\\n]*PageHost`));
+    expect(source).toContain("const createReportPage = (");
+  });
+
+  it("le périmètre du studio ne contient que mission et settings, et les Réglages montent « settings »", () => {
+    expect([...STUDIO_SCOPES]).toEqual(["mission", "settings"]);
+    expect(source).toContain('createStudioPage(panel, "settings")');
+  });
+
+  it("la disposition de la Toile reste en cache côté hôte quand la page est démontée", () => {
+    const toile = section("const createToilePage = ", "let studioPage");
+    // Le démontage remet à zéro l'état d'envoi, jamais le cache des vues (emplacements, rangées).
+    expect(toile).toContain("dispose: () => {");
+    expect(toile).not.toContain("toileViews.clear");
+    expect(toile).not.toContain("toileViews.delete");
+    expect(source).toContain(
+      "toileView(activities.get(id) ?? emptyActivity(), toileViews.get(id))",
+    );
   });
 });

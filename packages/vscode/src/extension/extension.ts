@@ -198,6 +198,7 @@ import {
   parseStudioMessage,
   type StudioMessage,
   type StudioPage,
+  type StudioScope,
 } from "../logic/studio.js";
 import { createStudioDockerCache } from "../logic/studio-docker-cache.js";
 import { terminalPromptOf, terminalShell } from "../logic/terminal-prompt.js";
@@ -3082,26 +3083,37 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     monitorPanel = panel;
-    mountViewerHtml(panel.webview, "monitor");
+    attachPage(panel, createMonitorPage(panel));
     panel.onDidDispose(() => {
       monitorPanel = undefined;
       void saveWindows();
     });
-    panel.webview.onDidReceiveMessage((raw: unknown) => {
-      const message = parseWebviewMessage(raw);
-      if (message?.type === "watch") {
-        openWatch(message.toolUseId);
-        return;
-      }
-      if (message?.type === "exportText") {
-        void exportViewerText("monitor", message.text);
-        return;
-      }
-      if (message?.type !== "ready") return;
+    void saveWindows();
+  };
+  /** Page Monitor (vue lecture seule du chat actif), montable dans n'importe quel panneau (lot 9). */
+  const createMonitorPage = (panel: vscode.WebviewPanel): PageHost => {
+    const onReady = () => {
       void panel.webview.postMessage(localeMessage());
       pushMonitor();
-    });
-    void saveWindows();
+    };
+    return {
+      render: (webview) => mountViewerHtml(webview, "monitor"),
+      onMessage: (raw) => {
+        const message = parseWebviewMessage(raw);
+        if (message?.type === "watch") {
+          openWatch(message.toolUseId);
+          return;
+        }
+        if (message?.type === "exportText") {
+          void exportViewerText("monitor", message.text);
+          return;
+        }
+        if (message?.type !== "ready") return;
+        onReady();
+      },
+      onReady,
+      dispose: () => {},
+    };
   };
 
   // Barre d'état : conteneur lié et modèle du chat actif.
@@ -3423,56 +3435,69 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     toilePanel = panel;
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    const uri = (...parts: string[]) =>
-      panel.webview.asWebviewUri(vscode.Uri.joinPath(media, ...parts)).toString();
-    panel.webview.html = toileHtml({
-      locale: getUiLocale(),
-      i18nUri: uri("i18n.js"),
-      palette: currentPalette(),
-      nonce: makeNonce(),
-      cspSource: panel.webview.cspSource,
-      scriptUri: uri("toile.js"),
-      styleUri: uri("css", "toile.css"),
-    });
+    attachPage(panel, createToilePage(panel));
     panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
     panelMark(panel, "Toile", "création");
     panel.onDidDispose(() => {
-      if (toilePanel === panel) {
-        toilePanel = undefined;
+      if (toilePanel === panel) toilePanel = undefined;
+      void saveWindows();
+    });
+    void saveWindows();
+  };
+  /**
+   * Page Toile, montable dans n'importe quel panneau (lot 9). La disposition (emplacements et rangées
+   * par chat) vit dans `toileViews`, côté hôte : un nouveau rendu de la page repart de ce cache.
+   */
+  const createToilePage = (panel: vscode.WebviewPanel): PageHost => {
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    const onReady = () => {
+      void panel.webview.postMessage(localeMessage());
+      toilePayload = "";
+      pushToile();
+    };
+    const visibility = panel.onDidChangeViewState(() => {
+      if (panel.visible && toileDirty) pushToile();
+    });
+    return {
+      render: (webview) => {
+        const uri = (...parts: string[]) =>
+          webview.asWebviewUri(vscode.Uri.joinPath(media, ...parts)).toString();
+        webview.html = toileHtml({
+          locale: getUiLocale(),
+          i18nUri: uri("i18n.js"),
+          palette: currentPalette(),
+          nonce: makeNonce(),
+          cspSource: webview.cspSource,
+          scriptUri: uri("toile.js"),
+          styleUri: uri("css", "toile.css"),
+        });
+      },
+      // Liste fermée : la page ne décide de rien, elle signale seulement qu'elle est prête, rendue ou veut une vue.
+      onMessage: (raw) => {
+        const message = parseToileMessage(raw);
+        if (message?.type === "ready") {
+          if (toileReady) return;
+          toileReady = true;
+          panelMark(panel, "Toile", "prêt");
+          onReady();
+          return;
+        }
+        if (message?.type === "rendered") {
+          if (toileReady) firstRenderMark(panel, "Toile");
+          return;
+        }
+        if (message?.type === "refresh" && toileReady) onReady();
+      },
+      onReady,
+      dispose: () => {
+        visibility.dispose();
         toileReady = false;
         toilePayload = "";
         toileDirty = false;
         if (toileTimer !== undefined) clearTimeout(toileTimer);
         toileTimer = undefined;
-      }
-      void saveWindows();
-    });
-    panel.onDidChangeViewState(() => {
-      if (panel.visible && toileDirty) pushToile();
-    });
-    // Liste fermée : la page ne décide de rien, elle signale seulement qu'elle est prête, rendue ou veut une vue.
-    panel.webview.onDidReceiveMessage((raw: unknown) => {
-      const message = parseToileMessage(raw);
-      if (message?.type === "ready") {
-        if (toileReady) return;
-        toileReady = true;
-        panelMark(panel, "Toile", "prêt");
-        void panel.webview.postMessage(localeMessage());
-        toilePayload = "";
-        pushToile();
-        return;
-      }
-      if (message?.type === "rendered") {
-        if (toileReady) firstRenderMark(panel, "Toile");
-        return;
-      }
-      if (message?.type === "refresh" && toileReady) {
-        void panel.webview.postMessage(localeMessage());
-        toilePayload = "";
-        pushToile();
-      }
-    });
-    void saveWindows();
+      },
+    };
   };
 
   let studioPage: StudioPage = "project";
@@ -3810,38 +3835,57 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       panel.onDidDispose(() => {
         if (reportPanel === panel) reportPanel = undefined;
       });
-      refreshReportLocale = () => {
-        if (panel !== reportPanel || generation !== findingProjectGeneration) return;
-        void panel.webview.postMessage({
-          type: "view",
-          view: {
-            items: [missionReportPreview(project, findings)],
-            approvals: [],
-            busy: false,
-            sandbox: null,
-            sandboxNetwork: null,
-            controls: null,
-            history: [],
-            readonly: null,
-            noProvider: false,
-          },
-        });
-      };
-      panel.webview.onDidReceiveMessage(async (raw: unknown) => {
+      const page = createReportPage(panel, project, findings, generation);
+      refreshReportLocale = page.refresh;
+      attachPage(panel, page);
+    } catch (error) {
+      void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
+    }
+  };
+  /** Page Rapport (brouillon en lecture seule), montable dans n'importe quel panneau (lot 9). */
+  const createReportPage = (
+    panel: vscode.WebviewPanel,
+    project: NonNullable<ReturnType<typeof windowProject>>,
+    findings: Awaited<ReturnType<typeof readFindings>>,
+    generation: number,
+  ): PageHost & { refresh(): void } => {
+    const refresh = () => {
+      if (panel !== reportPanel || generation !== findingProjectGeneration) return;
+      void panel.webview.postMessage({
+        type: "view",
+        view: {
+          items: [missionReportPreview(project, findings)],
+          approvals: [],
+          busy: false,
+          sandbox: null,
+          sandboxNetwork: null,
+          controls: null,
+          history: [],
+          readonly: null,
+          noProvider: false,
+        },
+      });
+    };
+    const onReady = async () => {
+      await panel.webview.postMessage(localeMessage());
+      refresh();
+    };
+    return {
+      refresh,
+      render: (webview) => mountViewerHtml(webview, "report"),
+      onMessage: async (raw) => {
         if (panel !== reportPanel || generation !== findingProjectGeneration) return;
         if (parseWebviewMessage(raw)?.type === "ready") {
-          await panel.webview.postMessage(localeMessage());
-          refreshReportLocale();
+          await onReady();
         } else {
           const message = parseStudioMessage(raw);
           if (message?.type === "exportReport" && message.projectId === project.id)
             await exportMissionReport(project.id);
         }
-      });
-      mountViewerHtml(panel.webview, "report");
-    } catch (error) {
-      void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
-    }
+      },
+      onReady,
+      dispose: () => {},
+    };
   };
   const exportMissionReport = async (
     expectedProjectId?: string,
@@ -4338,7 +4382,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    studioPanel = vscode.window.createWebviewPanel(
+    const panel = vscode.window.createWebviewPanel(
       "redwidow.studio",
       t`${PRODUCT_NAME} · Réglages`,
       redwidowColumn(),
@@ -4349,32 +4393,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         localResourceRoots: [media],
       },
     );
-    studioPanel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    const nonce = makeNonce();
-    studioPanel.webview.html = studioHtml({
-      locale: getUiLocale(),
-      i18nUri: studioPanel.webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
-      palette: currentPalette(),
-      nonce,
-      cspSource: studioPanel.webview.cspSource,
-      scriptUri: studioPanel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "studio.js"))
-        .toString(),
-      styleUri: studioPanel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "css", "studio.css"))
-        .toString(),
-    });
-    const panel = studioPanel;
-    const connectionTests = new Set<string>();
+    studioPanel = panel;
+    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
+    attachPage(panel, createStudioPage(panel, "settings"));
     panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
     panelMark(panel, "Réglages", "création");
-    studioPanel.onDidDispose(() => {
-      findingDeletions.get(panel)?.abort.abort();
+    panel.onDidDispose(() => {
       studioPanel = undefined;
-      studioReady = false;
       void saveWindows();
     });
-    studioPanel.webview.onDidReceiveMessage(async (raw: unknown) => {
+    void saveWindows();
+  };
+  /**
+   * Page Réglages, montable dans n'importe quel panneau (lot 9). `scope` est le périmètre des pages
+   * affichées ; il est sans effet pour l'instant (lot 11 : la Mission n'affichera que Projet,
+   * Comptes de test et Audit).
+   */
+  const createStudioPage = (panel: vscode.WebviewPanel, scope: StudioScope): PageHost => {
+    void scope;
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    const connectionTests = new Set<string>();
+    const onMessage = async (raw: unknown) => {
       const message = parseStudioMessage(raw);
       if (message === null) return;
       if (message.type === "ready") {
@@ -4922,8 +4961,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       await pushStudio({}, message.type === "open" || message.type === "refresh");
-    });
-    void saveWindows();
+    };
+    return {
+      render: (webview) => {
+        webview.html = studioHtml({
+          locale: getUiLocale(),
+          i18nUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
+          palette: currentPalette(),
+          nonce: makeNonce(),
+          cspSource: webview.cspSource,
+          scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "studio.js")).toString(),
+          styleUri: webview
+            .asWebviewUri(vscode.Uri.joinPath(media, "css", "studio.css"))
+            .toString(),
+        });
+      },
+      onMessage,
+      onReady: async () => {
+        await pushStudio({}, true);
+      },
+      dispose: () => {
+        findingDeletions.get(panel)?.abort.abort();
+        studioReady = false;
+      },
+    };
   };
 
   /**
