@@ -15,6 +15,8 @@ export interface ActivityTarget {
 export interface ToolAction {
   verb: ActivityVerb;
   target: ActivityTarget;
+  /** Précision de l'action (ex. `PUT /api/x`), plafonnée ; `null` si la cible suffit. */
+  detail: string | null;
 }
 
 /** Longueur maximale d'une valeur de cible. */
@@ -64,19 +66,74 @@ function cap(value: unknown, fallback: string): string {
   return out === "" ? "?" : out;
 }
 
+/** Détail plafonné, `null` si vide ou absent. */
+function capDetail(value: string | undefined): string | null {
+  const out = (value ?? "").trim().slice(0, ACTIVITY_VALUE_MAX);
+  return out === "" ? null : out;
+}
+
 function str(input: Record<string, unknown>, key: string): string | undefined {
   const v = input[key];
   return typeof v === "string" && v.trim() !== "" ? v : undefined;
 }
 
-function hostOf(url: string | undefined): string | null {
+function parseHttpUrl(url: string | undefined): URL | null {
   if (url === undefined) return null;
   try {
     const u = new URL(url);
-    return (u.protocol === "http:" || u.protocol === "https:") && u.host !== "" ? u.host : null;
+    return (u.protocol === "http:" || u.protocol === "https:") && u.host !== "" ? u : null;
   } catch {
     return null;
   }
+}
+
+function hostOf(url: string | undefined): string | null {
+  return parseHttpUrl(url)?.host ?? null;
+}
+
+const HTTP_METHOD = /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i;
+
+/** Méthode HTTP déduite des arguments d'un client (curl, wget, httpie). */
+function fetchMethod(program: string, args: readonly string[]): string {
+  const wget = program === "wget";
+  let hasBody = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] ?? "";
+    if (wget) {
+      if (arg === "--method") return (args[i + 1] ?? "GET").toUpperCase();
+      if (arg.startsWith("--method=")) return arg.slice(9).toUpperCase() || "GET";
+      if (/^--post-(data|file)(=|$)/.test(arg)) hasBody = true;
+      continue;
+    }
+    if (arg === "-X" || arg === "--request") return (args[i + 1] ?? "GET").toUpperCase();
+    if (arg.startsWith("--request=")) return arg.slice(10).toUpperCase() || "GET";
+    if (/^-X[^-]/.test(arg)) return arg.slice(2).toUpperCase();
+    if (/^(--data[\w-]*|--form[\w-]*|--json)(=|$)/.test(arg) || /^-[dF]/.test(arg)) hasBody = true;
+    // httpie : méthode positionnelle avant l'URL.
+    if (program !== "curl" && HTTP_METHOD.test(arg)) return arg.toUpperCase();
+  }
+  return hasBody ? "POST" : "GET";
+}
+
+/** Cherche un client HTTP avec URL http(s) valide dans un segment (affectations de tête ignorées). */
+function fetchOfSegment(words: readonly string[]): { host: string; detail: string | null } | null {
+  const start = words.findIndex((w) => !ASSIGNMENT.test(w));
+  if (start < 0) return null;
+  const segment = words.slice(start);
+  const program = programName(segment[0]);
+  if (!FETCH_PROGRAMS.has(program)) return null;
+  const args = segment.slice(1);
+  for (const arg of args) {
+    if (!/^https?:\/\//i.test(arg)) continue;
+    const url = parseHttpUrl(arg);
+    if (url === null) continue;
+    const path = `${url.pathname}${url.search}`;
+    return {
+      host: url.host,
+      detail: capDetail(`${fetchMethod(program, args)} ${path === "" ? "/" : path}`),
+    };
+  }
+  return null;
 }
 
 function filePath(
@@ -99,19 +156,28 @@ function filePath(
 function classifyShell(tool: string, input: Record<string, unknown>): ToolAction {
   const command = str(input, "command");
   const parsed = command === undefined ? null : parseShell(command);
+  if (parsed?.ok) {
+    for (const words of parsed.value.segments) {
+      const found = fetchOfSegment(words);
+      if (found !== null) {
+        return {
+          verb: "fetch",
+          target: { kind: "host", value: cap(found.host, tool) },
+          detail: found.detail,
+        };
+      }
+    }
+  }
   const words = parsed?.ok ? (parsed.value.segments[0] ?? []) : [];
   const start = words.findIndex((w) => !ASSIGNMENT.test(w));
   const segment = start < 0 ? [] : words.slice(start);
   const program = programName(segment[0]);
-  if (FETCH_PROGRAMS.has(program)) {
-    for (const arg of segment.slice(1)) {
-      if (!/^https?:\/\//i.test(arg)) continue;
-      const host = hostOf(arg);
-      if (host !== null) return { verb: "fetch", target: { kind: "host", value: cap(host, tool) } };
-    }
-  }
   const shown = program === "" ? "" : [program, ...segment.slice(1)].join(" ");
-  return { verb: "execute", target: { kind: "command", value: cap(shown, command ?? tool) } };
+  return {
+    verb: "execute",
+    target: { kind: "command", value: cap(shown, command ?? tool) },
+    detail: null,
+  };
 }
 
 /** Classe un appel d'outil en (verbe, cible). Pure, ne lève jamais. */
@@ -133,41 +199,56 @@ export function classifyTool(
         return {
           verb: family,
           target: { kind: "file", value: cap(path, name) },
+          detail: null,
         };
       }
       case "search-file": {
         const path = filePath(lower, safeInput, platform);
         if (path !== undefined) {
-          return { verb: "search", target: { kind: "file", value: cap(path, name) } };
+          return { verb: "search", target: { kind: "file", value: cap(path, name) }, detail: null };
         }
         return {
           verb: "search",
           target: { kind: "query", value: cap(str(safeInput, "pattern"), name) },
+          detail: null,
         };
       }
       case "shell":
         return classifyShell(name, safeInput);
       case "web-fetch": {
-        const host = hostOf(str(safeInput, "url"));
-        return { verb: "fetch", target: { kind: "host", value: cap(host, name) } };
+        const url = parseHttpUrl(str(safeInput, "url"));
+        const path = url === null ? "" : `${url.pathname}${url.search}`;
+        return {
+          verb: "fetch",
+          target: { kind: "host", value: cap(url?.host, name) },
+          detail: url === null ? null : capDetail(`GET ${path === "" ? "/" : path}`),
+        };
       }
       case "web-search":
         return {
           verb: "search",
           target: { kind: "query", value: cap(str(safeInput, "query"), name) },
+          detail: null,
         };
-      case "delegate":
+      case "delegate": {
+        const subagent = str(safeInput, "subagent_type");
         return {
           verb: "delegate",
           target: {
             kind: "agent",
-            value: cap(str(safeInput, "subagent_type") ?? str(safeInput, "description"), name),
+            value: cap(subagent ?? str(safeInput, "description"), name),
           },
+          detail: subagent === undefined ? null : capDetail(str(safeInput, "description")),
         };
+      }
     }
-    const mcp = /^mcp__([^_].*?)__.+$/.exec(name);
-    return { verb: "other", target: { kind: "tool", value: cap(mcp?.[1], name) } };
+    const mcp = /^mcp__([^_].*?)__(.+)$/.exec(name);
+    return {
+      verb: "other",
+      target: { kind: "tool", value: cap(mcp?.[1], name) },
+      detail: capDetail(mcp?.[2]),
+    };
   } catch {
-    return { verb: "other", target: { kind: "tool", value: cap(name, "?") } };
+    return { verb: "other", target: { kind: "tool", value: cap(name, "?") }, detail: null };
   }
 }

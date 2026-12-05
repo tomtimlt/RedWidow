@@ -16,6 +16,7 @@ describe("classifyTool", () => {
       expect(classifyTool(name, { file_path: "/w/a.ts" }, P)).toEqual({
         verb: "read",
         target: { kind: "file", value: "/w/a.ts" },
+        detail: null,
       });
     }
     expect(classifyTool("read", { filePath: "/w/b.ts" }, P).target.value).toBe("/w/b.ts");
@@ -30,10 +31,12 @@ describe("classifyTool", () => {
     expect(classifyTool("Grep", { path: "/w/src", pattern: "x" }, P)).toEqual({
       verb: "search",
       target: { kind: "file", value: "/w/src" },
+      detail: null,
     });
     expect(classifyTool("list", { pattern: "*.ts" }, P)).toEqual({
       verb: "search",
       target: { kind: "query", value: "*.ts" },
+      detail: null,
     });
     expect(classifyTool("Glob", { pattern: "**/*.md" }, P).target.kind).toBe("query");
   });
@@ -42,6 +45,7 @@ describe("classifyTool", () => {
     expect(classifyTool("Bash", { command: "ls -la /tmp" }, P)).toEqual({
       verb: "execute",
       target: { kind: "command", value: "ls -la /tmp" },
+      detail: null,
     });
     expect(classifyTool("bash", { command: "/usr/bin/git status" }, P).target.value).toBe(
       "git status",
@@ -54,7 +58,11 @@ describe("classifyTool", () => {
   it("curl/wget/http avec URL → fetch/host", () => {
     expect(
       classifyTool("Bash", { command: "curl -X PUT https://shop.local/api/products/12" }, P),
-    ).toEqual({ verb: "fetch", target: { kind: "host", value: "shop.local" } });
+    ).toEqual({
+      verb: "fetch",
+      target: { kind: "host", value: "shop.local" },
+      detail: "PUT /api/products/12",
+    });
     expect(classifyTool("bash", { command: "wget http://a.test:8080/x" }, P).target.value).toBe(
       "a.test:8080",
     );
@@ -67,26 +75,74 @@ describe("classifyTool", () => {
     expect(classifyTool("WebFetch", { url: "https://x.org/p" }, P)).toEqual({
       verb: "fetch",
       target: { kind: "host", value: "x.org" },
+      detail: "GET /p",
     });
     expect(classifyTool("webfetch", {}, P).target.value).toBe("webfetch");
     expect(classifyTool("WebSearch", { query: "cve" }, P)).toEqual({
       verb: "search",
       target: { kind: "query", value: "cve" },
+      detail: null,
     });
     expect(classifyTool("Task", { subagent_type: "recon", description: "d" }, P)).toEqual({
       verb: "delegate",
       target: { kind: "agent", value: "recon" },
+      detail: "d",
     });
     expect(classifyTool("task", { description: "faire" }, P).target.value).toBe("faire");
     expect(classifyTool("Agent", {}, P).target.value).toBe("Agent");
     expect(classifyTool("mcp__burp__send_request", {}, P)).toEqual({
       verb: "other",
       target: { kind: "tool", value: "burp" },
+      detail: "send_request",
     });
     expect(classifyTool("Truc", {}, P)).toEqual({
       verb: "other",
       target: { kind: "tool", value: "Truc" },
+      detail: null,
     });
+  });
+
+  it("detail des fetch shell : méthode et chemin", () => {
+    const d = (command: string) => classifyTool("Bash", { command }, P);
+    const put = d("curl -X PUT https://shop.local/api/products/12 -d '{\"price\":1}'");
+    expect(put).toMatchObject({ verb: "fetch", target: { value: "shop.local" } });
+    expect(put.detail).toBe("PUT /api/products/12");
+    expect(d("curl -XPATCH https://h/a").detail).toBe("PATCH /a");
+    expect(d("curl --request=DELETE https://h/a").detail).toBe("DELETE /a");
+    expect(d("curl --request delete https://h/a").detail).toBe("DELETE /a");
+    expect(d("curl -d x https://h/a?b=1").detail).toBe("POST /a?b=1");
+    expect(d("curl --json '{}' https://h/a").detail).toBe("POST /a");
+    expect(d("curl -F f=@x https://h/a").detail).toBe("POST /a");
+    expect(d("curl https://h/a#frag").detail).toBe("GET /a");
+    expect(d("wget https://h/").detail).toBe("GET /");
+    expect(d("wget https://h").detail).toBe("GET /");
+    expect(d("wget --method=PUT https://h/x").detail).toBe("PUT /x");
+    expect(d("wget --post-data=a=1 https://h/x").detail).toBe("POST /x");
+    expect(d("http PUT https://h/x").detail).toBe("PUT /x");
+    expect(d("curl https://h/a").detail).toBe("GET /a");
+  });
+
+  it("fetch détecté dans tous les segments et après affectations", () => {
+    const a = classifyTool("Bash", { command: "cd shop && curl https://shop.local/api" }, P);
+    expect(a).toMatchObject({ verb: "fetch", target: { kind: "host", value: "shop.local" } });
+    expect(a.detail).toBe("GET /api");
+    const b = classifyTool("Bash", { command: "FOO=1 curl -X POST https://h.io/z" }, P);
+    expect(b).toMatchObject({ verb: "fetch", target: { value: "h.io" }, detail: "POST /z" });
+    expect(classifyTool("Bash", { command: "ls | curl -d @- https://h.io/in" }, P).detail).toBe(
+      "POST /in",
+    );
+    const none = classifyTool("Bash", { command: "cd x && ls" }, P);
+    expect(none).toMatchObject({ verb: "execute", target: { value: "cd x" }, detail: null });
+  });
+
+  it("detail : plafonné, jamais vide, null hors fetch/MCP/délégation", () => {
+    const long = classifyTool("Bash", { command: `curl https://h/${"a".repeat(500)}` }, P);
+    expect(long.detail).toHaveLength(120);
+    expect(classifyTool("WebFetch", {}, P).detail).toBeNull();
+    expect(classifyTool("Task", { subagent_type: "recon" }, P).detail).toBeNull();
+    expect(classifyTool("Task", { description: "faire" }, P).detail).toBeNull();
+    expect(classifyTool("mcp__burp", {}, P).detail).toBeNull();
+    expect(classifyTool("Write", { file_path: "/w/a" }, P).detail).toBeNull();
   });
 
   it("entrée malformée : jamais d'exception, valeurs non vides", () => {

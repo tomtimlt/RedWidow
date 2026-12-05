@@ -14,6 +14,8 @@ export interface ActivityAction {
   seq: number;
   verb: ActivityVerb;
   target: ActivityTarget;
+  /** Précision de l'action (ex. `PUT /api/x`), `null` si absente. */
+  detail: string | null;
   phase: ActivityPhase;
   status: ActivityStatus;
   agentId: string | null;
@@ -91,7 +93,7 @@ export function applyActivity(
       return emptyActivity();
     case "tool.requested": {
       if (state.actions.some((a) => a.toolUseId === event.toolUseId)) return state;
-      const { verb, target } = classifyTool(event.tool, event.input, platform);
+      const { verb, target, detail } = classifyTool(event.tool, event.input, platform);
       const key = `${target.kind}:${target.value}`;
       const known = state.targets.find((t) => t.key === key);
       const phase = phaseOf(verb, (known?.writes ?? 0) > 0);
@@ -100,6 +102,7 @@ export function applyActivity(
         seq: event.seq,
         verb,
         target,
+        detail,
         phase,
         status: "pending",
         agentId: event.agentId ?? null,
