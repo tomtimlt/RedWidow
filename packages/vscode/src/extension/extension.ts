@@ -217,6 +217,7 @@ import {
 import { parseToileMessage, type ToileView, toileView } from "../logic/toile.js";
 import { welcomeSuggestions } from "../logic/welcome.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
+import { attachPage, type PageHost } from "./page-host.js";
 
 const TOKEN_KEY = "redwidow.token";
 const TOKEN_KIND_KEY = "redwidow.tokenKind";
@@ -2665,23 +2666,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     programPanel = panel;
-    let alive = true;
-    let displayed: { projectId: string; view: ProgramView } | null = null;
+    attachPage(panel, createProgramPage(panel));
     panel.onDidDispose(() => {
-      alive = false;
       programPanel = undefined;
     });
-    panel.webview.html = programHtml({
-      locale: getUiLocale(),
-      i18nUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
-      palette: currentPalette(),
-      nonce: makeNonce(),
-      cspSource: panel.webview.cspSource,
-      scriptUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, "program.js")).toString(),
-      styleUri: panel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "css", "program.css"))
-        .toString(),
-    });
+  };
+  /** Page Fiche programme, montable dans n'importe quel panneau (lot 8). */
+  const createProgramPage = (panel: vscode.WebviewPanel): PageHost => {
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    let alive = true;
+    let displayed: { projectId: string; view: ProgramView } | null = null;
     // Une fois le panneau fermé, `panel.webview` lève : on ne le touche plus.
     const postProgram = (message: unknown) => {
       if (alive) void panel.webview.postMessage(message);
@@ -2719,7 +2713,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const confirmModal = async (message: string, detail: string, action: string) =>
       (await vscode.window.showWarningMessage(message, { modal: true, detail }, action)) === action;
 
-    panel.webview.onDidReceiveMessage(async (raw: unknown) => {
+    const onMessage = async (raw: unknown) => {
       const message = parseProgramMessage(raw);
       if (message === null) return;
       try {
@@ -2820,7 +2814,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         reportError(error);
       }
       await push();
-    });
+    };
+    return {
+      render: (webview) => {
+        webview.html = programHtml({
+          locale: getUiLocale(),
+          i18nUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
+          palette: currentPalette(),
+          nonce: makeNonce(),
+          cspSource: webview.cspSource,
+          scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "program.js")).toString(),
+          styleUri: webview
+            .asWebviewUri(vscode.Uri.joinPath(media, "css", "program.css"))
+            .toString(),
+        });
+      },
+      onMessage,
+      onReady: push,
+      dispose: () => {
+        alive = false;
+      },
+    };
   };
 
   /**
@@ -2849,23 +2863,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
     engagementPanel = panel;
-    let alive = true;
-    let displayed: { projectId: string; view: EngagementPageView } | null = null;
+    attachPage(panel, createEngagementPage(panel));
     panel.onDidDispose(() => {
-      alive = false;
       engagementPanel = undefined;
     });
-    panel.webview.html = engagementHtml({
-      locale: getUiLocale(),
-      i18nUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
-      palette: currentPalette(),
-      nonce: makeNonce(),
-      cspSource: panel.webview.cspSource,
-      scriptUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, "engagement.js")).toString(),
-      styleUri: panel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "css", "engagement.css"))
-        .toString(),
-    });
+  };
+  /** Page Engagement, montable dans n'importe quel panneau (lot 8). */
+  const createEngagementPage = (panel: vscode.WebviewPanel): PageHost => {
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    let alive = true;
+    let displayed: { projectId: string; view: EngagementPageView } | null = null;
     const postEngagement = (message: unknown) => {
       if (alive) void panel.webview.postMessage(message);
     };
@@ -2917,7 +2924,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return new TextDecoder("utf-8").decode(await vscode.workspace.fs.readFile(file));
     };
 
-    panel.webview.onDidReceiveMessage(async (raw: unknown) => {
+    const onMessage = async (raw: unknown) => {
       const message = parseEngagementMessage(raw);
       if (message === null) return;
       try {
@@ -3032,7 +3039,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         reportError(error);
       }
       await push();
-    });
+    };
+    return {
+      render: (webview) => {
+        webview.html = engagementHtml({
+          locale: getUiLocale(),
+          i18nUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
+          palette: currentPalette(),
+          nonce: makeNonce(),
+          cspSource: webview.cspSource,
+          scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "engagement.js")).toString(),
+          styleUri: webview
+            .asWebviewUri(vscode.Uri.joinPath(media, "css", "engagement.css"))
+            .toString(),
+        });
+      },
+      onMessage,
+      onReady: push,
+      dispose: () => {
+        alive = false;
+      },
+    };
   };
 
   const openMonitor = (column?: vscode.ViewColumn) => {
@@ -3247,7 +3274,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     killchainPayload = "";
-    killchainPanel = vscode.window.createWebviewPanel(
+    const panel = vscode.window.createWebviewPanel(
       "redwidow.killchain",
       `${PRODUCT_NAME} · Kill chain`,
       redwidowColumn(),
@@ -3258,85 +3285,91 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         localResourceRoots: [media],
       },
     );
-    killchainPanel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    const nonce = makeNonce();
-    killchainPanel.webview.html = killchainHtml({
-      locale: getUiLocale(),
-      i18nUri: killchainPanel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "i18n.js"))
-        .toString(),
-      palette: currentPalette(),
-      nonce,
-      cspSource: killchainPanel.webview.cspSource,
-      scriptUri: killchainPanel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "studio.js"))
-        .toString(),
-      styleUri: killchainPanel.webview
-        .asWebviewUri(vscode.Uri.joinPath(media, "css", "killchain.css"))
-        .toString(),
-    });
-    const panel = killchainPanel;
+    killchainPanel = panel;
+    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
+    attachPage(panel, createKillchainPage(panel));
     panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
     panelMark(panel, "Kill chain", "création");
-    killchainPanel.onDidDispose(() => {
-      findingDeletions.get(panel)?.abort.abort();
+    panel.onDidDispose(() => {
       killchainPanel = undefined;
-      killchainReady = false;
-      killchainRevision++;
-      killchainPayload = "";
       void saveWindows();
     });
-    killchainPanel.webview.onDidReceiveMessage(async (raw: unknown) => {
-      const message = parseStudioMessage(raw);
-      if (message?.type === "ready") {
-        if (killchainReady) return;
-        killchainReady = true;
-        panelMark(panel, "Kill chain", "prêt");
-        await panel.webview.postMessage(localeMessage());
-        killchainPayload = "";
-        await pushKillchain();
-        return;
-      }
-      if (message?.type === "rendered") {
-        if (killchainReady) firstRenderMark(panel, "Kill chain");
-        return;
-      }
-      if (!killchainReady) return;
-      if (message?.type === "openEvidence") {
-        await openEvidence(message.projectId, message.id);
-        return;
-      }
-      if (message?.type === "openReport") {
-        await openReport(message.projectId);
-        return;
-      }
-      if (message?.type === "exportKillchain") {
-        await exportMissionReport(message.projectId, true);
-        return;
-      }
-      if (message?.type === "exportAttackFlow") {
-        await exportMissionReport(message.projectId, false, true);
-        return;
-      }
-      if (message?.type === "exportReport") {
-        await exportMissionReport(message.projectId);
-        return;
-      }
-      if (message?.type === "setPathEdge") {
-        await setPathFromPanel(panel, message);
-        return;
-      }
-      if (message?.type === "deleteFinding") {
-        await deleteFindingFromPanel(panel, message);
-        return;
-      }
-      if (message?.type === "refresh") {
-        await panel.webview.postMessage(localeMessage());
-        killchainPayload = "";
-        await pushKillchain();
-      }
-    });
     void saveWindows();
+  };
+  /** Page Kill chain, montable dans n'importe quel panneau (lot 8). */
+  const createKillchainPage = (panel: vscode.WebviewPanel): PageHost => {
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    const onReady = async () => {
+      await panel.webview.postMessage(localeMessage());
+      killchainPayload = "";
+      await pushKillchain();
+    };
+    return {
+      render: (webview) => {
+        webview.html = killchainHtml({
+          locale: getUiLocale(),
+          i18nUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "i18n.js")).toString(),
+          palette: currentPalette(),
+          nonce: makeNonce(),
+          cspSource: webview.cspSource,
+          scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(media, "studio.js")).toString(),
+          styleUri: webview
+            .asWebviewUri(vscode.Uri.joinPath(media, "css", "killchain.css"))
+            .toString(),
+        });
+      },
+      onMessage: async (raw) => {
+        const message = parseStudioMessage(raw);
+        if (message?.type === "ready") {
+          if (killchainReady) return;
+          killchainReady = true;
+          panelMark(panel, "Kill chain", "prêt");
+          await onReady();
+          return;
+        }
+        if (message?.type === "rendered") {
+          if (killchainReady) firstRenderMark(panel, "Kill chain");
+          return;
+        }
+        if (!killchainReady) return;
+        if (message?.type === "openEvidence") {
+          await openEvidence(message.projectId, message.id);
+          return;
+        }
+        if (message?.type === "openReport") {
+          await openReport(message.projectId);
+          return;
+        }
+        if (message?.type === "exportKillchain") {
+          await exportMissionReport(message.projectId, true);
+          return;
+        }
+        if (message?.type === "exportAttackFlow") {
+          await exportMissionReport(message.projectId, false, true);
+          return;
+        }
+        if (message?.type === "exportReport") {
+          await exportMissionReport(message.projectId);
+          return;
+        }
+        if (message?.type === "setPathEdge") {
+          await setPathFromPanel(panel, message);
+          return;
+        }
+        if (message?.type === "deleteFinding") {
+          await deleteFindingFromPanel(panel, message);
+          return;
+        }
+        if (message?.type === "refresh") await onReady();
+      },
+      onReady,
+      dispose: () => {
+        findingDeletions.get(panel)?.abort.abort();
+        killchainReady = false;
+        killchainRevision++;
+        killchainPayload = "";
+      },
+    };
   };
 
   /** Envoie la vue de la Toile (chat actif) : dédoublonnée par empreinte, différée si le panneau est caché. */
