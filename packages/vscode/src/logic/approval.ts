@@ -15,6 +15,7 @@ import {
 import { isProvider, type Provider } from "./effort.js";
 import { MENTION_KINDS, MENTION_MAX_QUERY, type MentionKind } from "./mentions.js";
 import { summarizeInput, toolLabel } from "./present.js";
+import { isSlashId, type SlashId } from "./slash.js";
 import { parseWelcomeAction, type WelcomeAction } from "./welcome.js";
 
 /** Plafond du texte d'entrée d'outil affiché dans une carte (caractères). */
@@ -146,6 +147,8 @@ export type WebviewMessage =
   /** Ouvre le panneau Monitor. Aucun champ : l'hôte seul choisit la colonne. */
   | { type: "openMonitor" }
   | { type: "exportChat" }
+  /** Commande « / » : identifiant du registre fermé, exécuté par l'hôte seul (aucun argument). */
+  | { type: "slash"; id: SlashId }
   /** Action d'une suggestion d'accueil : identifiant d'une liste fermée, exécuté par l'hôte seul. */
   | { type: "welcomeAction"; action: WelcomeAction }
   /** Enregistre le contenu visible du Monitor ou d'une Sortie en texte : l'hôte choisit nom et dossier. */
@@ -317,6 +320,8 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "openCockpit":
     case "openSessions":
       return only("type") ? { type: m.type } : null;
+    case "slash":
+      return only("type", "id") && isSlashId(m.id) ? { type: "slash", id: m.id } : null;
     case "welcomeAction": {
       const action = parseWelcomeAction(m.action);
       return only("type", "action") && action !== null ? { type: "welcomeAction", action } : null;

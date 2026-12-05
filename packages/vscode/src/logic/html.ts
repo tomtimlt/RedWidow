@@ -219,7 +219,6 @@ export function chatHtml({
 <div id="composer-project-tools">
 <button id="research-next" type="button" class="chip research-request" aria-pressed="false" disabled>${icon("search", "ico chip-ico")}<span data-i18n="Rechercher pour ce message">${localized("Rechercher pour ce message", locale)}</span></button>
 </div>
-<button id="slash-btn" type="button" class="ghost composer-action" popovertarget="slash-pop" aria-haspopup="menu" aria-expanded="false" data-i18n-title="Commandes" title="${localized("Commandes", locale)}" data-i18n-aria-label="Commandes" aria-label="${localized("Commandes", locale)}">${icon("slash")}<span data-i18n="Commandes">${localized("Commandes", locale)}</span></button>
 </div>
 <div id="model-pop" class="pop" popover="auto" aria-labelledby="model-pop-title">
 <div class="pop-head"><span id="model-pop-title" class="pop-title">${icon("sparkle", "ico pop-title-ico")}<span data-i18n="Modèle">${localized("Modèle", locale)}</span></span><span class="pop-sub"><span data-i18n="Pour le message suivant">${localized("Pour le message suivant", locale)}</span></span></div>
@@ -230,9 +229,7 @@ export function chatHtml({
 <div class="pop-foot"><button id="models-connect" type="button" class="ghost" hidden><span data-i18n="Configurer la connexion">${localized("Configurer la connexion", locale)}</span></button><button id="models-refresh" type="button" class="ghost" data-i18n-title="Actualiser la liste des modèles" title="${localized("Actualiser la liste des modèles", locale)}">${icon("refresh")}<span id="models-refresh-label"><span data-i18n="Actualiser la liste">${localized("Actualiser la liste", locale)}</span></span></button></div>
 </div>
 <div id="mention-pop" class="pop" popover="auto" data-i18n-aria-label="Conteneurs" aria-label="${localized("Conteneurs", locale)}"><div id="mention-list" role="listbox" data-i18n-aria-label="Conteneurs" aria-label="${localized("Conteneurs", locale)}"></div><p id="mention-empty" class="tip" hidden><span data-i18n="Aucun conteneur">${localized("Aucun conteneur", locale)}</span></p></div>
-<div id="slash-pop" class="pop" popover="auto" data-i18n-aria-label="Commandes" aria-label="${localized("Commandes", locale)}">
-<button id="cmd-clear" type="button" class="cmd-opt"><span class="cmd">/clear</span><span class="cmd-desc"><span data-i18n="Nouvelle conversation">${localized("Nouvelle conversation", locale)}</span></span></button>
-</div>
+<div id="slash-pop" class="pop" popover="auto" data-i18n-aria-label="Commandes" aria-label="${localized("Commandes", locale)}"><div id="slash-list" role="listbox" data-i18n-aria-label="Commandes" aria-label="${localized("Commandes", locale)}"></div></div>
 <div id="mode-pop" class="pop" popover="auto" role="menu" aria-labelledby="mode-pop-title">
 <p id="mode-pop-title" class="pop-title"><span data-i18n="Mode de supervision">${localized("Mode de supervision", locale)}</span></p>
 <button id="mode-supervised" type="button" class="mode-opt" role="menuitemradio" aria-checked="true"><span class="mode-opt-ico">${icon("shield")}</span><span class="mode-opt-text"><span class="mode-opt-name" data-i18n="Supervisé">${localized("Supervisé", locale)}</span><span class="mode-opt-desc" data-i18n="Chaque action sensible attend votre accord.">${localized("Chaque action sensible attend votre accord.", locale)}</span></span></button>

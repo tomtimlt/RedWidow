@@ -1378,7 +1378,7 @@ input::placeholder {
   font-size: var(--jn-fs-sm);
 }
 #mention-list,
-#slash-pop {
+#slash-list {
   display: flex;
   flex-direction: column;
   gap: 2px;

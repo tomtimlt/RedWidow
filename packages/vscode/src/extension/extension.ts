@@ -188,6 +188,7 @@ import {
   SHARED_HISTORY_MAX_ENTRIES,
 } from "../logic/shared-history.js";
 import { shortcutLabel } from "../logic/shortcuts.js";
+import { findSlash, slashRegistry } from "../logic/slash.js";
 import { readSources } from "../logic/sources.js";
 import {
   creationContainers,
@@ -1309,7 +1310,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   ) => {
     const message = parseWebviewMessage(raw);
     if (message === null) return;
-    if (message.type === "ready") reply(localeMessage());
+    if (message.type === "ready") {
+      reply(localeMessage());
+      reply({ type: "slashRegistry", commands: slashRegistry() });
+    }
     try {
       const conversationOnly = !folder || slots.get(id)?.session?.view().conversationOnly === true;
       setActive(id);
@@ -1335,6 +1339,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               reply({ type: "mentionRefused", requestId: message.requestId, reason: "path" });
             if (visible()) await vscode.commands.executeCommand("vscode.openFolder");
             return;
+          case "slash":
+            // Sans dossier, une commande de projet propose d'ouvrir un dossier ; les autres s'exécutent.
+            if (findSlash(message.id)?.needsProject) {
+              if (visible()) await vscode.commands.executeCommand("vscode.openFolder");
+              return;
+            }
+            break;
           case "setBypass":
           case "setLearning":
           case "setCapability":
@@ -1602,6 +1613,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "reset":
           s.reset();
           return reply(await welcomeMessage(s.view()));
+        case "slash": {
+          // Table fermée : l'identifiant est cherché dans le registre, la commande cible est lancée sans argument.
+          const entry = findSlash(message.id);
+          if (!entry || !visible()) return;
+          if (entry.command === null) {
+            s.reset();
+            return reply(await welcomeMessage(s.view()));
+          }
+          await vscode.commands.executeCommand(entry.command);
+          return;
+        }
         case "welcomeAction": {
           // Liste fermée, validée par `parseWebviewMessage` : aucune donnée de la webview n'est exécutée.
           switch (message.action) {

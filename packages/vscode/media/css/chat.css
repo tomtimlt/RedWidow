@@ -596,6 +596,14 @@ body.paused .thinking-dots {
 #mention-pop {
   width: min(260px, calc(100vw - 16px));
 }
+#slash-pop:not(:popover-open) {
+  display: none;
+}
+/* Autocomplétion « / » : la liste défile, l'identifiant ne se coupe jamais. */
+#slash-pop .cmd {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 #cfg-pop {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

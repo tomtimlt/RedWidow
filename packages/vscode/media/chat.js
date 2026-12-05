@@ -1180,7 +1180,7 @@
     },
   });
   const slashPop = $("slash-pop");
-  const slashBtn = $("slash-btn");
+  const slashList = $("slash-list");
   // Menu « … » de l'en-tête : actions sur le fil et accès aux sessions.
   const morePop = $("more-pop");
   wirePop(morePop, $("more-btn"), {
@@ -1226,16 +1226,71 @@
   });
   const mentionBtn = $("mention-btn");
   const hashBtn = $("hash-btn");
-  wirePop(slashPop, slashBtn, {
-    render() {},
-    focus() {
-      slashPop.querySelector("button:not(:disabled)")?.focus();
-    },
+  // Commandes « / » : autocomplétion sur « / » en début de saisie. Le registre vient de l'hôte (libellés
+  // seulement) ; choisir une entrée n'envoie que son identifiant, jamais le texte saisi.
+  let slashEntries = [];
+  let slashShown = [];
+  let slashActive = 0;
+  const slashOpen = () => slashPop.matches(":popover-open");
+  const slashOptionId = (entry) => `slash-opt-${entry.id}`;
+  function closeSlash() {
+    if (slashOpen()) slashPop.hidePopover();
+  }
+  slashPop.addEventListener("toggle", (e) => {
+    if (e.newState === "open") return;
+    input.removeAttribute("aria-controls");
+    input.removeAttribute("aria-activedescendant");
   });
-  $("cmd-clear").addEventListener("click", () => {
-    slashPop.hidePopover();
-    resetConversation();
-  });
+  function paintSlash() {
+    const options = [...slashList.querySelectorAll("button")];
+    options.forEach((btn, i) => {
+      const on = i === slashActive;
+      btn.setAttribute("aria-selected", String(on));
+      if (on) {
+        btn.scrollIntoView({ block: "nearest" });
+        input.setAttribute("aria-activedescendant", btn.id);
+      }
+    });
+  }
+  function renderSlash(query) {
+    slashShown = UI.filterSlash(slashEntries, query, (text) => t(text));
+    if (slashShown.length === 0) {
+      closeSlash();
+      return;
+    }
+    if (slashActive >= slashShown.length) slashActive = 0;
+    slashList.replaceChildren(
+      ...slashShown.map((entry) => {
+        const btn = el("button", "cmd-opt");
+        btn.type = "button";
+        btn.id = slashOptionId(entry);
+        btn.tabIndex = -1;
+        btn.setAttribute("role", "option");
+        btn.append(el("span", "cmd", entry.label), el("span", "cmd-desc", t(entry.description)));
+        // La saisie garde le focus : le clic ne le déplace pas.
+        btn.addEventListener("mousedown", (event) => event.preventDefault());
+        btn.addEventListener("click", () => runSlash(entry.id));
+        return btn;
+      }),
+    );
+    input.setAttribute("aria-controls", "slash-list");
+    if (!slashOpen()) slashPop.showPopover();
+    place(slashPop, input);
+    paintSlash();
+  }
+  function openSlash(query) {
+    slashActive = 0;
+    renderSlash(query);
+  }
+  function runSlash(id) {
+    if (!slashEntries.some((entry) => entry.id === id)) return;
+    closeSlash();
+    input.value = "";
+    grow();
+    input.focus();
+    if (id === "clear") bypassUserOff = true;
+    vscode.postMessage({ type: "slash", id });
+  }
   const mentionPop = $("mention-pop");
   const mentionList = $("mention-list");
   const mentionEmpty = $("mention-empty");
@@ -2261,6 +2316,8 @@
         log.replaceChildren();
       }
       render(message.view);
+    } else if (message && message.type === "slashRegistry") {
+      slashEntries = UI.safeSlashRegistry(message.commands);
     } else if (message && message.type === "welcome") {
       welcomeSuggestions = safeWelcome(message.suggestions);
       if (!document.hidden && lastView && lastView.items.length === 0) render(lastView);
@@ -2614,6 +2671,13 @@
   }
   input.addEventListener("input", () => {
     grow();
+    const slash = UI.slashQuery(input.value);
+    if (slash !== null && slashEntries.length > 0) {
+      closeMention();
+      openSlash(slash);
+      return;
+    }
+    closeSlash();
     const cursor = input.selectionStart ?? input.value.length;
     if (UI.hashSpan(input.value, cursor) || UI.mentionSpan(input.value, cursor)) openMention();
     else closeMention();
@@ -2623,6 +2687,44 @@
     submit();
   });
   input.addEventListener("keydown", (e) => {
+    if (slashOpen()) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeSlash();
+        return;
+      }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        slashActive = Math.max(
+          0,
+          UI.listboxKey(
+            { active: slashActive },
+            e.key,
+            slashShown.map(() => ({ disabled: false })),
+          ).active,
+        );
+        paintSlash();
+        return;
+      }
+      if (e.key === "Tab" && !e.shiftKey) {
+        // Complète la saisie avec la commande choisie, sans l'exécuter.
+        const entry = slashShown[slashActive];
+        if (entry) {
+          e.preventDefault();
+          input.value = entry.label;
+          grow();
+          slashActive = 0;
+          renderSlash(UI.slashQuery(input.value));
+        }
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        const entry = slashShown[slashActive];
+        if (entry) runSlash(entry.id);
+        return;
+      }
+    }
     if (mentionOpen()) {
       if (e.key === "Escape") {
         e.preventDefault();

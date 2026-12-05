@@ -498,6 +498,38 @@
 
   const TOKEN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 
+  /** Commande « / » en cours de saisie : le texte entier est `/` suivi de lettres. Sinon `null`. */
+  function slashQuery(text) {
+    const m = /^\/([A-Za-z]*)$/.exec(typeof text === "string" ? text : "");
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  /** Registre reçu de l'hôte, ramené à la forme attendue (id, libellé « /id » et description bornés). */
+  function safeSlashRegistry(items) {
+    if (!Array.isArray(items)) return [];
+    const out = [];
+    for (const it of items.slice(0, 40)) {
+      if (!it || typeof it.id !== "string" || !/^[a-z]{1,20}$/.test(it.id)) continue;
+      if (it.label !== `/${it.id}`) continue;
+      if (typeof it.description !== "string" || it.description.length > 100) continue;
+      out.push({ id: it.id, label: it.label, description: it.description });
+    }
+    return out;
+  }
+
+  /** Filtre à la frappe : identifiants qui commencent par la requête d'abord, puis ceux qui la contiennent. */
+  function filterSlash(entries, query, describe = (text) => text) {
+    const q = String(query ?? "").toLowerCase();
+    if (q === "") return [...entries];
+    const starts = entries.filter((e) => e.id.startsWith(q));
+    const rest = entries.filter(
+      (e) =>
+        !e.id.startsWith(q) &&
+        (e.id.includes(q) || describe(e.description).toLowerCase().includes(q)),
+    );
+    return [...starts, ...rest];
+  }
+
   /** Jeton court (nom de conteneur, de terminal) : seul ce motif est affiché ou inséré dans un prompt. */
   function safeToken(value) {
     return typeof value === "string" && TOKEN.test(value);
@@ -619,6 +651,9 @@
     filterContainers,
     safeContainers,
     safeToken,
+    slashQuery,
+    safeSlashRegistry,
+    filterSlash,
     toolGroupSummary,
     filterTerminals,
     safeTerminals,

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
 import { chatHtml, cockpitHtml, killchainHtml, studioHtml, toileHtml } from "../src/logic/html.js";
+import { slashRegistry } from "../src/logic/slash.js";
 import { toileView } from "../src/logic/toile.js";
 import { welcomeSuggestions } from "../src/logic/welcome.js";
 
@@ -95,6 +96,8 @@ const STATES = [
   "chat-plus-menu",
   "chat-model-picker",
   "chat-settings-pop",
+  "chat-slash-open",
+  "chat-slash-filtered",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -112,6 +115,12 @@ const CLICK: Partial<Record<PreviewState, string>> = {
   "chat-plus-menu": "composer-menu-btn",
   "chat-model-picker": "model-chip",
   "chat-settings-pop": "cfg-btn",
+};
+
+/** Saisie simulée après réception de la vue (déclenche l'événement `input` de la zone de texte). */
+const TYPE: Partial<Record<PreviewState, string>> = {
+  "chat-slash-open": "/",
+  "chat-slash-filtered": "/pre",
 };
 
 /** Message `welcome` de l'hôte : les vraies suggestions (`welcomeSuggestions`) pour l'état donné. */
@@ -134,6 +143,9 @@ const EXTRA_MESSAGES: Partial<Record<PreviewState, unknown[]>> = {
   "chat-welcome-no-provider": [welcome({ hasProvider: false, hasProject: false })],
   "chat-welcome-project": [welcome({ programEmpty: true })],
   "chat-welcome-container": [welcome({ runningContainers: ["htb1"] })],
+  // Commandes « / » : le vrai registre, réduit à ses libellés comme l'envoie l'hôte.
+  "chat-slash-open": [{ type: "slashRegistry", commands: slashRegistry() }],
+  "chat-slash-filtered": [{ type: "slashRegistry", commands: slashRegistry() }],
 };
 
 /** États d'aperçu dont la conversation est vide (écran d'accueil). */
@@ -373,6 +385,7 @@ const shim = (
   messages: unknown[],
   click: string | undefined,
   lift?: string,
+  type?: string,
 ) => {
   const triggers = Array.isArray(trigger) ? trigger : [trigger];
   const posts = messages
@@ -388,7 +401,7 @@ const shim = (
 const csp=[];document.addEventListener("securitypolicyviolation",(e)=>{csp.push(e.violatedDirective+" "+e.blockedURI);});
 document.body.classList.add(...${JSON.stringify(cls.split(" "))});
 window.acquireVsCodeApi=()=>({postMessage:(m)=>{if(${JSON.stringify(triggers)}.includes(m.type))setTimeout(()=>{${posts}},0);}});
-window.addEventListener("load",()=>setTimeout(()=>{${click ? `document.getElementById("${click}").click();` : ""}${lift ? `setTimeout(()=>document.getElementById("${lift}").style.setProperty("max-height","none"),100);` : ""}
+window.addEventListener("load",()=>setTimeout(()=>{${click ? `document.getElementById("${click}").click();` : ""}${type ? `{const i=document.getElementById("input");i.focus();i.value=${JSON.stringify(type)};i.dispatchEvent(new Event("input"));}` : ""}${lift ? `setTimeout(()=>document.getElementById("${lift}").style.setProperty("max-height","none"),100);` : ""}
 setTimeout(()=>{${MEASURE}
 parent.postMessage({ready:true,csp:csp.join(";"),overflow:bad},"*");},300);},50));`;
 };
@@ -698,7 +711,7 @@ describe("pages de prévisualisation", () => {
           )
           .replace(
             '<script nonce="preview" src="../media/ui.js"></script>',
-            `<script nonce="preview">${shim(t.cls, "ready", [{ type: "view", view }, CHAT_CONTAINERS, ...(EXTRA_MESSAGES[state] ?? [])], CLICK[state], state === "vitrine-accueil-config" ? "cfg-pop" : undefined)}</script>\n<script nonce="preview" src="../media/ui.js"></script>`,
+            `<script nonce="preview">${shim(t.cls, "ready", [{ type: "view", view }, CHAT_CONTAINERS, ...(EXTRA_MESSAGES[state] ?? [])], CLICK[state], state === "vitrine-accueil-config" ? "cfg-pop" : undefined, TYPE[state])}</script>\n<script nonce="preview" src="../media/ui.js"></script>`,
           );
         expect(html).toContain("Content-Security-Policy");
         expect(html).toContain(`vscode-${theme === "hc" ? "high-contrast" : theme}`);

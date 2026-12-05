@@ -257,11 +257,11 @@ describe("composer et Configurer (lot P1)", () => {
     expect(tag("attach")).toBe("");
     expect(html).not.toContain("bientôt");
   });
-  it("le menu « / » ne propose que /clear", () => {
-    const menu = section('id="slash-pop"', 'id="cfg-pop"');
+  it("le menu « / » est une liste d'autocomplétion remplie par le registre de l'hôte", () => {
+    const menu = section('id="slash-pop"', 'id="mode-pop"');
     const studio = read("../media/studio.js");
-    expect(menu.match(/class="cmd-opt"/g)).toHaveLength(1);
-    expect(menu).toContain("/clear");
+    expect(menu).toContain('id="slash-list" role="listbox"');
+    expect(menu).not.toContain("cmd-opt");
     expect(menu).not.toContain("/start");
     expect(js).not.toContain("/start");
     expect(studio).not.toContain("/start");
@@ -311,12 +311,11 @@ describe("composer et Configurer (lot P1)", () => {
     );
     expect(html).not.toContain('id="mission"');
   });
-  it("les boutons @, # et / existent, le dernier ouvre le menu", () => {
+  it("les boutons @ et # existent ; « / » s'ouvre à la frappe, sans bouton", () => {
     expect(tag("mention-btn")).toContain('aria-controls="mention-pop"');
     expect(tag("hash-btn")).toContain('aria-controls="mention-pop"');
     expect(html.indexOf('id="hash-btn"')).toBeGreaterThan(html.indexOf('id="mention-btn"'));
-    expect(html.indexOf('id="hash-btn"')).toBeLessThan(html.indexOf('id="slash-btn"'));
-    expect(tag("slash-btn")).toContain('popovertarget="slash-pop"');
+    expect(tag("slash-btn")).toBe("");
     expect(html).toContain('id="mention-pop"');
     expect(html).toContain('id="mention-list"');
   });
@@ -425,12 +424,13 @@ describe("Compositeur (lot 6) : « + » pour le contexte, modèle près d'Envoye
   const more = section('id="more-pop"', 'id="bypass-pop"');
   const header = section('id="bar"', 'id="environment-page"');
 
-  it("« + » ne contient que le contexte (Commandes reste jusqu'au lot 7)", () => {
+  it("« + » ne contient que le contexte (Commandes est passé au « / » au lot 7)", () => {
     for (const id of ["attach-btn", "mention-btn", "hash-btn", "research-next"])
       expect(plus, id).toContain(`id="${id}"`);
     for (const id of ["export-chat-btn", "composer-settings", "composer-resources", "model-chip"])
       expect(plus, id).not.toContain(`id="${id}"`);
-    expect(plus).toContain('id="slash-btn"');
+    expect(plus).not.toContain('id="slash-btn"');
+    expect(plus).not.toContain("Commandes");
   });
 
   it("le sélecteur de modèle est unique : bouton près d'Envoyer, liste dans model-pop", () => {
@@ -477,7 +477,6 @@ describe("Compositeur (lot 6) : « + » pour le contexte, modèle près d'Envoye
       "mention-btn": plus,
       "hash-btn": plus,
       "research-next": plus,
-      "slash-btn": plus,
       "export-chat-btn": more,
       "composer-settings": cfg,
       "composer-resources": cfg,
