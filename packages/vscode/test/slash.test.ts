@@ -38,6 +38,11 @@ describe("registre des commandes « / »", () => {
     ]);
   });
 
+  it("/mission ouvre le panneau Mission, /programme la fiche programme", () => {
+    expect(findSlash("mission")?.command).toBe("redwidow.openMission");
+    expect(findSlash("programme")?.command).toBe("redwidow.openProgram");
+  });
+
   it("a des identifiants uniques, en minuscules sans accent", () => {
     const ids = SLASH_COMMANDS.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);

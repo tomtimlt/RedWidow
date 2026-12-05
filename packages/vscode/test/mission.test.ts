@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import {
+  isMissionTab,
+  MISSION_SUBS,
+  MISSION_TABS,
+  missionSubs,
+  missionTarget,
+  normalizeMissionTarget,
+  parseMissionNav,
+  sameMissionTarget,
+} from "../src/logic/mission.js";
+
+describe("cibles de la Mission", () => {
+  it("la liste des onglets est fermée et chaque onglet a une entrée de sous-onglets", () => {
+    expect([...MISSION_TABS]).toEqual(["overview", "killchain", "toile", "evidence", "report"]);
+    for (const tab of MISSION_TABS) expect(MISSION_SUBS[tab]).toBeDefined();
+    expect(isMissionTab("toile")).toBe(true);
+    expect(isMissionTab("monitor")).toBe(false);
+    expect(isMissionTab(undefined)).toBe(false);
+  });
+
+  it("remplit le sous-onglet par défaut", () => {
+    expect(missionTarget("overview")).toEqual({ tab: "overview", sub: "program" });
+    expect(missionTarget("toile")).toEqual({ tab: "toile", sub: "graph" });
+    expect(missionTarget("killchain")).toEqual({ tab: "killchain" });
+    expect(missionTarget("overview", "engagement")).toEqual({ tab: "overview", sub: "engagement" });
+  });
+
+  it("refuse un onglet ou un sous-onglet inconnu, ou qui n'est pas celui de l'onglet", () => {
+    expect(normalizeMissionTarget("monitor")).toBeNull();
+    expect(normalizeMissionTarget(3)).toBeNull();
+    expect(normalizeMissionTarget("overview", "graph")).toBeNull();
+    expect(normalizeMissionTarget("killchain", "program")).toBeNull();
+    expect(normalizeMissionTarget("overview", 1)).toBeNull();
+    expect(normalizeMissionTarget("overview", "accounts")).toEqual({
+      tab: "overview",
+      sub: "accounts",
+    });
+    expect(missionSubs("report")).toEqual([]);
+  });
+
+  it("parseMissionNav : forme exacte, identifiants de la liste fermée", () => {
+    expect(parseMissionNav({ type: "missionNav", tab: "killchain" })).toEqual({ tab: "killchain" });
+    expect(parseMissionNav({ type: "missionNav", tab: "overview", sub: "engagement" })).toEqual({
+      tab: "overview",
+      sub: "engagement",
+    });
+    expect(parseMissionNav({ type: "missionNav", tab: "overview" })).toEqual({
+      tab: "overview",
+      sub: "program",
+    });
+    // Ignorés : onglet inconnu, sous-onglet étranger, champ en plus, mauvais type, forme invalide.
+    expect(parseMissionNav({ type: "missionNav", tab: "monitor" })).toBeNull();
+    expect(parseMissionNav({ type: "missionNav", tab: "overview", sub: "x" })).toBeNull();
+    expect(parseMissionNav({ type: "missionNav", tab: "report", path: "/etc" })).toBeNull();
+    expect(parseMissionNav({ type: "missionNav", tab: "report", html: "<b>" })).toBeNull();
+    expect(parseMissionNav({ type: "refresh", tab: "report" })).toBeNull();
+    expect(parseMissionNav({ type: "missionNav" })).toBeNull();
+    expect(parseMissionNav(null)).toBeNull();
+    expect(parseMissionNav("missionNav")).toBeNull();
+    expect(parseMissionNav([{ type: "missionNav", tab: "report" }])).toBeNull();
+  });
+
+  it("sameMissionTarget compare onglet et sous-onglet", () => {
+    expect(sameMissionTarget(missionTarget("toile"), missionTarget("toile", "graph"))).toBe(true);
+    expect(sameMissionTarget(missionTarget("overview"), missionTarget("overview", "project"))).toBe(
+      false,
+    );
+  });
+});

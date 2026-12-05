@@ -4,7 +4,7 @@
 // texte est inséré en `textContent` ; positions et classes passent par des attributs SVG, jamais par une chaîne
 // `style=` (CSP sans `unsafe-inline`).
 (() => {
-  const vscode = acquireVsCodeApi();
+  const vscode = globalThis.RedWidowMissionApi ?? acquireVsCodeApi();
   const fallbackText = (key, ...values) =>
     typeof key === "string"
       ? key

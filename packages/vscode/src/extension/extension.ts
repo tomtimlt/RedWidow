@@ -110,6 +110,7 @@ import {
   chatHtml,
   cockpitHtml,
   engagementHtml,
+  injectMissionNav,
   killchainHtml,
   makeNonce,
   programHtml,
@@ -133,6 +134,13 @@ import {
   mentionGlob,
   resolveMentionFile,
 } from "../logic/mentions.js";
+import {
+  type MissionTarget,
+  missionTabLabel,
+  missionTarget,
+  parseMissionNav,
+  sameMissionTarget,
+} from "../logic/mission.js";
 import { prepareMissionFolder } from "../logic/mission-folder.js";
 import { missionReport, missionReportPreview } from "../logic/mission-report.js";
 import { missionSnapshot } from "../logic/mission-snapshot.js";
@@ -218,7 +226,7 @@ import {
 import { parseToileMessage, type ToileView, toileView } from "../logic/toile.js";
 import { welcomeSuggestions } from "../logic/welcome.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
-import { attachPage, type PageHost } from "./page-host.js";
+import { attachPage, type PageHost, type PageMount } from "./page-host.js";
 
 const TOKEN_KEY = "redwidow.token";
 const TOKEN_KIND_KEY = "redwidow.tokenKind";
@@ -493,6 +501,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let reportPanel: vscode.WebviewPanel | undefined;
   let killchainPanel: vscode.WebviewPanel | undefined;
   let toilePanel: vscode.WebviewPanel | undefined;
+  /** Panneau Mission (lot 10) : un seul onglet d'éditeur, dont l'hôte change la page montée. */
+  let missionPanel: vscode.WebviewPanel | undefined;
+  const missionState: {
+    /** Page affichée (ou en cours d'affichage) dans le panneau Mission. */
+    target: MissionTarget;
+    /** Rang de la dernière navigation : une navigation plus ancienne qui finit tard est abandonnée. */
+    token: number;
+    mounted: { mount: PageMount; release: () => void } | undefined;
+  } = { target: missionTarget("overview"), token: 0, mounted: undefined };
   let studioReady = false;
   let killchainReady = false;
   let toileReady = false;
@@ -606,6 +623,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       killchainPanel,
       toilePanel,
       reportPanel,
+      missionPanel,
     ])
       void panel?.webview.postMessage(message);
     for (const watch of watches) void watch.panel.webview.postMessage(message);
@@ -645,6 +663,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         killchainPanel,
         toilePanel,
         reportPanel,
+        missionPanel,
       ])
         void panel?.webview.postMessage(message);
       for (const watch of watches) void watch.panel.webview.postMessage(message);
@@ -2330,8 +2349,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (monitorPanel) entries.push({ kind: "monitor" });
     if (cockpitPanel) entries.push({ kind: "cockpit" });
     if (studioPanel) entries.push({ kind: "settings" });
-    if (killchainPanel) entries.push({ kind: "killchain" });
-    if (toilePanel) entries.push({ kind: "toile" });
+    if (missionPanel) entries.push({ kind: "mission", tab: missionState.target.tab });
     await context.workspaceState.update(WINDOWS_KEY, entries);
   };
   const pushMonitor = (view?: ChatView) => {
@@ -2653,7 +2671,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       engagement: engagementLine(defaultConfigDir(), projectId) ?? null,
     });
   };
-  const openProgram = () => {
+  const openProgramPanel = () => {
     if (programPanel) {
       programPanel.reveal();
       return;
@@ -2845,7 +2863,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    * geste passe par une modale native confirmée côté hôte. Aucun journal de session n'existe côté
    * hôte : les événements d'état ne sont pas émis ici (le geste n'en dépend pas).
    */
-  const openEngagement = () => {
+  const openEngagementPanel = () => {
     if (engagementPanel) {
       engagementPanel.reveal();
       return;
@@ -3278,7 +3296,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     findingsWatcher.onDidCreate(onFindingsChanged),
     findingsWatcher.onDidDelete(onFindingsChanged),
   );
-  const openKillchain = () => {
+  const openKillchainPanel = () => {
     if (killchainPanel) {
       killchainPanel.reveal();
       void pushKillchain();
@@ -3413,7 +3431,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       pushToile();
     }, 120);
   };
-  const openToile = () => {
+  const openToilePanel = () => {
     if (toilePanel) {
       toilePanel.reveal();
       pushToile();
@@ -3804,20 +3822,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
     );
   };
-  const openReport = async (expectedProjectId?: string) => {
+  /** Données du rapport : projet actif (le même que celui attendu) et trouvailles, relus avant d'afficher. */
+  const prepareReport = async (expectedProjectId?: string) => {
+    const generation = findingProjectGeneration;
+    const file = await readProjects(defaultConfigDir());
+    const project = windowProject(file);
+    if (
+      !project ||
+      (expectedProjectId !== undefined && project.id !== expectedProjectId) ||
+      projectChanging
+    )
+      throw new CodedError("project.absent");
+    const findings = await readFindings(defaultConfigDir(), project.id);
+    if (generation !== findingProjectGeneration || projectChanging)
+      throw new CodedError("project.absent");
+    return { project, findings, generation };
+  };
+  const openReportPanel = async (expectedProjectId?: string) => {
     try {
-      const generation = findingProjectGeneration;
-      const file = await readProjects(defaultConfigDir());
-      const project = windowProject(file);
-      if (
-        !project ||
-        (expectedProjectId !== undefined && project.id !== expectedProjectId) ||
-        projectChanging
-      )
-        throw new CodedError("project.absent");
-      const findings = await readFindings(defaultConfigDir(), project.id);
-      if (generation !== findingProjectGeneration || projectChanging)
-        throw new CodedError("project.absent");
+      const { project, findings, generation } = await prepareReport(expectedProjectId);
       reportPanel?.dispose();
       const media = vscode.Uri.joinPath(context.extensionUri, "media");
       const panel = vscode.window.createWebviewPanel(
@@ -4988,6 +5011,222 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
 
   /**
+   * Panneau Mission (lot 10) : un seul onglet d'éditeur dont l'hôte remplace la page. Chaque page garde
+   * son HTML, son script et son protocole ; la barre d'onglets (rendue côté hôte) est injectée en tête.
+   * La webview n'envoie qu'un identifiant, validé contre la liste fermée de `logic/mission.ts`.
+   * Les singletons des pages (`killchainPanel`, `toilePanel`, `reportPanel`) pointent vers ce panneau
+   * tant que leur page y est montée, et sont rendus au démontage.
+   */
+  type MissionPage = { host: PageHost; release: () => void };
+  const missionTitle = (target: MissionTarget) =>
+    `${PRODUCT_NAME} · ${t("Mission")} · ${missionTabLabel(target.tab)}`;
+  /** Démonte la page courante : plus aucun message ne lui parvient, puis ses singletons sont rendus. */
+  const releaseMission = () => {
+    const current = missionState.mounted;
+    missionState.mounted = undefined;
+    current?.mount.detach();
+    current?.release();
+  };
+  /**
+   * Prépare la page d'une cible. Les lectures asynchrones (Rapport) se font ici, sans effet de bord ;
+   * la fonction renvoyée prend les singletons et crée la page, une fois l'ancienne page démontée.
+   */
+  const prepareMissionPage = async (
+    panel: vscode.WebviewPanel,
+    target: MissionTarget,
+    expectedProjectId?: string,
+  ): Promise<(() => MissionPage) | undefined> => {
+    switch (target.tab) {
+      case "overview":
+        if (target.sub === "engagement")
+          return () => ({ host: createEngagementPage(panel), release: () => {} });
+        // Projet et Comptes de test arrivent au lot 11 : d'ici là, ils ouvrent les Réglages.
+        if (target.sub === "program")
+          return () => ({ host: createProgramPage(panel), release: () => {} });
+        return undefined;
+      case "killchain":
+        return () => {
+          killchainPayload = "";
+          killchainPanel = panel;
+          return {
+            host: createKillchainPage(panel),
+            release: () => {
+              if (killchainPanel === panel) killchainPanel = undefined;
+            },
+          };
+        };
+      case "toile":
+        return () => {
+          toilePayload = "";
+          toileDirty = false;
+          toilePanel = panel;
+          return {
+            host: createToilePage(panel),
+            release: () => {
+              if (toilePanel === panel) toilePanel = undefined;
+            },
+          };
+        };
+      case "report": {
+        const { project, findings, generation } = await prepareReport(expectedProjectId);
+        return () => {
+          reportPanel = panel;
+          const page = createReportPage(panel, project, findings, generation);
+          refreshReportLocale = page.refresh;
+          return {
+            host: page,
+            release: () => {
+              if (reportPanel !== panel) return;
+              reportPanel = undefined;
+              refreshReportLocale = () => {};
+            },
+          };
+        };
+      }
+      default:
+        // Preuves et audit : arrive au lot 11 ; d'ici là, la page Audit des Réglages.
+        return undefined;
+    }
+  };
+  /** Page Réglages qui tient lieu d'un onglet pas encore migré (lot 11), sinon `undefined`. */
+  const missionSettingsPage = (target: MissionTarget): StudioPage | undefined => {
+    if (target.tab === "evidence") return "audit";
+    if (target.tab === "overview" && target.sub === "project") return "project";
+    if (target.tab === "overview" && target.sub === "accounts") return "accounts";
+    return undefined;
+  };
+  /** Ajoute la barre d'onglets à une page, et prend en charge `missionNav` avant la page elle-même. */
+  const withMissionNav = (host: PageHost, target: MissionTarget): PageHost => ({
+    render: (webview) => {
+      host.render(webview);
+      const navScript = vscode.Uri.joinPath(context.extensionUri, "media", "mission-nav.js");
+      webview.html = injectMissionNav(webview.html, {
+        target,
+        locale: getUiLocale(),
+        navScriptUri: webview.asWebviewUri(navScript).toString(),
+      });
+    },
+    onMessage: (raw) => {
+      const nav = parseMissionNav(raw);
+      if (nav !== null) {
+        showMissionTarget(nav);
+        return;
+      }
+      return host.onMessage(raw);
+    },
+    onReady: () => host.onReady(),
+    dispose: () => host.dispose(),
+  });
+  /** Affiche une page dans le panneau Mission (déjà créé). Un onglet pas migré ouvre les Réglages. */
+  const showMissionTarget = (target: MissionTarget, expectedProjectId?: string): void => {
+    const panel = missionPanel;
+    if (!panel) return;
+    const settings = missionSettingsPage(target);
+    if (settings !== undefined) {
+      openStudio(settings);
+      return;
+    }
+    // Même page déjà montée : rien à recharger, la page repart de sa vue courante.
+    if (
+      missionState.mounted &&
+      expectedProjectId === undefined &&
+      target.tab !== "report" &&
+      sameMissionTarget(target, missionState.target)
+    ) {
+      void missionState.mounted.mount.host.onReady();
+      return;
+    }
+    const token = ++missionState.token;
+    void (async () => {
+      let shown = target;
+      let make: (() => MissionPage) | undefined;
+      try {
+        make = await prepareMissionPage(panel, target, expectedProjectId);
+      } catch (error) {
+        void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
+      }
+      if (token !== missionState.token || missionPanel !== panel) return;
+      // Rapport impossible (aucun projet) sur un panneau neuf : on retombe sur la fiche programme.
+      if (make === undefined) {
+        if (missionState.mounted) return;
+        make = await prepareMissionPage(panel, missionTarget("overview", "program"));
+        shown = missionTarget("overview", "program");
+        if (make === undefined || token !== missionState.token || missionPanel !== panel) return;
+      }
+      releaseMission();
+      const page = make();
+      missionState.mounted = {
+        mount: attachPage(panel, withMissionNav(page.host, shown)),
+        release: page.release,
+      };
+      missionState.target = shown;
+      panel.title = missionTitle(shown);
+      void saveWindows();
+    })();
+  };
+  /**
+   * Ouvre la Mission. Sans cible : le panneau existant est seulement révélé, un panneau neuf s'ouvre
+   * sur la vue d'ensemble. Un seul panneau Mission.
+   */
+  const openMission = (target?: MissionTarget, expectedProjectId?: string) => {
+    if (missionPanel) {
+      missionPanel.reveal();
+      if (target !== undefined) showMissionTarget(target, expectedProjectId);
+      return;
+    }
+    const first = target ?? missionTarget("overview");
+    // Onglet pas encore migré : pas de panneau vide, les Réglages s'ouvrent à la place.
+    const settings = missionSettingsPage(first);
+    if (settings !== undefined) {
+      openStudio(settings);
+      return;
+    }
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    const panel = vscode.window.createWebviewPanel(
+      "redwidow.mission",
+      missionTitle(first),
+      redwidowColumn(),
+      {
+        enableScripts: true,
+        enableCommandUris: false,
+        retainContextWhenHidden: true,
+        localResourceRoots: [media],
+      },
+    );
+    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
+    missionPanel = panel;
+    missionState.target = first;
+    panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
+    panelMark(panel, "Mission", "création");
+    panel.onDidDispose(() => {
+      releaseMission();
+      if (missionPanel === panel) missionPanel = undefined;
+      void saveWindows();
+    });
+    showMissionTarget(first, expectedProjectId);
+    void saveWindows();
+  };
+  // Anciennes commandes : elles ouvrent la Mission sur l'onglet voulu.
+  const openProgram = () => openMission(missionTarget("overview", "program"));
+  const openEngagement = () => openMission(missionTarget("overview", "engagement"));
+  const openKillchain = () => openMission(missionTarget("killchain"));
+  const openToile = () => openMission(missionTarget("toile", "graph"));
+  const openReport = async (expectedProjectId?: string) =>
+    openMission(missionTarget("report"), expectedProjectId);
+  /**
+   * Anciens panneaux autonomes (un viewType par page), gardés jusqu'au lot 14 ; plus aucune commande ne
+   * les ouvre. Cette table les rend atteignables au compilateur et signale ce qu'il reste à retirer.
+   */
+  const legacyPanels = {
+    openProgramPanel,
+    openEngagementPanel,
+    openKillchainPanel,
+    openToilePanel,
+    openReportPanel,
+  };
+  void legacyPanels;
+
+  /**
    * Geste humain direct : jamais déclenché par l'agent ni automatisé, le Bypass n'y change rien.
    * Le chemin vient du dossier de la fenêtre ; la webview n'envoie aucun paramètre.
    */
@@ -5096,6 +5335,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    */
   type LauncherItem = vscode.QuickPickItem & { run?: () => unknown };
   refreshLocaleTitles = () => {
+    if (missionPanel) missionPanel.title = missionTitle(missionState.target);
     if (studioPanel) studioPanel.title = t`${PRODUCT_NAME} · Réglages`;
     if (sessionsPanel) sessionsPanel.title = t`${PRODUCT_NAME} · Sessions`;
     if (reportPanel) reportPanel.title = t`${PRODUCT_NAME} · Rapport · Brouillon`;
@@ -5124,6 +5364,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         label: t("$(dashboard) Cockpit"),
         description: shortcutLabel("openCockpit"),
         run: () => openCockpit(),
+      },
+      {
+        label: t("$(target) Mission"),
+        run: () => openMission(),
       },
       {
         label: t("$(pulse) Monitor"),
@@ -5454,6 +5698,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand("redwidow.openChat", () => openEditorChat()),
     vscode.commands.registerCommand("redwidow.openCockpit", () => openCockpit()),
+    vscode.commands.registerCommand("redwidow.openMission", () => openMission()),
     vscode.commands.registerCommand("redwidow.openProgram", () => openProgram()),
     vscode.commands.registerCommand("redwidow.openEngagement", () => openEngagement()),
     vscode.commands.registerCommand("redwidow.openSessions", () => openSessions()),
@@ -6024,8 +6269,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       else if (entry.kind === "monitor") openMonitor();
       else if (entry.kind === "cockpit") openCockpit();
       else if (entry.kind === "settings") openStudio();
-      else if (entry.kind === "killchain") openKillchain();
-      else if (entry.kind === "toile") openToile();
+      else if (entry.kind === "mission" && entry.tab) openMission(missionTarget(entry.tab));
     }
     if (pendingTerminalRestore.length > 0) {
       try {

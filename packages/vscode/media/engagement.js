@@ -8,7 +8,7 @@
       ? message
       : message.reduce((text, part, i) => text + (i ? values[i - 1] : "") + part, "");
   };
-  const vscode = acquireVsCodeApi();
+  const vscode = globalThis.RedWidowMissionApi ?? acquireVsCodeApi();
   const main = document.getElementById("main");
   const refreshBtn = document.getElementById("refresh");
   let lastView = null;

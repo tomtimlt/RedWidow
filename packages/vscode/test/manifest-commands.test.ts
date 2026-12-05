@@ -47,6 +47,7 @@ describe("commandes du manifeste", () => {
         "redwidow.launcher",
         "redwidow.missionContext",
         "redwidow.openChat",
+        "redwidow.openMission",
         "redwidow.openCockpit",
         "redwidow.openEngagement",
         "redwidow.openProgram",

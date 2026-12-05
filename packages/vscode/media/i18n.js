@@ -1,4 +1,3 @@
-"use strict";
 (() => {
   // packages/messages/src/ui-domains/audit.ts
   var auditEn = {
@@ -897,6 +896,7 @@
     "$(settings-gear) Réglages": "$(settings-gear) Settings",
     "$(dashboard) Cockpit": "$(dashboard) Cockpit",
     "$(pulse) Monitor": "$(pulse) Monitor",
+    "$(target) Mission": "$(target) Mission",
     "$(type-hierarchy) Kill chain": "$(type-hierarchy) Kill chain",
     "Ouvrir une fenêtre ou un terminal…": "Open a window or a terminal…",
     "terminal · en cours": "terminal · running",
@@ -1514,6 +1514,10 @@
 
   // packages/messages/src/ui-domains/studio.ts
   var studioEn = {
+    "Vue d'ensemble": "Overview",
+    "Navigation de la mission": "Mission navigation",
+    "Sous-onglets de la mission": "Mission sub-tabs",
+    Mission: "Mission",
     "Politique du dépôt": "Repository policy",
     "Exporter…": "Export…",
     "Exporter le projet": "Export the project",

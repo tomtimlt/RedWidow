@@ -185,6 +185,7 @@ export const hostEn: Record<string, string> = {
   "$(settings-gear) Réglages": "$(settings-gear) Settings",
   "$(dashboard) Cockpit": "$(dashboard) Cockpit",
   "$(pulse) Monitor": "$(pulse) Monitor",
+  "$(target) Mission": "$(target) Mission",
   "$(type-hierarchy) Kill chain": "$(type-hierarchy) Kill chain",
   "Ouvrir une fenêtre ou un terminal…": "Open a window or a terminal…",
   "terminal · en cours": "terminal · running",

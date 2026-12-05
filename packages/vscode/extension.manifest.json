@@ -91,6 +91,10 @@
         "icon": "$(dashboard)"
       },
       {
+        "command": "redwidow.openMission",
+        "title": "%command.openMission%"
+      },
+      {
         "command": "redwidow.openProgram",
         "title": "%command.openProgram%",
         "icon": "$(checklist)"

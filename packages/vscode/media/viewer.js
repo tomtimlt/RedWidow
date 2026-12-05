@@ -2,7 +2,7 @@
 // ni composer ni contrôle de chat. Les sorties de terminal et de l'agent ne sont pas fiables : tout le
 // contenu est inséré en `textContent`, jamais en HTML. La vue est filtrée côté hôte (Sortie : un seul exec).
 (() => {
-  const vscode = acquireVsCodeApi();
+  const vscode = globalThis.RedWidowMissionApi ?? acquireVsCodeApi();
   const fallbackText = (key, ...values) =>
     typeof key === "string"
       ? key

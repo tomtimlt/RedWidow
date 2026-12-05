@@ -113,11 +113,12 @@ describe("pages montées par l'hôte (lots 8 et 9)", () => {
   };
 
   it("chaque ouvreur monte sa page par attachPage ; les singletons ne sont que des références", () => {
+    // Programme, Engagement, Kill chain et Toile : anciens panneaux autonomes, gardés jusqu'au lot 14.
     for (const [opener, factory] of [
-      ["openProgram", "createProgramPage"],
-      ["openEngagement", "createEngagementPage"],
-      ["openKillchain", "createKillchainPage"],
-      ["openToile", "createToilePage"],
+      ["openProgramPanel", "createProgramPage"],
+      ["openEngagementPanel", "createEngagementPage"],
+      ["openKillchainPanel", "createKillchainPage"],
+      ["openToilePanel", "createToilePage"],
       ["openMonitor", "createMonitorPage"],
       ["openStudio", "createStudioPage"],
     ] as const) {

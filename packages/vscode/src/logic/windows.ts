@@ -1,4 +1,9 @@
-/** Panneaux de droite mémorisés (`workspaceState`, clé `redwidow.windows`). */
+import { isMissionTab, type MissionTab } from "./mission.js";
+
+/**
+ * Panneaux de droite mémorisés (`workspaceState`, clé `redwidow.windows`). `killchain` et `toile` ne
+ * sont plus écrits : ils restent lus et rouvrent la Mission sur l'onglet correspondant.
+ */
 
 export const WINDOW_KINDS = [
   "chat",
@@ -8,6 +13,7 @@ export const WINDOW_KINDS = [
   "settings",
   "killchain",
   "toile",
+  "mission",
 ] as const;
 export type WindowKind = (typeof WINDOW_KINDS)[number];
 
@@ -15,6 +21,8 @@ export interface WindowEntry {
   kind: WindowKind;
   chatId?: string;
   container?: string;
+  /** Onglet de la Mission (entrée `mission` seulement). */
+  tab?: MissionTab;
 }
 
 const CHAT_ID = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -22,7 +30,12 @@ const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:@/-]*$/;
 const CONTAINER_NAME_MAX = 256;
 /** Plafond de la liste restaurée : au-delà, le reste est ignoré. */
 export const WINDOW_CAP = 16;
-const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "killchain", "toile"]);
+const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "mission"]);
+/** Anciennes fenêtres autonomes, converties en entrée Mission (un seul panneau Mission). */
+const LEGACY_MISSION_TABS: Partial<Record<WindowKind, MissionTab>> = {
+  killchain: "killchain",
+  toile: "toile",
+};
 
 /**
  * Liste validée. Entrée inconnue, clé en trop, chatId ou container invalides, singleton doublé : ignorés.
@@ -64,7 +77,21 @@ export function parseWindows(raw: unknown): WindowEntry[] {
       out.push({ kind: "terminal", container: rec.container });
       continue;
     }
+    if (kind === "mission") {
+      if (keys.length !== 2 || !keys.includes("tab") || seen.has("mission")) continue;
+      if (!isMissionTab(rec.tab)) continue;
+      seen.add("mission");
+      out.push({ kind, tab: rec.tab });
+      continue;
+    }
     if (keys.length !== 1 || keys.includes("chatId") || keys.includes("container")) continue;
+    const legacy = LEGACY_MISSION_TABS[kind];
+    if (legacy !== undefined) {
+      if (seen.has("mission")) continue;
+      seen.add("mission");
+      out.push({ kind: "mission", tab: legacy });
+      continue;
+    }
     if (seen.has(kind) || !SINGLETONS.has(kind)) continue;
     seen.add(kind);
     out.push({ kind });

@@ -10,8 +10,7 @@ describe("parseWindows", () => {
         { kind: "monitor" },
         { kind: "cockpit" },
         { kind: "settings" },
-        { kind: "killchain" },
-        { kind: "toile" },
+        { kind: "mission", tab: "toile" },
       ]),
     ).toEqual([
       { kind: "chat", chatId: "c2" },
@@ -19,8 +18,7 @@ describe("parseWindows", () => {
       { kind: "monitor" },
       { kind: "cockpit" },
       { kind: "settings" },
-      { kind: "killchain" },
-      { kind: "toile" },
+      { kind: "mission", tab: "toile" },
     ]);
     expect(parseWindows({ kind: "editor" })).toEqual([]);
   });
@@ -43,6 +41,33 @@ describe("parseWindows", () => {
         "chat",
       ]),
     ).toEqual([{ kind: "monitor" }]);
+  });
+
+  it("mission : onglet de la liste fermée seulement, forme exacte, singleton", () => {
+    for (const tab of ["overview", "killchain", "toile", "evidence", "report"])
+      expect(parseWindows([{ kind: "mission", tab }])).toEqual([{ kind: "mission", tab }]);
+    expect(
+      parseWindows([
+        { kind: "mission" },
+        { kind: "mission", tab: "inconnu" },
+        { kind: "mission", tab: 3 },
+        { kind: "mission", tab: "report", extra: 1 },
+        { kind: "mission", tab: "report", chatId: "c2" },
+        { kind: "mission", tab: "report" },
+        { kind: "mission", tab: "toile" },
+      ]),
+    ).toEqual([{ kind: "mission", tab: "report" }]);
+  });
+
+  it("les anciennes entrées killchain et toile rouvrent la Mission sur l'onglet correspondant", () => {
+    expect(parseWindows([{ kind: "killchain" }])).toEqual([{ kind: "mission", tab: "killchain" }]);
+    expect(parseWindows([{ kind: "toile" }])).toEqual([{ kind: "mission", tab: "toile" }]);
+    // Un seul panneau Mission : la première entrée (ancienne ou nouvelle) l'emporte.
+    expect(
+      parseWindows([{ kind: "killchain" }, { kind: "toile" }, { kind: "mission", tab: "report" }]),
+    ).toEqual([{ kind: "mission", tab: "killchain" }]);
+    expect(parseWindows([{ kind: "killchain", chatId: "c2" }])).toEqual([]);
+    expect(parseWindows([{ kind: "toile", tab: "toile" }])).toEqual([]);
   });
 
   it("accepte le nom réel du conteneur et refuse un cinquième doublon", () => {

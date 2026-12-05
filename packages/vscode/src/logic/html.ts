@@ -6,6 +6,13 @@ import {
   MAX_ATTACHMENTS,
 } from "./attachments.js";
 import { PRODUCT_NAME } from "./brand.js";
+import {
+  MISSION_TABS,
+  type MissionTarget,
+  missionSubKey,
+  missionSubs,
+  missionTabKey,
+} from "./mission.js";
 import { paletteOf } from "./palette.js";
 import { shortcutLabel } from "./shortcuts.js";
 
@@ -782,4 +789,55 @@ ${kind === "monitor" ? `<p id="viewer-warning" class="note" role="status" hidden
 </body>
 </html>
 `;
+}
+
+/**
+ * Barre de navigation de la Mission (deux niveaux), rendue par l'hôte et injectée en tête de chaque
+ * page montée. Boutons seulement : `mission-nav.js` n'envoie que `{ type: "missionNav", tab, sub }`,
+ * que l'hôte valide contre la liste fermée. L'état actif est posé ici (`aria-current`), pas par script.
+ */
+export function missionNavHtml(target: MissionTarget, locale: Locale = "fr"): string {
+  const button = (tab: string, sub: string | undefined, key: string, current: boolean): string =>
+    `<li><button type="button" class="${sub === undefined ? "mission-tab" : "mission-sub"}" data-mission-tab="${tab}"${sub === undefined ? "" : ` data-mission-sub="${sub}"`}${current ? ' aria-current="page"' : ""} data-i18n="${escapeAttr(key)}">${localized(key, locale)}</button></li>`;
+  const tabs = MISSION_TABS.map((tab) =>
+    button(tab, undefined, missionTabKey(tab), tab === target.tab),
+  ).join("");
+  const subs = missionSubs(target.tab);
+  const second =
+    subs.length > 1
+      ? `\n<ul class="mission-subs" role="list" data-i18n-aria-label="Sous-onglets de la mission" aria-label="${localized("Sous-onglets de la mission", locale)}">${subs
+          .map((sub) => button(target.tab, sub, missionSubKey(sub), sub === target.sub))
+          .join("")}</ul>`
+      : "";
+  return `<nav id="mission-nav" class="mission-nav" data-i18n-aria-label="Navigation de la mission" aria-label="${localized("Navigation de la mission", locale)}">
+<ul class="mission-tabs" role="list">${tabs}</ul>${second}
+</nav>`;
+}
+
+export interface MissionNavInjection {
+  target: MissionTarget;
+  locale?: Locale;
+  /** URI webview de `media/mission-nav.js`. */
+  navScriptUri: string;
+}
+
+/**
+ * Pose la barre Mission dans une page déjà rendue : marque `data-mission-tab` sur `<body>`, la barre
+ * en tête, puis `mission-nav.js` juste avant le script de la page (le dernier), sous le même nonce.
+ * Aucun style ni script inline ; la CSP de la page n'est pas modifiée.
+ */
+export function injectMissionNav(
+  html: string,
+  { target, locale = "fr", navScriptUri }: MissionNavInjection,
+): string {
+  if (!SAFE.test(navScriptUri)) throw new Error("valeur invalide pour navScriptUri");
+  const nonce = /script-src 'nonce-([A-Za-z0-9_\-+/=:.%~@]+)'/.exec(html)?.[1];
+  if (nonce === undefined) throw new Error("nonce de page introuvable");
+  const body = /<body\b([^>]*)>/.exec(html);
+  const last = html.lastIndexOf("<script ");
+  if (body === null || last < 0) throw new Error("page sans corps ni script");
+  const tag = `<body${body[1]} data-mission-tab="${target.tab}">\n${missionNavHtml(target, locale)}`;
+  const script = `<script nonce="${nonce}" src="${navScriptUri}"></script>\n`;
+  const head = html.slice(0, body.index) + tag + html.slice(body.index + body[0].length, last);
+  return head + script + html.slice(last);
 }

@@ -21,11 +21,10 @@ export const SLASH_COMMANDS = [
   { id: "clear", description: "Nouvelle conversation", command: null },
   { id: "nouveau", description: "Nouveau chat dans un onglet", command: "redwidow.openChat" },
   { id: "sessions", description: "Grille des sessions", command: "redwidow.openSessions" },
-  // Provisoire : la Mission s'ouvre sur la fiche programme tant que le panneau Mission n'existe pas.
   {
     id: "mission",
     description: "Mission : vue d'ensemble",
-    command: "redwidow.openProgram",
+    command: "redwidow.openMission",
     needsProject: true,
   },
   {

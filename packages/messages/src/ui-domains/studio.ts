@@ -1,5 +1,9 @@
 // Libellés de la webview, indexés par leur texte français.
 export const studioEn: Record<string, string> = {
+  "Vue d'ensemble": "Overview",
+  "Navigation de la mission": "Mission navigation",
+  "Sous-onglets de la mission": "Mission sub-tabs",
+  Mission: "Mission",
   "Politique du dépôt": "Repository policy",
   "Exporter…": "Export…",
   "Exporter le projet": "Export the project",

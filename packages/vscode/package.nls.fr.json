@@ -18,6 +18,7 @@
   "command.openStudio": "RedWidow : ouvrir les réglages",
   "command.openTerminal": "RedWidow : ouvrir un terminal",
   "command.openMonitor": "RedWidow : ouvrir le Monitor",
+  "command.openMission": "RedWidow : ouvrir la Mission",
   "command.openProgram": "RedWidow : ouvrir la fiche programme",
   "command.openEngagement": "RedWidow : ouvrir l’engagement",
   "command.openSessions": "RedWidow : ouvrir la grille des sessions",

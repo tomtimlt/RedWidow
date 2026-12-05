@@ -358,7 +358,7 @@ function start() {
   const providerPainters = new Map();
   const providerChecks = new Map();
   const providerCheckPainters = new Map();
-  const vscode = acquireVsCodeApi();
+  const vscode = globalThis.RedWidowMissionApi ?? acquireVsCodeApi();
   // Un changement de langue reconstruit les libellés et conserve l’interaction en cours.
   const captureLocaleState = () => {
     const nodes = [...(document.querySelectorAll?.("*") ?? [])];

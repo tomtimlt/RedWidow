@@ -4,7 +4,18 @@ import { type EngineEvent, foldActivity, type ModelOption } from "@redwidow/core
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
-import { chatHtml, cockpitHtml, killchainHtml, studioHtml, toileHtml } from "../src/logic/html.js";
+import {
+  chatHtml,
+  cockpitHtml,
+  injectMissionNav,
+  killchainHtml,
+  programHtml,
+  studioHtml,
+  toileHtml,
+  viewerHtml,
+} from "../src/logic/html.js";
+import { type MissionTarget, missionTarget } from "../src/logic/mission.js";
+import { missionReportPreview } from "../src/logic/mission-report.js";
 import { slashRegistry } from "../src/logic/slash.js";
 import { toileView } from "../src/logic/toile.js";
 import { welcomeSuggestions } from "../src/logic/welcome.js";
@@ -614,17 +625,132 @@ describe("états d'aperçu de la Toile", () => {
   });
 });
 
-type HostPageKind = "cockpit" | "killchain" | "studio";
+/** Fiche programme validée, avec citations vérifiées (aperçu de la Mission › Vue d'ensemble). */
+const PROGRAM_VIEW = {
+  state: "approved",
+  digest: "9f2c41d07ab3",
+  approvedAt: "2026-12-01 10:12",
+  inScope: {
+    values: ["*.laboratoire.test", "10.10.11.0/24"],
+    citation: {
+      quote: "Tous les sous-domaines de laboratoire.test sont dans le périmètre.",
+      url: "https://programme.example/laboratoire",
+      retrievedAt: "2026-12-01",
+      verified: true,
+    },
+  },
+  outOfScope: {
+    values: ["paiement.laboratoire.test"],
+    citation: {
+      quote: "Le service de paiement est exclu.",
+      url: "https://programme.example/laboratoire",
+      retrievedAt: "2026-12-01",
+      verified: true,
+    },
+  },
+  userAgentSuffix: { value: "RW-Lab", citation: null },
+  pace: { value: { preset: "normal" }, citation: null },
+  haltedHosts: [],
+  canValidate: false,
+  canSuspend: true,
+};
 
-const HOST_PAGES = {
-  cockpit: { script: "cockpit.js", make: cockpitHtml },
-  killchain: { script: "studio.js", make: killchainHtml },
-  studio: { script: "studio.js", make: studioHtml },
-} as const;
+const KILLCHAIN_VIEW = {
+  type: "view",
+  page: "killchain",
+  projectId: "11111111-1111-4111-8111-111111111111",
+  findings: [
+    {
+      id: "network",
+      kind: "host",
+      state: "confirmed",
+      label: "Réseau du laboratoire",
+      tactic: "TA0043",
+      technique: "T1595",
+    },
+    {
+      id: "portal",
+      kind: "site",
+      state: "confirmed",
+      label: "Portail du laboratoire",
+      from: ["network"],
+      tactic: "TA0043",
+      technique: "T1595.002",
+    },
+    {
+      id: "directory",
+      kind: "site",
+      state: "hypothesis",
+      label: "Annuaire de test",
+      from: ["network"],
+      tactic: "TA0007",
+    },
+    {
+      id: "access",
+      kind: "step",
+      state: "confirmed",
+      label: "Accès initial confirmé",
+      from: ["portal"],
+      tactic: "TA0001",
+    },
+    {
+      id: "credential",
+      kind: "credential",
+      state: "confirmed",
+      label: "Identifiant de démonstration",
+      from: ["access"],
+      tactic: "TA0006",
+    },
+    {
+      id: "attempt",
+      kind: "step",
+      state: "failed",
+      label: "Tentative de test refusée",
+      from: ["directory"],
+      tactic: "TA0006",
+    },
+    {
+      id: "session",
+      kind: "step",
+      state: "hypothesis",
+      label: "Session du compte de test",
+      from: ["credential", "directory"],
+      tactic: "TA0008",
+    },
+    {
+      id: "proof",
+      kind: "loot",
+      state: "confirmed",
+      label: "Preuve conservée",
+      from: ["session"],
+      tactic: "TA0009",
+    },
+  ],
+};
+
+type HostPageKind = "cockpit" | "killchain" | "studio" | "program" | "toile" | "report";
+
+type HostPageOptions = { nonce: string; cspSource: string; scriptUri: string; styleUri: string };
+const HOST_PAGES: Record<
+  HostPageKind,
+  { script: string; style: string; make: (options: HostPageOptions) => string }
+> = {
+  cockpit: { script: "cockpit.js", style: "cockpit.css", make: cockpitHtml },
+  killchain: { script: "studio.js", style: "killchain.css", make: killchainHtml },
+  studio: { script: "studio.js", style: "studio.css", make: studioHtml },
+  program: { script: "program.js", style: "program.css", make: programHtml },
+  toile: { script: "toile.js", style: "toile.css", make: toileHtml },
+  report: {
+    script: "viewer.js",
+    style: "viewer.css",
+    make: (options) => viewerHtml({ ...options, kind: "report", uiUri: "../media/ui.js" }),
+  },
+};
 
 /**
  * Aide de génération réutilisable : écrit `<name>-{dark,light,…}.html` pour une page hôte (cockpit, Kill chain,
- * réglages) avec la vraie CSP ; `view` est le message `view` rejoué sur `ready` / `refresh`.
+ * réglages, Mission) avec la vraie CSP ; `view` est le message `view` rejoué sur `ready` / `refresh`. Avec `mission`,
+ * la page reçoit la barre d'onglets de la Mission par le vrai `injectMissionNav`, comme dans le panneau.
  */
 const writeHostPage = (
   dir: string,
@@ -632,14 +758,15 @@ const writeHostPage = (
   name: string,
   kind: HostPageKind,
   view: unknown,
+  mission?: MissionTarget,
 ) => {
-  const { script, make } = HOST_PAGES[kind];
+  const { script, style, make } = HOST_PAGES[kind];
   for (const [theme, t] of Object.entries(THEMES)) {
-    const html = make({
+    let html = make({
       nonce: "preview",
       cspSource,
       scriptUri: `../media/${script}`,
-      styleUri: `../media/css/${kind}.css`,
+      styleUri: `../media/css/${style}`,
     })
       .replace(
         '<link rel="stylesheet" href="../media/css/base.css">',
@@ -649,9 +776,12 @@ const writeHostPage = (
         `<script nonce="preview" src="../media/${script}"></script>`,
         `<script nonce="preview">${shim(t.cls, PAGE_TRIGGERS, [view], undefined)}</script>\n<script nonce="preview" src="../media/${script}"></script>`,
       );
+    if (mission)
+      html = injectMissionNav(html, { target: mission, navScriptUri: "../media/mission-nav.js" });
     expect(html).toContain("Content-Security-Policy");
     expect(html).toContain(`../media/${script}`);
     expect(html).toContain("window.acquireVsCodeApi");
+    expect(html.includes('id="mission-nav"')).toBe(mission !== undefined);
     writeFileSync(`${dir}/${name}-${theme}.html`, html);
   }
 };
@@ -724,78 +854,7 @@ describe("pages de prévisualisation", () => {
       {
         name: "killchain",
         kind: "killchain",
-        view: {
-          type: "view",
-          page: "killchain",
-          projectId: "11111111-1111-4111-8111-111111111111",
-          findings: [
-            {
-              id: "network",
-              kind: "host",
-              state: "confirmed",
-              label: "Réseau du laboratoire",
-              tactic: "TA0043",
-              technique: "T1595",
-            },
-            {
-              id: "portal",
-              kind: "site",
-              state: "confirmed",
-              label: "Portail du laboratoire",
-              from: ["network"],
-              tactic: "TA0043",
-              technique: "T1595.002",
-            },
-            {
-              id: "directory",
-              kind: "site",
-              state: "hypothesis",
-              label: "Annuaire de test",
-              from: ["network"],
-              tactic: "TA0007",
-            },
-            {
-              id: "access",
-              kind: "step",
-              state: "confirmed",
-              label: "Accès initial confirmé",
-              from: ["portal"],
-              tactic: "TA0001",
-            },
-            {
-              id: "credential",
-              kind: "credential",
-              state: "confirmed",
-              label: "Identifiant de démonstration",
-              from: ["access"],
-              tactic: "TA0006",
-            },
-            {
-              id: "attempt",
-              kind: "step",
-              state: "failed",
-              label: "Tentative de test refusée",
-              from: ["directory"],
-              tactic: "TA0006",
-            },
-            {
-              id: "session",
-              kind: "step",
-              state: "hypothesis",
-              label: "Session du compte de test",
-              from: ["credential", "directory"],
-              tactic: "TA0008",
-            },
-            {
-              id: "proof",
-              kind: "loot",
-              state: "confirmed",
-              label: "Preuve conservée",
-              from: ["session"],
-              tactic: "TA0009",
-            },
-          ],
-        },
+        view: KILLCHAIN_VIEW,
       },
       ...STUDIO_PAGES_PREVIEW.map((p) => ({
         name: `studio-${p}`,
@@ -814,6 +873,56 @@ describe("pages de prévisualisation", () => {
       },
     ];
     for (const p of pages) writeHostPage(dir, cspSource, p.name, p.kind, p.view);
+    // Mission : les mêmes pages que celles du panneau, avec la barre d'onglets injectée par l'hôte.
+    const reportDraft = missionReportPreview(
+      { id: "11111111-1111-4111-8111-111111111111", name: "Laboratoire" },
+      KILLCHAIN_VIEW.findings as unknown as Parameters<typeof missionReportPreview>[1],
+    );
+    const missionPages: {
+      name: string;
+      kind: HostPageKind;
+      view: unknown;
+      target: MissionTarget;
+    }[] = [
+      {
+        name: "mission-overview-program",
+        kind: "program",
+        view: { type: "view", view: PROGRAM_VIEW },
+        target: missionTarget("overview", "program"),
+      },
+      {
+        name: "mission-killchain",
+        kind: "killchain",
+        view: KILLCHAIN_VIEW,
+        target: missionTarget("killchain"),
+      },
+      {
+        name: "mission-toile",
+        kind: "toile",
+        view: toileMessage(shopEvents(false)),
+        target: missionTarget("toile", "graph"),
+      },
+      {
+        name: "mission-report",
+        kind: "report",
+        view: {
+          type: "view",
+          view: {
+            items: [reportDraft],
+            approvals: [],
+            busy: false,
+            sandbox: null,
+            sandboxNetwork: null,
+            controls: null,
+            history: [],
+            readonly: null,
+            noProvider: false,
+          },
+        },
+        target: missionTarget("report"),
+      },
+    ];
+    for (const p of missionPages) writeHostPage(dir, cspSource, p.name, p.kind, p.view, p.target);
     // Toile : même vue que l'hôte (`foldActivity` puis `toileView`), injectée par un message `view` simulé.
     for (const [name, spec] of Object.entries(TOILE_STATES)) {
       const message = toileMessage(spec.events());

@@ -2422,3 +2422,73 @@ body.vscode-high-contrast-light [data-palette] {
 .audit-review button {
   justify-self: start;
 }
+/* ───────────────────────────── Mission : barre d'onglets ───────────────────────────── */
+/* Posée par l'hôte en tête de chaque page montée dans le panneau Mission. */
+body > .mission-nav {
+  flex: none;
+  margin-inline: 0;
+  padding-inline: var(--jn-gutter);
+  border-bottom: 1px solid var(--jn-line);
+  background: var(--vscode-editor-background);
+}
+/* Les pages à hauteur d'écran (Toile) laissent la place à la barre. */
+html > body[data-mission-tab] {
+  height: 100%;
+}
+.mission-tabs,
+.mission-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jn-s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mission-subs {
+  padding-bottom: var(--jn-s1);
+}
+.mission-tab,
+.mission-sub {
+  margin: 0;
+  border: 0;
+  border-radius: var(--jn-r-pill);
+  background: transparent;
+  color: var(--jn-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.mission-tab {
+  padding: var(--jn-s2) var(--jn-s3);
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.mission-sub {
+  padding: 2px var(--jn-s3);
+  font-size: var(--jn-fs-sm);
+}
+.mission-tab:hover,
+.mission-sub:hover {
+  color: var(--vscode-foreground);
+  background: var(--jn-raise);
+}
+.mission-tab[aria-current="page"] {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+  border-bottom-color: var(--jn-accent);
+}
+.mission-sub[aria-current="page"] {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+  background: var(--jn-tint);
+}
+.mission-tab:focus-visible,
+.mission-sub:focus-visible {
+  outline: 2px solid var(--jn-focus);
+  outline-offset: -2px;
+}
+body.vscode-high-contrast .mission-tab[aria-current="page"],
+body.vscode-high-contrast-light .mission-tab[aria-current="page"],
+body.vscode-high-contrast .mission-sub[aria-current="page"],
+body.vscode-high-contrast-light .mission-sub[aria-current="page"] {
+  border: 1px solid var(--vscode-contrastActiveBorder, var(--vscode-focusBorder));
+}
