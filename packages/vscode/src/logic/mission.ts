@@ -1,4 +1,5 @@
 import { t } from "@redwidow/messages";
+import type { StudioPage } from "./studio.js";
 
 /**
  * Panneau Mission (refonte ergonomique, lot 10) : un seul onglet d'éditeur dont l'hôte change le
@@ -25,7 +26,7 @@ export interface MissionTarget {
 
 /** Sous-onglet affiché quand seul l'onglet est demandé. */
 const DEFAULT_SUB: Partial<Record<MissionTab, MissionSub>> = {
-  overview: "program",
+  overview: "project",
   toile: "graph",
 };
 
@@ -87,3 +88,23 @@ export function parseMissionNav(raw: unknown): MissionTarget | null {
 /** Même cible ? (onglet et sous-onglet) */
 export const sameMissionTarget = (a: MissionTarget, b: MissionTarget): boolean =>
   a.tab === b.tab && a.sub === b.sub;
+
+/**
+ * Page Réglages que la Mission monte pour cette cible (Projet, Comptes de test, Preuves et audit),
+ * ou `undefined` si la cible est une autre page (fiche programme, Kill chain, Toile, Rapport).
+ */
+export function studioPageForMissionTarget(target: MissionTarget): StudioPage | undefined {
+  if (target.tab === "evidence") return "audit";
+  if (target.tab !== "overview") return undefined;
+  if (target.sub === "project") return "project";
+  if (target.sub === "accounts") return "accounts";
+  return undefined;
+}
+
+/** Cible de la Mission qui remplace une page Réglages déplacée, ou `undefined` pour une page des Réglages. */
+export function missionTargetForStudioPage(page: StudioPage): MissionTarget | undefined {
+  if (page === "project") return missionTarget("overview", "project");
+  if (page === "accounts") return missionTarget("overview", "accounts");
+  if (page === "audit") return missionTarget("evidence");
+  return undefined;
+}

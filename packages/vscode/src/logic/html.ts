@@ -15,6 +15,7 @@ import {
 } from "./mission.js";
 import { paletteOf } from "./palette.js";
 import { shortcutLabel } from "./shortcuts.js";
+import type { StudioScope } from "./studio.js";
 
 /** Échappement des traductions insérées dans les attributs ou les textes statiques. */
 const localized = (text: string, locale: Locale): string =>
@@ -517,6 +518,11 @@ export function sessionsHtml({
 export interface StudioHtmlOptions extends CockpitHtmlOptions {
   /** Araignée locale, chargée avant les cartes de palettes. */
   spiderUri?: string;
+  /**
+   * Périmètre de la page : « settings » (par défaut) avec son menu latéral, ou « mission » (Projet,
+   * Comptes de test, Audit) sans menu : la navigation est faite par la barre de la Mission.
+   */
+  scope?: StudioScope;
 }
 
 /** Page des réglages : même CSP, scripts locaux dont `studio.js`. */
@@ -531,6 +537,7 @@ export function studioHtml({
   spiderUri = scriptUri.replace(/[^/]+$/, "spider.js"),
   locale = "fr",
   palette,
+  scope = "settings",
 }: StudioHtmlOptions): string {
   for (const [name, value] of Object.entries({
     nonce,
@@ -552,6 +559,7 @@ export function studioHtml({
     `img-src ${cspSource}`,
     `font-src ${cspSource}`,
   ].join("; ");
+  const mission = scope === "mission";
   return `<!doctype html>
 <html lang="${locale === "en" ? "en" : "fr"}">
 <head>
@@ -562,10 +570,9 @@ export function studioHtml({
 <link rel="stylesheet" href="${styleUri}">
 <title data-i18n="Réglages">${localized("Réglages", locale)}</title>
 </head>
-<body class="studio" data-palette="${paletteOf(palette)}">
+<body class="studio${mission ? " studio-mission" : ""}" data-palette="${paletteOf(palette)}">
 <div class="studio-shell">
-<nav id="studio-nav" data-i18n-aria-label="Réglages" aria-label="${localized("Réglages", locale)}"></nav>
-<main id="studio-main"></main>
+${mission ? "" : `<nav id="studio-nav" data-i18n-aria-label="Réglages" aria-label="${localized("Réglages", locale)}"></nav>\n`}<main id="studio-main"></main>
 </div>
 <script nonce="${nonce}" src="${i18nUri}"></script>
 <script nonce="${nonce}" src="${iconsUri}"></script>

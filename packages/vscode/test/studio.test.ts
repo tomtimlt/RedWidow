@@ -9,10 +9,14 @@ import { describe, expect, it } from "vitest";
 import { studioHtml } from "../src/logic/html.js";
 import {
   creationContainers,
+  defaultStudioPage,
+  EVIDENCE_ACTIONS,
+  isStudioPageInScope,
   normalizeStudioPage,
   observeMission,
   parseStudioMessage,
   STUDIO_PAGES,
+  STUDIO_SCOPE_PAGES,
   studioGroup,
   studioLabel,
 } from "../src/logic/studio.js";
@@ -294,15 +298,8 @@ describe("navigation en deux rubriques", () => {
   it("Projet puis Global, avec le contenu exact", () => {
     expect(studio.STUDIO_GROUPS.map((g) => g.label)).toEqual(["Projet", "Global"]);
     const [project, global] = studio.STUDIO_GROUPS;
-    expect(project?.pages.map((p) => p[0])).toEqual([
-      "project",
-      "accounts",
-      "program",
-      "engagement",
-      "containers",
-      "audit",
-      "integrations",
-    ]);
+    // Projet, Comptes de test et Audit sont dans la Mission, les Conteneurs au Cockpit.
+    expect(project?.pages.map((p) => p[0])).toEqual(["integrations"]);
     expect(global?.pages.map((p) => p[0])).toEqual(["appearance", "providers", "system", "atlas"]);
   });
 
@@ -327,7 +324,7 @@ describe("navigation en deux rubriques", () => {
 
   it("chaque page existante apparaît une seule fois, avec son libellé d'origine", () => {
     const entries = studio.STUDIO_GROUPS.flatMap((g) => g.pages).filter((p) => p[3] === undefined);
-    expect([...entries.map((p) => p[0])].sort()).toEqual([...STUDIO_PAGES].sort());
+    expect([...entries.map((p) => p[0])].sort()).toEqual([...STUDIO_SCOPE_PAGES.settings].sort());
     for (const [key, label, icon] of entries) {
       expect(label).toBe(studioLabel(key as (typeof STUDIO_PAGES)[number]));
       expect([
@@ -373,6 +370,98 @@ describe("navigation en deux rubriques", () => {
     expect(read(studioJs)).not.toMatch(/studio-ico/);
     expect(read(studioJs)).toMatch(/el\("span", "btn-text", item\.label\)/);
     expect(read(studioJs)).toMatch(/el\("span", "kc-node-ico"/);
+  });
+});
+
+describe("périmètres Réglages et Mission (lot 11)", () => {
+  it("la Mission montre Projet, Comptes de test et Audit ; les Réglages leurs cinq pages", () => {
+    expect([...STUDIO_SCOPE_PAGES.mission]).toEqual(["project", "accounts", "audit"]);
+    expect([...STUDIO_SCOPE_PAGES.settings]).toEqual([
+      "integrations",
+      "appearance",
+      "providers",
+      "system",
+      "atlas",
+    ]);
+    // Chaque page connue est dans exactement un périmètre ; les Conteneurs n'existent plus.
+    const all = [...STUDIO_SCOPE_PAGES.mission, ...STUDIO_SCOPE_PAGES.settings].sort();
+    expect(all).toEqual([...STUDIO_PAGES].sort());
+    expect((STUDIO_PAGES as readonly string[]).includes("containers")).toBe(false);
+  });
+
+  it("une page hors périmètre, inconnue ou ancienne retombe sur la page par défaut du périmètre", () => {
+    expect(defaultStudioPage("mission")).toBe("project");
+    expect(defaultStudioPage("settings")).toBe("providers");
+    expect(normalizeStudioPage("audit", "mission")).toBe("audit");
+    expect(normalizeStudioPage("atlas", "settings")).toBe("atlas");
+    expect(normalizeStudioPage("atlas", "mission")).toBe("project");
+    expect(normalizeStudioPage("audit", "settings")).toBe("providers");
+    expect(normalizeStudioPage("containers", "settings")).toBe("providers");
+    expect(normalizeStudioPage("containers")).toBe("project");
+    expect(isStudioPageInScope("accounts", "mission")).toBe(true);
+    expect(isStudioPageInScope("accounts", "settings")).toBe(false);
+    expect(parseStudioMessage({ type: "open", page: "containers" })).toBeNull();
+  });
+
+  it("evidenceAction : identifiant de la table fermée seulement, commande fixe sans argument", () => {
+    expect(EVIDENCE_ACTIONS).toEqual({
+      list: "redwidow.listProjectEvidence",
+      captureEditor: "redwidow.captureEditorEvidence",
+      captureTerminal: "redwidow.captureTerminalEvidence",
+    });
+    for (const action of Object.keys(EVIDENCE_ACTIONS))
+      expect(parseStudioMessage({ type: "evidenceAction", action })).toEqual({
+        type: "evidenceAction",
+        action,
+      });
+    const rejected: unknown[] = [
+      { type: "evidenceAction" },
+      { type: "evidenceAction", action: "redwidow.diagnostic" },
+      { type: "evidenceAction", action: "toString" },
+      { type: "evidenceAction", action: "list", args: ["/etc/passwd"] },
+      { type: "evidenceAction", action: "list", command: "redwidow.openMission" },
+      { type: "evidenceAction", action: 3 },
+    ];
+    for (const message of rejected) expect(parseStudioMessage(message)).toBeNull();
+    const manifest = JSON.parse(
+      read(fileURLToPath(new URL("../extension.manifest.json", import.meta.url))),
+    ) as { contributes: { commands: { command: string }[] } };
+    const declared = new Set(manifest.contributes.commands.map((c) => c.command));
+    for (const command of Object.values(EVIDENCE_ACTIONS)) expect(declared.has(command)).toBe(true);
+  });
+
+  it("HTML Mission : pas de menu latéral ; Réglages : menu conservé ; CSP et style inchangés", () => {
+    const options = {
+      nonce: "abc",
+      cspSource: "https://example.test",
+      scriptUri: "https://example.test/studio.js",
+      styleUri: "https://example.test/studio.css",
+    };
+    const settings = studioHtml(options);
+    const mission = studioHtml({ ...options, scope: "mission" });
+    expect(settings).toContain('id="studio-nav"');
+    expect(settings).not.toContain("studio-mission");
+    expect(mission).not.toContain('id="studio-nav"');
+    expect(mission).toContain('class="studio studio-mission"');
+    expect(mission).toContain('id="studio-main"');
+    for (const html of [settings, mission]) {
+      expect(html).not.toContain("style=");
+      expect(html).toContain("script-src 'nonce-abc'");
+    }
+  });
+
+  it("l'hôte envoie la vue à chaque page montée, ignore `open` dans la Mission et passe par la table", () => {
+    const source = read(fileURLToPath(new URL("../src/extension/extension.ts", import.meta.url)));
+    expect(source).toContain("const studioHosts = new Set<StudioHost>();");
+    expect(source).toContain("[...studioHosts].map((host) => pushStudioHost(host, feedback");
+    expect(source).toContain("scope: host.scope,");
+    expect(source).toContain('scope !== "settings"');
+    expect(source).toContain("EVIDENCE_ACTIONS[message.action]");
+    // Intégrations nomme le projet concerné ; Audit offre les trois gestes de preuve.
+    expect(read(studioJs)).toContain('t("Projet concerné : {0}", { 0: concerned.name })');
+    for (const action of ["list", "captureEditor", "captureTerminal"])
+      expect(read(studioJs)).toContain(`["${action}", t(`);
+    expect(read(studioJs)).toContain('{ type: "evidenceAction", action }');
   });
 });
 

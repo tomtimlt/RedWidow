@@ -71,20 +71,20 @@ it("un clic dans la navigation change la page sans attendre l'hôte", () => {
       },
     },
   });
-  receive({ data: { type: "view", page: "accounts", projectId: null, testAccounts: [] } });
+  receive({ data: { type: "view", page: "integrations", projectId: null, mcpCatalog: [] } });
   const title = () => main.find((n) => n.tag === "h2")?.textContent;
-  expect(title()).toBe("Comptes de test");
+  expect(title()).toBe("Connecteurs MCP");
   const button = (page: string) => nav.find((n) => n.dataset.page === page);
   const providers = button("providers");
   expect(providers).toBeDefined();
   providers?.listeners.get("click")?.();
   // Contenu déjà remplacé, sans état de chargement, et l'hôte est prévenu.
-  expect(title()).not.toBe("Comptes de test");
+  expect(title()).not.toBe("Connecteurs MCP");
   expect(main.classes.has("is-loading")).toBe(false);
   expect(button("providers")?.attributes.get("aria-current")).toBe("page");
   expect(sent.at(-1)).toEqual({ type: "open", page: "providers" });
   // Une page dont les données viennent de l'hôte garde l'état de chargement.
-  button("audit")?.listeners.get("click")?.();
+  button("atlas")?.listeners.get("click")?.();
   expect(main.classes.has("is-loading")).toBe(true);
-  expect(sent.at(-1)).toEqual({ type: "open", page: "audit" });
+  expect(sent.at(-1)).toEqual({ type: "open", page: "atlas" });
 });

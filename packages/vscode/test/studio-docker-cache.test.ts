@@ -66,12 +66,12 @@ describe("cache Docker réservé à l'affichage des réglages", () => {
       expect(start).toBeGreaterThan(0);
       expect(source.slice(start, start + 500)).toContain("retainContextWhenHidden: true");
     }
-    expect(source).toContain("if (!panel || !studioReady) return;");
+    expect(source).toContain("if (!host.ready) return;");
     expect(source).toContain("if (!panel || !killchainReady) return;");
     expect(source).toContain("if (alive && cockpitReady)");
     expect(source).toContain("await studioDocker.present(");
     expect(source).toContain(
-      'refreshDocker && (requestedPage === "project" || requestedPage === "containers")',
+      'refreshDocker && (requestedPage === "project" || requestedPage === "system")',
     );
   });
 

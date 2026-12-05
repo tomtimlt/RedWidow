@@ -52,13 +52,17 @@ const ALL = [
   "mention",
   "cockpit",
   "studio-project",
-  "studio-containers",
   "studio-atlas",
   "studio-killchain",
   "mission-overview-program",
   "mission-killchain",
   "mission-toile",
   "mission-report",
+  "mission-overview-project",
+  "mission-overview-accounts",
+  "mission-evidence",
+  "settings-providers",
+  "cockpit-containers",
   "vitrine",
   "vitrine-config",
   "vitrine-accueil",
@@ -67,7 +71,7 @@ const ALL = [
 ];
 const requested = arg(
   "states",
-  "empty,running,approval,model,config,cockpit,studio-project,studio-containers,studio-atlas,studio-killchain",
+  "empty,running,approval,model,config,cockpit,studio-project,studio-atlas,studio-killchain",
 );
 const states = requested === "all" ? ALL.slice(0, -5) : requested.split(",");
 for (const s of states) if (!ALL.includes(s)) throw new Error(`état inconnu : ${s}`);

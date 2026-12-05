@@ -5,9 +5,11 @@ import {
   MISSION_TABS,
   missionSubs,
   missionTarget,
+  missionTargetForStudioPage,
   normalizeMissionTarget,
   parseMissionNav,
   sameMissionTarget,
+  studioPageForMissionTarget,
 } from "../src/logic/mission.js";
 
 describe("cibles de la Mission", () => {
@@ -20,7 +22,7 @@ describe("cibles de la Mission", () => {
   });
 
   it("remplit le sous-onglet par défaut", () => {
-    expect(missionTarget("overview")).toEqual({ tab: "overview", sub: "program" });
+    expect(missionTarget("overview")).toEqual({ tab: "overview", sub: "project" });
     expect(missionTarget("toile")).toEqual({ tab: "toile", sub: "graph" });
     expect(missionTarget("killchain")).toEqual({ tab: "killchain" });
     expect(missionTarget("overview", "engagement")).toEqual({ tab: "overview", sub: "engagement" });
@@ -47,7 +49,7 @@ describe("cibles de la Mission", () => {
     });
     expect(parseMissionNav({ type: "missionNav", tab: "overview" })).toEqual({
       tab: "overview",
-      sub: "program",
+      sub: "project",
     });
     // Ignorés : onglet inconnu, sous-onglet étranger, champ en plus, mauvais type, forme invalide.
     expect(parseMissionNav({ type: "missionNav", tab: "monitor" })).toBeNull();
@@ -63,8 +65,27 @@ describe("cibles de la Mission", () => {
 
   it("sameMissionTarget compare onglet et sous-onglet", () => {
     expect(sameMissionTarget(missionTarget("toile"), missionTarget("toile", "graph"))).toBe(true);
-    expect(sameMissionTarget(missionTarget("overview"), missionTarget("overview", "project"))).toBe(
+    expect(sameMissionTarget(missionTarget("overview"), missionTarget("overview", "program"))).toBe(
       false,
     );
+  });
+
+  it("Projet, Comptes de test et Preuves et audit se montent depuis les Réglages, et inversement", () => {
+    expect(studioPageForMissionTarget(missionTarget("overview", "project"))).toBe("project");
+    expect(studioPageForMissionTarget(missionTarget("overview", "accounts"))).toBe("accounts");
+    expect(studioPageForMissionTarget(missionTarget("evidence"))).toBe("audit");
+    for (const target of [
+      missionTarget("overview", "program"),
+      missionTarget("overview", "engagement"),
+      missionTarget("killchain"),
+      missionTarget("toile"),
+      missionTarget("report"),
+    ])
+      expect(studioPageForMissionTarget(target)).toBeUndefined();
+    expect(missionTargetForStudioPage("project")).toEqual({ tab: "overview", sub: "project" });
+    expect(missionTargetForStudioPage("accounts")).toEqual({ tab: "overview", sub: "accounts" });
+    expect(missionTargetForStudioPage("audit")).toEqual({ tab: "evidence" });
+    for (const page of ["integrations", "providers", "atlas", "system", "appearance"] as const)
+      expect(missionTargetForStudioPage(page)).toBeUndefined();
   });
 });

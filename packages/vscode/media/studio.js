@@ -5,20 +5,13 @@ function studioT(message, ...values) {
     ? message
     : message.reduce((text, part, i) => text + (i ? values[i - 1] : "") + part, "");
 }
-// Deux rubriques : réglages de l'engagement actif (Projet) et réglages communs à tous les projets (Global).
-// Un quatrième élément désigne une action de l'hôte au lieu d'une page (la fiche programme a sa propre page).
+// Deux rubriques : réglages qui dépendent du projet actif (Projet) et réglages communs à tous les projets
+// (Global). Projet, Comptes de test et Audit sont dans la Mission, les Conteneurs au Cockpit : le menu des
+// Réglages ne garde que ses cinq pages. Un quatrième élément optionnel désignerait une action de l'hôte.
 const STUDIO_GROUPS = [
   {
     label: "Projet",
-    pages: [
-      ["project", "Projet", "project"],
-      ["accounts", "Comptes de test", "shield"],
-      ["program", "Fiche programme", "book", "openProgram"],
-      ["engagement", "Engagement", "shield", "openEngagement"],
-      ["containers", "Conteneurs", "container"],
-      ["audit", "Audit", "history"],
-      ["integrations", "Intégrations", "sliders"],
-    ],
+    pages: [["integrations", "Intégrations", "sliders"]],
   },
   {
     label: "Global",
@@ -876,6 +869,17 @@ function start() {
         ),
       ),
     );
+    // Les connecteurs se règlent par projet : le projet concerné est nommé sur la page.
+    const concerned = view.projectChoices?.projects?.find(
+      (project) => project.id === view.projectChoices.activeId,
+    );
+    const concernedLine = el(
+      "p",
+      "studio-help studio-concerned",
+      concerned ? t("Projet concerné : {0}", { 0: concerned.name }) : t("Aucun projet actif."),
+    );
+    concernedLine.id = "integrations-project";
+    sec.append(concernedLine);
     const configured = view.mcpConfigured ?? [];
     for (const entry of view.mcpCatalog ?? []) {
       const row = el("div", "capability-row");
@@ -1897,8 +1901,26 @@ function start() {
       vscode.postMessage({ type: "exportAudit", projectId: project }),
     );
     head.append(download);
+    // Preuves : commandes fixes de l'hôte (liste, capture depuis l'éditeur ou le terminal), sans argument.
+    const evidence = el("div", "audit-evidence");
+    evidence.setAttribute("role", "group");
+    evidence.setAttribute("aria-label", t("Preuves"));
+    for (const [action, label] of [
+      ["list", t("Lister les preuves")],
+      ["captureEditor", t("Capturer depuis l’éditeur")],
+      ["captureTerminal", t("Capturer depuis le terminal")],
+    ]) {
+      const button = el("button", "ghost", label);
+      button.type = "button";
+      button.id = `audit-evidence-${action}`;
+      button.addEventListener("click", () =>
+        vscode.postMessage({ type: "evidenceAction", action }),
+      );
+      evidence.append(button);
+    }
     sec.append(
       head,
+      evidence,
       el(
         "p",
         "studio-help",
@@ -2131,14 +2153,6 @@ function start() {
       ],
       accounts: ["testAccounts"],
       system: ["dockerLoading", "dockerUnavailable", "docker", "daemon", "exegol", "limits"],
-      containers: [
-        "containers",
-        "docker",
-        "daemon",
-        "exegol",
-        "dockerLoading",
-        "dockerUnavailable",
-      ],
       providers: [
         "capabilities",
         "providerAuth",
@@ -2147,7 +2161,14 @@ function start() {
         "providerCatalogStatus",
         "providerCatalogError",
       ],
-      integrations: ["mcpConfigured", "mcpCatalog", "burpEnabled", "burpStatus", "agentProfile"],
+      integrations: [
+        "mcpConfigured",
+        "mcpCatalog",
+        "burpEnabled",
+        "burpStatus",
+        "agentProfile",
+        "projectChoices",
+      ],
       audit: ["audit", "auditError"],
       killchain: ["findings", "evidence"],
       appearance: ["terminalPrompt"],
@@ -2795,20 +2816,10 @@ function start() {
       }
       return;
     }
-    if (page === "containers" || page === "system") {
+    if (page === "system") {
       const sec = el("section", "studio-card");
       const header = el("div", "studio-section-head");
-      header.append(el("h2", "", page === "system" ? t("Système") : t("Conteneurs")));
-      if (page === "containers") {
-        const manage = el("button", "secondary");
-        manage.type = "button";
-        manage.append(
-          window.RedWidowIcons.create("sliders"),
-          el("span", "btn-text", t("Gérer les econtainers")),
-        );
-        manage.addEventListener("click", () => vscode.postMessage({ type: "openCockpit" }));
-        header.append(manage);
-      }
+      header.append(el("h2", "", t("Système")));
       sec.append(header);
       if (view.dockerLoading || view.dockerUnavailable) {
         sec.append(
@@ -2888,45 +2899,6 @@ function start() {
           limitList.append(tile);
         }
         sec.append(limitList);
-      }
-      if (page === "containers") {
-        const running = (view.containers ?? []).filter((c) => c.state === "running").length;
-        const listHead = el("div", "studio-list-head");
-        listHead.append(
-          el("p", "studio-kicker", t("Conteneurs")),
-          el("span", "studio-count", t`${running}/${(view.containers ?? []).length} actifs`),
-        );
-        if ((view.containers ?? []).length > 0) sec.append(listHead);
-        const ul = el("ul", "studio-rows");
-        for (const c of view.containers ?? []) {
-          const li = el(
-            "li",
-            `studio-row studio-space ${c.state === "running" ? "is-running" : "is-stopped"}`,
-          );
-          li.append(
-            window.RedWidowIcons.create("container", "ico studio-space-ico"),
-            el("span", "studio-ellipsis", c.name),
-            el("span", "studio-state", c.state === "running" ? t("en cours") : t("arrêté")),
-          );
-          li.querySelector(".studio-state").prepend(
-            decorative(el("span", `dot ${c.state === "running" ? "is-running" : "is-stopped"}`)),
-          );
-          ul.append(li);
-        }
-        if ((view.containers ?? []).length > 0) sec.append(ul);
-        if (
-          (view.containers ?? []).length === 0 &&
-          !view.dockerLoading &&
-          !view.dockerUnavailable
-        ) {
-          sec.append(
-            el(
-              "p",
-              "studio-help",
-              t("Aucun conteneur pour l’instant. Créez-en un depuis « Gérer les econtainers »."),
-            ),
-          );
-        }
       }
       main.append(sec);
       return;

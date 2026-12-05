@@ -17,6 +17,7 @@ import {
 import { type MissionTarget, missionTarget } from "../src/logic/mission.js";
 import { missionReportPreview } from "../src/logic/mission-report.js";
 import { slashRegistry } from "../src/logic/slash.js";
+import type { StudioScope } from "../src/logic/studio.js";
 import { toileView } from "../src/logic/toile.js";
 import { welcomeSuggestions } from "../src/logic/welcome.js";
 
@@ -478,7 +479,7 @@ const COCKPIT_VIEW = {
     workspace: "/home/user/projets/htb/box-1/engagement",
   },
 };
-const STUDIO_PAGES_PREVIEW = ["project", "containers", "atlas", "appearance"] as const;
+const STUDIO_PAGES_PREVIEW = ["atlas", "appearance"] as const;
 const studioView = (page: string) => ({
   type: "view",
   page,
@@ -655,6 +656,38 @@ const PROGRAM_VIEW = {
   canSuspend: true,
 };
 
+/** Journal d'audit minimal (aperçu de Mission › Preuves et audit) : un contrôle de l'agent, à qualifier. */
+const AUDIT_VIEW = {
+  enabled: true,
+  records: [],
+  tests: [
+    {
+      id: "t1",
+      objective: "Vérifier l'accès au portail",
+      target: "portail.laboratoire.test",
+      method: "curl -I https://portail.laboratoire.test",
+      observed: "HTTP 200",
+      testContext: "",
+      execution: "returned",
+      conclusion: "unreviewed",
+      author: "agent",
+      reviewed: false,
+      evidenceIds: [],
+      ts: "2026-12-01T10:00:00.000Z",
+      startedAt: "2026-12-01T10:00:00.000Z",
+    },
+  ],
+  coverage: {
+    cells: [],
+    total: 0,
+    counts: { untested: 0, negative: 0, blocked: 0, prerequisite: 0, confirmed: 0 },
+    coveredPercent: 0,
+  },
+  bytes: 20480,
+  health: { incomplete: false, failedEntries: 0 },
+  viewLimited: false,
+};
+
 const KILLCHAIN_VIEW = {
   type: "view",
   page: "killchain",
@@ -730,7 +763,13 @@ const KILLCHAIN_VIEW = {
 
 type HostPageKind = "cockpit" | "killchain" | "studio" | "program" | "toile" | "report";
 
-type HostPageOptions = { nonce: string; cspSource: string; scriptUri: string; styleUri: string };
+type HostPageOptions = {
+  nonce: string;
+  cspSource: string;
+  scriptUri: string;
+  styleUri: string;
+  scope?: StudioScope;
+};
 const HOST_PAGES: Record<
   HostPageKind,
   { script: string; style: string; make: (options: HostPageOptions) => string }
@@ -759,6 +798,7 @@ const writeHostPage = (
   kind: HostPageKind,
   view: unknown,
   mission?: MissionTarget,
+  scope?: StudioScope,
 ) => {
   const { script, style, make } = HOST_PAGES[kind];
   for (const [theme, t] of Object.entries(THEMES)) {
@@ -767,6 +807,7 @@ const writeHostPage = (
       cspSource,
       scriptUri: `../media/${script}`,
       styleUri: `../media/css/${style}`,
+      ...(scope && { scope }),
     })
       .replace(
         '<link rel="stylesheet" href="../media/css/base.css">',
@@ -849,30 +890,43 @@ describe("pages de prévisualisation", () => {
       }
     }
     // Cockpit et réglages : mêmes pages que celles de l'extension (CSP réelle), script d'hôte simulé en plus.
-    const pages: { name: string; kind: HostPageKind; view: unknown }[] = [
+    const pages: { name: string; kind: HostPageKind; view: unknown; scope?: StudioScope }[] = [
       { name: "cockpit", kind: "cockpit", view: COCKPIT_VIEW },
       {
         name: "killchain",
         kind: "killchain",
         view: KILLCHAIN_VIEW,
       },
+      // Même page que le Cockpit, sous le nom de l'état du lot 11 (les Conteneurs y sont).
+      { name: "cockpit-containers", kind: "cockpit", view: COCKPIT_VIEW },
       ...STUDIO_PAGES_PREVIEW.map((p) => ({
         name: `studio-${p}`,
         kind: "studio" as const,
         view: studioView(p),
+        scope: "settings" as const,
       })),
+      {
+        name: "settings-providers",
+        kind: "studio",
+        view: studioView("providers"),
+        scope: "settings",
+      },
+      // Projet : page de la Mission (sans menu latéral).
+      { name: "studio-project", kind: "studio", view: studioView("project"), scope: "mission" },
       // Aucun projet : l'action principale devient « Créer un projet ».
       {
         name: "studio-project-empty",
-        kind: "studio" as const,
+        kind: "studio",
         view: {
           ...studioView("project"),
           projectChoices: { activeId: null, projects: [] },
           projectSummary: undefined,
         },
+        scope: "mission",
       },
     ];
-    for (const p of pages) writeHostPage(dir, cspSource, p.name, p.kind, p.view);
+    for (const p of pages)
+      writeHostPage(dir, cspSource, p.name, p.kind, p.view, undefined, p.scope);
     // Mission : les mêmes pages que celles du panneau, avec la barre d'onglets injectée par l'hôte.
     const reportDraft = missionReportPreview(
       { id: "11111111-1111-4111-8111-111111111111", name: "Laboratoire" },
@@ -882,6 +936,7 @@ describe("pages de prévisualisation", () => {
       name: string;
       kind: HostPageKind;
       view: unknown;
+      scope?: StudioScope;
       target: MissionTarget;
     }[] = [
       {
@@ -889,6 +944,33 @@ describe("pages de prévisualisation", () => {
         kind: "program",
         view: { type: "view", view: PROGRAM_VIEW },
         target: missionTarget("overview", "program"),
+      },
+      {
+        name: "mission-overview-project",
+        kind: "studio",
+        view: studioView("project"),
+        scope: "mission",
+        target: missionTarget("overview", "project"),
+      },
+      {
+        name: "mission-overview-accounts",
+        kind: "studio",
+        view: {
+          ...studioView("accounts"),
+          testAccounts: [
+            { label: "ADMIN", host: "portail.laboratoire.test" },
+            { label: "CLIENT", host: "portail.laboratoire.test" },
+          ],
+        },
+        scope: "mission",
+        target: missionTarget("overview", "accounts"),
+      },
+      {
+        name: "mission-evidence",
+        kind: "studio",
+        view: { ...studioView("audit"), audit: AUDIT_VIEW },
+        scope: "mission",
+        target: missionTarget("evidence"),
       },
       {
         name: "mission-killchain",
@@ -922,7 +1004,8 @@ describe("pages de prévisualisation", () => {
         target: missionTarget("report"),
       },
     ];
-    for (const p of missionPages) writeHostPage(dir, cspSource, p.name, p.kind, p.view, p.target);
+    for (const p of missionPages)
+      writeHostPage(dir, cspSource, p.name, p.kind, p.view, p.target, p.scope);
     // Toile : même vue que l'hôte (`foldActivity` puis `toileView`), injectée par un message `view` simulé.
     for (const [name, spec] of Object.entries(TOILE_STATES)) {
       const message = toileMessage(spec.events());

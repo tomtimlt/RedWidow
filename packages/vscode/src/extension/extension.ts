@@ -138,8 +138,10 @@ import {
   type MissionTarget,
   missionTabLabel,
   missionTarget,
+  missionTargetForStudioPage,
   parseMissionNav,
   sameMissionTarget,
+  studioPageForMissionTarget,
 } from "../logic/mission.js";
 import { prepareMissionFolder } from "../logic/mission-folder.js";
 import { missionReport, missionReportPreview } from "../logic/mission-report.js";
@@ -200,6 +202,9 @@ import { findSlash, slashRegistry } from "../logic/slash.js";
 import { readSources } from "../logic/sources.js";
 import {
   creationContainers,
+  defaultStudioPage,
+  EVIDENCE_ACTIONS,
+  isStudioPageInScope,
   normalizeStudioPage,
   type ObservedMission,
   observeMission,
@@ -510,7 +515,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     token: number;
     mounted: { mount: PageMount; release: () => void } | undefined;
   } = { target: missionTarget("overview"), token: 0, mounted: undefined };
-  let studioReady = false;
+  /**
+   * Page Réglages montée dans un panneau (lot 11) : les Réglages eux-mêmes (`settings`) ou la Mission
+   * (`mission` : Projet, Comptes de test, Preuves et audit). Chacune garde sa page et son état de prêt.
+   */
+  interface StudioHost {
+    panel: vscode.WebviewPanel;
+    scope: StudioScope;
+    page: StudioPage;
+    ready: boolean;
+  }
+  const studioHosts = new Set<StudioHost>();
   let killchainReady = false;
   let toileReady = false;
   let cockpitReady = false;
@@ -3518,7 +3533,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
   };
 
-  let studioPage: StudioPage = "project";
+  /** Dernière page des Réglages (gardée quand le panneau est fermé puis rouvert). */
+  let settingsPage: StudioPage = defaultStudioPage("settings");
   let projectChanging = false;
   const chatsBusy = () => [...slots.values()].some((slot) => slot.session?.view().busy);
   /**
@@ -3646,7 +3662,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       throw new Error("Projet modifié");
     return result;
   });
-  const pushStudio = async (
+  const pushStudioHost = async (
+    host: StudioHost,
     feedback: {
       summarySaved?: string;
       summaryFailed?: string;
@@ -3657,11 +3674,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     } = {},
     refreshDocker = false,
   ) => {
-    const panel = studioPanel;
-    if (!panel || !studioReady) return;
+    const panel = host.panel;
+    if (!host.ready) return;
     const auditGeneration = findingProjectGeneration;
-    const requestedPage = studioPage;
-    if (studioPage === "providers") void loadProviderCatalog();
+    const requestedPage = host.page;
+    if (host.page === "providers") void loadProviderCatalog();
     // Lectures indépendantes lancées ensemble ; chacune garde sa propre gestion d'erreur.
     const config = defaultConfigDir();
     const [choicesResult, summaryResult, findingsResult, claudeToken, openaiToken] =
@@ -3705,14 +3722,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // État de la politique du dépôt (lecture seule), pour la page Projet : dossier de la fenêtre.
     const windowFolder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     const repoPolicy =
-      studioPage === "project" && windowFolder !== undefined
+      host.page === "project" && windowFolder !== undefined
         ? await repoPolicyState(windowFolder, config)
         : undefined;
     // Sources de cours (lecture seule) : seulement pour l'Atlas, racine fixée par l'hôte.
-    const sources = studioPage === "atlas" ? await readSources(coursRoot()) : [];
+    const sources = host.page === "atlas" ? await readSources(coursRoot()) : [];
     let audit: AuditView | undefined;
     let auditError = feedback.auditError;
-    if (studioPage === "audit" && projectChoices.activeId) {
+    if (host.page === "audit" && projectChoices.activeId) {
       try {
         audit = await auditStore.view(projectChoices.activeId, { compact: true });
       } catch (error) {
@@ -3721,8 +3738,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     // Fermé pendant les lectures : `panel.webview` lèverait « Webview is disposed ».
     if (
-      studioPanel !== panel ||
-      requestedPage !== studioPage ||
+      !studioHosts.has(host) ||
+      requestedPage !== host.page ||
       auditGeneration !== findingProjectGeneration
     )
       return;
@@ -3730,11 +3747,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     await studioDocker.present(
       projectChoices.activeId,
       auditGeneration,
-      refreshDocker && (requestedPage === "project" || requestedPage === "containers"),
+      refreshDocker && (requestedPage === "project" || requestedPage === "system"),
       async (cockpit) => {
         // Projets « non associés » (ADR 0053, point 8) : placement calculé avec les montages relus par docker.
         const unassociated =
-          studioPage === "project"
+          host.page === "project"
             ? unassociatedProjectIds(
                 (await readProjects(config).catch(() => null))?.projects ?? [],
                 cockpit.value?.containers,
@@ -3746,15 +3763,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             cockpit.pending ||
             (cockpit.value === undefined &&
               !cockpit.failed &&
-              (requestedPage === "project" || requestedPage === "containers")),
+              (requestedPage === "project" || requestedPage === "system")),
           dockerUnavailable:
             cockpit.failed ||
             (cockpit.value === undefined &&
               !cockpit.pending &&
               requestedPage !== "project" &&
-              requestedPage !== "containers"),
+              requestedPage !== "system"),
           projectId: projectChoices.activeId,
-          page: studioPage,
+          page: host.page,
+          scope: host.scope,
           findings,
           sources,
           ...(repoPolicy !== undefined && { repoPolicy }),
@@ -3808,9 +3826,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           ...(projectError !== undefined && { projectError }),
         };
         if (
-          studioPanel !== panel ||
-          !studioReady ||
-          requestedPage !== studioPage ||
+          !studioHosts.has(host) ||
+          !host.ready ||
+          requestedPage !== host.page ||
           auditGeneration !== findingProjectGeneration
         )
           return false;
@@ -3820,6 +3838,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       () => {
         void pushStudio();
       },
+    );
+  };
+  /** Envoie la vue à chaque page Réglages montée (Réglages, Mission) : chacune garde sa page. */
+  const pushStudio = async (
+    feedback: Parameters<typeof pushStudioHost>[1] = {},
+    refreshDocker = false,
+  ) => {
+    await Promise.all(
+      [...studioHosts].map((host) => pushStudioHost(host, feedback, refreshDocker)),
     );
   };
   /** Données du rapport : projet actif (le même que celui attendu) et trouvailles, relus avant d'afficher. */
@@ -4303,7 +4330,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     message: Extract<StudioMessage, { type: "setPathEdge" }>,
   ) => {
     const generation = findingProjectGeneration;
-    const alive = () => panel === killchainPanel || panel === studioPanel;
+    const alive = () =>
+      panel === killchainPanel || [...studioHosts].some((host) => host.panel === panel);
     let error: string | undefined;
     try {
       await setSelectedPathEdge(
@@ -4335,7 +4363,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   ) => {
     const abort = new AbortController();
     const generation = findingProjectGeneration;
-    const alive = () => panel === killchainPanel || panel === studioPanel;
+    const alive = () =>
+      panel === killchainPanel || [...studioHosts].some((host) => host.panel === panel);
     const post = async (busy: boolean, error?: string) => {
       if (!alive()) return;
       await panel.webview.postMessage({
@@ -4398,9 +4427,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
   };
   const openStudio = (page?: StudioPage) => {
-    if (page !== undefined) studioPage = normalizeStudioPage(page);
+    // Projet, Comptes de test et Audit ne sont plus des pages des Réglages : ils sont dans la Mission.
+    const mission = page !== undefined ? missionTargetForStudioPage(page) : undefined;
+    if (mission !== undefined) {
+      openMission(mission);
+      return;
+    }
+    if (page !== undefined) settingsPage = normalizeStudioPage(page, "settings");
     if (studioPanel) {
       studioPanel.reveal();
+      for (const host of studioHosts) if (host.panel === studioPanel) host.page = settingsPage;
       void pushStudio({}, true);
       return;
     }
@@ -4418,7 +4454,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     studioPanel = panel;
     panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    attachPage(panel, createStudioPage(panel, "settings"));
+    attachPage(panel, createStudioPage(panel, "settings", settingsPage));
     panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
     panelMark(panel, "Réglages", "création");
     panel.onDidDispose(() => {
@@ -4428,29 +4464,39 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     void saveWindows();
   };
   /**
-   * Page Réglages, montable dans n'importe quel panneau (lot 9). `scope` est le périmètre des pages
-   * affichées ; il est sans effet pour l'instant (lot 11 : la Mission n'affichera que Projet,
-   * Comptes de test et Audit).
+   * Page Réglages, montable dans n'importe quel panneau (lots 9 et 11). `scope` est le périmètre des
+   * pages affichées : les Réglages (Fournisseurs, Intégrations, Apparence, Système, Atlas) ou la Mission
+   * (Projet, Comptes de test, Audit, sans menu latéral). La page demandée est ramenée au périmètre.
    */
-  const createStudioPage = (panel: vscode.WebviewPanel, scope: StudioScope): PageHost => {
-    void scope;
+  const createStudioPage = (
+    panel: vscode.WebviewPanel,
+    scope: StudioScope,
+    initialPage: StudioPage,
+  ): PageHost => {
+    const host: StudioHost = {
+      panel,
+      scope,
+      page: normalizeStudioPage(initialPage, scope),
+      ready: false,
+    };
+    studioHosts.add(host);
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const connectionTests = new Set<string>();
     const onMessage = async (raw: unknown) => {
       const message = parseStudioMessage(raw);
       if (message === null) return;
       if (message.type === "ready") {
-        if (studioReady) return;
-        studioReady = true;
+        if (host.ready) return;
+        host.ready = true;
         panelMark(panel, "Réglages", "prêt");
         await pushStudio({}, true);
         return;
       }
       if (message.type === "rendered") {
-        if (studioReady) firstRenderMark(panel, "Réglages");
+        if (host.ready) firstRenderMark(panel, "Réglages");
         return;
       }
-      if (!studioReady) return;
+      if (!host.ready) return;
       if (message.type === "openWorkspace" || message.type === "prepareMission") {
         await vscode.commands.executeCommand(
           message.type === "openWorkspace" ? "redwidow.openWorkspace" : "redwidow.prepareMission",
@@ -4459,6 +4505,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
       if (message.type === "exportAudit") {
         await exportProjectAudit(message.projectId);
+        return;
+      }
+      if (message.type === "evidenceAction") {
+        await vscode.commands.executeCommand(EVIDENCE_ACTIONS[message.action]);
         return;
       }
       if (message.type === "setAuditEnabled" || message.type === "reviewAuditTest") {
@@ -4551,7 +4601,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (!vscode.workspace.isTrusted || connectionTests.has(message.id)) return;
         connectionTests.add(message.id);
         const post = (pending: boolean, text?: string, error = false) =>
-          studioPanel === panel &&
+          studioHosts.has(host) &&
           panel.webview.postMessage({
             type: "providerConnectionResult",
             id: message.id,
@@ -4703,7 +4753,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       if (message.type === "open") {
-        studioPage = normalizeStudioPage(message.page);
+        // La Mission navigue par sa barre ; les Réglages n'ouvrent que leurs propres pages.
+        if (!isStudioPageInScope(message.page, scope) || scope !== "settings") return;
+        host.page = message.page;
+        settingsPage = message.page;
       }
       if (message.type === "openCockpit") {
         openCockpit();
@@ -4748,7 +4801,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               {
                 busy: chatsBusy,
                 isCurrent: () =>
-                  studioPanel === panel &&
+                  studioHosts.has(host) &&
                   panel.visible &&
                   generation === findingProjectGeneration &&
                   vscode.workspace.isTrusted,
@@ -4997,6 +5050,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           styleUri: webview
             .asWebviewUri(vscode.Uri.joinPath(media, "css", "studio.css"))
             .toString(),
+          scope,
         });
       },
       onMessage,
@@ -5005,7 +5059,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
       dispose: () => {
         findingDeletions.get(panel)?.abort.abort();
-        studioReady = false;
+        host.ready = false;
+        studioHosts.delete(host);
       },
     };
   };
@@ -5036,11 +5091,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     target: MissionTarget,
     expectedProjectId?: string,
   ): Promise<(() => MissionPage) | undefined> => {
+    // Projet, Comptes de test et Preuves et audit : pages des Réglages montées en périmètre Mission.
+    const studioPage = studioPageForMissionTarget(target);
+    if (studioPage !== undefined)
+      return () => ({ host: createStudioPage(panel, "mission", studioPage), release: () => {} });
     switch (target.tab) {
       case "overview":
         if (target.sub === "engagement")
           return () => ({ host: createEngagementPage(panel), release: () => {} });
-        // Projet et Comptes de test arrivent au lot 11 : d'ici là, ils ouvrent les Réglages.
         if (target.sub === "program")
           return () => ({ host: createProgramPage(panel), release: () => {} });
         return undefined;
@@ -5084,16 +5142,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         };
       }
       default:
-        // Preuves et audit : arrive au lot 11 ; d'ici là, la page Audit des Réglages.
         return undefined;
     }
-  };
-  /** Page Réglages qui tient lieu d'un onglet pas encore migré (lot 11), sinon `undefined`. */
-  const missionSettingsPage = (target: MissionTarget): StudioPage | undefined => {
-    if (target.tab === "evidence") return "audit";
-    if (target.tab === "overview" && target.sub === "project") return "project";
-    if (target.tab === "overview" && target.sub === "accounts") return "accounts";
-    return undefined;
   };
   /** Ajoute la barre d'onglets à une page, et prend en charge `missionNav` avant la page elle-même. */
   const withMissionNav = (host: PageHost, target: MissionTarget): PageHost => ({
@@ -5117,15 +5167,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     onReady: () => host.onReady(),
     dispose: () => host.dispose(),
   });
-  /** Affiche une page dans le panneau Mission (déjà créé). Un onglet pas migré ouvre les Réglages. */
+  /** Affiche une page dans le panneau Mission (déjà créé). */
   const showMissionTarget = (target: MissionTarget, expectedProjectId?: string): void => {
     const panel = missionPanel;
     if (!panel) return;
-    const settings = missionSettingsPage(target);
-    if (settings !== undefined) {
-      openStudio(settings);
-      return;
-    }
     // Même page déjà montée : rien à recharger, la page repart de sa vue courante.
     if (
       missionState.mounted &&
@@ -5175,12 +5220,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     const first = target ?? missionTarget("overview");
-    // Onglet pas encore migré : pas de panneau vide, les Réglages s'ouvrent à la place.
-    const settings = missionSettingsPage(first);
-    if (settings !== undefined) {
-      openStudio(settings);
-      return;
-    }
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
     const panel = vscode.window.createWebviewPanel(
       "redwidow.mission",
@@ -5615,7 +5654,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       burpStatus = formatError(error, getUiLocale());
       await vscode.window.showErrorMessage(burpStatus);
     }
-    if (!studioPanel && burpStatus) await vscode.window.showInformationMessage(burpStatus);
+    if (studioHosts.size === 0 && burpStatus)
+      await vscode.window.showInformationMessage(burpStatus);
     await pushStudio();
   };
 
@@ -6214,7 +6254,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     barAudit.backgroundColor =
       !enabled || incomplete ? new vscode.ThemeColor("statusBarItem.warningBackground") : undefined;
     barAudit.show();
-    if (studioPanel?.visible && studioPage === "audit") await pushStudio();
+    if ([...studioHosts].some((host) => host.panel.visible && host.page === "audit"))
+      await pushStudio();
   };
   let pollingAudit = false;
   const pollAudit = async () => {

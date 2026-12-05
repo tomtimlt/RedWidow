@@ -1,3 +1,4 @@
+"use strict";
 (() => {
   // packages/messages/src/ui-domains/audit.ts
   var auditEn = {
@@ -1518,6 +1519,11 @@
     "Navigation de la mission": "Mission navigation",
     "Sous-onglets de la mission": "Mission sub-tabs",
     Mission: "Mission",
+    Preuves: "Evidence",
+    "Lister les preuves": "List evidence",
+    "Capturer depuis l’éditeur": "Capture from the editor",
+    "Capturer depuis le terminal": "Capture from the terminal",
+    "Projet concerné : {0}": "Project concerned: {0}",
     "Politique du dépôt": "Repository policy",
     "Exporter…": "Export…",
     "Exporter le projet": "Export the project",

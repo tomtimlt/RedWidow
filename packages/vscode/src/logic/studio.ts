@@ -16,7 +16,6 @@ import { isTerminalPrompt, type TerminalPrompt } from "./terminal-prompt.js";
 export const STUDIO_PAGES = [
   "project",
   "accounts",
-  "containers",
   "audit",
   "integrations",
   "providers",
@@ -29,11 +28,28 @@ export type StudioPage = (typeof STUDIO_PAGES)[number];
 
 /**
  * Périmètre d'une page Réglages montée dans un panneau : les Réglages eux-mêmes, ou la Mission
- * (Projet, Comptes de test, Audit). Sans effet tant que le lot 11 ne l'active pas.
+ * (Projet, Comptes de test, Audit : onglets Vue d'ensemble et Preuves et audit).
  */
 export const STUDIO_SCOPES = ["mission", "settings"] as const;
 
 export type StudioScope = (typeof STUDIO_SCOPES)[number];
+
+/** Pages affichées dans chaque périmètre, dans l'ordre du menu. La Mission n'a pas de menu latéral. */
+export const STUDIO_SCOPE_PAGES = {
+  mission: ["project", "accounts", "audit"],
+  settings: ["integrations", "appearance", "providers", "system", "atlas"],
+} as const satisfies Record<StudioScope, readonly StudioPage[]>;
+
+/** Page affichée quand rien de valide n'est demandé. */
+const DEFAULT_SCOPE_PAGE = {
+  mission: "project",
+  settings: "providers",
+} as const satisfies Record<StudioScope, StudioPage>;
+
+export const defaultStudioPage = (scope: StudioScope): StudioPage => DEFAULT_SCOPE_PAGE[scope];
+
+export const isStudioPageInScope = (page: unknown, scope: StudioScope): page is StudioPage =>
+  typeof page === "string" && (STUDIO_SCOPE_PAGES[scope] as readonly string[]).includes(page);
 
 /** Rubrique de navigation : réglages propres à l'engagement actif, ou communs à tous les projets. */
 export type StudioGroup = "project" | "global";
@@ -41,7 +57,6 @@ export type StudioGroup = "project" | "global";
 const GROUPS: Record<StudioPage, StudioGroup> = {
   project: "project",
   accounts: "project",
-  containers: "project",
   audit: "project",
   integrations: "project",
   providers: "global",
@@ -57,7 +72,6 @@ export function studioGroup(page: StudioPage): StudioGroup {
 const LABELS: Record<StudioPage, string> = {
   project: "Projet",
   accounts: "Comptes de test",
-  containers: "Conteneurs",
   atlas: "Atlas",
   audit: "Audit",
   integrations: "Intégrations",
@@ -76,17 +90,35 @@ export function isStudioPage(value: string): value is StudioPage {
 
 /**
  * Page à afficher pour une valeur mémorisée ou reçue : la Kill chain n'est plus une page des réglages
- * (elle a son panneau), et toute valeur inconnue retombe sur le projet.
+ * (elle a son panneau), les Conteneurs sont au Cockpit, et toute valeur inconnue retombe sur le projet.
+ * Avec un périmètre, une page qui n'y est pas retombe sur la page par défaut de ce périmètre.
  */
-export function normalizeStudioPage(value: unknown): StudioPage {
-  return typeof value === "string" && isStudioPage(value) ? value : "project";
+export function normalizeStudioPage(value: unknown, scope?: StudioScope): StudioPage {
+  const page = typeof value === "string" && isStudioPage(value) ? value : undefined;
+  if (scope === undefined) return page ?? "project";
+  return isStudioPageInScope(page, scope) ? page : defaultStudioPage(scope);
 }
+
+/**
+ * Gestes « preuves » de la page Preuves et audit : la webview n'envoie qu'un identifiant, l'hôte
+ * exécute la commande de cette table fermée, sans argument.
+ */
+export const EVIDENCE_ACTIONS = {
+  list: "redwidow.listProjectEvidence",
+  captureEditor: "redwidow.captureEditorEvidence",
+  captureTerminal: "redwidow.captureTerminalEvidence",
+} as const;
+export type EvidenceAction = keyof typeof EVIDENCE_ACTIONS;
+export const isEvidenceAction = (value: unknown): value is EvidenceAction =>
+  typeof value === "string" && Object.hasOwn(EVIDENCE_ACTIONS, value);
 
 export type StudioMessage =
   | { type: "ready" | "rendered" }
   | { type: "saveTestAccount"; projectId: string; account: TestAccount }
   | { type: "deleteTestAccount"; projectId: string; label: string }
   | { type: "exportAudit"; projectId: string }
+  /** Lister les preuves, capturer depuis l'éditeur ou le terminal : commande fixe choisie par l'hôte. */
+  | { type: "evidenceAction"; action: EvidenceAction }
   | { type: "setAuditEnabled"; projectId: string; enabled: boolean }
   | { type: "reviewAuditTest"; projectId: string; testId: string; claim: AuditReview }
   /** Activation d'un fournisseur dans le chat ; skills, MCP et recherche web se règlent dans le chat. */
@@ -199,6 +231,8 @@ export function parseStudioMessage(raw: unknown): StudioMessage | null {
     /^[A-Z][A-Z0-9_]{0,15}$/.test(m.label)
   )
     return { type: m.type, projectId: m.projectId as string, label: m.label };
+  if (m.type === "evidenceAction" && keys.length === 2 && isEvidenceAction(m.action))
+    return { type: "evidenceAction", action: m.action };
   if (m.type === "exportAudit" && keys.length === 2 && auditProject)
     return { type: m.type, projectId: m.projectId as string };
   if (

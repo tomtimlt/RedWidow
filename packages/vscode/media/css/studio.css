@@ -1132,3 +1132,16 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   font-size: var(--jn-fs-xs);
   line-height: 1;
 }
+/* Mission : Projet, Comptes de test et Audit n'ont pas de menu latéral (la barre de la Mission navigue). */
+body.studio-mission .studio-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+.audit-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jn-s2);
+  margin-top: var(--jn-s2);
+}
+.studio-concerned {
+  margin: 0;
+}

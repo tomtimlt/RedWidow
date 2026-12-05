@@ -270,7 +270,6 @@ describe("composer et Configurer (lot P1)", () => {
     );
     expect(js).not.toContain("Alt+J T pour en ouvrir un");
     expect(studio).toContain("Aucun conteneur affiché. Gérez les associations dans le cockpit.");
-    expect(studio).toContain("Aucun conteneur pour l’instant");
     expect(html).not.toMatch(/\bmcp\b|jauge|compact|pièce jointe active/i);
   });
   it("le compositeur rassemble les outils, les réglages, l’historique et le terminal", () => {

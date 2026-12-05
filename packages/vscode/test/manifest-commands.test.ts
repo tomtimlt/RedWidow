@@ -143,7 +143,6 @@ describe("commandes du manifeste", () => {
   it("cockpit et réglages ouvrent la fiche programme par le même message", () => {
     expect(read("../media/cockpit.js")).toContain('vscode.postMessage({ type: "openProgram" })');
     const studioJs = read("../media/studio.js");
-    expect(studioJs).toContain('["program", "Fiche programme", "book", "openProgram"]');
     expect(studioJs).toContain("{ type: item.action }");
     expect(studioJs).toContain('vscode.postMessage({ type: "openProgram" })');
     expect(parseStudioMessage({ type: "openProgram" })).toEqual({ type: "openProgram" });

@@ -86,9 +86,7 @@ describe("ouverture de la page : menu projet, cockpit et palette", () => {
     expect(parseStudioMessage({ type: "openEngagement", x: 1 })).toBeNull();
     expect(parseCockpitMessage({ type: "openEngagement" })).toEqual({ type: "openEngagement" });
     expect(parseCockpitMessage({ type: "openEngagement", x: 1 })).toBeNull();
-    expect(read("media/studio.js")).toContain(
-      '["engagement", "Engagement", "shield", "openEngagement"]',
-    );
+    expect(read("media/studio.js")).toContain('type: "openEngagement"');
     expect(read("media/cockpit.js")).toContain('type: "openEngagement"');
   });
 

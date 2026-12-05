@@ -139,17 +139,20 @@ describe("pages montées par l'hôte (lots 8 et 9)", () => {
       "createMonitorPage",
       "createStudioPage",
     ])
-      expect(source, factory).toMatch(new RegExp(`const ${factory} = [^\\n]*PageHost`));
+      expect(source, factory).toMatch(
+        new RegExp(`const ${factory} = (?:[^\\n]*PageHost|\\([^)]*\\): PageHost)`),
+      );
     expect(source).toContain("const createReportPage = (");
   });
 
   it("le périmètre du studio ne contient que mission et settings, et les Réglages montent « settings »", () => {
     expect([...STUDIO_SCOPES]).toEqual(["mission", "settings"]);
-    expect(source).toContain('createStudioPage(panel, "settings")');
+    expect(source).toContain('createStudioPage(panel, "settings", settingsPage)');
+    expect(source).toContain('createStudioPage(panel, "mission", studioPage)');
   });
 
   it("la disposition de la Toile reste en cache côté hôte quand la page est démontée", () => {
-    const toile = section("const createToilePage = ", "let studioPage");
+    const toile = section("const createToilePage = ", "let settingsPage");
     // Le démontage remet à zéro l'état d'envoi, jamais le cache des vues (emplacements, rangées).
     expect(toile).toContain("dispose: () => {");
     expect(toile).not.toContain("toileViews.clear");

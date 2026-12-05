@@ -200,7 +200,7 @@ describe("panneau Mission (câblage de l'hôte)", () => {
   });
 
   it("la disposition de la Toile (cache toileViews) survit à un changement d'onglet", () => {
-    const prepare = section("const prepareMissionPage = ", "const missionSettingsPage = ");
+    const prepare = section("const prepareMissionPage = ", "const withMissionNav = ");
     expect(prepare).not.toContain("toileViews");
     expect(prepare).toContain("if (toilePanel === panel) toilePanel = undefined;");
   });
@@ -214,10 +214,16 @@ describe("panneau Mission (câblage de l'hôte)", () => {
     expect(source).not.toContain('entries.push({ kind: "toile" })');
   });
 
-  it("Projet, Comptes de test et Preuves ouvrent les Réglages tant que le lot 11 n'est pas livré", () => {
-    const fn = section("const missionSettingsPage = ", "const withMissionNav = ");
-    expect(fn).toContain('return "audit"');
-    expect(fn).toContain('return "project"');
-    expect(fn).toContain('return "accounts"');
+  it("Projet, Comptes de test et Preuves et audit montent les Réglages en périmètre Mission", () => {
+    const prepare = section("const prepareMissionPage = ", "const withMissionNav = ");
+    expect(prepare).toContain("studioPageForMissionTarget(target)");
+    expect(prepare).toContain('createStudioPage(panel, "mission", studioPage)');
+    // Plus de repli vers les Réglages : openStudio redirige ces pages vers la Mission.
+    expect(source).not.toContain("missionSettingsPage");
+    const open = section("const openStudio = ", "const createStudioPage = ");
+    expect(open.indexOf("missionTargetForStudioPage(page)")).toBeLessThan(
+      open.indexOf("createWebviewPanel"),
+    );
+    expect(open).toContain("openMission(mission)");
   });
 });
