@@ -289,27 +289,32 @@ for(const n of document.body.querySelectorAll("*")){if(n.closest(".sr-only")||n.
 
 /**
  * Script de la page de prévisualisation : simule l'hôte VS Code. `trigger` est le type du message que la vue envoie à
- * l'hôte au démarrage (`ready` pour le chat, `refresh` pour le cockpit et les réglages) ; la réponse `messages` part alors.
+ * l'hôte au démarrage ; la réponse `messages` part alors. `trigger` est un type ou une liste de types : le chat, le
+ * cockpit, les réglages et la Kill chain envoient `ready` (certains rafraîchissent aussi par `refresh`).
  * La page est chargée dans une iframe de la largeur voulue ; elle poste au parent les violations CSP et le débordement.
  */
 const shim = (
   cls: string,
-  trigger: string,
+  trigger: string | string[],
   messages: unknown[],
   click: string | undefined,
   lift?: string,
 ) => {
+  const triggers = Array.isArray(trigger) ? trigger : [trigger];
   const posts = messages
     .map((m) => `window.postMessage(${JSON.stringify(m).replace(/</g, "\\u003c")},"*");`)
     .join("");
   return `
 const csp=[];document.addEventListener("securitypolicyviolation",(e)=>{csp.push(e.violatedDirective+" "+e.blockedURI);});
 document.body.classList.add(...${JSON.stringify(cls.split(" "))});
-window.acquireVsCodeApi=()=>({postMessage:(m)=>{if(m.type==="${trigger}")setTimeout(()=>{${posts}},0);}});
+window.acquireVsCodeApi=()=>({postMessage:(m)=>{if(${JSON.stringify(triggers)}.includes(m.type))setTimeout(()=>{${posts}},0);}});
 window.addEventListener("load",()=>setTimeout(()=>{${click ? `document.getElementById("${click}").click();` : ""}${lift ? `setTimeout(()=>document.getElementById("${lift}").style.setProperty("max-height","none"),100);` : ""}
 setTimeout(()=>{${MEASURE}
 parent.postMessage({ready:true,csp:csp.join(";"),overflow:bad},"*");},300);},50));`;
 };
+
+/** Messages de démarrage des pages cockpit, réglages et Kill chain : `ready` (envoyé au chargement) et `refresh`. */
+const PAGE_TRIGGERS = ["ready", "refresh"];
 
 const CHAT_CONTAINERS = {
   type: "containers",
@@ -516,6 +521,78 @@ describe("états d'aperçu de la Toile", () => {
   });
 });
 
+type HostPageKind = "cockpit" | "killchain" | "studio";
+
+const HOST_PAGES = {
+  cockpit: { script: "cockpit.js", make: cockpitHtml },
+  killchain: { script: "studio.js", make: killchainHtml },
+  studio: { script: "studio.js", make: studioHtml },
+} as const;
+
+/**
+ * Aide de génération réutilisable : écrit `<name>-{dark,light,…}.html` pour une page hôte (cockpit, Kill chain,
+ * réglages) avec la vraie CSP ; `view` est le message `view` rejoué sur `ready` / `refresh`.
+ */
+const writeHostPage = (
+  dir: string,
+  cspSource: string,
+  name: string,
+  kind: HostPageKind,
+  view: unknown,
+) => {
+  const { script, make } = HOST_PAGES[kind];
+  for (const [theme, t] of Object.entries(THEMES)) {
+    const html = make({
+      nonce: "preview",
+      cspSource,
+      scriptUri: `../media/${script}`,
+      styleUri: `../media/css/${kind}.css`,
+    })
+      .replace(
+        '<link rel="stylesheet" href="../media/css/base.css">',
+        `<link rel="stylesheet" href="theme-${theme}.css">\n<link rel="stylesheet" href="../media/css/base.css">`,
+      )
+      .replace(
+        `<script nonce="preview" src="../media/${script}"></script>`,
+        `<script nonce="preview">${shim(t.cls, PAGE_TRIGGERS, [view], undefined)}</script>\n<script nonce="preview" src="../media/${script}"></script>`,
+      );
+    expect(html).toContain("Content-Security-Policy");
+    expect(html).toContain(`../media/${script}`);
+    expect(html).toContain("window.acquireVsCodeApi");
+    writeFileSync(`${dir}/${name}-${theme}.html`, html);
+  }
+};
+
+describe("shim d'aperçu : rejeu de la vue", () => {
+  /** Exécute le shim avec un faux `window`/`document` et renvoie les messages rejoués après un message de la vue. */
+  const rejoue = async (trigger: string | string[], envoye: string) => {
+    const posted: unknown[] = [];
+    const win: Record<string, unknown> = {
+      postMessage: (m: unknown) => posted.push(m),
+      addEventListener: () => {},
+    };
+    const doc = { body: { classList: { add: () => {} } }, addEventListener: () => {} };
+    new Function("window", "document", shim("vscode-dark", trigger, [{ type: "view" }], undefined))(
+      win,
+      doc,
+    );
+    const api = (win.acquireVsCodeApi as () => { postMessage: (m: unknown) => void })();
+    api.postMessage({ type: envoye });
+    await new Promise((r) => setTimeout(r, 5));
+    return posted;
+  };
+
+  it("rejoue la vue sur `ready` et sur `refresh` pour studio, cockpit et Kill chain", async () => {
+    expect(await rejoue(PAGE_TRIGGERS, "ready")).toEqual([{ type: "view" }]);
+    expect(await rejoue(PAGE_TRIGGERS, "refresh")).toEqual([{ type: "view" }]);
+  });
+
+  it("ignore un autre type de message", async () => {
+    expect(await rejoue(PAGE_TRIGGERS, "autre")).toEqual([]);
+    expect(await rejoue("ready", "refresh")).toEqual([]);
+  });
+});
+
 /** Génère des pages statiques ouvrables dans un navigateur (ignorées par git), avec la VRAIE CSP. */
 describe("pages de prévisualisation", () => {
   it("sont générées avec le vrai HTML, CSS et JS de la webview (CSP incluse)", () => {
@@ -549,12 +626,11 @@ describe("pages de prévisualisation", () => {
       }
     }
     // Cockpit et réglages : mêmes pages que celles de l'extension (CSP réelle), script d'hôte simulé en plus.
-    const pages: { name: string; script: string; make: typeof cockpitHtml; view: unknown }[] = [
-      { name: "cockpit", script: "cockpit.js", make: cockpitHtml, view: COCKPIT_VIEW },
+    const pages: { name: string; kind: HostPageKind; view: unknown }[] = [
+      { name: "cockpit", kind: "cockpit", view: COCKPIT_VIEW },
       {
         name: "killchain",
-        script: "studio.js",
-        make: killchainHtml,
+        kind: "killchain",
         view: {
           type: "view",
           page: "killchain",
@@ -630,36 +706,11 @@ describe("pages de prévisualisation", () => {
       },
       ...STUDIO_PAGES_PREVIEW.map((p) => ({
         name: `studio-${p}`,
-        script: "studio.js",
-        make: studioHtml,
+        kind: "studio" as const,
         view: studioView(p),
       })),
     ];
-    for (const p of pages) {
-      for (const [theme, t] of Object.entries(THEMES)) {
-        const sheet =
-          p.make === cockpitHtml ? "cockpit" : p.make === killchainHtml ? "killchain" : "studio";
-        const base = p.make({
-          nonce: "preview",
-          cspSource,
-          scriptUri: `../media/${p.script}`,
-          styleUri: `../media/css/${sheet}.css`,
-        });
-        const html = base
-          .replace(
-            '<link rel="stylesheet" href="../media/css/base.css">',
-            `<link rel="stylesheet" href="theme-${theme}.css">\n<link rel="stylesheet" href="../media/css/base.css">`,
-          )
-          .replace(
-            `<script nonce="preview" src="../media/${p.script}"></script>`,
-            `<script nonce="preview">${shim(t.cls, "refresh", [p.view], undefined)}</script>\n<script nonce="preview" src="../media/${p.script}"></script>`,
-          );
-        expect(html).toContain("Content-Security-Policy");
-        expect(html).toContain(`../media/${p.script}`);
-        expect(html).toContain("window.acquireVsCodeApi");
-        writeFileSync(`${dir}/${p.name}-${theme}.html`, html);
-      }
-    }
+    for (const p of pages) writeHostPage(dir, cspSource, p.name, p.kind, p.view);
     // Toile : même vue que l'hôte (`foldActivity` puis `toileView`), injectée par un message `view` simulé.
     for (const [name, spec] of Object.entries(TOILE_STATES)) {
       const message = toileMessage(spec.events());
