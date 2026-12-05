@@ -502,6 +502,7 @@
   const cfgBtn = $("cfg-btn");
   const modelPop = $("model-pop");
   const cfgPop = $("cfg-pop");
+  const modePop = $("mode-pop");
   const modelFilter = $("model-filter");
   const modelList = $("model-list");
   const modelInput = $("model-input");
@@ -665,9 +666,8 @@
     $("roe").hidden = !c;
     ctl = c;
     if (!c) {
-      for (const p of [modelPop, cfgPop]) if (p.matches(":popover-open")) p.hidePopover();
+      for (const p of [modelPop, cfgPop, modePop]) if (p.matches(":popover-open")) p.hidePopover();
       document.body.classList.remove("learning");
-      $("learning-badge").hidden = true;
       return;
     }
     if (!lastCapabilities) $("provider").value = c.provider;
@@ -760,9 +760,6 @@
     paintNotches(idx);
     scale.classList.toggle("is-disabled", effortInput.disabled);
     document.body.classList.toggle("learning", c.learning === true);
-    $("learning-badge").hidden = c.learning !== true;
-    learningSwitch.setAttribute("aria-checked", String(c.learning === true));
-    learningSwitch.setAttribute("aria-disabled", String(c.locked));
     renderBypass();
   }
   wirePop(modelPop, modelChip, {
@@ -945,17 +942,27 @@
   $("composer-settings").addEventListener("click", () =>
     vscode.postMessage({ type: "openSystem" }),
   );
-  const bypassSwitch = $("bypass-switch");
-  const learningSwitch = $("learning-switch");
-  function toggleLearning() {
-    if (!ctl || ctl.locked) return;
-    vscode.postMessage({ type: "setLearning", enabled: ctl.learning !== true });
-  }
-  learningSwitch.addEventListener("click", toggleLearning);
-  const bypassState = $("bypass-state");
-  const bypassBadge = $("bypass-badge");
+  const modeItems = {
+    supervised: $("mode-supervised"),
+    learning: $("mode-learning"),
+    bypass: $("mode-bypass"),
+  };
+  const modeState = $("mode-state");
+  const modeStop = $("mode-stop");
   let bypassCtx = { push: null, previous: null, userOff: false };
   let bypassUserOff = false;
+  // Demandes seulement : le mode affiché ne change que sur la réponse de l'hôte (message `view` ou `bypass`).
+  function requestLearning(enabled) {
+    vscode.postMessage({ type: "setLearning", enabled });
+  }
+  function requestBypassOff() {
+    bypassUserOff = true;
+    vscode.postMessage({ type: "setBypass", enabled: false });
+  }
+  function bypassRequested() {
+    const last = bypassCtx.push;
+    return last?.on === true || last?.armed === true;
+  }
   // Mode de supervision : jauge à trois crans dans l'en-tête.
   function paintRoe() {
     const roe = $("roe");
@@ -972,7 +979,7 @@
     roe.dataset.level = String(level);
     roe.classList.toggle("is-pending", pending);
     $("roe-label").textContent = label;
-    roe.setAttribute("aria-label", t`Mode de supervision : ${label}. Ouvrir Configurer`);
+    roe.setAttribute("aria-label", t`Mode de supervision : ${label}. Choisir le mode`);
   }
   // Affichage seulement : l’échéance et la décision restent celles du moteur.
   const BYPASS_MAX_MS = 48 * 60 * 60 * 1000;
@@ -999,10 +1006,7 @@
       hours > 0 ? `${hours} h ${String(minutes % 60).padStart(2, "0")}` : `${minutes} min`;
     roe.style.setProperty("--jn-left", String(Math.min(1, ms / BYPASS_MAX_MS)));
     $("roe-left").textContent = left;
-    roe.setAttribute(
-      "aria-label",
-      t`Mode de supervision : Bypass, reste ${left}. Ouvrir Configurer`,
-    );
+    roe.setAttribute("aria-label", t`Mode de supervision : Bypass, reste ${left}. Choisir le mode`);
     if (!document.hidden) bypassTimer = setTimeout(renderBypass, Math.min(15000, ms));
   }
   // Le texte complet reste disponible sans changer le fournisseur sélectionné.
@@ -1021,57 +1025,82 @@
   function renderBypass() {
     paintRoe();
     const learning = ctl?.learning === true;
-    bypassSwitch.setAttribute("aria-disabled", String(learning));
+    modeItems.bypass.setAttribute("aria-disabled", String(learning));
+    modeItems.learning.setAttribute("aria-disabled", String(ctl?.locked === true));
+    modeItems.supervised.setAttribute("aria-disabled", String(ctl?.locked === true && learning));
     if (learning) {
-      bypassSwitch.setAttribute("aria-checked", "false");
-      bypassState.textContent = t("Inopérant en mode Apprentissage");
-      bypassState.title = bypassState.textContent;
+      modeItems.supervised.setAttribute("aria-checked", "false");
+      modeItems.learning.setAttribute("aria-checked", "true");
+      modeItems.bypass.setAttribute("aria-checked", "false");
+      modeState.textContent = t("Bypass inopérant en mode Apprentissage");
+      modeStop.hidden = true;
       document.body.classList.remove("bypass-on", "bypass-pending");
-      bypassBadge.hidden = true;
-      bypassBadge.replaceChildren();
       paintRoe();
       paintBypassClock();
       return;
     }
     const v = UI.bypassView(bypassCtx.push, bypassCtx.previous, bypassCtx.userOff, Date.now());
-    bypassSwitch.setAttribute("aria-checked", String(v.checked));
-    bypassState.textContent = v.text;
-    bypassState.title = v.text;
+    modeItems.supervised.setAttribute("aria-checked", String(!v.checked));
+    modeItems.learning.setAttribute("aria-checked", "false");
+    modeItems.bypass.setAttribute("aria-checked", String(v.checked));
+    modeState.textContent = v.text;
+    modeState.title = v.text;
+    modeStop.hidden = !v.checked;
     document.body.classList.toggle("bypass-on", v.state === "on");
     document.body.classList.toggle("bypass-pending", v.state === "pending");
     paintRoe();
     paintBypassClock();
-    bypassBadge.hidden = v.badge === null;
-    if (v.badge) {
-      bypassBadge.replaceChildren(
-        el("span", "bp-word", v.badge.word),
-        el("span", "bp-time", ` · ${v.badge.time}`),
-      );
-      bypassBadge.title = t`Bypass actif jusqu'à ${v.until} : désactivable dans Configurer ou la barre d'état`;
-    } else bypassBadge.replaceChildren();
   }
+  wirePop(modePop, $("roe"), {
+    render() {
+      renderBypass();
+    },
+    focus() {
+      const items = [...modePop.querySelectorAll("button")].filter(
+        (n) => !n.hidden && n.getAttribute("aria-disabled") !== "true",
+      );
+      (items.find((n) => n.getAttribute("aria-checked") === "true") ?? items[0])?.focus();
+    },
+  });
   const bypassPop = $("bypass-pop");
-  wirePop(bypassPop, cfgBtn, {
+  wirePop(bypassPop, $("roe"), {
     render() {},
     focus() {
       $("bypass-hours").focus();
     },
   });
   let bypassUnlimited = false;
-  function toggleBypass() {
-    if (ctl?.learning === true) return;
-    const last = bypassCtx.push;
-    if (last?.on === true || last?.armed === true) {
-      bypassUserOff = true;
-      vscode.postMessage({ type: "setBypass", enabled: false });
-    } else {
-      bypassUnlimited = false;
-      $("bypass-unlimited").setAttribute("aria-pressed", "false");
-      $("bypass-error").hidden = true;
-      bypassPop.showPopover();
-    }
+  // « Bypass » ne fait que demander : le choix de durée s'ouvre, et seule l'activation explicite
+  // envoie la demande, bornée et validée par l'hôte.
+  function openBypassChoice() {
+    if (ctl?.learning === true || bypassRequested()) return;
+    bypassUnlimited = false;
+    $("bypass-unlimited").setAttribute("aria-pressed", "false");
+    $("bypass-error").hidden = true;
+    bypassPop.showPopover();
   }
-  bypassSwitch.addEventListener("click", toggleBypass);
+  function chooseMode(mode) {
+    if (!ctl) return;
+    if (mode === "supervised") {
+      if (ctl.learning === true && !ctl.locked) requestLearning(false);
+      else if (bypassRequested()) requestBypassOff();
+    } else if (mode === "learning") {
+      if (ctl.learning === true || ctl.locked) return;
+      if (bypassRequested()) requestBypassOff();
+      requestLearning(true);
+    } else if (mode === "bypass") {
+      modePop.hidePopover();
+      openBypassChoice();
+      return;
+    } else if (mode === "stop") requestBypassOff();
+    modePop.hidePopover();
+  }
+  for (const [mode, node] of Object.entries(modeItems))
+    node.addEventListener("click", () => {
+      if (node.getAttribute("aria-disabled") === "true") return;
+      chooseMode(mode);
+    });
+  modeStop.addEventListener("click", () => chooseMode("stop"));
   $("bypass-unlimited").addEventListener("click", () => {
     bypassUnlimited = !bypassUnlimited;
     $("bypass-unlimited").setAttribute("aria-pressed", String(bypassUnlimited));
@@ -1105,9 +1134,7 @@
     vscode.postMessage({ type: "reset" });
   }
   wirePop(cfgPop, cfgBtn, {
-    render() {
-      renderBypass();
-    },
+    render() {},
     focus() {
       [...cfgPop.querySelectorAll('input, button, select, [role="button"][tabindex="0"]')]
         .find((n) => !n.disabled && !n.hidden)

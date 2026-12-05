@@ -1474,25 +1474,6 @@ input::placeholder {
     transform var(--jn-d2) var(--jn-ease-out),
     box-shadow var(--jn-d2) var(--jn-ease-out);
 }
-#bypass-switch::before,
-#learning-switch::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 23px;
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
-  border-radius: 999px;
-  background: var(--vscode-foreground);
-  opacity: 0.75;
-  pointer-events: none;
-  box-shadow: 0 1px 2px var(--vscode-widget-shadow, #0003);
-  transition:
-    transform var(--jn-d2) var(--jn-ease-out),
-    background-color var(--jn-d2) var(--jn-ease-io),
-    opacity var(--jn-d2) var(--jn-ease-io);
-}
 /* ───────────────────────────── Historique ───────────────────────────── */
 #history {
   position: fixed;
@@ -1666,9 +1647,7 @@ body.bypass-pending #composer {
     background: transparent;
     box-shadow: none;
   }
-  #title::before,
-  #bypass-switch::before,
-  #learning-switch::before {
+  #title::before {
     background: CanvasText;
     box-shadow: none;
   }

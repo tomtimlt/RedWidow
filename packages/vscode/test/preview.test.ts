@@ -84,6 +84,9 @@ const STATES = [
   "vitrine-accueil",
   "vitrine-accueil-config",
   "vitrine-paysage",
+  "chat-mode-supervise",
+  "chat-mode-menu",
+  "chat-mode-bypass",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -94,6 +97,14 @@ const CLICK: Partial<Record<PreviewState, string>> = {
   mention: "mention-btn",
   "vitrine-config": "cfg-btn",
   "vitrine-accueil-config": "cfg-btn",
+  // Pastille MODE : le menu des trois modes (en Bypass, avec « Arrêter le Bypass »).
+  "chat-mode-menu": "roe",
+  "chat-mode-bypass": "roe",
+};
+
+/** Messages d'hôte ajoutés à la vue : le Bypass actif pour 2 h (échéance calculée dans la page). */
+const EXTRA_MESSAGES: Partial<Record<PreviewState, unknown[]>> = {
+  "chat-mode-bypass": [{ type: "bypass", on: true, armed: false, expiresAt: "$now+7200000" }],
 };
 
 /** Vitrine (README) : modèles d'exemple génériques, sans identifiant réel. */
@@ -302,7 +313,13 @@ const shim = (
 ) => {
   const triggers = Array.isArray(trigger) ? trigger : [trigger];
   const posts = messages
-    .map((m) => `window.postMessage(${JSON.stringify(m).replace(/</g, "\\u003c")},"*");`)
+    .map((m) => {
+      const json = JSON.stringify(m)
+        .replace(/</g, "\\u003c")
+        // Échéance relative : "$now+<ms>" devient une date calculée au chargement de la page.
+        .replace(/"\$now\+(\d+)"/g, "Date.now()+$1");
+      return `window.postMessage(${json},"*");`;
+    })
     .join("");
   return `
 const csp=[];document.addEventListener("securitypolicyviolation",(e)=>{csp.push(e.violatedDirective+" "+e.blockedURI);});
@@ -618,7 +635,7 @@ describe("pages de prévisualisation", () => {
           )
           .replace(
             '<script nonce="preview" src="../media/ui.js"></script>',
-            `<script nonce="preview">${shim(t.cls, "ready", [{ type: "view", view }, CHAT_CONTAINERS], CLICK[state], state === "vitrine-accueil-config" ? "cfg-pop" : undefined)}</script>\n<script nonce="preview" src="../media/ui.js"></script>`,
+            `<script nonce="preview">${shim(t.cls, "ready", [{ type: "view", view }, CHAT_CONTAINERS, ...(EXTRA_MESSAGES[state] ?? [])], CLICK[state], state === "vitrine-accueil-config" ? "cfg-pop" : undefined)}</script>\n<script nonce="preview" src="../media/ui.js"></script>`,
           );
         expect(html).toContain("Content-Security-Policy");
         expect(html).toContain(`vscode-${theme === "hc" ? "high-contrast" : theme}`);

@@ -399,7 +399,7 @@ describe("curseur de raisonnement de la webview", () => {
       modelList: $("model-list"),
       modelInput: $("model-input"),
       effortInput: $("effort"),
-      learningSwitch: $("learning-switch"),
+      modePop: $("mode-pop"),
       document: { body: { classList: { toggle() {}, remove() {} } } },
       renderBypass() {},
       vscode: { postMessage: (message: unknown) => sent.push(message) },

@@ -213,7 +213,7 @@
     Supervisé: "Supervised",
     "Réduire le texte": "Collapse text",
     "Afficher tout le texte": "Show full text",
-    "Inopérant en mode Apprentissage": "Inactive in Learning mode",
+    "Bypass inopérant en mode Apprentissage": "Bypass is inactive in Learning mode",
     "terminal ouvert": "open terminal",
     arrêté: "stopped",
     "Aucun terminal RedWidow ouvert. {0} pour en ouvrir un.":
@@ -292,11 +292,9 @@
     "Demande d'autorisation : {0}": "Approval request: {0}",
     "Modèle : {0} (utilisé pour le message suivant)": "Model: {0} (used for the next message)",
     "Configurer : effort {0}": "Configure: effort {0}",
-    "Mode de supervision : {0}. Ouvrir Configurer": "Supervision mode: {0}. Open Configure",
-    "Mode de supervision : Bypass, reste {0}. Ouvrir Configurer":
-      "Supervision mode: Bypass, {0} remaining. Open Configure",
-    "Bypass actif jusqu'à {0} : désactivable dans Configurer ou la barre d'état":
-      "Bypass active until {0}: disable in Configure or the status bar",
+    "Mode de supervision : {0}. Choisir le mode": "Supervision mode: {0}. Choose the mode",
+    "Mode de supervision : Bypass, reste {0}. Choisir le mode":
+      "Supervision mode: Bypass, {0} remaining. Choose the mode",
     "Lecture seule : {0}": "Read-only: {0}",
     " · {0} ligne(s) du journal ignorée(s)": " · {0} log line(s) ignored",
     "Commande {0} : {1}, {2}": "Command {0}: {1}, {2}",
@@ -307,7 +305,10 @@
     "Outil : {0}": "Tool: {0}",
     "Actif jusqu'à {0} (reste {1}). Échéance fixée par le moteur.":
       "Active until {0} ({1} remaining). Expiry set by the engine.",
-    "Mode de supervision : ouvrir Configurer": "Supervision mode: open Configure",
+    "Mode de supervision : choisir le mode": "Supervision mode: choose the mode",
+    "Mode de supervision": "Supervision mode",
+    "Chaque action sensible attend votre accord.": "Each sensitive action waits for your approval.",
+    "Arrêter le Bypass": "Stop Bypass",
     MODE: "MODE",
     "Mode Apprentissage : lecture des cours seule, aucune action":
       "Learning mode: read lessons only, no actions",

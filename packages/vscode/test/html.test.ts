@@ -316,10 +316,10 @@ describe("composer et Configurer (lot P1)", () => {
     expect(html).toContain('id="mention-pop"');
     expect(html).toContain('id="mention-list"');
   });
-  it("Configurer regroupe les fonctions disponibles en deux sections", () => {
+  it("Configurer regroupe les fonctions disponibles en une section (le mode vit dans la pastille MODE)", () => {
     const cfg = section('id="cfg-pop"', "<script nonce");
     expect(cfg).toContain('class="cfg-col cfg-model"');
-    expect(cfg).toContain('class="cfg-col cfg-execution"');
+    expect(cfg).not.toContain("cfg-execution");
     expect(cfg).toContain("Modèle et raisonnement");
     expect(cfg).toContain('<select id="provider"');
     expect(cfg).toContain('value="claude">Claude');
@@ -402,10 +402,10 @@ describe("composer et Configurer (lot P1)", () => {
     expect(css).toContain("body.awaiting #composer");
     expect(css).toContain("--vscode-editorWarning-foreground");
   });
-  it("Configurer garde ses deux sections sans options factices", () => {
+  it("Configurer garde sa section sans options factices", () => {
     expect(tag("cfg-pop")).toContain('role="dialog"');
     expect(html).toContain('class="cfg-col cfg-model"');
-    expect(html).toContain('class="cfg-col cfg-execution"');
+    expect(html).not.toContain("cfg-execution");
   });
 });
 
@@ -449,12 +449,13 @@ it("les titres Monitor et rapport préservent le mot-symbole, le logo et les con
   expect(contextTitle.textContent).toBe("");
 });
 
-describe("Bypass des approbations (lot B1, ADR 0006)", () => {
+describe("Bypass des approbations (lot B1, ADR 0006) : pastille MODE", () => {
   const html = chatHtml(opts);
   const css = readCss();
   const js = read("../media/chat.js");
   const tag = (id: string) => new RegExp(`<[^>]*\\sid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
   const cfg = html.slice(html.indexOf('id="cfg-pop"'), html.indexOf("<script nonce"));
+  const modePop = html.slice(html.indexOf('id="mode-pop"'), html.indexOf('id="bypass-pop"'));
   /** Corps d'une fonction de chat.js, de sa déclaration à la ligne de fermeture (indentation de 2). */
   const fnBody = (src: string, name: string) => {
     const s = src.indexOf(`function ${name}(`);
@@ -462,35 +463,47 @@ describe("Bypass des approbations (lot B1, ADR 0006)", () => {
     return s < 0 || e < 0 ? "" : src.slice(s, e + 5);
   };
 
-  it("interrupteur : role=switch, aria-checked=false, sans disabled, décrit par état et avertissement", () => {
-    const sw = tag("bypass-switch");
-    expect(sw).toContain('role="switch"');
-    expect(sw).toContain('aria-checked="false"');
-    expect(sw).not.toMatch(/\sdisabled[\s>]/);
-    expect(sw).toContain('aria-describedby="bypass-state bypass-warn"');
+  it("le Bypass et l'Apprentissage ne sont plus dans « Réglages du chat »", () => {
+    for (const id of ["bypass-switch", "learning-switch", "bypass-state", "bypass-warn"])
+      expect(cfg, id).not.toContain(`id="${id}"`);
+    expect(cfg).not.toMatch(/Bypass|Apprentissage/);
+    expect(cfg).not.toContain("cfg-execution");
+    // Rester joignables : effort, encadrement, fournisseur.
+    for (const id of ["effort", "supervision", "provider", "provider-connect"])
+      expect(cfg, id).toContain(`id="${id}"`);
   });
-  it("Bypass dans la section Exécution, état en role=status", () => {
-    expect(cfg).toContain(
-      '<section class="cfg-col cfg-execution" aria-labelledby="cfg-h-execution">',
-    );
-    expect(tag("bypass-state")).toContain('role="status"');
-    expect(cfg).not.toContain("cfg-later");
+  it("la pastille MODE ouvre un menu de trois modes, Supervisé par défaut", () => {
+    expect(tag("roe")).toContain('popovertarget="mode-pop"');
+    expect(tag("roe")).toContain('aria-haspopup="menu"');
+    expect(tag("mode-pop")).toContain('role="menu"');
+    for (const id of ["mode-supervised", "mode-learning", "mode-bypass"])
+      expect(tag(id), id).toContain('role="menuitemradio"');
+    expect(tag("mode-supervised")).toContain('aria-checked="true"');
+    expect(tag("mode-learning")).toContain('aria-checked="false"');
+    expect(tag("mode-bypass")).toContain('aria-checked="false"');
+    expect(tag("mode-state")).toContain('role="status"');
+    expect(tag("mode-stop")).toMatch(/\shidden[\s>]/);
+    expect(modePop).toContain("Arrêter le Bypass");
   });
   it("avertissement : durée choisie et responsabilité explicite", () => {
-    expect(html).toContain(
+    expect(modePop).toContain(
       "Approuve tout pendant la durée choisie, deny compris : chemins sensibles ou hors projet, accès hôte d'un conteneur, dangers shell, sans rien mémoriser.",
     );
-    expect(html).toContain("Vous en devenez responsable.");
+    expect(modePop).toContain("Vous en devenez responsable.");
     expect(html).toContain(
       "Pendant le Bypass, les actions de l’agent ne vous sont plus demandées ; vous en êtes responsable.",
     );
   });
-  it("badge dans #bar après #sandbox, masqué au départ", () => {
+  it("plus de badge Bypass ni Apprentissage dans l'en-tête ; le badge bac à sable reste", () => {
     const bar = html.slice(html.indexOf('<header id="bar">'), html.indexOf("</header>"));
-    expect(bar.indexOf('id="sandbox"')).toBeLessThan(bar.indexOf('id="bypass-badge"'));
-    expect(tag("bypass-badge")).toMatch(/\shidden[\s>]/);
+    expect(bar).toContain('id="sandbox"');
+    expect(bar).toContain('id="roe"');
+    expect(bar).not.toContain('id="bypass-badge"');
+    expect(bar).not.toContain('id="learning-badge"');
+    expect(html).not.toContain("bypass-badge");
+    expect(html).not.toContain("learning-badge");
   });
-  it("la webview transmet la durée choisie à l'activation et demande la coupure", () => {
+  it("seul le formulaire de durée envoie une activation ; le reste ne fait que demander la coupure", () => {
     const bodies = [...js.matchAll(/postMessage\(\{([^}]*)\}\)/g)]
       .map((m) => m[1]?.trim() ?? "")
       .filter((b) => b.includes("setBypass"));
@@ -499,40 +512,47 @@ describe("Bypass des approbations (lot B1, ADR 0006)", () => {
     expect(bodies[1]).toContain('type: "setBypass"');
     expect(bodies[1]).toContain("enabled: true");
     expect(bodies[1]).toContain("durationMs: bypassUnlimited ? null : durationMs");
-  });
-  it("le clic ouvre le choix ou demande la coupure sans modifier l'état actif", () => {
-    const click = fnBody(js, "toggleBypass");
-    expect(click).toContain("bypassPop.showPopover()");
-    expect(click).toContain('type: "setBypass", enabled: false');
-    expect(click).not.toMatch(
-      /bypassSwitch\.setAttribute|bypassState\.textContent|bypassBadge|classList|replaceChildren/,
-    );
+    // L'activation n'a lieu que dans le gestionnaire du bouton « Activer » du choix de durée.
     const activation = js.slice(
       js.indexOf('$("bypass-activate").addEventListener'),
       js.indexOf("  function resetConversation()"),
     );
-    expect(activation).toContain('type: "setBypass"');
-    expect(activation).not.toMatch(
-      /bypassSwitch\.setAttribute|bypassState\.textContent|bypassBadge|classList|replaceChildren/,
-    );
+    expect(activation).toContain("enabled: true");
+    expect(js.replace(activation, "")).not.toContain("enabled: true");
   });
-  it("aria-checked, bypass-on, badge et texte d'état ne sont écrits que par renderBypass", () => {
+  it("choisir « Bypass » dans le menu n'envoie rien : il ouvre le choix de durée", () => {
+    const choose = fnBody(js, "chooseMode");
+    expect(choose).toContain("openBypassChoice()");
+    const open = fnBody(js, "openBypassChoice");
+    expect(open).toContain("bypassPop.showPopover()");
+    expect(open).not.toContain("postMessage");
+    expect(choose).not.toContain("enabled: true");
+    expect(choose).not.toContain('"setBypass"');
+    // Un mode choisi n'écrit pas l'état affiché : seul renderBypass le fait.
+    expect(choose).not.toMatch(/setAttribute|classList|textContent|replaceChildren/);
+  });
+  it("Bypass inopérant en Apprentissage : le menu ne l'ouvre pas", () => {
+    expect(fnBody(js, "openBypassChoice")).toContain("ctl?.learning === true");
+    expect(js).toContain("Bypass inopérant en mode Apprentissage");
+    expect(fnBody(js, "renderBypass")).toContain('modeItems.bypass.setAttribute("aria-disabled"');
+  });
+  it("aria-checked, bypass-on et texte d'état ne sont écrits que par renderBypass", () => {
     const render = fnBody(js, "renderBypass");
-    expect(render).toContain('bypassSwitch.setAttribute("aria-checked"');
+    expect(render).toContain('modeItems.bypass.setAttribute("aria-checked"');
     expect(render).toContain('classList.toggle("bypass-on"');
     const outside = js.replace(render, "");
     for (const bad of [
-      "bypassSwitch.setAttribute",
-      "bypassState.textContent",
-      "bypassBadge.hidden",
-      "bypassBadge.title",
-      "bypassBadge.replaceChildren",
+      "modeItems.bypass.setAttribute",
+      "modeItems.learning.setAttribute",
+      "modeItems.supervised.setAttribute",
+      "modeState.textContent",
+      "modeStop.hidden",
       'classList.add("bypass-on"',
       'classList.toggle("bypass-on"',
     ]) {
       expect(outside, bad).not.toContain(bad);
     }
-    // Rendu appelé seulement par le gestionnaire `message`, à l'ouverture de Configurer et par
+    // Rendu appelé seulement par le gestionnaire `message`, à l'ouverture du menu des modes et par
     // renderControls (le mode Apprentissage grise le Bypass, ADR 0010).
     expect(outside.match(/renderBypass\(\)/g)).toHaveLength(3);
   });
@@ -544,7 +564,7 @@ describe("Bypass des approbations (lot B1, ADR 0006)", () => {
     expect(js).toContain('bypassUserOff = true;\n    vscode.postMessage({ type: "reset" });');
   });
   it("le clic et le rendu de verdict ne créent pas eux-mêmes de minuteur", () => {
-    const block = fnBody(js, "renderBypass") + fnBody(js, "toggleBypass");
+    const block = fnBody(js, "renderBypass") + fnBody(js, "chooseMode");
     expect(block.length).toBeGreaterThan(0);
     expect(block).not.toMatch(/setInterval|setTimeout|requestAnimationFrame/);
   });
@@ -558,53 +578,46 @@ describe("Bypass des approbations (lot B1, ADR 0006)", () => {
       .replace(/\/\*[\s\S]*?\*\//g, "");
     expect(section).not.toMatch(/animation|@keyframes/);
   });
-  it("sous 360 px, seule l'heure du badge est masquée visuellement", () => {
-    expect(css).toMatch(/@container app \(max-width: 359px\) \{[\s\S]*?#bypass-badge \.bp-time \{/);
+  it("les styles du menu des modes ne contiennent ni style en ligne ni couleur en dur", () => {
+    const rules = css.slice(css.indexOf("#mode-pop {"), css.indexOf("#bypass-pop {"));
+    expect(rules.length).toBeGreaterThan(0);
+    expect(rules).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(modePop).not.toMatch(/\sstyle=/);
   });
 });
 
-describe("Mode apprentissage (ADR 0010)", () => {
+describe("Mode apprentissage (ADR 0010) : pastille MODE", () => {
   const html = chatHtml(opts);
-  const css = readCss();
   const js = read("../media/chat.js");
   const tag = (id: string) => new RegExp(`<[^>]*\\sid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
-  const cfg = html.slice(html.indexOf('id="cfg-pop"'), html.indexOf("<script nonce"));
 
-  it("interrupteur role=switch dans Configurer, avant Bypass", () => {
-    const sw = tag("learning-switch");
-    expect(sw).toContain('role="switch"');
-    expect(sw).toContain('aria-checked="false"');
-    expect(cfg.indexOf('id="learning-switch"')).toBeLessThan(cfg.indexOf('id="bypass-switch"'));
-  });
-  it("les bascules sont regroupées dans Configurer", () => {
-    for (const id of ["bar-learning", "bar-bypass"]) expect(tag(id)).toBe("");
-    expect(cfg).toContain('id="learning-switch"');
-    expect(cfg).toContain('id="bypass-switch"');
+  it("le mode Apprentissage est un choix du menu MODE, entre Supervisé et Bypass", () => {
+    expect(tag("mode-learning")).toContain('role="menuitemradio"');
+    const order = ["mode-supervised", "mode-learning", "mode-bypass"].map((id) =>
+      html.indexOf(`id="${id}"`),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order.every((i) => i >= 0)).toBe(true);
     expect(js).not.toContain("innerHTML");
   });
-  it("les bascules Configurer conservent les messages existants", () => {
-    expect(js).toContain('learningSwitch.addEventListener("click", toggleLearning)');
-    expect(js).toContain('bypassSwitch.addEventListener("click", toggleBypass)');
-    expect(js.match(/type: "setLearning"/g)?.length).toBe(1);
-    expect(js.match(/type: "setBypass"/g)?.length).toBe(2);
-    expect(js).not.toMatch(/barLearning|barBypass/);
-  });
-  it("pastille dans l'en-tête, masquée au départ", () => {
-    const bar = html.slice(html.indexOf('<header id="bar">'), html.indexOf("</header>"));
-    expect(bar).toContain('id="learning-badge"');
-    expect(tag("learning-badge")).toMatch(/\shidden[\s>]/);
-  });
-  it("la webview n'envoie setLearning qu'avec une clé booléenne", () => {
+  it("la webview n'envoie setLearning qu'avec une clé booléenne, depuis requestLearning", () => {
     const bodies = [...js.matchAll(/postMessage\(\{([^}]*)\}\)/g)]
       .map((m) => m[1]?.trim() ?? "")
       .filter((b) => b.includes("setLearning"));
-    expect(bodies).toEqual(['type: "setLearning", enabled: ctl.learning !== true']);
+    expect(bodies).toEqual(['type: "setLearning", enabled']);
+    const calls = [...js.matchAll(/requestLearning\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(calls.filter((c) => c !== "enabled").every((c) => c === "false" || c === "true")).toBe(
+      true,
+    );
   });
-  it("Bypass grisé en apprentissage : texte, aria-disabled, sans badge ni bypass-on", () => {
-    expect(js).toContain("Inopérant en mode Apprentissage");
-    expect(js).toContain('bypassSwitch.setAttribute("aria-disabled", String(learning))');
+  it("l'apprentissage coupe le Bypass demandé et ne s'active pas pendant un tour", () => {
+    const choose = js.slice(
+      js.indexOf("function chooseMode("),
+      js.indexOf("for (const [mode, node]"),
+    );
+    expect(choose).toContain("ctl.learning === true || ctl.locked");
+    expect(choose).toContain("requestBypassOff()");
     expect(js).toContain('document.body.classList.toggle("learning"');
-    expect(css).toContain("#learning-badge");
   });
 });
 

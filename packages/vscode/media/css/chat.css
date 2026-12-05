@@ -1149,119 +1149,6 @@ body.vscode-high-contrast-light .effort-knob {
 #effort-tip {
   margin-top: 8px;
 }
-/* Interrupteurs : pastille à pictogramme, libellé, commutateur à droite */
-.cfg-control + .cfg-control {
-  margin-top: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--jn-line);
-}
-.cfg-control > .tip,
-.cfg-control > #bypass-state {
-  margin-left: 36px;
-}
-.cfg-switch-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  font-weight: 550;
-}
-.cfg-switch-ico {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--jn-raise-2);
-  color: var(--jn-muted);
-  transition:
-    background-color var(--jn-d2) var(--jn-ease-io),
-    color var(--jn-d2) var(--jn-ease-io);
-}
-.cfg-switch-ico .ico {
-  width: 14px;
-  height: 14px;
-  color: inherit;
-}
-#learning-switch[aria-checked="true"] .cfg-switch-ico {
-  background: var(--jn-sig-tint);
-  color: var(--jn-sig);
-}
-#bypass-switch[aria-checked="true"] .cfg-switch-ico {
-  background: var(--jn-bypass-tint);
-  color: var(--jn-bypass);
-}
-#bypass-switch,
-#learning-switch {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--jn-s2);
-  min-height: 34px;
-  padding: 0 6px 0 0;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-radius: var(--jn-r-pill);
-  color: var(--vscode-foreground);
-  font-size: var(--jn-fs);
-}
-#bypass-switch:hover:not([aria-disabled="true"]),
-#learning-switch:hover:not([aria-disabled="true"]) {
-  background: transparent;
-}
-#bypass-switch::after,
-#learning-switch::after {
-  content: "";
-  flex: none;
-  box-sizing: border-box;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
-  border: 1px solid var(--jn-line-strong);
-  background: var(--jn-raise-2);
-  transition:
-    background-color var(--jn-d2) var(--jn-ease-io),
-    border-color var(--jn-d2) var(--jn-ease-io);
-}
-#bypass-switch:hover:not([aria-disabled="true"])::after,
-#learning-switch:hover:not([aria-disabled="true"])::after {
-  border-color: var(--jn-sig-edge);
-}
-#bypass-switch[aria-checked="true"]::before,
-#learning-switch[aria-checked="true"]::before {
-  transform: translateX(14px);
-  background: var(--vscode-editor-background, var(--vscode-input-background));
-  opacity: 1;
-}
-#bypass-switch[aria-checked="true"]::after {
-  background: var(--jn-bypass);
-  border-color: transparent;
-}
-#learning-switch[aria-checked="true"]::after {
-  background: var(--jn-sig);
-  border-color: transparent;
-}
-#bypass-switch[aria-disabled="true"] {
-  pointer-events: none;
-  opacity: 0.55;
-}
-#bypass-state {
-  margin: 2px 0 0;
-  min-height: 1.4em;
-  font-size: var(--jn-fs-sm);
-  line-height: 1.4;
-  color: var(--vscode-foreground);
-}
-#bypass-state:empty {
-  min-height: 0;
-  margin: 0;
-}
-#bypass-warn .warn-line {
-  display: block;
-}
 .hist-head {
   flex: none;
   display: flex;
@@ -1416,32 +1303,9 @@ body.no-provider #send {
   outline-offset: 3px;
   border-radius: var(--jn-r-md);
 }
-/* Badges d'en-tête : apprentissage, automatique */
-#learning-badge {
-  color: var(--vscode-foreground);
-  border-color: color-mix(in srgb, var(--jn-accent) 50%, transparent);
-  background: var(--jn-tint);
-  font-family: var(--jn-font);
-  font-weight: 550;
-}
-#bypass-badge {
-  border-color: transparent;
-  background: var(--jn-bypass);
-  color: var(--vscode-editor-background, var(--vscode-foreground));
-  font-family: var(--jn-font);
-  font-weight: 650;
-}
 @container app (max-width: 359px) {
   .msg {
     max-width: 100%;
-  }
-  #bypass-badge .bp-time {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   #cfg-btn .caret {
     display: none;
@@ -1550,9 +1414,6 @@ body.vscode-high-contrast-light .card {
   --jn-lock-w: 1.5px;
 }
 /* ───────────────────────────── Règles d'engagement ───────────────────────────── */
-#learning-badge {
-  display: none !important;
-}
 .roe {
   flex: none;
   position: relative;
@@ -1780,14 +1641,6 @@ body[data-palette]:where(
 }
 body[data-palette]:where(
     :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
-  )
-  #bypass-badge {
-  background: var(--jn-grad-loop);
-  background-size: 200% 100%;
-  color: var(--jn-on-brand);
-}
-body[data-palette]:where(
-    :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
   ).bypass-on
   #composer {
   border-color: transparent;
@@ -1803,10 +1656,6 @@ body[data-palette]:where(
     200% 100%;
   box-shadow: 0 0 18px color-mix(in srgb, var(--jn-grad-b) 26%, transparent);
 }
-body[data-palette]:where(
-    :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
-  )
-  #bypass-switch[aria-checked="true"]::after,
 body[data-palette]:where(
     :not([data-palette="editeur"], .vscode-high-contrast, .vscode-high-contrast-light)
   )
@@ -1831,14 +1680,6 @@ body[data-palette]:where(
       jn-aura 1s var(--jn-ease-io) infinite,
       jn-aura-spin 2s linear infinite;
   }
-  body[data-palette]:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light):where(
-      :not([data-palette="editeur"])
-    )
-    #bypass-badge,
-  body[data-palette]:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light):where(
-      :not([data-palette="editeur"])
-    )
-    #bypass-switch[aria-checked="true"]::after,
   body[data-palette]:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light):where(
       :not([data-palette="editeur"])
     )
@@ -2661,49 +2502,6 @@ body.vscode-high-contrast-light .brand-ops {
   overflow: hidden;
   margin-top: 4px;
 }
-/* Interrupteurs : une ligne chacun, description en infobulle */
-#cfg-pop .cfg-control + .cfg-control {
-  margin-top: 2px;
-  padding-top: 2px;
-  border-top: 0;
-}
-#cfg-pop #bypass-switch,
-#cfg-pop #learning-switch {
-  min-height: 30px;
-}
-#cfg-pop .cfg-switch-ico {
-  width: 22px;
-  height: 22px;
-}
-#cfg-pop .cfg-switch-ico .ico {
-  width: 12px;
-  height: 12px;
-}
-#cfg-pop .cfg-switch-label {
-  gap: 8px;
-}
-#cfg-pop #learning-help {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* État sur une ligne ; l'avertissement complet du Bypass reste visible. */
-#cfg-pop .cfg-control > #bypass-state {
-  margin: 0 0 4px 30px;
-  min-height: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--jn-fs-xs);
-  color: var(--jn-muted);
-}
-#cfg-pop .cfg-control > #bypass-state:empty {
-  display: none;
-}
 @container app (max-width: 359px) {
   #cfg-pop {
     padding: 4px;
@@ -2886,6 +2684,118 @@ body.vscode-high-contrast-light .welcome-spider {
   margin-left: 8px;
 }
 
+/* Menu des modes : Supervisé, Apprentissage, Bypass (pastille MODE de l'en-tête). */
+#mode-pop {
+  display: none;
+  width: min(300px, calc(100vw - 16px));
+  padding: 6px;
+  overflow-x: hidden;
+}
+#mode-pop:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#mode-pop .pop-title {
+  padding: 4px 8px 6px;
+}
+.mode-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  border: 1px solid transparent;
+  border-radius: var(--jn-r-md);
+  text-align: left;
+  font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mode-opt:hover:not([aria-disabled="true"]) {
+  background: var(--vscode-toolbar-hoverBackground, var(--jn-raise-2));
+}
+.mode-opt[aria-checked="true"] {
+  background: var(--jn-tint);
+  border-color: var(--jn-accent-edge);
+}
+.mode-opt-bypass[aria-checked="true"] {
+  background: var(--jn-bypass-tint);
+  border-color: var(--jn-bypass-edge);
+}
+.mode-opt[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.mode-opt-ico {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--jn-raise-2);
+  color: var(--jn-muted);
+}
+.mode-opt-ico .ico {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+.mode-opt[aria-checked="true"] .mode-opt-ico {
+  background: var(--jn-sig-tint);
+  color: var(--jn-sig);
+}
+.mode-opt-bypass[aria-checked="true"] .mode-opt-ico {
+  background: var(--jn-bypass-tint);
+  color: var(--jn-bypass);
+}
+.mode-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mode-opt-name {
+  font-weight: 600;
+}
+.mode-opt-desc {
+  color: var(--jn-muted);
+  font-size: var(--jn-fs-xs);
+  line-height: 1.4;
+}
+.mode-opt-desc .warn-line {
+  display: block;
+}
+#mode-state {
+  margin: 2px 8px;
+  color: var(--vscode-foreground);
+  font-size: var(--jn-fs-xs);
+  line-height: 1.4;
+}
+#mode-state:empty {
+  display: none;
+}
+#mode-stop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jn-s1);
+  min-height: 28px;
+}
+#mode-stop[hidden] {
+  display: none;
+}
+#mode-pop button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
 #bypass-pop {
   display: none;
   padding: 12px;
@@ -2982,7 +2892,6 @@ body.vscode-high-contrast-light .welcome-spider {
     #roe,
     #container-warning,
     #container-links,
-    .cfg-execution,
     .cfg-supervision,
     #supervision-tip
   ) {
