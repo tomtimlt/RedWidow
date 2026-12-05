@@ -581,7 +581,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     observedRuns.clear();
     activities.clear();
     toileViews.clear();
-    reportPanel?.dispose();
+    // Rapport monté dans la Mission : on démonte seulement la page (retour à la vue d'ensemble), le panneau reste.
+    if (reportPanel !== undefined && reportPanel === missionPanel)
+      showMissionTarget(missionTarget("overview"));
+    else reportPanel?.dispose();
     for (const pending of findingDeletions.values()) pending.abort.abort();
   };
   let findingsTimer: ReturnType<typeof setTimeout> | undefined;

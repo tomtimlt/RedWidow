@@ -218,6 +218,15 @@ describe("panneau Mission (câblage de l'hôte)", () => {
     expect(source).not.toContain('entries.push({ kind: "toile" })');
   });
 
+  it("un changement de projet ne ferme pas la Mission : seule la page Rapport est démontée", () => {
+    const cancel = section("const cancelFindingDeletions = ", "let findingsTimer");
+    expect(cancel).toContain("reportPanel === missionPanel");
+    expect(cancel).toContain('showMissionTarget(missionTarget("overview"))');
+    // Le panneau n'est fermé que s'il s'agit d'un panneau Rapport autonome.
+    expect(cancel).toMatch(/else reportPanel\?\.dispose\(\)/);
+    expect(cancel).not.toMatch(/^\s*reportPanel\?\.dispose/m);
+  });
+
   it("Toile › Liste monte la vue Monitor du chat actif (mêmes événements) dans le panneau Mission", () => {
     const prepare = section("const prepareMissionPage = ", "const withMissionNav = ");
     const list = prepare.slice(prepare.indexOf('target.sub === "list"'));
