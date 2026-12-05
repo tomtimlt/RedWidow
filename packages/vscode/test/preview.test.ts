@@ -91,6 +91,7 @@ const STATES = [
   "chat-welcome-no-provider",
   "chat-welcome-project",
   "chat-welcome-container",
+  "chat-tool-groups",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -203,6 +204,30 @@ function fillVitrine(s: ReturnType<typeof createChatState>, court = false) {
   });
 }
 
+/** Groupes d'outils qui racontent : lecture + appels réseau, puis un groupe à plus de trois verbes (« +N »). */
+function fillToolGroups(s: ReturnType<typeof createChatState>) {
+  const ev = (e: unknown) => s.event(e as never);
+  const tool = (id: string, name: string, input: Record<string, unknown>) => {
+    ev({ kind: "tool.requested", toolUseId: id, tool: name, input });
+    ev({ kind: "tool.result", toolUseId: id, isError: false, output: "ok", truncated: false });
+  };
+  s.user("Vérifie le catalogue du magasin et corrige les prix");
+  tool("g1", "Read", { file_path: "/srv/shop/catalogue.json" });
+  tool("g2", "Read", { file_path: "/srv/shop/prix.json" });
+  tool("g3", "Bash", { command: "curl -X PUT https://shop.local/api/products/1" });
+  tool("g4", "Bash", { command: "curl -X PUT https://shop.local/api/products/2" });
+  ev({ kind: "agent.text", text: "Catalogue relu, deux prix mis à jour. Je poursuis." });
+  tool("g5", "Read", { file_path: "/srv/shop/templates/index.html" });
+  tool("g6", "Edit", {
+    file_path: "/srv/shop/templates/index.html",
+    old_string: "a",
+    new_string: "b",
+  });
+  tool("g7", "Grep", { pattern: "price" });
+  tool("g8", "Bash", { command: "npm test" });
+  tool("g9", "Bash", { command: "curl https://cdn.shop.local/api/purge" });
+}
+
 function buildView(state: PreviewState) {
   const s = createChatState();
   const accueil = state === "vitrine-accueil" || state === "vitrine-accueil-config";
@@ -214,7 +239,8 @@ function buildView(state: PreviewState) {
   if (state === "noprovider" || state === "chat-welcome-no-provider") s.setNoProvider(true);
   if (accueil) {
     // Écran d'accueil vide de la vitrine : aucune conversation.
-  } else if (vitrine) fillVitrine(s, state === "vitrine-paysage");
+  } else if (state === "chat-tool-groups") fillToolGroups(s);
+  else if (vitrine) fillVitrine(s, state === "vitrine-paysage");
   else if (!WELCOME_STATES.includes(state)) {
     s.user("Liste les fichiers du dossier src");
     const ev = (e: unknown) => s.event(e as never);

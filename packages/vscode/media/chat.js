@@ -344,11 +344,11 @@
     const nodes = [];
     let group = null;
     let grouped = [];
+    let groupedItems = [];
     const activeGroups = new Set();
     const finishGroup = () => {
       if (!group) return;
-      const count = grouped.length;
-      const label = count === 1 ? t("1 appel d’outil") : t("{0} appels d’outils", { 0: count });
+      const label = UI.toolGroupSummary(groupedItems);
       if (group.label.textContent !== label) group.label.textContent = label;
       stableChildren(group.body, grouped);
     };
@@ -359,9 +359,11 @@
           toolGroups.set(item.id, group);
           activeGroups.add(item.id);
           grouped = [];
+          groupedItems = [];
           nodes.push(group.node);
         }
         grouped.push(renderItem(item));
+        groupedItems.push(item);
         continue;
       }
       finishGroup();

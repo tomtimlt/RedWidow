@@ -1,4 +1,12 @@
-import { type EngineEvent, EXEGOL_EXEC_TOOL, KALI_TOOL_PREFIX } from "@redwidow/core";
+import {
+  ACTIVITY_VALUE_MAX,
+  type ActivityTargetKind,
+  type ActivityVerb,
+  classifyTool,
+  type EngineEvent,
+  EXEGOL_EXEC_TOOL,
+  KALI_TOOL_PREFIX,
+} from "@redwidow/core";
 import { formatError, formatReason, getUiLocale, t } from "@redwidow/messages";
 import { type ApprovalCard, cleanText, describeInput } from "./approval.js";
 import type { ChatControls } from "./controls.js";
@@ -51,6 +59,29 @@ export function isAbortError(error: unknown): boolean {
 /** Fenêtre de sortie montrée pendant qu'un exec tourne encore (le résultat final reste plafonné). */
 const LIVE_OUTPUT_CHARS = 12_000;
 
+/**
+ * Ce que fait un appel d'outil, pour le résumé des groupes. Calculé par l'hôte (`classifyTool`) à partir de
+ * l'entrée déjà masquée par le recorder ; la webview ne reçoit que verbe, cible et détail, plafonnés.
+ */
+export interface ToolActionView {
+  verb: ActivityVerb;
+  target: { kind: ActivityTargetKind; value: string };
+  detail: string | null;
+}
+
+/** Action d'un appel d'outil, neutralisée et plafonnée ; jamais l'entrée brute. */
+export function toolActionView(tool: string, input: Record<string, unknown>): ToolActionView {
+  const action = classifyTool(tool, input, process.platform);
+  return {
+    verb: action.verb,
+    target: {
+      kind: action.target.kind,
+      value: cleanText(action.target.value, ACTIVITY_VALUE_MAX),
+    },
+    detail: action.detail === null ? null : cleanText(action.detail, ACTIVITY_VALUE_MAX),
+  };
+}
+
 export type ToolStatus = "pending" | "ok" | "error" | "denied" | "interrupted";
 
 export type ChatItem = { source?: string } & (
@@ -65,6 +96,8 @@ export type ChatItem = { source?: string } & (
       label: string;
       summary: string;
       input: string;
+      /** Verbe et cible de l'appel (résumé des groupes d'outils). */
+      action: ToolActionView;
       status: ToolStatus;
       /** Décision de la gate, une fois connue. */
       decision?: "allow" | "deny";
@@ -359,6 +392,7 @@ export function createChatState(before?: string) {
               label: toolLabel(cleanText(e.tool, 200)),
               summary: summarizeInput(e.input),
               input: describeInput(e.input, 1000),
+              action: toolActionView(e.tool, e.input),
               status: "pending",
             });
             if (!reached && (e.tool === EXEGOL_EXEC_TOOL || e.tool.startsWith(KALI_TOOL_PREFIX))) {

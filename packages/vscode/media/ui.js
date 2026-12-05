@@ -28,6 +28,79 @@
     return "tool";
   }
 
+  const ACTION_VERBS = ["read", "search", "write", "execute", "fetch", "delegate", "other"];
+  const ACTION_TARGETS = ["file", "command", "host", "query", "agent", "tool"];
+  /** Même plafond que `ACTIVITY_VALUE_MAX` du cœur : la webview ne montre jamais plus. */
+  const ACTION_VALUE_MAX = 120;
+  /** Segments montrés dans le résumé d'un groupe d'outils ; le reste devient « +N ». */
+  const SUMMARY_SEGMENTS = 3;
+
+  /** Action portée par un élément d'outil, ramenée aux seules valeurs connues (sinon « autre »). */
+  function safeAction(item) {
+    const a = item?.action;
+    if (
+      a &&
+      ACTION_VERBS.includes(a.verb) &&
+      a.target &&
+      ACTION_TARGETS.includes(a.target.kind) &&
+      typeof a.target.value === "string"
+    )
+      return { verb: a.verb, value: a.target.value.slice(0, ACTION_VALUE_MAX) };
+    return { verb: "other", value: "" };
+  }
+
+  /** « Lit 2 fichiers · appelle shop.local » : appels regroupés par verbe, 3 segments au plus, puis « +N ». */
+  function toolGroupSummary(items) {
+    const order = [];
+    const groups = new Map();
+    for (const item of items) {
+      const a = safeAction(item);
+      let group = groups.get(a.verb);
+      if (!group) {
+        group = { calls: 0, values: new Set() };
+        groups.set(a.verb, group);
+        order.push(a.verb);
+      }
+      group.calls++;
+      if (a.value !== "") group.values.add(a.value);
+    }
+    const segment = (verb) => {
+      const { calls, values } = groups.get(verb);
+      const [only] = values;
+      const targets = values.size || calls;
+      switch (verb) {
+        case "read":
+          return targets === 1 ? t("Lit 1 fichier") : t("Lit {0} fichiers", { 0: targets });
+        case "write":
+          return targets === 1 ? t("Modifie 1 fichier") : t("Modifie {0} fichiers", { 0: targets });
+        case "search":
+          return calls === 1 ? t("Fait 1 recherche") : t("Fait {0} recherches", { 0: calls });
+        case "execute":
+          return calls === 1 ? t("Lance 1 commande") : t("Lance {0} commandes", { 0: calls });
+        case "fetch":
+          return values.size === 1
+            ? t("Appelle {0}", { 0: only })
+            : t("Appelle {0} hôtes", { 0: targets });
+        case "delegate":
+          return values.size === 1
+            ? t("Délègue à {0}", { 0: only })
+            : t("Délègue à {0} agents", { 0: targets });
+        default:
+          return values.size === 1
+            ? t("Utilise {0}", { 0: only })
+            : targets === 1
+              ? t("Utilise 1 outil")
+              : t("Utilise {0} outils", { 0: targets });
+      }
+    };
+    const texts = order
+      .slice(0, SUMMARY_SEGMENTS)
+      .map((verb, i) => (i === 0 ? segment(verb) : lowerFirst(segment(verb))));
+    if (order.length > SUMMARY_SEGMENTS) texts.push(`+${order.length - SUMMARY_SEGMENTS}`);
+    return texts.join(" · ");
+  }
+  const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
   /** Badge d'une ligne d'historique : « en cours » seulement pour la conversation courante si elle tourne. */
   function historyBadge(entry, running) {
     if (!entry?.current) return null;
@@ -546,6 +619,7 @@
     filterContainers,
     safeContainers,
     safeToken,
+    toolGroupSummary,
     filterTerminals,
     safeTerminals,
   };
