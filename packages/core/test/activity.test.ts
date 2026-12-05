@@ -165,6 +165,93 @@ describe("classifyTool", () => {
   });
 });
 
+describe("classifyTool : cibles réseau des outils MCP (ADR 0055)", () => {
+  it("nmap_scan : premier hôte en cible, les autres dans more", () => {
+    expect(
+      classifyTool("mcp__kali__nmap_scan", { target: "10.0.0.5 example.com", ports: "80" }, P),
+    ).toEqual({
+      verb: "execute",
+      target: { kind: "host", value: "10.0.0.5" },
+      detail: "nmap_scan",
+      more: [{ kind: "host", value: "example.com" }],
+    });
+  });
+
+  it("plafonne les hôtes supplémentaires à 5", () => {
+    const target = Array.from({ length: 10 }, (_, i) => `10.0.0.${i + 1}`).join(" ");
+    const a = classifyTool("mcp__kali__nmap_scan", { target }, P);
+    expect(a.target.value).toBe("10.0.0.1");
+    expect(a.more).toHaveLength(5);
+  });
+
+  it("gobuster, execute_command, exec", () => {
+    expect(
+      classifyTool("mcp__kali__gobuster_scan", { url: "https://shop.local/admin" }, P),
+    ).toMatchObject({ target: { kind: "host", value: "shop.local" }, detail: "gobuster_scan" });
+    expect(
+      classifyTool(
+        "mcp__kali__execute_command",
+        { command: "curl -s https://api.test/x | head" },
+        P,
+      ),
+    ).toMatchObject({
+      verb: "execute",
+      target: { kind: "host", value: "api.test" },
+      detail: "curl -s https://api.test/x | head",
+    });
+    expect(
+      classifyTool("mcp__exegol__exec", { container: "c", argv: ["nmap", "-sV", "10.1.1.1"] }, P),
+    ).toMatchObject({
+      target: { kind: "host", value: "10.1.1.1" },
+      detail: "nmap -sV 10.1.1.1",
+    });
+  });
+
+  it("requête HTTP MCP : verbe fetch", () => {
+    expect(classifyTool("mcp__web__read_url", { url: "https://a.test/p" }, P)).toMatchObject({
+      verb: "fetch",
+      target: { kind: "host", value: "a.test" },
+      detail: "read_url",
+    });
+  });
+
+  it("outils sans hôte : cible tool inchangée", () => {
+    for (const [tool, server, detail] of [
+      ["mcp__kali__list_containers", "kali", "list_containers"],
+      ["mcp__desk__mission_context", "desk", "mission_context"],
+      ["mcp__projectfiles__read_project_file", "projectfiles", "read_project_file"],
+    ] as const) {
+      expect(classifyTool(tool, { path: "a.txt" }, P)).toEqual({
+        verb: "other",
+        target: { kind: "tool", value: server },
+        detail,
+      });
+    }
+  });
+
+  it("seul l'hôte est retenu : identifiants d'URL absents de la cible et du détail", () => {
+    const a = classifyTool("mcp__kali__gobuster_scan", { url: "https://u:p@h.test/" }, P);
+    expect(a.target.value).toBe("h.test");
+    const b = classifyTool(
+      "mcp__kali__execute_command",
+      { command: "curl https://u:secret@h.test/x" },
+      P,
+    );
+    expect(b.target.value).toBe("h.test");
+    expect(b.detail).not.toContain("secret");
+  });
+
+  it("cible non résolue (-iL) : pas d'hôte inventé, repli sur tool", () => {
+    expect(
+      classifyTool("mcp__kali__nmap_scan", { target: "", additional_args: "-iL hosts.txt" }, P),
+    ).toEqual({
+      verb: "other",
+      target: { kind: "tool", value: "kali" },
+      detail: "nmap_scan",
+    });
+  });
+});
+
 let seq = 0;
 function ev<T extends Record<string, unknown>>(e: T): EngineEvent {
   seq += 1;
@@ -259,5 +346,30 @@ describe("applyActivity", () => {
     applyActivity(s0, events[1] as EngineEvent, P);
     expect(JSON.stringify(s0)).toBe(snap);
     expect(foldActivity(events, P)).toEqual(foldActivity(events, P));
+  });
+
+  it("appel multi-hôtes : une action par hôte, statut partagé, compteurs comptés une fois", () => {
+    let s = applyActivity(
+      emptyActivity(),
+      requested("m", "mcp__kali__nmap_scan", { target: "10.0.0.5 example.com" }),
+      P,
+    );
+    expect(s.actions.map((a) => a.targetKey)).toEqual(["host:10.0.0.5", "host:example.com"]);
+    expect(s.actions.every((a) => a.toolUseId === "m" && a.status === "pending")).toBe(true);
+    expect(s.counts).toEqual({ total: 1, ok: 0, error: 0, denied: 0, pending: 1 });
+    s = applyActivity(s, result("m", true), P);
+    expect(s.actions.map((a) => a.status)).toEqual(["error", "error"]);
+    expect(s.targets.map((t) => t.status)).toEqual(["error", "error"]);
+    expect(s.counts).toEqual({ total: 1, ok: 0, error: 1, denied: 0, pending: 0 });
+
+    let d = applyActivity(
+      emptyActivity(),
+      requested("n", "mcp__kali__nmap_scan", { target: "10.0.0.5 example.com" }),
+      P,
+    );
+    d = applyActivity(d, decided("n", "deny"), P);
+    d = applyActivity(d, result("n"), P);
+    expect(d.actions.map((a) => a.status)).toEqual(["denied", "denied"]);
+    expect(d.counts).toEqual({ total: 1, ok: 0, error: 0, denied: 1, pending: 0 });
   });
 });

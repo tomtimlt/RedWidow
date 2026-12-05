@@ -590,6 +590,55 @@ function shopEvents(fin: boolean): EngineEvent[] {
   }
   return out;
 }
+/** Scénario Kali / Exegol : les outils MCP visent des hôtes (ADR 0055). */
+function kaliEvents(): EngineEvent[] {
+  let seq = 0;
+  const out: EngineEvent[] = [];
+  const asked = (id: string, tool: string, input: Record<string, unknown>) => {
+    seq += 1;
+    out.push({
+      id: `k${seq}`,
+      seq,
+      ts: "t",
+      runId: "r",
+      parentId: null,
+      kind: "tool.requested",
+      toolUseId: id,
+      tool,
+      input,
+    } as unknown as EngineEvent);
+  };
+  const done = (id: string, isError = false) => {
+    seq += 1;
+    out.push({
+      id: `k${seq}`,
+      seq,
+      ts: "t",
+      runId: "r",
+      parentId: null,
+      kind: "tool.result",
+      toolUseId: id,
+      isError,
+      output: "",
+      truncated: false,
+      bytes: 0,
+    } as unknown as EngineEvent);
+  };
+  asked("k1", "mcp__desk__mission_context", {});
+  done("k1");
+  asked("k2", "mcp__kali__nmap_scan", { target: "10.10.11.5 shop.example.com", ports: "80,443" });
+  done("k2");
+  asked("k3", "mcp__kali__gobuster_scan", { url: "https://shop.example.com/admin" });
+  done("k3");
+  asked("k4", "mcp__kali__sqlmap_scan", { url: "https://shop.example.com/api/items?id=1" });
+  done("k4", true);
+  asked("k5", "mcp__exegol__exec", { container: "htb", argv: ["nxc", "smb", "10.10.11.5"] });
+  done("k5");
+  asked("k6", "mcp__kali__execute_command", {
+    command: "curl -s https://api.example.com/v1/users",
+  });
+  return out;
+}
 const toileMessage = (events: EngineEvent[]) => ({
   type: "view",
   page: "toile",
@@ -1022,6 +1071,12 @@ describe("pages de prévisualisation", () => {
         target: missionTarget("toile", "graph"),
       },
       // Toile : commutateur Graphe | Liste (lot 12), même barre à deux niveaux.
+      {
+        name: "mission-toile-kali",
+        kind: "toile",
+        view: toileMessage(kaliEvents()),
+        target: missionTarget("toile", "graph"),
+      },
       {
         name: "mission-toile-graph",
         kind: "toile",

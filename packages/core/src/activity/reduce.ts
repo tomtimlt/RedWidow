@@ -21,6 +21,8 @@ export interface ActivityAction {
   agentId: string | null;
   /** `kind:value` de la cible, clé de `ActivityTargetNode`. */
   targetKey: string;
+  /** Action supplémentaire d'un appel multi-hôtes (ADR 0055) : exclue des compteurs. */
+  secondary?: boolean;
 }
 
 export interface ActivityTargetNode {
@@ -62,23 +64,30 @@ function phaseOf(verb: ActivityVerb, targetWritten: boolean): ActivityPhase {
   return targetWritten ? "verify" : "recon";
 }
 
-/** Passe une action de `pending` à `to` : copie superficielle, compteurs et nœud cible mis à jour. */
+/**
+ * Passe un appel d'outil de `pending` à `to` : toutes ses actions (principale et secondaires) et
+ * leurs nœuds cibles suivent ; les compteurs ne bougent qu'une fois, d'après l'action principale.
+ */
 function settle(
   state: ActivityState,
-  index: number,
+  toolUseId: string,
   to: Exclude<ActivityStatus, "pending">,
 ): ActivityState {
-  const current = state.actions[index];
-  if (current === undefined || current.status === "denied") return state;
-  if (current.status === to) return state;
+  const primary = state.actions.find((a) => a.toolUseId === toolUseId && a.secondary !== true);
+  const any = primary ?? state.actions.find((a) => a.toolUseId === toolUseId);
+  if (any === undefined || any.status === "denied" || any.status === to) return state;
   const counts = { ...state.counts };
-  counts[current.status] -= 1;
-  counts[to] += 1;
-  const actions = state.actions.slice();
-  actions[index] = { ...current, status: to };
-  const targets = state.targets.map((t) =>
-    t.key === current.targetKey ? { ...t, status: to } : t,
-  );
+  if (primary !== undefined) {
+    counts[primary.status] -= 1;
+    counts[to] += 1;
+  }
+  const keys = new Set<string>();
+  const actions = state.actions.map((a) => {
+    if (a.toolUseId !== toolUseId) return a;
+    keys.add(a.targetKey);
+    return { ...a, status: to };
+  });
+  const targets = state.targets.map((t) => (keys.has(t.key) ? { ...t, status: to } : t));
   return { actions, targets, counts };
 }
 
@@ -93,37 +102,41 @@ export function applyActivity(
       return emptyActivity();
     case "tool.requested": {
       if (state.actions.some((a) => a.toolUseId === event.toolUseId)) return state;
-      const { verb, target, detail } = classifyTool(event.tool, event.input, platform);
-      const key = `${target.kind}:${target.value}`;
-      const known = state.targets.find((t) => t.key === key);
-      const phase = phaseOf(verb, (known?.writes ?? 0) > 0);
-      const action: ActivityAction = {
-        toolUseId: event.toolUseId,
-        seq: event.seq,
-        verb,
-        target,
-        detail,
-        phase,
-        status: "pending",
-        agentId: event.agentId ?? null,
-        targetKey: key,
-      };
-      const node: ActivityTargetNode = {
-        key,
-        kind: target.kind,
-        value: target.value,
-        firstSeq: known?.firstSeq ?? event.seq,
-        lastSeq: event.seq,
-        reads:
-          (known?.reads ?? 0) + (verb === "read" || verb === "search" || verb === "fetch" ? 1 : 0),
-        writes: (known?.writes ?? 0) + (verb === "write" ? 1 : 0),
-        status: "pending",
-      };
-      const targets =
-        known === undefined
-          ? [...state.targets, node]
-          : state.targets.map((t) => (t === known ? node : t));
-      const all = [...state.actions, action];
+      const { verb, target, detail, more } = classifyTool(event.tool, event.input, platform);
+      let targets = state.targets;
+      const added: ActivityAction[] = [];
+      [target, ...(more ?? [])].forEach((t, i) => {
+        const key = `${t.kind}:${t.value}`;
+        const known = targets.find((n) => n.key === key);
+        const action: ActivityAction = {
+          toolUseId: event.toolUseId,
+          seq: event.seq,
+          verb,
+          target: t,
+          detail,
+          phase: phaseOf(verb, (known?.writes ?? 0) > 0),
+          status: "pending",
+          agentId: event.agentId ?? null,
+          targetKey: key,
+          ...(i > 0 ? { secondary: true } : {}),
+        };
+        const node: ActivityTargetNode = {
+          key,
+          kind: t.kind,
+          value: t.value,
+          firstSeq: known?.firstSeq ?? event.seq,
+          lastSeq: event.seq,
+          reads:
+            (known?.reads ?? 0) +
+            (verb === "read" || verb === "search" || verb === "fetch" ? 1 : 0),
+          writes: (known?.writes ?? 0) + (verb === "write" ? 1 : 0),
+          status: "pending",
+        };
+        targets =
+          known === undefined ? [...targets, node] : targets.map((n) => (n === known ? node : n));
+        added.push(action);
+      });
+      const all = [...state.actions, ...added];
       return {
         actions:
           all.length > ACTIVITY_MAX_ACTIONS ? all.slice(all.length - ACTIVITY_MAX_ACTIONS) : all,
@@ -137,12 +150,10 @@ export function applyActivity(
     }
     case "approval.decided": {
       if (event.decision !== "deny") return state;
-      const index = state.actions.findIndex((a) => a.toolUseId === event.toolUseId);
-      return index < 0 ? state : settle(state, index, "denied");
+      return settle(state, event.toolUseId, "denied");
     }
     case "tool.result": {
-      const index = state.actions.findIndex((a) => a.toolUseId === event.toolUseId);
-      return index < 0 ? state : settle(state, index, event.isError ? "error" : "ok");
+      return settle(state, event.toolUseId, event.isError ? "error" : "ok");
     }
     default:
       return state;

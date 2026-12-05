@@ -1,5 +1,6 @@
 import { extractPaths } from "../approval/paths.js";
 import { parseShell, programName } from "../approval/shell.js";
+import { HTTP_REQUEST_TOOL, programTargets } from "../program/scope.js";
 
 /** Ce que fait un appel d'outil, en une catégorie grossière. */
 export type ActivityVerb = "read" | "search" | "write" | "execute" | "fetch" | "delegate" | "other";
@@ -17,7 +18,12 @@ export interface ToolAction {
   target: ActivityTarget;
   /** Précision de l'action (ex. `PUT /api/x`), plafonnée ; `null` si la cible suffit. */
   detail: string | null;
+  /** Hôtes supplémentaires visés par le même appel (ADR 0055), plafonnés à `ACTIVITY_MORE_MAX`. */
+  more?: ActivityTarget[];
 }
+
+/** Nombre maximal d'hôtes supplémentaires portés par une action. */
+export const ACTIVITY_MORE_MAX = 5;
 
 /** Longueur maximale d'une valeur de cible. */
 export const ACTIVITY_VALUE_MAX = 120;
@@ -180,6 +186,41 @@ function classifyShell(tool: string, input: Record<string, unknown>): ToolAction
   };
 }
 
+/** Outils MCP dont l'appel est une requête HTTP (verbe `fetch`). */
+const MCP_FETCH_TOOLS = new Set(["mcp__web__read_url", HTTP_REQUEST_TOOL]);
+
+/** Retire les identifiants d'URL (`://user:pass@`) d'un texte affiché. */
+const stripUrlCredentials = (text: string): string => text.replace(/:\/\/[^/\s@]*@/g, "://");
+
+/**
+ * Outil MCP dont les arguments portent un hôte (Kali, Exegol, web) : cible `host`, détail = outil
+ * ou commande (ADR 0055). `null` si aucun hôte n'est extractible.
+ */
+function classifyMcpNetwork(
+  name: string,
+  mcpTool: string,
+  input: Record<string, unknown>,
+): ToolAction | null {
+  const found = programTargets(name, input);
+  const [first, ...rest] = found?.hosts ?? [];
+  if (first === undefined) return null;
+  let detail = mcpTool;
+  if (typeof input.command === "string") detail = stripUrlCredentials(input.command);
+  else if (Array.isArray(input.argv))
+    detail = stripUrlCredentials(input.argv.filter((a) => typeof a === "string").join(" "));
+  const action: ToolAction = {
+    verb: MCP_FETCH_TOOLS.has(name) ? "fetch" : "execute",
+    target: { kind: "host", value: cap(first, name) },
+    detail: capDetail(detail) ?? capDetail(mcpTool),
+  };
+  if (rest.length > 0) {
+    action.more = rest
+      .slice(0, ACTIVITY_MORE_MAX)
+      .map((h) => ({ kind: "host" as const, value: cap(h, name) }));
+  }
+  return action;
+}
+
 /** Classe un appel d'outil en (verbe, cible). Pure, ne lève jamais. */
 export function classifyTool(
   tool: string,
@@ -243,6 +284,10 @@ export function classifyTool(
       }
     }
     const mcp = /^mcp__([^_].*?)__(.+)$/.exec(name);
+    if (mcp?.[2] !== undefined) {
+      const network = classifyMcpNetwork(name, mcp[2], safeInput);
+      if (network !== null) return network;
+    }
     return {
       verb: "other",
       target: { kind: "tool", value: cap(mcp?.[1], name) },
