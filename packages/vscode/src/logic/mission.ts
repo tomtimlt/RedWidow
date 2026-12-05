@@ -13,7 +13,7 @@ export type MissionTab = (typeof MISSION_TABS)[number];
 export const MISSION_SUBS = {
   overview: ["project", "program", "engagement", "accounts"],
   killchain: [],
-  toile: ["graph"],
+  toile: ["graph", "list"],
   evidence: [],
   report: [],
 } as const satisfies Record<MissionTab, readonly string[]>;
@@ -44,6 +44,7 @@ const SUB_LABELS: Record<MissionSub, string> = {
   engagement: "Engagement",
   accounts: "Comptes de test",
   graph: "Graphe",
+  list: "Liste",
 };
 
 /** Clés du catalogue (pas de traduction : le rendu HTML traduit selon la langue demandée). */

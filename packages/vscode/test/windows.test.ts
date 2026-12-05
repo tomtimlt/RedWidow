@@ -7,7 +7,6 @@ describe("parseWindows", () => {
       parseWindows([
         { kind: "chat", chatId: "c2" },
         { kind: "terminal", container: "exegol-htb1" },
-        { kind: "monitor" },
         { kind: "cockpit" },
         { kind: "settings" },
         { kind: "mission", tab: "toile" },
@@ -15,7 +14,6 @@ describe("parseWindows", () => {
     ).toEqual([
       { kind: "chat", chatId: "c2" },
       { kind: "terminal", container: "exegol-htb1" },
-      { kind: "monitor" },
       { kind: "cockpit" },
       { kind: "settings" },
       { kind: "mission", tab: "toile" },
@@ -32,15 +30,15 @@ describe("parseWindows", () => {
         { kind: "chat", chatId: "sidebar" },
         { kind: "chat", chatId: "../x" },
         { kind: "chat", chatId: "c2", extra: 1 },
-        { kind: "monitor", chatId: "c2" },
-        { kind: "monitor" },
-        { kind: "monitor" },
+        { kind: "cockpit", chatId: "c2" },
+        { kind: "cockpit" },
+        { kind: "cockpit" },
         { kind: "terminal", chatId: "c3" },
         { kind: "terminal", container: "" },
         { kind: "terminal", container: "bad name" },
         "chat",
       ]),
-    ).toEqual([{ kind: "monitor" }]);
+    ).toEqual([{ kind: "cockpit" }]);
   });
 
   it("mission : onglet de la liste fermée seulement, forme exacte, singleton", () => {
@@ -68,6 +66,33 @@ describe("parseWindows", () => {
     ).toEqual([{ kind: "mission", tab: "killchain" }]);
     expect(parseWindows([{ kind: "killchain", chatId: "c2" }])).toEqual([]);
     expect(parseWindows([{ kind: "toile", tab: "toile" }])).toEqual([]);
+  });
+
+  it("mission : sous-onglet mémorisé, validé contre l'onglet", () => {
+    expect(parseWindows([{ kind: "mission", tab: "toile", sub: "list" }])).toEqual([
+      { kind: "mission", tab: "toile", sub: "list" },
+    ]);
+    expect(parseWindows([{ kind: "mission", tab: "toile", sub: "graph" }])).toEqual([
+      { kind: "mission", tab: "toile", sub: "graph" },
+    ]);
+    // Sous-onglet inconnu ou d'un autre onglet : entrée ignorée.
+    expect(parseWindows([{ kind: "mission", tab: "toile", sub: "project" }])).toEqual([]);
+    expect(parseWindows([{ kind: "mission", tab: "report", sub: "list" }])).toEqual([]);
+    expect(parseWindows([{ kind: "mission", tab: "toile", sub: 3 }])).toEqual([]);
+  });
+
+  it("l'ancienne entrée monitor rouvre la Mission › Toile en mode Liste", () => {
+    expect(parseWindows([{ kind: "monitor" }])).toEqual([
+      { kind: "mission", tab: "toile", sub: "list" },
+    ]);
+    // Un seul panneau Mission : la première entrée l'emporte, qu'elle soit ancienne ou nouvelle.
+    expect(parseWindows([{ kind: "monitor" }, { kind: "killchain" }])).toEqual([
+      { kind: "mission", tab: "toile", sub: "list" },
+    ]);
+    expect(parseWindows([{ kind: "mission", tab: "report" }, { kind: "monitor" }])).toEqual([
+      { kind: "mission", tab: "report" },
+    ]);
+    expect(parseWindows([{ kind: "monitor", chatId: "c2" }])).toEqual([]);
   });
 
   it("accepte le nom réel du conteneur et refuse un cinquième doublon", () => {

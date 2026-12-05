@@ -119,7 +119,7 @@ describe("pages montées par l'hôte (lots 8 et 9)", () => {
       ["openEngagementPanel", "createEngagementPage"],
       ["openKillchainPanel", "createKillchainPage"],
       ["openToilePanel", "createToilePage"],
-      ["openMonitor", "createMonitorPage"],
+      ["openMonitorPanel", "createMonitorPage"],
       ["openStudio", "createStudioPage"],
     ] as const) {
       const body = section(`const ${opener} = `, `const ${factory} = `);

@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type EngineEvent, foldActivity, type ModelOption } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
-import { createChatState } from "../src/logic/chat.js";
+import { createChatState, monitorChatView } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
 import {
   chatHtml,
@@ -761,7 +761,7 @@ const KILLCHAIN_VIEW = {
   ],
 };
 
-type HostPageKind = "cockpit" | "killchain" | "studio" | "program" | "toile" | "report";
+type HostPageKind = "cockpit" | "killchain" | "studio" | "program" | "toile" | "report" | "monitor";
 
 type HostPageOptions = {
   nonce: string;
@@ -783,6 +783,12 @@ const HOST_PAGES: Record<
     script: "viewer.js",
     style: "viewer.css",
     make: (options) => viewerHtml({ ...options, kind: "report", uiUri: "../media/ui.js" }),
+  },
+  // Liste de la Toile : la vue Monitor, filtrée par `monitorChatView` comme dans l'hôte.
+  monitor: {
+    script: "viewer.js",
+    style: "viewer.css",
+    make: (options) => viewerHtml({ ...options, kind: "monitor", uiUri: "../media/ui.js" }),
   },
 };
 
@@ -983,6 +989,23 @@ describe("pages de prévisualisation", () => {
         kind: "toile",
         view: toileMessage(shopEvents(false)),
         target: missionTarget("toile", "graph"),
+      },
+      // Toile : commutateur Graphe | Liste (lot 12), même barre à deux niveaux.
+      {
+        name: "mission-toile-graph",
+        kind: "toile",
+        view: toileMessage(shopEvents(false)),
+        target: missionTarget("toile", "graph"),
+      },
+      {
+        name: "mission-toile-list",
+        kind: "monitor",
+        view: {
+          type: "view",
+          chatId: "sidebar",
+          view: monitorChatView(buildView("running") as never),
+        },
+        target: missionTarget("toile", "list"),
       },
       {
         name: "mission-report",

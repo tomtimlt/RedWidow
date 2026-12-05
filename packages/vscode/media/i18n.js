@@ -1,6 +1,5 @@
-"use strict";
 (() => {
-  // packages/messages/src/ui-domains/audit.ts
+  // ../messages/src/ui-domains/audit.ts
   var auditEn = {
     "1 faille confirmée": "1 confirmed vulnerability",
     "{0} failles confirmées": "{0} confirmed vulnerabilities",
@@ -123,7 +122,7 @@
     automatic: "Brouillon automatique",
   };
 
-  // packages/messages/src/ui-domains/chat.ts
+  // ../messages/src/ui-domains/chat.ts
   var chatEn = {
     Pentest: "Pentest",
     "Hack The Box / CTF": "Hack The Box / CTF",
@@ -491,7 +490,7 @@
     "{0} accord en attente": "{0} approval pending",
   };
 
-  // packages/messages/src/ui-domains/cockpit.ts
+  // ../messages/src/ui-domains/cockpit.ts
   var cockpitEn = {
     "Créer un conteneur pour ce projet": "Create a container for this project",
     "Choisir un autre conteneur": "Choose another container",
@@ -625,7 +624,7 @@
       "Create an isolated environment to run your tools and keep the project close at hand.",
   };
 
-  // packages/messages/src/ui-domains/engagement.ts
+  // ../messages/src/ui-domains/engagement.ts
   var engagementEn = {
     Engagement: "Engagement",
     "Engagement…": "Engagement…",
@@ -707,7 +706,7 @@
       "This file is too large for an engagement or a plan.",
   };
 
-  // packages/messages/src/ui-domains/host.ts
+  // ../messages/src/ui-domains/host.ts
   var hostEn = {
     "Impossible d'ouvrir le dossier du projet {0} : {1}. Sélectionnez le projet pour réessayer.":
       "Could not open the {0} project folder: {1}. Select the project to try again.",
@@ -1018,7 +1017,7 @@
       "A new identifier was assigned to the imported project.",
   };
 
-  // packages/messages/src/ui-domains/logic.ts
+  // ../messages/src/ui-domains/logic.ts
   var logicEn = {
     "La sélection doit appartenir au dossier du projet actif.":
       "The selection must belong to the active project folder.",
@@ -1313,7 +1312,7 @@
     "{0}\n\nPièces jointes :\n{1}": "{0}\n\nAttachments:\n{1}",
   };
 
-  // packages/messages/src/ui-domains/program.ts
+  // ../messages/src/ui-domains/program.ts
   var programEn = {
     "Fiche programme": "Program sheet",
     "Fiche programme…": "Program sheet…",
@@ -1382,7 +1381,7 @@
       "The host was halted by the pace control (throttling or blocking responses). Requests may resume.",
   };
 
-  // packages/messages/src/ui-domains/redwidow.ts
+  // ../messages/src/ui-domains/redwidow.ts
   var redwidowEn = {
     "Supprimer l’historique commun des chats, tous projets compris":
       "Delete the shared chat history across all projects",
@@ -1432,7 +1431,7 @@
     "Dégradé rose, violet et cyan": "Pink, violet and cyan gradient",
   };
 
-  // packages/messages/src/ui-domains/resources.ts
+  // ../messages/src/ui-domains/resources.ts
   var resourcesEn = {
     "Fournisseurs OpenCode": "OpenCode providers",
     "Actualiser le catalogue": "Refresh catalog",
@@ -1492,7 +1491,7 @@
       "Choose an enabled provider and an available model before sending.",
   };
 
-  // packages/messages/src/ui-domains/sessions.ts
+  // ../messages/src/ui-domains/sessions.ts
   var sessionsEn = {
     Sessions: "Sessions",
     "{0} · Sessions": "{0} · Sessions",
@@ -1513,7 +1512,7 @@
     "Aucune activité": "No activity",
   };
 
-  // packages/messages/src/ui-domains/studio.ts
+  // ../messages/src/ui-domains/studio.ts
   var studioEn = {
     "Vue d'ensemble": "Overview",
     "Navigation de la mission": "Mission navigation",
@@ -1763,6 +1762,7 @@
     "Le graphe est vide : les éléments notés par l’agent apparaîtront ici.":
       "The graph is empty: items recorded by the agent will appear here.",
     Graphe: "Graph",
+    Liste: "List",
     "Graphe des éléments notés par l’agent. Ouvrez la vue plein écran pour explorer le graphe.":
       "Graph of items recorded by the agent. Open the full screen view to explore the graph.",
     "Ouvrir le graphe": "Open graph",
@@ -1786,7 +1786,7 @@
       "{0} item{1}: open the full screen view for the interactive graph.",
   };
 
-  // packages/messages/src/ui-domains/toile.ts
+  // ../messages/src/ui-domains/toile.ts
   var toileEn = {
     Toile: "Web",
     "Compteurs d'activité": "Activity counters",
@@ -1823,7 +1823,7 @@
     "Araignée centrale : agent principal": "Central spider: main agent",
   };
 
-  // packages/messages/src/ui-domains/viewer.ts
+  // ../messages/src/ui-domains/viewer.ts
   var viewerEn = {
     "Monitor — lecture seule, ce n'est pas un shell": "Monitor — read-only, not a shell",
     "Sortie — lecture seule": "Output — read-only",
@@ -1850,7 +1850,7 @@
       "This file has unsaved changes. Choose another name.",
   };
 
-  // packages/messages/src/ui.ts
+  // ../messages/src/ui.ts
   var UI_EN = {
     ...chatEn,
     ...cockpitEn,
@@ -1893,7 +1893,7 @@
     return uiText(locale, AUDIT_LABELS[value] ?? value);
   }
 
-  // packages/vscode/src/webview/i18n.ts
+  // src/webview/i18n.ts
   setUiLocale(document.documentElement.lang);
   function applyStatic(root = document) {
     document.documentElement.lang = getUiLocale();

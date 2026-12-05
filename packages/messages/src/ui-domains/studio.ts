@@ -248,6 +248,7 @@ export const studioEn: Record<string, string> = {
   "Le graphe est vide : les éléments notés par l’agent apparaîtront ici.":
     "The graph is empty: items recorded by the agent will appear here.",
   Graphe: "Graph",
+  Liste: "List",
   "Graphe des éléments notés par l’agent. Ouvrez la vue plein écran pour explorer le graphe.":
     "Graph of items recorded by the agent. Open the full screen view to explore the graph.",
   "Ouvrir le graphe": "Open graph",

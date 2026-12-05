@@ -181,8 +181,11 @@ describe("panneau Mission (câblage de l'hôte)", () => {
     ])
       expect(source).toContain(`const ${fn} = () => openMission(${target});`);
     expect(source).toContain('openMission(missionTarget("report"), expectedProjectId)');
-    // Monitor garde son panneau jusqu'au lot 12.
-    expect(source).toContain("const openMonitor = (column?: vscode.ViewColumn) => {");
+    // Monitor : sa Liste est un sous-onglet de la Toile (lot 12) ; l'ancien panneau n'est plus ouvert.
+    expect(source).toContain(
+      'const openMonitor = () => openMission(missionTarget("toile", "list"));',
+    );
+    expect(source).toContain("const openMonitorPanel = (column?: vscode.ViewColumn) => {");
   });
 
   it("missionNav est validé par la liste fermée avant d'être transmis à la page", () => {
@@ -206,12 +209,45 @@ describe("panneau Mission (câblage de l'hôte)", () => {
   });
 
   it("la restauration rouvre la Mission sur l'onglet mémorisé ; les anciennes entrées sont converties par parseWindows", () => {
+    expect(source).toContain('else if (entry.kind === "mission" && entry.tab)');
+    expect(source).toContain("openMission(missionTarget(entry.tab, entry.sub));");
     expect(source).toContain(
-      'else if (entry.kind === "mission" && entry.tab) openMission(missionTarget(entry.tab));',
+      'entries.push({ kind: "mission", tab, ...(sub !== undefined && { sub }) })',
     );
-    expect(source).toContain('{ kind: "mission", tab: missionState.target.tab }');
     expect(source).not.toContain('entries.push({ kind: "killchain" })');
     expect(source).not.toContain('entries.push({ kind: "toile" })');
+  });
+
+  it("Toile › Liste monte la vue Monitor du chat actif (mêmes événements) dans le panneau Mission", () => {
+    const prepare = section("const prepareMissionPage = ", "const withMissionNav = ");
+    const list = prepare.slice(prepare.indexOf('target.sub === "list"'));
+    expect(list).toContain("monitorPanel = panel;");
+    expect(list).toContain("createMonitorPage(panel)");
+    expect(list).toContain("if (monitorPanel === panel) monitorPanel = undefined;");
+    // Même page, même source : la vue envoyée est celle du chat actif, filtrée par monitorChatView.
+    const push = section("const pushMonitor = ", "const setActive = ");
+    expect(push).toContain("monitorChatView(shown)");
+    expect(push).toContain("slots.get(activeId)?.session?.view()");
+    // Le titre de l'onglet d'éditeur reste celui de la Mission, et la fenêtre n'est mémorisée qu'une fois.
+    expect(push).toContain("if (panel !== missionPanel) panel.title");
+    expect(source).toContain("if (monitorPanel && monitorPanel !== missionPanel)");
+    // Plus aucune commande n'ouvre l'ancien panneau autonome.
+    expect(source).not.toMatch(/[^a-zA-Z]openMonitorPanel\(/);
+    expect(source).toContain("openMonitorPanel,\n  };\n  void legacyPanels;");
+  });
+
+  it("la Toile propose Graphe | Liste comme sous-onglets de la barre de la Mission", () => {
+    const html = missionNavHtml(missionTarget("toile", "list"));
+    expect(html).toContain('data-mission-sub="graph"');
+    expect(html).toMatch(/data-mission-sub="list" aria-current="page"/);
+    // Le Monitor monté en Liste reçoit la barre comme les autres pages.
+    const page = viewerHtml({ ...opts, kind: "monitor" });
+    const out = injectMissionNav(page, {
+      target: missionTarget("toile", "list"),
+      navScriptUri: NAV_URI,
+    });
+    expect(out).toMatch(/<body[^>]* data-mission-tab="toile">\n<nav id="mission-nav"/);
+    expect(out).toContain('id="viewer-family"');
   });
 
   it("Projet, Comptes de test et Preuves et audit montent les Réglages en périmètre Mission", () => {

@@ -63,6 +63,18 @@ describe("cibles de la Mission", () => {
     expect(parseMissionNav([{ type: "missionNav", tab: "report" }])).toBeNull();
   });
 
+  it("la Toile a deux sous-onglets : Graphe (défaut) et Liste (ex-Monitor)", () => {
+    expect([...missionSubs("toile")]).toEqual(["graph", "list"]);
+    expect(normalizeMissionTarget("toile", "list")).toEqual({ tab: "toile", sub: "list" });
+    expect(parseMissionNav({ type: "missionNav", tab: "toile", sub: "list" })).toEqual({
+      tab: "toile",
+      sub: "list",
+    });
+    expect(sameMissionTarget(missionTarget("toile", "list"), missionTarget("toile"))).toBe(false);
+    // `monitor` n'est pas un onglet : seule la Liste de la Toile le remplace.
+    expect(normalizeMissionTarget("monitor")).toBeNull();
+  });
+
   it("sameMissionTarget compare onglet et sous-onglet", () => {
     expect(sameMissionTarget(missionTarget("toile"), missionTarget("toile", "graph"))).toBe(true);
     expect(sameMissionTarget(missionTarget("overview"), missionTarget("overview", "program"))).toBe(

@@ -57,6 +57,8 @@ const ALL = [
   "mission-overview-program",
   "mission-killchain",
   "mission-toile",
+  "mission-toile-graph",
+  "mission-toile-list",
   "mission-report",
   "mission-overview-project",
   "mission-overview-accounts",

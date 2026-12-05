@@ -2361,17 +2361,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         entries.push({ kind: "terminal", container });
       }
     }
-    if (monitorPanel) entries.push({ kind: "monitor" });
+    // Le Monitor n'est plus une fenêtre : sa Liste est un sous-onglet de la Mission (entrée `mission`).
+    if (monitorPanel && monitorPanel !== missionPanel) entries.push({ kind: "monitor" });
     if (cockpitPanel) entries.push({ kind: "cockpit" });
     if (studioPanel) entries.push({ kind: "settings" });
-    if (missionPanel) entries.push({ kind: "mission", tab: missionState.target.tab });
+    if (missionPanel) {
+      const { tab, sub } = missionState.target;
+      entries.push({ kind: "mission", tab, ...(sub !== undefined && { sub }) });
+    }
     await context.workspaceState.update(WINDOWS_KEY, entries);
   };
   const pushMonitor = (view?: ChatView) => {
     const panel = monitorPanel;
     if (!panel) return;
     const name = chatName(activeId);
-    panel.title = `${PRODUCT_NAME} · Monitor · ${name}`;
+    // Monté dans la Mission, le titre de l'onglet d'éditeur reste celui de la Mission.
+    if (panel !== missionPanel) panel.title = `${PRODUCT_NAME} · Monitor · ${name}`;
     void panel.webview.postMessage({ type: "title", text: name });
     const shown = view ?? slots.get(activeId)?.session?.view();
     if (shown)
@@ -3096,7 +3101,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
   };
 
-  const openMonitor = (column?: vscode.ViewColumn) => {
+  const openMonitorPanel = (column?: vscode.ViewColumn) => {
     if (monitorPanel) {
       monitorPanel.reveal(column);
       pushMonitor();
@@ -5114,6 +5119,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           };
         };
       case "toile":
+        // Liste : la vue Monitor (même source d'événements), montée comme sous-onglet de la Toile.
+        if (target.sub === "list")
+          return () => {
+            monitorPanel = panel;
+            return {
+              host: createMonitorPage(panel),
+              release: () => {
+                if (monitorPanel === panel) monitorPanel = undefined;
+              },
+            };
+          };
         return () => {
           toilePayload = "";
           toileDirty = false;
@@ -5250,6 +5266,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const openEngagement = () => openMission(missionTarget("overview", "engagement"));
   const openKillchain = () => openMission(missionTarget("killchain"));
   const openToile = () => openMission(missionTarget("toile", "graph"));
+  const openMonitor = () => openMission(missionTarget("toile", "list"));
   const openReport = async (expectedProjectId?: string) =>
     openMission(missionTarget("report"), expectedProjectId);
   /**
@@ -5262,6 +5279,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     openKillchainPanel,
     openToilePanel,
     openReportPanel,
+    openMonitorPanel,
   };
   void legacyPanels;
 
@@ -5749,8 +5767,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         orientation: 1,
         groups: [{ size: 0.58 }, { size: 0.42 }],
       });
+      // Un seul panneau Mission : la Liste de la Toile s'ouvre depuis ses sous-onglets.
       openKillchain();
-      openMonitor(vscode.ViewColumn.Two);
       openEditorChat(SIDEBAR_CHAT);
     }),
     vscode.commands.registerCommand("redwidow.prepareMission", async () => {
@@ -6307,10 +6325,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (entry.kind === "chat" && entry.chatId) openEditorChat(entry.chatId);
       else if (entry.kind === "terminal" && entry.container)
         pendingTerminalRestore.push(entry.container);
-      else if (entry.kind === "monitor") openMonitor();
       else if (entry.kind === "cockpit") openCockpit();
       else if (entry.kind === "settings") openStudio();
-      else if (entry.kind === "mission" && entry.tab) openMission(missionTarget(entry.tab));
+      else if (entry.kind === "mission" && entry.tab)
+        openMission(missionTarget(entry.tab, entry.sub));
     }
     if (pendingTerminalRestore.length > 0) {
       try {

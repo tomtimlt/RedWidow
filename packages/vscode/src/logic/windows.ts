@@ -1,4 +1,4 @@
-import { isMissionTab, type MissionTab } from "./mission.js";
+import { type MissionSub, type MissionTab, normalizeMissionTarget } from "./mission.js";
 
 /**
  * Panneaux de droite mémorisés (`workspaceState`, clé `redwidow.windows`). `killchain` et `toile` ne
@@ -23,6 +23,8 @@ export interface WindowEntry {
   container?: string;
   /** Onglet de la Mission (entrée `mission` seulement). */
   tab?: MissionTab;
+  /** Sous-onglet de la Mission (entrée `mission`, facultatif : celui par défaut de l'onglet sinon). */
+  sub?: MissionSub;
 }
 
 const CHAT_ID = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -30,11 +32,13 @@ const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:@/-]*$/;
 const CONTAINER_NAME_MAX = 256;
 /** Plafond de la liste restaurée : au-delà, le reste est ignoré. */
 export const WINDOW_CAP = 16;
-const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "mission"]);
+const SINGLETONS = new Set<WindowKind>(["cockpit", "settings", "mission"]);
 /** Anciennes fenêtres autonomes, converties en entrée Mission (un seul panneau Mission). */
-const LEGACY_MISSION_TABS: Partial<Record<WindowKind, MissionTab>> = {
-  killchain: "killchain",
-  toile: "toile",
+const LEGACY_MISSION_TABS: Partial<Record<WindowKind, { tab: MissionTab; sub?: MissionSub }>> = {
+  killchain: { tab: "killchain" },
+  toile: { tab: "toile" },
+  // Le Monitor est devenu la Liste de la Toile (lot 12).
+  monitor: { tab: "toile", sub: "list" },
 };
 
 /**
@@ -78,10 +82,17 @@ export function parseWindows(raw: unknown): WindowEntry[] {
       continue;
     }
     if (kind === "mission") {
-      if (keys.length !== 2 || !keys.includes("tab") || seen.has("mission")) continue;
-      if (!isMissionTab(rec.tab)) continue;
+      if (!keys.includes("tab") || seen.has("mission")) continue;
+      if (keys.some((key) => key !== "kind" && key !== "tab" && key !== "sub")) continue;
+      const target = normalizeMissionTarget(rec.tab, rec.sub);
+      if (target === null) continue;
       seen.add("mission");
-      out.push({ kind, tab: rec.tab });
+      // Le sous-onglet n'est gardé que s'il a été mémorisé (forme minimale `{ kind, tab }` sinon).
+      out.push(
+        rec.sub === undefined
+          ? { kind, tab: target.tab }
+          : { kind, tab: target.tab, ...(target.sub !== undefined && { sub: target.sub }) },
+      );
       continue;
     }
     if (keys.length !== 1 || keys.includes("chatId") || keys.includes("container")) continue;
@@ -89,7 +100,7 @@ export function parseWindows(raw: unknown): WindowEntry[] {
     if (legacy !== undefined) {
       if (seen.has("mission")) continue;
       seen.add("mission");
-      out.push({ kind: "mission", tab: legacy });
+      out.push({ kind: "mission", tab: legacy.tab, ...(legacy.sub && { sub: legacy.sub }) });
       continue;
     }
     if (seen.has(kind) || !SINGLETONS.has(kind)) continue;
