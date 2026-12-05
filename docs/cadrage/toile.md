@@ -75,6 +75,16 @@ Source moteur : ADR 0054 (activité dérivée du moteur pour la Toile). La Kill 
 
 **Interdits.** Ceux du lot A. Ne pas modifier `toile.ts` sauf correction de bogue signalée.
 
+## Révision : graphe façon Maltego
+
+La disposition radiale est remplacée par un graphe d'information en colonnes, de gauche à droite.
+
+1. **Colonnes.** (0) racine : l'agent principal, icône araignée, fixe ; (1) sous-agents (`agentId`), icône araignée plus petite, 4 au plus ; (2) cibles (fichier, commande, hôte, recherche, outil), 8 par type, « +N » au-delà ; (3) détails (`detail` distinct de la cible, ex. `PUT /api/products/12`), 6 par cible puis une entité « +N ». Les actions de l'agent principal partent de la racine, celles d'un sous-agent de son entité. Les rangées vont du centre vers l'extérieur (0, +1, −1, +2…), attribuées à l'arrivée : une entité placée ne bouge plus. Le `viewBox` s'ajuste pour tout contenir, centré verticalement.
+2. **Entités.** Tuile carrée arrondie (44 px) avec l'icône du type, nom en dessous en police mono (nom de fichier seul, chemin complet en `<title>`), badge de statut au coin : coche (ok), croix (erreur), cadenas (refus), point (en cours). Le statut est porté par la forme autant que par la couleur.
+3. **Liens.** Traits fins à flèche. Étiquette de verbe au milieu pour racine ou agent vers cible (lit, écrit, exécute, appelle, cherche, délègue), rien entre cible et détail. Refus : rouge, pointillé, cadenas au milieu. En cours : pointillés qui défilent.
+4. **Animation.** Une entité apparaît en fondu avec une mise à l'échelle de 0,9 à 1 (220 ms), puis son lien se trace. Rien d'autre ne bouge (plus de course d'araignée, de mini-araignées mobiles ni de filigrane radial). Fond à grille de points. Mouvement réduit et contraste élevé : statique.
+5. **Projection.** `toileView` produit `entities`, `links`, `counts`, `slots` (emplacement par type) et `rows` (rangée par entité), tous bornés ; `slots` et `rows` repassent en `previous` pour la stabilité.
+
 ## Décisions requises
 
 Aucune bloquante. Deux points restent à poser à l'utilisateur :

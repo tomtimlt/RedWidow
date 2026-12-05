@@ -444,6 +444,8 @@ function shopEvents(fin: boolean): EngineEvent[] {
   done("t1");
   asked("t2", "Grep", { pattern: "price" });
   done("t2");
+  asked("t0", "Bash", { command: "curl https://shop.local/api/products" });
+  done("t0");
   asked("t3", "Bash", put(1));
   done("t3");
   asked("t4", "Bash", put(2));
@@ -490,7 +492,24 @@ describe("états d'aperçu de la Toile", () => {
   it("le faux magasin couvre tous les statuts, un refus et un sous-agent", () => {
     const run = toileMessage(shopEvents(false)).view;
     expect(run.counts).toMatchObject({ pending: 2, denied: 1, error: 0 });
-    expect(run.agents).toEqual([expect.objectContaining({ id: "agent-1", active: true })]);
+    expect(run.entities).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "agent:agent-1", col: 1, status: "pending" }),
+        expect.objectContaining({ id: "host:shop.local", col: 2 }),
+        expect.objectContaining({
+          kind: "detail",
+          value: "PUT /api/products/4",
+          status: "pending",
+        }),
+        expect.objectContaining({ kind: "detail", value: "GET /api/products", status: "ok" }),
+      ]),
+    );
+    expect(run.links).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ from: "root", status: "denied", verb: "execute" }),
+        expect.objectContaining({ from: "agent:agent-1", verb: "read" }),
+      ]),
+    );
     const fin = toileMessage(shopEvents(true)).view;
     expect(fin.counts).toMatchObject({ pending: 0, denied: 1, error: 1 });
     expect(toileMessage([]).view.counts.total).toBe(0);

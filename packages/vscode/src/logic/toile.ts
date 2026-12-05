@@ -1,6 +1,5 @@
 import type {
   ActivityCounts,
-  ActivityPhase,
   ActivityState,
   ActivityStatus,
   ActivityTargetKind,
@@ -8,11 +7,11 @@ import type {
 } from "@redwidow/core";
 
 /**
- * Projection de l'activité du moteur (ADR 0054) en une vue d'affichage bornée pour la page « Toile ».
+ * Projection de l'activité du moteur (ADR 0054) en un graphe d'information en colonnes (façon Maltego), borné et stable, pour la page « Toile ».
  * Pure et sans effet : l'hôte calcule, la page affiche. Les valeurs viennent d'événements déjà masqués.
  */
 
-/** Secteurs fixes de 60°, dans l'ordre horaire à partir du haut. */
+/** Types de cible, dans l'ordre d'affichage (légende, tri). */
 export const TOILE_KINDS = [
   "file",
   "command",
@@ -23,62 +22,60 @@ export const TOILE_KINDS = [
 ] as const satisfies readonly ActivityTargetKind[];
 export type ToileKind = (typeof TOILE_KINDS)[number];
 
-/** Emplacements par secteur : 3 sur l'anneau 1, 5 sur l'anneau 2. */
+/** Cibles visibles par type : 8. */
 export const TOILE_SLOTS_PER_KIND = 8;
-export const TOILE_RING_SIZES = [3, 5] as const;
-/** Nœuds au plus : 8 par type de cible. */
+/** Cibles au plus : 8 par type. */
 export const TOILE_MAX_NODES = TOILE_SLOTS_PER_KIND * TOILE_KINDS.length;
-/** Fils (dernières actions) conservés. */
-export const TOILE_MAX_THREADS = 64;
+/** Détails distincts affichés par cible ; au-delà, une entité « +N ». */
+export const TOILE_DETAILS_PER_TARGET = 6;
 /** Sous-agents affichés au plus. */
 export const TOILE_MAX_AGENTS = 4;
 /** Longueur maximale d'une valeur affichée (caractères). */
 export const TOILE_VALUE_MAX = 96;
-/** Angle d'un secteur (degrés). */
-export const TOILE_SECTOR_DEG = 60;
+/** Rangées au plus par colonne (garde-fou sur des `rows` reçus). */
+const MAX_ROW = 255;
 
-export interface ToileNode {
-  key: string;
-  kind: ToileKind;
-  value: string;
-  status: ActivityStatus;
-  /** Emplacement dans le secteur (0 à 7), fixé à l'arrivée de la cible. */
-  slot: number;
-  /** Anneau : 1 (slots 0-2) ou 2 (slots 3-7). */
-  ring: 1 | 2;
-  /** Angle en degrés, de 0 à 360, mesuré depuis le haut dans le sens horaire. */
-  angle: number;
-  reads: number;
-  writes: number;
-}
+/** Colonne : 0 racine, 1 sous-agents, 2 cibles, 3 détails. */
+export type ToileColumn = 0 | 1 | 2 | 3;
+export type ToileEntityKind = "root" | "agent" | ToileKind | "detail" | "more";
 
-export interface ToileThread {
-  toolUseId: string;
-  seq: number;
-  verb: ActivityVerb;
-  phase: ActivityPhase;
-  status: ActivityStatus;
-  targetKey: string;
-  agentId: string | null;
-}
-
-export interface ToileAgent {
+export interface ToileEntity {
+  /** Identifiant stable : `root`, `agent:<id>`, clé de cible, `detail:<cible>|<détail>`, `more:<…>`. */
   id: string;
-  /** Au moins une action en cours. */
-  active: boolean;
-  actions: number;
+  col: ToileColumn;
+  kind: ToileEntityKind;
+  /** Texte affiché (valeur de la cible, détail, identifiant du sous-agent) ; vide pour la racine. */
+  value: string;
+  /** `null` : pas de statut (racine, sous-agent au repos). */
+  status: ActivityStatus | null;
+  /** Rangée dans la colonne, fixée à l'arrivée : l'entité ne bouge plus. */
+  row: number;
+  /** Entité « +N » : nombre d'éléments masqués ; 0 sinon. */
+  count: number;
+  /** Entité « +N » : ce qu'elle regroupe (type de cible, ou `detail`) ; `null` sinon. */
+  of: ToileKind | "detail" | null;
+}
+
+export interface ToileLink {
+  /** `de>vers` */
+  id: string;
+  from: string;
+  to: string;
+  /** Verbe affiché au milieu du lien (racine ou agent vers cible) ; `null` pour les autres liens. */
+  verb: ActivityVerb | null;
+  /** Statut de l'action : en cours dès qu'une est en cours, sinon la dernière. `null` : lien de structure. */
+  status: ActivityStatus | null;
 }
 
 export interface ToileView {
-  nodes: ToileNode[];
-  threads: ToileThread[];
-  agents: ToileAgent[];
-  /** Cibles sans emplacement, par secteur : badge « +N ». */
-  more: Record<ToileKind, number>;
+  entities: ToileEntity[];
+  links: ToileLink[];
   /** Exacts au-delà des plafonds. */
   counts: ActivityCounts;
-  /** Clé de cible → emplacement, repassée en `previous` à l'appel suivant. */
+  /** Clé de cible → emplacement (0 à 7) dans son type, repassée en `previous` à l'appel suivant. */
   slots: Record<string, number>;
+  /** Identifiant d'entité → rangée, repassée en `previous` : une entité placée ne bouge plus. */
+  rows: Record<string, number>;
 }
 
 /** Valeur coupée à `TOILE_VALUE_MAX` caractères (points de code), « … » comprise. */
@@ -91,25 +88,6 @@ export function truncateToile(value: string): string {
 
 const isToileKind = (kind: ActivityTargetKind): kind is ToileKind =>
   (TOILE_KINDS as readonly string[]).includes(kind);
-
-/** Anneau et angle d'un emplacement : `début + (rang + 0,5) × 60° / taille de l'anneau`. */
-export function toilePlacement(kind: ToileKind, slot: number): { ring: 1 | 2; angle: number } {
-  const first = TOILE_RING_SIZES[0];
-  const ring = slot < first ? 1 : 2;
-  const size = TOILE_RING_SIZES[ring - 1] ?? first;
-  const rank = ring === 1 ? slot : slot - first;
-  const start = TOILE_KINDS.indexOf(kind) * TOILE_SECTOR_DEG;
-  return { ring, angle: start + ((rank + 0.5) * TOILE_SECTOR_DEG) / size };
-}
-
-const emptyMore = (): Record<ToileKind, number> => ({
-  file: 0,
-  command: 0,
-  host: 0,
-  query: 0,
-  tool: 0,
-  agent: 0,
-});
 
 /** Attribue les emplacements : ceux de `previous` sont conservés, les nouvelles cibles prennent un libre ou évincent. */
 function assignSlots(
@@ -163,62 +141,211 @@ function assignSlots(
   return slots;
 }
 
-/** Vue bornée de l'activité. `previous` conserve les emplacements déjà attribués. */
-export function toileView(state: ActivityState, previous?: Pick<ToileView, "slots">): ToileView {
-  const slots = assignSlots(state, previous?.slots);
-  const nodes: ToileNode[] = [];
-  const more = emptyMore();
-  for (const t of state.targets) {
-    if (!isToileKind(t.kind)) continue;
-    const slot = slots.get(t.key);
-    if (slot === undefined) {
-      more[t.kind] += 1;
-      continue;
-    }
-    nodes.push({
-      key: t.key,
-      kind: t.kind,
-      value: truncateToile(t.value),
-      status: t.status,
-      slot,
-      ...toilePlacement(t.kind, slot),
-      reads: t.reads,
-      writes: t.writes,
-    });
+/**
+ * Rangées d'une colonne : celles de `previous` sont conservées (une entité placée ne bouge plus), les nouvelles
+ * prennent la plus petite rangée libre, dans l'ordre d'arrivée.
+ */
+function assignRows(
+  ids: readonly string[],
+  previous: Readonly<Record<string, number>> | undefined,
+  rows: Map<string, number>,
+): void {
+  const used = new Set<number>();
+  const waiting: string[] = [];
+  for (const id of ids) {
+    const row = previous?.[id];
+    if (
+      row !== undefined &&
+      Number.isInteger(row) &&
+      row >= 0 &&
+      row <= MAX_ROW &&
+      !used.has(row)
+    ) {
+      used.add(row);
+      rows.set(id, row);
+    } else waiting.push(id);
   }
-  nodes.sort(
-    (a, b) => TOILE_KINDS.indexOf(a.kind) - TOILE_KINDS.indexOf(b.kind) || a.slot - b.slot,
-  );
-  const threads = state.actions.slice(-TOILE_MAX_THREADS).map((a) => ({
-    toolUseId: a.toolUseId,
-    seq: a.seq,
-    verb: a.verb,
-    phase: a.phase,
-    status: a.status,
-    targetKey: a.targetKey,
-    agentId: a.agentId === null ? null : truncateToile(a.agentId),
-  }));
-  // Sous-agents : les plus récemment actifs d'abord, plafonnés.
-  const byAgent = new Map<string, { last: number; actions: number; pending: number }>();
+  for (const id of waiting) {
+    let free = 0;
+    while (used.has(free)) free += 1;
+    used.add(free);
+    rows.set(id, free);
+  }
+}
+
+/** Vue bornée de l'activité. `previous` conserve emplacements et rangées déjà attribués. */
+export function toileView(
+  state: ActivityState,
+  previous?: Partial<Pick<ToileView, "slots" | "rows">>,
+): ToileView {
+  const slots = assignSlots(state, previous?.slots);
+  type Draft = Omit<ToileEntity, "row">;
+  const drafts: Draft[] = [
+    { id: "root", col: 0, kind: "root", value: "", status: null, count: 0, of: null },
+  ];
+  // Sous-agents : les plus récemment actifs d'abord pour le plafond, puis ordre d'arrivée pour les rangées.
+  const byAgent = new Map<string, { first: number; last: number; pending: number }>();
   for (const a of state.actions) {
     if (a.agentId === null) continue;
-    const entry = byAgent.get(a.agentId) ?? { last: 0, actions: 0, pending: 0 };
+    const entry = byAgent.get(a.agentId) ?? { first: a.seq, last: 0, pending: 0 };
     entry.last = Math.max(entry.last, a.seq);
-    entry.actions += 1;
     if (a.status === "pending") entry.pending += 1;
     byAgent.set(a.agentId, entry);
   }
+  const agentIds = new Map<string, string>();
   const agents = [...byAgent.entries()]
     .sort((a, b) => b[1].last - a[1].last)
     .slice(0, TOILE_MAX_AGENTS)
-    .map(([id, e]) => ({ id: truncateToile(id), active: e.pending > 0, actions: e.actions }));
+    .sort((a, b) => a[1].first - b[1].first);
+  for (const [raw, e] of agents) {
+    const id = `agent:${truncateToile(raw)}`;
+    agentIds.set(raw, id);
+    drafts.push({
+      id,
+      col: 1,
+      kind: "agent",
+      value: truncateToile(raw),
+      status: e.pending > 0 ? "pending" : null,
+      count: 0,
+      of: null,
+    });
+  }
+  // Cibles : par ordre d'arrivée.
+  const visible = new Map<string, ToileKind>();
+  const hidden = new Map<ToileKind, number>();
+  const targets = [...state.targets].sort((a, b) => a.firstSeq - b.firstSeq);
+  for (const t of targets) {
+    if (!isToileKind(t.kind)) continue;
+    if (!slots.has(t.key)) {
+      hidden.set(t.kind, (hidden.get(t.kind) ?? 0) + 1);
+      continue;
+    }
+    visible.set(t.key, t.kind);
+    drafts.push({
+      id: t.key,
+      col: 2,
+      kind: t.kind,
+      value: truncateToile(t.value),
+      status: t.status,
+      count: 0,
+      of: null,
+    });
+  }
+  for (const kind of TOILE_KINDS) {
+    const count = hidden.get(kind) ?? 0;
+    if (count > 0)
+      drafts.push({
+        id: `more:${kind}`,
+        col: 2,
+        kind: "more",
+        value: "",
+        status: null,
+        count,
+        of: kind,
+      });
+  }
+  // Détails distincts de la cible, par cible : les déjà placés d'abord, puis l'ordre d'arrivée, six au plus.
+  const details = new Map<string, Map<string, { value: string; status: ActivityStatus }>>();
+  for (const a of state.actions) {
+    if (a.detail === null || !visible.has(a.targetKey)) continue;
+    const value = truncateToile(a.detail);
+    if (value === truncateToile(a.target.value)) continue;
+    const ofTarget = details.get(a.targetKey) ?? new Map();
+    ofTarget.set(`detail:${a.targetKey}|${value}`, { value, status: a.status });
+    details.set(a.targetKey, ofTarget);
+  }
+  const shownDetail = new Set<string>();
+  for (const [key, ofTarget] of details) {
+    const ids = [...ofTarget.keys()];
+    const kept = [
+      ...ids.filter((id) => previous?.rows?.[id] !== undefined),
+      ...ids.filter((id) => previous?.rows?.[id] === undefined),
+    ].slice(0, TOILE_DETAILS_PER_TARGET);
+    const keptSet = new Set(kept);
+    for (const id of ids) {
+      if (!keptSet.has(id)) continue;
+      const d = ofTarget.get(id);
+      if (d === undefined) continue;
+      shownDetail.add(id);
+      drafts.push({
+        id,
+        col: 3,
+        kind: "detail",
+        value: d.value,
+        status: d.status,
+        count: 0,
+        of: null,
+      });
+    }
+    const extra = ids.length - kept.length;
+    if (extra > 0)
+      drafts.push({
+        id: `more:${key}`,
+        col: 3,
+        kind: "more",
+        value: "",
+        status: null,
+        count: extra,
+        of: "detail",
+      });
+  }
+  const rows = new Map<string, number>();
+  for (const col of [0, 1, 2, 3] as const)
+    assignRows(
+      drafts.filter((d) => d.col === col).map((d) => d.id),
+      previous?.rows,
+      rows,
+    );
+  const entities = drafts
+    .map((d) => ({ ...d, row: rows.get(d.id) ?? 0 }))
+    .sort((a, b) => a.col - b.col || a.row - b.row);
+  // Liens : un par couple (origine, cible) ; l'action la plus récente donne le verbe, une action en cours l'emporte.
+  const links = new Map<string, ToileLink>();
+  const bump = (
+    id: string,
+    from: string,
+    to: string,
+    verb: ActivityVerb | null,
+    status: ActivityStatus | null,
+  ) => {
+    const old = links.get(id);
+    links.set(id, {
+      id,
+      from,
+      to,
+      verb,
+      status: old?.status === "pending" && status !== "pending" ? "pending" : status,
+    });
+  };
+  for (const [, id] of agentIds) bump(`root>${id}`, "root", id, null, null);
+  const pendingNow = new Map<string, number>();
+  for (const a of state.actions) {
+    if (!visible.has(a.targetKey)) continue;
+    const from = (a.agentId !== null && agentIds.get(a.agentId)) || "root";
+    const id = `${from}>${a.targetKey}`;
+    const count = (pendingNow.get(id) ?? 0) + (a.status === "pending" ? 1 : 0);
+    pendingNow.set(id, count);
+    links.set(id, {
+      id,
+      from,
+      to: a.targetKey,
+      verb: a.verb,
+      status: count > 0 ? "pending" : a.status,
+    });
+  }
+  for (const [key, ofTarget] of details) {
+    for (const [id, d] of ofTarget) {
+      if (shownDetail.has(id)) bump(`${key}>${id}`, key, id, null, d.status);
+    }
+    if (entities.some((e) => e.id === `more:${key}`))
+      bump(`${key}>more:${key}`, key, `more:${key}`, null, null);
+  }
   return {
-    nodes,
-    threads,
-    agents,
-    more,
+    entities,
+    links: [...links.values()],
     counts: { ...state.counts },
     slots: Object.fromEntries(slots),
+    rows: Object.fromEntries(rows),
   };
 }
 

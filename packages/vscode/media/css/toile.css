@@ -66,27 +66,16 @@ body.toile {
   color: var(--jn-warn);
 }
 #toile-main {
+  /* Fond à grille de points discrète ; la marque (rouge) teinte le sombre, le clair reste neutre. */
+  background:
+    radial-gradient(circle, var(--jn-line-strong) 1px, transparent 1.6px) 0 0 / 26px 26px,
+    var(--vscode-editor-background);
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-/* Fond de marque : sombre en thème sombre, lavis léger en clair ; la toile reste un filigrane. */
-#toile-main {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--jn-brand) 14%, var(--vscode-editor-background)) 0%,
-    var(--vscode-editor-background) 72%
-  );
-}
-body.vscode-dark #toile-main {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--jn-brand) 16%, black) 0%,
-    color-mix(in srgb, var(--jn-brand) 4%, black) 78%
-  );
 }
 .toile-svg {
   flex: 1;
@@ -113,54 +102,23 @@ body.vscode-dark #toile-main {
   align-items: center;
   gap: var(--jn-s1);
 }
-/* ───────────────────────────── Fond : secteurs et anneaux ───────────────────────────── */
-.tl-ring,
-.tl-sector {
-  fill: none;
-  stroke: var(--jn-line);
-  stroke-width: 1;
+body.vscode-dark #toile-main {
+  background:
+    radial-gradient(circle, var(--jn-line-strong) 1px, transparent 1.6px) 0 0 / 26px 26px,
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--jn-brand) 12%, black) 0%,
+      color-mix(in srgb, var(--jn-brand) 3%, black) 80%
+    );
 }
-.tl-ring {
-  stroke-dasharray: 4 6;
+/* ───────────────────────────── Entités (tuiles) ───────────────────────────── */
+.tl-ent {
+  color: var(--vscode-foreground);
 }
-/* Filigrane : anneaux et rayons fins de la toile. */
-.tl-web {
-  fill: none;
-  stroke: var(--jn-line);
-  stroke-width: 0.75;
-  opacity: 0.6;
-}
-.tl-halo {
-  fill: var(--jn-accent-wash);
-  stroke: var(--jn-line);
-  stroke-width: 1;
-}
-/* ───────────────────────────── Fils ───────────────────────────── */
-.tl-wire {
+.tl-tile {
+  fill: var(--jn-widget);
   stroke: var(--jn-line-strong);
-  stroke-width: 2;
-  stroke-linecap: round;
-  fill: none;
-}
-.tl-thread.tl-status-pending .tl-wire {
-  stroke: var(--jn-accent);
-}
-.tl-thread.tl-status-ok .tl-wire {
-  stroke: var(--jn-ok);
-}
-.tl-thread.tl-status-error .tl-wire {
-  stroke: var(--jn-err);
-}
-.tl-thread.tl-status-denied .tl-wire {
-  stroke: var(--jn-warn);
-}
-/* Fil coupé net : deux moitiés (chacune part d'une extrémité) séparées par la coupure, où se pose le cadenas. */
-.tl-wire {
-  stroke-dasharray: 1;
-}
-.tl-wire.tl-cut-a,
-.tl-wire.tl-cut-b {
-  stroke-dasharray: 0.42 1;
+  stroke-width: 1.5;
 }
 .tl-icon {
   fill: none;
@@ -170,178 +128,166 @@ body.vscode-dark #toile-main {
   stroke-linejoin: round;
   overflow: visible;
 }
-.tl-cut {
-  color: var(--jn-err);
-}
-/* ───────────────────────────── Nœuds ───────────────────────────── */
-.tl-node-disc {
-  fill: var(--jn-widget);
-  stroke: var(--jn-line-strong);
+.tl-ent.tl-kind-root .tl-tile {
+  stroke: var(--jn-brand);
   stroke-width: 2;
 }
-.tl-glyph {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.tl-ent.tl-kind-agent .tl-tile {
+  stroke: var(--jn-secondary);
 }
-.tl-dot {
-  fill: currentColor;
-  stroke: none;
+.tl-ent.tl-kind-agent {
+  color: var(--jn-secondary);
 }
-.tl-node {
-  color: var(--vscode-foreground);
+.tl-ent.tl-kind-agent .rw-spider {
+  --rw-red: var(--jn-secondary);
 }
-.tl-node.tl-status-pending {
-  color: var(--jn-accent);
+.tl-ent.tl-kind-detail .tl-tile {
+  stroke-dasharray: 3 3;
 }
-.tl-node.tl-status-pending .tl-node-disc {
+.tl-ent.tl-status-pending .tl-tile {
   stroke: var(--jn-accent);
 }
-.tl-node.tl-status-ok {
-  color: var(--jn-ok);
-}
-.tl-node.tl-status-ok .tl-node-disc {
+.tl-ent.tl-status-ok .tl-tile {
   stroke: var(--jn-ok);
 }
-.tl-node.tl-status-error {
-  color: var(--jn-err);
-}
-.tl-node.tl-status-error .tl-node-disc {
+.tl-ent.tl-status-error .tl-tile {
   stroke: var(--jn-err);
 }
-/* Refusé : nœud éteint, contour en tirets, cadenas. */
-.tl-node.tl-status-denied {
-  color: var(--jn-err);
-  opacity: 0.9;
-}
-.tl-node.tl-status-denied .tl-node-disc {
-  stroke: var(--jn-warn);
+.tl-ent.tl-status-denied .tl-tile {
+  stroke: var(--jn-err);
   stroke-dasharray: 5 4;
 }
-/* Halo d'un nœud en cours (forme visible aussi sans animation : anneau fin autour du disque). */
-.tl-pulse {
-  display: none;
-  fill: none;
-  stroke: var(--jn-accent);
-  stroke-width: 1.5;
-  opacity: 0.55;
-}
-.tl-node.tl-status-pending .tl-pulse {
-  display: block;
-}
-.tl-label {
-  fill: var(--jn-muted);
-  font-family: var(--jn-mono);
-  font-size: 17px;
-  paint-order: stroke;
-  stroke: var(--vscode-editor-background);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-}
-/* ───────────────────────────── Badges « +N » et sous-agents ───────────────────────────── */
-.tl-badge-bg {
-  fill: var(--jn-widget);
-  stroke: var(--jn-line-strong);
-  stroke-width: 1.5;
-}
-.tl-badge-text {
+.tl-more-text {
   fill: var(--vscode-foreground);
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   text-anchor: middle;
   dominant-baseline: central;
 }
-.tl-agent {
-  color: var(--jn-secondary);
+.tl-label {
+  fill: var(--jn-muted);
+  font-family: var(--jn-mono);
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--vscode-editor-background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
-.tl-agent .rw-spider {
-  --rw-red: var(--jn-secondary);
+/* Badge de statut au coin : la forme (coche, croix, cadenas, point) porte le statut avec la couleur. */
+.tl-badge-bg {
+  fill: var(--vscode-editor-background);
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
-.tl-agent .tl-mini {
-  opacity: 0.75;
+.tl-badge {
+  color: var(--jn-accent);
 }
-.tl-agent.tl-active .tl-mini {
-  opacity: 1;
+.tl-status-ok .tl-badge {
+  color: var(--jn-ok);
 }
-body.vscode-high-contrast .tl-node-disc,
-body.vscode-high-contrast-light .tl-node-disc,
+.tl-status-error .tl-badge,
+.tl-status-denied .tl-badge {
+  color: var(--jn-err);
+}
+.tl-bglyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tl-bdot {
+  fill: currentColor;
+}
+/* ───────────────────────────── Liens ───────────────────────────── */
+.tl-wire {
+  stroke: var(--jn-line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+}
+.tl-link.tl-status-ok .tl-wire {
+  stroke: var(--jn-ok);
+}
+.tl-link.tl-status-error .tl-wire {
+  stroke: var(--jn-err);
+}
+.tl-link.tl-status-pending .tl-wire {
+  stroke: var(--jn-accent);
+  stroke-dasharray: 0.02 0.02;
+}
+.tl-link.tl-status-denied .tl-wire {
+  stroke: var(--jn-err);
+  stroke-dasharray: 0.012 0.018;
+}
+.tl-arrow path {
+  fill: var(--jn-line-strong);
+}
+.tl-arrow.tl-status-ok path {
+  fill: var(--jn-ok);
+}
+.tl-arrow.tl-status-error path,
+.tl-arrow.tl-status-denied path {
+  fill: var(--jn-err);
+}
+.tl-arrow.tl-status-pending path {
+  fill: var(--jn-accent);
+}
+.tl-verb {
+  fill: var(--jn-muted);
+  font-size: 12px;
+  font-style: italic;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--vscode-editor-background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.tl-cut {
+  color: var(--jn-err);
+}
+.tl-cut-box .tl-icon {
+  stroke-width: 2;
+}
+body.vscode-high-contrast .tl-tile,
+body.vscode-high-contrast-light .tl-tile,
 body.vscode-high-contrast .tl-wire,
 body.vscode-high-contrast-light .tl-wire {
   stroke: var(--vscode-contrastBorder, var(--vscode-foreground));
 }
 /* ───────────────────────────── Mouvement ───────────────────────────── */
-/* Toute animation tient dans ce bloc ; mouvement réduit et contraste élevé : tout est statique, mêmes informations. */
+/* Une seule animation soignée : l'entité apparaît (fondu, 0,9 → 1), puis son lien se trace. Les liens en cours
+ * défilent. Mouvement réduit et contraste élevé : tout est statique, mêmes informations. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Tracé d'un nouveau fil depuis le centre. */
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-  .tl-wire:not(.tl-cut-a, .tl-cut-b) {
-    animation: tl-draw 0.55s var(--jn-ease-out) both;
-  }
-  /* Coupure : chaque moitié glisse de la coupure vers sa racine. */
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-wire.tl-cut-a,
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-wire.tl-cut-b {
-    animation: tl-retract 0.45s var(--jn-ease-out) both;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-cut-box {
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-ent-body {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-    animation: tl-stamp 0.5s 0.35s var(--jn-ease-out) both;
-  }
-  /* Apparition du nœud avec un petit rebond, après le tracé du fil. */
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-node-disc,
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-label {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    animation: tl-pop 0.6s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-glyph-box {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    animation: tl-stamp 0.45s 0.2s var(--jn-ease-out) both;
+    animation: tl-in 0.22s var(--jn-ease-out) both;
   }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-node.tl-status-pending
-    .tl-pulse {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    animation: tl-pulse 1.4s ease-out infinite;
+    .tl-link:not(.tl-status-pending)
+    .tl-wire {
+    stroke-dasharray: 1;
+    animation: tl-draw 0.4s 0.22s var(--jn-ease-out) both;
   }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-node.tl-status-pending
-    .tl-dot {
-    animation: tl-blink 1.4s ease-in-out infinite;
-  }
-  /* Araignée : pattes en mouvement pendant la course et le travail sur la cible. */
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-hub.tl-running
-    .rw-leg {
-    transform-box: fill-box;
-    animation: rw-walk 0.28s var(--jn-ease-io) infinite alternate;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-hub.tl-running
-    .rw-leg:nth-child(odd) {
-    animation-delay: -0.14s;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-agent.tl-active
-    .rw-leg {
-    transform-box: fill-box;
-    animation: rw-walk 0.35s var(--jn-ease-io) infinite alternate;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
-    .tl-agent.tl-active
-    .tl-mini {
-    animation: tl-bob 1.2s ease-in-out infinite;
-  }
-  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-agent .tl-mini {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
+    .tl-link.tl-status-pending
+    .tl-wire {
+    animation: tl-flow 0.9s linear infinite;
   }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-count.tl-bump {
     animation: tl-bump 0.4s var(--jn-ease-out);
+  }
+}
+@keyframes tl-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 @keyframes tl-draw {
@@ -352,60 +298,12 @@ body.vscode-high-contrast-light .tl-wire {
     stroke-dashoffset: 0;
   }
 }
-@keyframes tl-retract {
+@keyframes tl-flow {
   from {
-    stroke-dashoffset: -0.58;
+    stroke-dashoffset: 0.04;
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes tl-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes tl-stamp {
-  0% {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes tl-pulse {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.9);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
-@keyframes tl-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-@keyframes tl-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
   }
 }
 @keyframes tl-bump {
