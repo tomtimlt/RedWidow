@@ -527,20 +527,21 @@ body.paused .thinking-dots {
   border-color: var(--jn-focus);
   box-shadow: 0 0 0 1px var(--jn-focus);
 }
+/* Envoyer : pastille compacte ; la flèche, plus petite, épaissit son trait pour rester aussi marquée. */
 #toolbar #send {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
   flex: none;
   padding: 0;
   border-radius: var(--jn-r-pill);
 }
 #toolbar #send .ico {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
 #toolbar #send [data-icon="send"] {
-  stroke-width: 2.8;
+  stroke-width: 3.2;
 }
 #toolbar #send:active:not(:disabled) {
   transform: translateY(1px);
@@ -2187,6 +2188,20 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
     .ico {
     transform: translateY(-1px) scale(1.1);
   }
+  /* « + » du compositeur : pivote en croix avec un léger rebond à l'ouverture du menu. */
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    #toolbar
+    #composer-menu-btn
+    .ico {
+    transition:
+      color var(--jn-d1) var(--jn-ease-io),
+      transform var(--jn-d3) cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    #composer-menu-btn[aria-expanded="true"]:hover:not(:disabled)
+    .ico {
+    transform: rotate(135deg) scale(1.1);
+  }
   body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
     #history-btn:hover
     .ico {
@@ -2795,6 +2810,10 @@ body.vscode-high-contrast-light .brand-ops {
   flex: 0 0 28px;
   border-color: var(--jn-line-strong);
   background: var(--jn-raise);
+}
+/* Menu ouvert : le « + » devient une croix (animée hors réduction des mouvements). */
+#composer-menu-btn[aria-expanded="true"] .ico {
+  transform: rotate(135deg);
 }
 /* La loupe et la saisie occupent deux colonnes, sans superposition. */
 #model-pop .pop-search {
