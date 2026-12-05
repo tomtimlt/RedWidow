@@ -1,10 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { ModelOption } from "@redwidow/core";
+import { type EngineEvent, foldActivity, type ModelOption } from "@redwidow/core";
 import { describe, expect, it } from "vitest";
 import { createChatState } from "../src/logic/chat.js";
 import { buildControls, DEFAULT_PREFS } from "../src/logic/controls.js";
-import { chatHtml, cockpitHtml, killchainHtml, studioHtml } from "../src/logic/html.js";
+import { chatHtml, cockpitHtml, killchainHtml, studioHtml, toileHtml } from "../src/logic/html.js";
+import { toileView } from "../src/logic/toile.js";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -303,7 +304,7 @@ const shim = (
     .join("");
   return `
 const csp=[];document.addEventListener("securitypolicyviolation",(e)=>{csp.push(e.violatedDirective+" "+e.blockedURI);});
-document.body.classList.add("${cls}");
+document.body.classList.add(...${JSON.stringify(cls.split(" "))});
 window.acquireVsCodeApi=()=>({postMessage:(m)=>{if(m.type==="${trigger}")setTimeout(()=>{${posts}},0);}});
 window.addEventListener("load",()=>setTimeout(()=>{${click ? `document.getElementById("${click}").click();` : ""}${lift ? `setTimeout(()=>document.getElementById("${lift}").style.setProperty("max-height","none"),100);` : ""}
 setTimeout(()=>{${MEASURE}
@@ -410,6 +411,90 @@ const studioView = (page: string) => ({
   ...DOCKER_VIEW,
   linkedBanner: { name: "exegol-htb1", workspace: "/home/user/projets/htb" },
   sources: [{ name: "owasp-top10", droits: "CC-BY" }],
+});
+
+/**
+ * États de la Toile : suite d'événements moteur fictifs (faux magasin) passée à la vraie chaîne
+ * `foldActivity` puis `toileView`, comme le fait l'hôte.
+ */
+function shopEvents(fin: boolean): EngineEvent[] {
+  let seq = 0;
+  const ev = (e: Record<string, unknown>) => {
+    seq += 1;
+    return {
+      id: `e${seq}`,
+      seq,
+      ts: "t",
+      runId: "r",
+      parentId: null,
+      ...e,
+    } as unknown as EngineEvent;
+  };
+  const out: EngineEvent[] = [];
+  const asked = (id: string, tool: string, input: Record<string, unknown>, agentId?: string) =>
+    out.push(
+      ev({ kind: "tool.requested", toolUseId: id, tool, input, ...(agentId && { agentId }) }),
+    );
+  const done = (id: string, isError = false) =>
+    out.push(
+      ev({ kind: "tool.result", toolUseId: id, isError, output: "", truncated: false, bytes: 0 }),
+    );
+  const put = (n: number) => ({ command: `curl -X PUT https://shop.local/api/products/${n}` });
+  asked("t1", "Read", { file_path: "/srv/shop/catalogue.json" });
+  done("t1");
+  asked("t2", "Grep", { pattern: "price" });
+  done("t2");
+  asked("t3", "Bash", put(1));
+  done("t3");
+  asked("t4", "Bash", put(2));
+  done("t4");
+  asked("t5", "Bash", put(3));
+  done("t5");
+  // Refus de la gate : la décision `deny` règle l'action, aucun résultat ne suit.
+  asked("t6", "Bash", { command: "rm -rf /var/www" });
+  out.push(
+    ev({
+      kind: "approval.decided",
+      toolUseId: "t6",
+      decision: "deny",
+      source: "policy",
+      reason: { code: "policy.rule" },
+    }),
+  );
+  asked("a1", "Read", { file_path: "/srv/shop/templates/index.html" }, "agent-1");
+  done("a1");
+  asked("a2", "Read", { file_path: "/srv/shop/templates/cart.html" }, "agent-1");
+  asked("t7", "Bash", put(4));
+  if (fin) {
+    done("a2");
+    done("t7");
+    asked("t8", "Bash", { command: "curl -X POST https://cdn.shop.local/api/purge" });
+    done("t8", true);
+  }
+  return out;
+}
+const toileMessage = (events: EngineEvent[]) => ({
+  type: "view",
+  page: "toile",
+  chatNumber: 1,
+  view: toileView(foldActivity(events, "linux")),
+});
+const TOILE_STATES: Record<string, { reduce: boolean; events: () => EngineEvent[] }> = {
+  "toile-vide": { reduce: false, events: () => [] },
+  "toile-magasin-en-cours": { reduce: false, events: () => shopEvents(false) },
+  "toile-magasin-fin": { reduce: false, events: () => shopEvents(true) },
+  "toile-mouvement-reduit": { reduce: true, events: () => shopEvents(false) },
+};
+
+describe("états d'aperçu de la Toile", () => {
+  it("le faux magasin couvre tous les statuts, un refus et un sous-agent", () => {
+    const run = toileMessage(shopEvents(false)).view;
+    expect(run.counts).toMatchObject({ pending: 2, denied: 1, error: 0 });
+    expect(run.agents).toEqual([expect.objectContaining({ id: "agent-1", active: true })]);
+    const fin = toileMessage(shopEvents(true)).view;
+    expect(fin.counts).toMatchObject({ pending: 0, denied: 1, error: 1 });
+    expect(toileMessage([]).view.counts.total).toBe(0);
+  });
 });
 
 /** Génère des pages statiques ouvrables dans un navigateur (ignorées par git), avec la VRAIE CSP. */
@@ -554,6 +639,31 @@ describe("pages de prévisualisation", () => {
         expect(html).toContain(`../media/${p.script}`);
         expect(html).toContain("window.acquireVsCodeApi");
         writeFileSync(`${dir}/${p.name}-${theme}.html`, html);
+      }
+    }
+    // Toile : même vue que l'hôte (`foldActivity` puis `toileView`), injectée par un message `view` simulé.
+    for (const [name, spec] of Object.entries(TOILE_STATES)) {
+      const message = toileMessage(spec.events());
+      for (const theme of ["dark", "light"] as const) {
+        const t = THEMES[theme];
+        if (!t) continue;
+        const html = toileHtml({
+          nonce: "preview",
+          cspSource,
+          scriptUri: "../media/toile.js",
+          styleUri: "../media/css/toile.css",
+        })
+          .replace(
+            '<link rel="stylesheet" href="../media/css/base.css">',
+            `<link rel="stylesheet" href="theme-${theme}.css">\n<link rel="stylesheet" href="../media/css/base.css">`,
+          )
+          .replace(
+            '<script nonce="preview" src="../media/toile.js"></script>',
+            `<script nonce="preview">${shim(spec.reduce ? `${t.cls} reduce-motion` : t.cls, "ready", [message], undefined)}</script>\n<script nonce="preview" src="../media/toile.js"></script>`,
+          );
+        expect(html).toContain("Content-Security-Policy");
+        expect(html).not.toMatch(/\sstyle=/);
+        writeFileSync(`${dir}/${name}-${theme}.html`, html);
       }
     }
   });

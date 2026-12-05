@@ -41,8 +41,26 @@
   const BADGE_RADIUS = 425;
   const AGENT_RADIUS = 95;
   const AGENT_ANGLES = [45, 135, 225, 315];
+  const WEB_RINGS = [60, 130, 260, 380, 460];
   const NODE_RADIUS = 24;
   const LABEL_CHARS = 22;
+
+  // Mouvement : les animations CSS sont réservées à `body:not(.reduce-motion, …)` (toile.css) ; celles pilotées
+  // d'ici (course de l'araignée) passent par `motionOn()`. Mouvement réduit ou contraste élevé : tout est statique.
+  const reduceQuery = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const syncReduce = () => {
+    if (reduceQuery?.matches) document.body.classList.add("reduce-motion");
+  };
+  syncReduce();
+  reduceQuery?.addEventListener?.("change", () => {
+    syncReduce();
+    runHub(null);
+  });
+  const motionOn = () =>
+    !reduceQuery?.matches &&
+    !document.body.classList.contains("reduce-motion") &&
+    !document.body.classList.contains("vscode-high-contrast") &&
+    !document.body.classList.contains("vscode-high-contrast-light");
 
   const svg = $("toile-svg");
   const emptyEl = $("toile-empty");
@@ -106,7 +124,7 @@
       spider.setAttribute(key, String(value));
   }
   const hubTitle = el("title", {}, "");
-  layers.hub.append(hubTitle);
+  layers.hub.append(hubTitle, el("circle", { class: "tl-halo", cx: 0, cy: 0, r: 64 }));
   if (spider) layers.hub.append(spider);
   svg.append(layers.grid, layers.threads, layers.nodes, layers.badges, layers.agents, layers.hub);
 
@@ -130,14 +148,18 @@
   ];
   const countsText = (counts) =>
     COUNT_LABELS.map(([key, label]) => t(label, { 0: num(counts?.[key]) }));
+  /** Dernières valeurs affichées : un compteur qui monte reçoit `tl-bump` (animation de rebond). */
+  let lastCounts = null;
   const paintCounts = (counts) => {
     countsEl.replaceChildren(
       ...COUNT_LABELS.map(([key, label]) => {
         const li = html("li", `tl-count tl-count-${key}`, t(label, { 0: num(counts?.[key]) }));
         li.dataset.count = key;
+        if (lastCounts && num(counts?.[key]) > num(lastCounts[key])) li.classList.add("tl-bump");
         return li;
       }),
     );
+    lastCounts = { ...counts };
     statusEl.textContent = countsText(counts).join(" · ");
   };
 
@@ -169,10 +191,11 @@
     if (!rec) {
       const g = el("g", { class: "tl-node" });
       const title = el("title", {}, "");
+      const pulse = el("circle", { class: "tl-pulse", cx: 0, cy: 0, r: NODE_RADIUS + 6 });
       const circle = el("circle", { class: "tl-node-disc", cx: 0, cy: 0, r: NODE_RADIUS });
       const glyphBox = el("g", { class: "tl-glyph-box" });
       const label = el("text", { class: "tl-label", y: NODE_RADIUS + 18 });
-      g.append(title, circle, glyphBox, label);
+      g.append(title, pulse, circle, glyphBox, label);
       layers.nodes.append(g);
       rec = { g, title, circle, glyphBox, label, status: null };
       nodeEls.set(node.key, rec);
@@ -231,6 +254,35 @@
     }
   };
 
+  /**
+   * Fil tracé de `from` à `to`. `pathLength` normalisé à 1 : le tracé et la coupure se font par `stroke-dasharray`
+   * (CSS), sans style en ligne. Fil refusé : deux moitiés (de chaque extrémité vers la coupure) et un cadenas.
+   */
+  const buildWire = (from, to, denied) => {
+    const wire = (cls, a, b) =>
+      el("line", {
+        class: cls,
+        pathLength: 1,
+        x1: round(a.x),
+        y1: round(a.y),
+        x2: round(b.x),
+        y2: round(b.y),
+      });
+    if (!denied) return [wire("tl-wire", from, to)];
+    const mid = {
+      x: from.x + (to.x - from.x) * 0.5,
+      y: from.y + (to.y - from.y) * 0.5,
+    };
+    const lock = icon("lock", 22);
+    lock?.setAttribute("class", "tl-icon tl-cut");
+    const holder = el("g", {
+      class: "tl-cut-box",
+      transform: `translate(${round(mid.x)} ${round(mid.y)})`,
+    });
+    if (lock) holder.append(lock);
+    return [wire("tl-wire tl-cut-a", from, to), wire("tl-wire tl-cut-b", to, from), holder];
+  };
+
   const paintThreads = (threads) => {
     const ids = new Set(threads.map((th) => th.toolUseId));
     for (const [id, rec] of threadEls) {
@@ -250,45 +302,87 @@
         continue;
       }
       const from = (thread.agentId !== null && agentEls.get(thread.agentId)?.pos) || { x: 0, y: 0 };
-      const rec = existing ?? { g: el("g", { class: "tl-thread" }) };
+      const rec = existing ?? { g: el("g", { class: "tl-thread" }), sig: "" };
       if (!existing) {
         layers.threads.append(rec.g);
         threadEls.set(thread.toolUseId, rec);
       }
+      rec.from = from;
+      rec.to = to;
       rec.g.setAttribute("class", `tl-thread tl-status-${thread.status}`);
       rec.g.dataset.status = thread.status;
       rec.g.dataset.verb = thread.verb;
       rec.g.dataset.phase = thread.phase;
-      const segment = (x1, y1, x2, y2) =>
-        el("line", {
-          class: "tl-wire",
-          x1: round(x1),
-          y1: round(y1),
-          x2: round(x2),
-          y2: round(y2),
-        });
-      const lerp = (k) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
-      if (thread.status === "denied") {
-        // Fil coupé au milieu, cadenas posé sur la coupure.
-        const a = lerp(0.42);
-        const b = lerp(0.58);
-        const mid = lerp(0.5);
-        const lock = icon("lock", 22);
-        lock?.setAttribute("class", "tl-icon tl-cut");
-        const holder = el("g", {
-          class: "tl-cut-box",
-          transform: `translate(${round(mid.x)} ${round(mid.y)})`,
-        });
-        if (lock) holder.append(lock);
-        rec.g.replaceChildren(
-          segment(from.x, from.y, a.x, a.y),
-          segment(b.x, b.y, to.x, to.y),
-          holder,
-        );
-      } else {
-        rec.g.replaceChildren(segment(from.x, from.y, to.x, to.y));
-      }
+      // Les segments ne sont recréés que si la forme change : sinon l'animation de tracé rejouerait à chaque vue.
+      const denied = thread.status === "denied";
+      const sig = `${from.x},${from.y},${to.x},${to.y},${denied}`;
+      if (rec.sig === sig) continue;
+      rec.sig = sig;
+      rec.g.replaceChildren(...buildWire(from, to, denied));
     }
+  };
+
+  // ───────────────────────────── Course de l'araignée centrale ─────────────────────────────
+  const hubAt = { x: 0, y: 0 };
+  /** Clé du fil que l'araignée est partie rejoindre (`null` : au centre). */
+  let hubFor = null;
+  let hubAnim = null;
+  const hubNow = () => {
+    const m = globalThis.DOMMatrixReadOnly
+      ? new DOMMatrixReadOnly(getComputedStyle(layers.hub).transform)
+      : null;
+    return m ? { x: m.m41, y: m.m42 } : { ...hubAt };
+  };
+  /** Envoie l'araignée vers `dest` (ou la ramène au centre) ; sans mouvement, elle reste au centre. */
+  const runHub = (dest, key = null) => {
+    if (dest === null ? hubFor === null && hubAnim === null : key === hubFor) return;
+    hubFor = dest === null ? null : key;
+    if (!motionOn() || typeof layers.hub.animate !== "function") {
+      for (const a of layers.hub.getAnimations?.() ?? []) a.cancel();
+      layers.hub.classList.remove("tl-running");
+      hubAnim = null;
+      return;
+    }
+    const target = dest ?? { x: 0, y: 0 };
+    const start = hubNow();
+    const dist = Math.hypot(target.x - start.x, target.y - start.y);
+    const previous = hubAnim;
+    hubAnim = layers.hub.animate(
+      [
+        { transform: `translate(${round(start.x)}px, ${round(start.y)}px)` },
+        { transform: `translate(${round(target.x)}px, ${round(target.y)}px)` },
+      ],
+      {
+        duration: Math.max(300, Math.min(900, dist * 2.4)),
+        easing: "cubic-bezier(0.3, 0, 0.2, 1)",
+        fill: "forwards",
+      },
+    );
+    previous?.cancel();
+    layers.hub.classList.add("tl-running");
+    const mine = hubAnim;
+    mine.onfinish = () => {
+      // Arrivée à la cible : elle y travaille (pattes en mouvement) ; de retour au centre, elle se pose.
+      if (dest !== null || hubAnim !== mine) return;
+      layers.hub.classList.remove("tl-running");
+      mine.cancel();
+      hubAnim = null;
+    };
+  };
+  /** Cible courante de l'agent principal : son dernier fil encore en cours, l'araignée s'arrête avant le nœud. */
+  const driveHub = (threads) => {
+    let current = null;
+    for (const th of threads) {
+      if (th.agentId !== null || th.status !== "pending") continue;
+      const rec = threadEls.get(th.toolUseId);
+      if (rec) current = { id: th.toolUseId, to: rec.to };
+    }
+    if (!current) {
+      runHub(null);
+      return;
+    }
+    const k = 0.8;
+    runHub({ x: round(current.to.x * k), y: round(current.to.y * k) }, current.id);
   };
 
   const paintBadges = (more) => {
@@ -326,6 +420,8 @@
       map.clear();
     }
     nodePos.clear();
+    runHub(null);
+    lastCounts = null;
   };
 
   const render = (view, chatNumber) => {
@@ -351,6 +447,7 @@
     for (const node of nodes) paintNode(node);
     paintAgents(agents);
     paintThreads(threads);
+    driveHub(threads);
     paintBadges(view.more);
     paintCounts(view.counts);
     hubTitle.textContent = t("Araignée centrale : agent principal");

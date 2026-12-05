@@ -73,6 +73,21 @@ body.toile {
   flex-direction: column;
   align-items: center;
 }
+/* Fond de marque : sombre en thème sombre, lavis léger en clair ; la toile reste un filigrane. */
+#toile-main {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--jn-brand) 14%, var(--vscode-editor-background)) 0%,
+    var(--vscode-editor-background) 72%
+  );
+}
+body.vscode-dark #toile-main {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--jn-brand) 16%, black) 0%,
+    color-mix(in srgb, var(--jn-brand) 4%, black) 78%
+  );
+}
 .toile-svg {
   flex: 1;
   min-height: 0;
@@ -108,6 +123,18 @@ body.toile {
 .tl-ring {
   stroke-dasharray: 4 6;
 }
+/* Filigrane : anneaux et rayons fins de la toile. */
+.tl-web {
+  fill: none;
+  stroke: var(--jn-line);
+  stroke-width: 0.75;
+  opacity: 0.6;
+}
+.tl-halo {
+  fill: var(--jn-accent-wash);
+  stroke: var(--jn-line);
+  stroke-width: 1;
+}
 /* ───────────────────────────── Fils ───────────────────────────── */
 .tl-wire {
   stroke: var(--jn-line-strong);
@@ -126,7 +153,14 @@ body.toile {
 }
 .tl-thread.tl-status-denied .tl-wire {
   stroke: var(--jn-warn);
-  stroke-dasharray: 6 6;
+}
+/* Fil coupé net : deux moitiés (chacune part d'une extrémité) séparées par la coupure, où se pose le cadenas. */
+.tl-wire {
+  stroke-dasharray: 1;
+}
+.tl-wire.tl-cut-a,
+.tl-wire.tl-cut-b {
+  stroke-dasharray: 0.42 1;
 }
 .tl-icon {
   fill: none;
@@ -137,7 +171,7 @@ body.toile {
   overflow: visible;
 }
 .tl-cut {
-  color: var(--jn-warn);
+  color: var(--jn-err);
 }
 /* ───────────────────────────── Nœuds ───────────────────────────── */
 .tl-node-disc {
@@ -179,12 +213,23 @@ body.toile {
 }
 /* Refusé : nœud éteint, contour en tirets, cadenas. */
 .tl-node.tl-status-denied {
-  color: var(--jn-faint);
-  opacity: 0.7;
+  color: var(--jn-err);
+  opacity: 0.9;
 }
 .tl-node.tl-status-denied .tl-node-disc {
   stroke: var(--jn-warn);
   stroke-dasharray: 5 4;
+}
+/* Halo d'un nœud en cours (forme visible aussi sans animation : anneau fin autour du disque). */
+.tl-pulse {
+  display: none;
+  fill: none;
+  stroke: var(--jn-accent);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.tl-node.tl-status-pending .tl-pulse {
+  display: block;
 }
 .tl-label {
   fill: var(--jn-muted);
@@ -222,4 +267,152 @@ body.vscode-high-contrast-light .tl-node-disc,
 body.vscode-high-contrast .tl-wire,
 body.vscode-high-contrast-light .tl-wire {
   stroke: var(--vscode-contrastBorder, var(--vscode-foreground));
+}
+/* ───────────────────────────── Mouvement ───────────────────────────── */
+/* Toute animation tient dans ce bloc ; mouvement réduit et contraste élevé : tout est statique, mêmes informations. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tracé d'un nouveau fil depuis le centre. */
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+  .tl-wire:not(.tl-cut-a, .tl-cut-b) {
+    animation: tl-draw 0.55s var(--jn-ease-out) both;
+  }
+  /* Coupure : chaque moitié glisse de la coupure vers sa racine. */
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-wire.tl-cut-a,
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-wire.tl-cut-b {
+    animation: tl-retract 0.45s var(--jn-ease-out) both;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-cut-box {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: tl-stamp 0.5s 0.35s var(--jn-ease-out) both;
+  }
+  /* Apparition du nœud avec un petit rebond, après le tracé du fil. */
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-node-disc,
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-label {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: tl-pop 0.6s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-glyph-box {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: tl-stamp 0.45s 0.2s var(--jn-ease-out) both;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-node.tl-status-pending
+    .tl-pulse {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: tl-pulse 1.4s ease-out infinite;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-node.tl-status-pending
+    .tl-dot {
+    animation: tl-blink 1.4s ease-in-out infinite;
+  }
+  /* Araignée : pattes en mouvement pendant la course et le travail sur la cible. */
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-hub.tl-running
+    .rw-leg {
+    transform-box: fill-box;
+    animation: rw-walk 0.28s var(--jn-ease-io) infinite alternate;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-hub.tl-running
+    .rw-leg:nth-child(odd) {
+    animation-delay: -0.14s;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-agent.tl-active
+    .rw-leg {
+    transform-box: fill-box;
+    animation: rw-walk 0.35s var(--jn-ease-io) infinite alternate;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light)
+    .tl-agent.tl-active
+    .tl-mini {
+    animation: tl-bob 1.2s ease-in-out infinite;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-agent .tl-mini {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  body:not(.reduce-motion, .vscode-high-contrast, .vscode-high-contrast-light) .tl-count.tl-bump {
+    animation: tl-bump 0.4s var(--jn-ease-out);
+  }
+}
+@keyframes tl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tl-retract {
+  from {
+    stroke-dashoffset: -0.58;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tl-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tl-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tl-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes tl-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes tl-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes tl-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
