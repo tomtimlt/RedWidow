@@ -102,6 +102,8 @@ export type WebviewMessage =
   | { type: "addProvider" }
   | { type: "openSystem" }
   | { type: "openCockpit" }
+  /** Ouvre la grille des sessions (menu « … » de l'en-tête). Aucun champ. */
+  | { type: "openSessions" }
   | { type: "openTerminal" }
   | { type: "openReport" }
   | { type: "linkMention" | "ignoreLinkMention"; name: string }
@@ -313,6 +315,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "openTerminal":
     case "openReport":
     case "openCockpit":
+    case "openSessions":
       return only("type") ? { type: m.type } : null;
     case "welcomeAction": {
       const action = parseWelcomeAction(m.action);

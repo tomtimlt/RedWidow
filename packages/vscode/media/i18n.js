@@ -1,4 +1,3 @@
-"use strict";
 (() => {
   // packages/messages/src/ui-domains/audit.ts
   var auditEn = {
@@ -422,11 +421,12 @@
     "Configurer la connexion": "Configure connection",
     "Actualiser la liste des modèles": "Refresh model list",
     "S'applique au message suivant": "Applies to the next message",
-    "Modèle et raisonnement": "Model and reasoning",
+    "Effort et encadrement": "Effort and oversight",
+    "Plus d'actions": "More actions",
+    "Historique des sessions": "Session history",
     Fournisseur: "Provider",
     "OpenAI : ChatGPT utilise l'authentification Codex via OpenCode. Une clé API utilise le mode hôte natif. Le CLI codex n'est pas utilisé.":
       "OpenAI: ChatGPT uses Codex authentication through OpenCode. An API key uses native host mode. The codex CLI is not used.",
-    "Changer de modèle": "Change model",
     "Revenir à Auto : le modèle garde son effort par défaut":
       "Reset to Auto: the model keeps its default effort",
     "Revenir à Auto": "Reset to Auto",

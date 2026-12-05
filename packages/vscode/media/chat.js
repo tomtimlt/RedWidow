@@ -794,15 +794,12 @@
     $("supervision").value = level;
     $("supervision").disabled = c.locked;
     $("supervision-tip").textContent = t(supervisionTips[level]);
-    $("effort-model-label").textContent = name;
-    $("effort-model").disabled = c.locked;
     paintNotches(idx);
     scale.classList.toggle("is-disabled", effortInput.disabled);
     document.body.classList.toggle("learning", c.learning === true);
     renderBypass();
   }
   wirePop(modelPop, modelChip, {
-    anchor: cfgBtn,
     render() {
       query = "";
       modelFilter.value = "";
@@ -1173,7 +1170,9 @@
     vscode.postMessage({ type: "reset" });
   }
   wirePop(cfgPop, cfgBtn, {
-    render() {},
+    render() {
+      renderCapabilities(lastCapabilities);
+    },
     focus() {
       [...cfgPop.querySelectorAll('input, button, select, [role="button"][tabindex="0"]')]
         .find((n) => !n.disabled && !n.hidden)
@@ -1182,7 +1181,19 @@
   });
   const slashPop = $("slash-pop");
   const slashBtn = $("slash-btn");
+  // Menu « … » de l'en-tête : actions sur le fil et accès aux sessions.
+  const morePop = $("more-pop");
+  wirePop(morePop, $("more-btn"), {
+    render() {},
+    focus() {
+      morePop.querySelector("button:not(:disabled)")?.focus();
+    },
+  });
+  morePop.addEventListener("click", (event) => {
+    if (event.target.closest(".composer-action")) morePop.hidePopover();
+  });
   $("export-chat-btn")?.addEventListener("click", () => vscode.postMessage({ type: "exportChat" }));
+  $("sessions-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openSessions" }));
   const toolsPop = $("tools-pop");
   const toolsBtn = $("tools-btn");
   const environmentBtn = $("environment-btn");
@@ -1461,7 +1472,7 @@
   modelFilter.addEventListener("input", () => {
     query = modelFilter.value;
     renderModelList(false);
-    place(modelPop, cfgBtn);
+    place(modelPop, modelChip);
   });
   modelFilter.addEventListener("keydown", (e) => {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
@@ -1515,7 +1526,6 @@
     if (cfgPop.matches(":popover-open")) cfgPop.hidePopover();
     modelPop.showPopover();
   }
-  $("effort-model").addEventListener("click", showModelPicker);
   modelChip.addEventListener("click", showModelPicker);
   // Curseur d'effort : suit le pointeur en continu, puis se cale sur le niveau
   // le plus proche au relâchement. Le clavier passe d'un niveau à l'autre.
@@ -2094,6 +2104,7 @@
     if (view.conversationOnly) showEnvironment(false);
     $("composer-project-context").hidden = view.conversationOnly === true;
     $("composer-project-tools").hidden = view.conversationOnly === true;
+    $("cfg-tools").hidden = view.conversationOnly === true;
     if (view.conversationOnly || typeof view.workspaceLabel === "string") {
       const title = $("context-title");
       title.textContent = view.conversationOnly

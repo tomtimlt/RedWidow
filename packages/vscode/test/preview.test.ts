@@ -92,6 +92,9 @@ const STATES = [
   "chat-welcome-project",
   "chat-welcome-container",
   "chat-tool-groups",
+  "chat-plus-menu",
+  "chat-model-picker",
+  "chat-settings-pop",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -105,6 +108,10 @@ const CLICK: Partial<Record<PreviewState, string>> = {
   // Pastille MODE : le menu des trois modes (en Bypass, avec « Arrêter le Bypass »).
   "chat-mode-menu": "roe",
   "chat-mode-bypass": "roe",
+  // Compositeur : menu « + » (contexte), sélecteur de modèle près d'Envoyer, « Réglages du chat ».
+  "chat-plus-menu": "composer-menu-btn",
+  "chat-model-picker": "model-chip",
+  "chat-settings-pop": "cfg-btn",
 };
 
 /** Message `welcome` de l'hôte : les vraies suggestions (`welcomeSuggestions`) pour l'état donné. */

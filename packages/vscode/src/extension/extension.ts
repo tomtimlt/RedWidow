@@ -1714,6 +1714,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         case "openMonitor":
           openMonitor();
           return;
+        case "openSessions":
+          openSessions();
+          return;
       }
     } catch (error) {
       void vscode.window.showErrorMessage(formatError(error, getUiLocale()));

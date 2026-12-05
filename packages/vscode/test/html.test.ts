@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { parseWebviewMessage } from "../src/logic/approval.js";
 import {
   chatHtml,
   cockpitHtml,
@@ -283,9 +284,12 @@ describe("composer et Configurer (lot P1)", () => {
     for (const id of ["monitor-btn", "killchain-btn", "toile-btn", "report-btn", "cockpit-btn"])
       expect(tools).toContain(`id="${id}"`);
     expect(toolbar).toContain('id="send"');
-    expect(toolbar).not.toMatch(/model-chip|context-gauge/);
+    // Le modèle courant se choisit près d'Envoyer (lot 6) ; la jauge de contexte reste dans Réglages du chat.
+    expect(toolbar).toContain('id="model-chip"');
+    expect(toolbar.indexOf('id="model-chip"')).toBeLessThan(toolbar.indexOf('id="send"'));
+    expect(toolbar).not.toContain("context-gauge");
     const settings = section('id="cfg-pop"', "</body>");
-    expect(settings).toContain('id="model-chip"');
+    expect(settings).not.toContain('id="model-chip"');
     expect(settings).toContain('id="provider"');
     expect(js).toContain('vscode.postMessage({ type: "openMonitor" })');
     const ext = read("../src/extension/extension.ts");
@@ -320,7 +324,7 @@ describe("composer et Configurer (lot P1)", () => {
     const cfg = section('id="cfg-pop"', "<script nonce");
     expect(cfg).toContain('class="cfg-col cfg-model"');
     expect(cfg).not.toContain("cfg-execution");
-    expect(cfg).toContain("Modèle et raisonnement");
+    expect(cfg).toContain("Effort et encadrement");
     expect(cfg).toContain('<select id="provider"');
     expect(cfg).toContain('value="claude">Claude');
     expect(cfg).toContain('value="openai">OpenAI (ChatGPT / API)');
@@ -337,7 +341,7 @@ describe("composer et Configurer (lot P1)", () => {
     const cfg = section('id="cfg-pop"', "<script nonce");
     expect(cfg).not.toContain("layout-seg");
     expect(cfg).not.toContain("data-layout");
-    expect(cfg.indexOf("raisonnement")).toBeGreaterThanOrEqual(0);
+    expect(cfg.indexOf("encadrement")).toBeGreaterThanOrEqual(0);
   });
   it("Kill chain : accès dans Outils et vue plein écran dédiée", () => {
     const tools = section('id="tools-pop"', 'id="composer-menu"');
@@ -406,6 +410,97 @@ describe("composer et Configurer (lot P1)", () => {
     expect(tag("cfg-pop")).toContain('role="dialog"');
     expect(html).toContain('class="cfg-col cfg-model"');
     expect(html).not.toContain("cfg-execution");
+  });
+});
+
+describe("Compositeur (lot 6) : « + » pour le contexte, modèle près d'Envoyer, « … » dans l'en-tête", () => {
+  const html = chatHtml(opts);
+  const css = readCss();
+  const js = read("../media/chat.js");
+  const tag = (id: string) => new RegExp(`<[^>]*\\sid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
+  const section = (from: string, to: string) =>
+    html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
+  const plus = section('id="composer-menu"', 'id="model-pop"');
+  const cfg = section('id="cfg-pop"', "<script nonce");
+  const more = section('id="more-pop"', 'id="bypass-pop"');
+  const header = section('id="bar"', 'id="environment-page"');
+
+  it("« + » ne contient que le contexte (Commandes reste jusqu'au lot 7)", () => {
+    for (const id of ["attach-btn", "mention-btn", "hash-btn", "research-next"])
+      expect(plus, id).toContain(`id="${id}"`);
+    for (const id of ["export-chat-btn", "composer-settings", "composer-resources", "model-chip"])
+      expect(plus, id).not.toContain(`id="${id}"`);
+    expect(plus).toContain('id="slash-btn"');
+  });
+
+  it("le sélecteur de modèle est unique : bouton près d'Envoyer, liste dans model-pop", () => {
+    expect(html.match(/id="model-chip"/g)).toHaveLength(1);
+    expect(html.match(/id="model-list"/g)).toHaveLength(1);
+    expect(tag("model-chip")).toContain('aria-controls="model-pop"');
+    const toolbar = section('id="toolbar"', "</form>");
+    expect(toolbar.indexOf('id="model-chip"')).toBeGreaterThan(toolbar.indexOf('class="spacer"'));
+    expect(cfg).not.toContain("effort-model");
+    expect(cfg).not.toMatch(/Changer de modèle/);
+    expect(js).not.toContain("effort-model");
+    expect(js).toContain("place(modelPop, modelChip)");
+    expect(js).not.toMatch(/anchor:\s*cfgBtn/);
+  });
+
+  it("« Réglages du chat » : effort, encadrement, fournisseur, outils ; plus de modèle", () => {
+    for (const id of [
+      "effort",
+      "supervision",
+      "provider",
+      "composer-resources",
+      "composer-settings",
+      "cfg-tools",
+    ])
+      expect(cfg, id).toContain(`id="${id}"`);
+    expect(cfg).not.toContain('id="model-chip"');
+    expect(cfg).not.toContain('id="model-filter"');
+  });
+
+  it("le menu « … » de l'en-tête porte l'export du fil et l'historique des sessions", () => {
+    expect(header).toContain('id="more-btn"');
+    expect(tag("more-btn")).toContain('popovertarget="more-pop"');
+    expect(tag("more-btn")).toContain('aria-haspopup="menu"');
+    expect(tag("more-pop")).toContain('role="menu"');
+    expect(more).toContain('id="export-chat-btn"');
+    expect(more).toContain('id="sessions-btn"');
+    expect(js).toContain('vscode.postMessage({ type: "exportChat" })');
+    expect(js).toContain('vscode.postMessage({ type: "openSessions" })');
+  });
+
+  it("chaque action d'avant reste joignable", () => {
+    const reachable: Record<string, string> = {
+      "attach-btn": plus,
+      "mention-btn": plus,
+      "hash-btn": plus,
+      "research-next": plus,
+      "slash-btn": plus,
+      "export-chat-btn": more,
+      "composer-settings": cfg,
+      "composer-resources": cfg,
+      "model-chip": section('id="toolbar"', "</form>"),
+      "history-btn": section('id="toolbar"', "</form>"),
+      "terminal-btn": section('id="toolbar"', "</form>"),
+      "tools-btn": section('id="toolbar"', "</form>"),
+      send: section('id="toolbar"', "</form>"),
+    };
+    for (const [id, zone] of Object.entries(reachable)) expect(zone, id).toContain(`id="${id}"`);
+  });
+
+  it("Envoyer reste compact et le « + » pivote toujours", () => {
+    expect(css).toMatch(/#toolbar #send \{[^}]*width: 32px/);
+    expect(css).toMatch(/#toolbar #send \{[^}]*height: 32px/);
+    expect(css).toMatch(
+      /#composer-menu-btn\[aria-expanded="true"\] \.ico \{\s*transform: rotate\(135deg\)/,
+    );
+  });
+
+  it("la webview n'envoie que des types fermés pour « … »", () => {
+    expect(parseWebviewMessage({ type: "openSessions" })).toEqual({ type: "openSessions" });
+    expect(parseWebviewMessage({ type: "openSessions", path: "/x" })).toBeNull();
   });
 });
 

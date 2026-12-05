@@ -943,30 +943,6 @@ body.vscode-high-contrast-light .opt.active {
 .effort-card:has(#effort-scale.auto) #effort-label {
   color: var(--vscode-foreground);
 }
-.effort-model {
-  gap: 2px;
-  max-width: 100%;
-  min-height: 20px;
-  padding: 0 4px 0 8px;
-  background: transparent;
-  color: var(--jn-muted);
-  border: 0;
-  font-size: var(--jn-fs-sm);
-  font-weight: 500;
-}
-.effort-model > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.effort-model:hover:not(:disabled) {
-  color: var(--vscode-foreground);
-  background: transparent;
-}
-.effort-model-ico {
-  width: 12px;
-  height: 12px;
-}
 .effort-row {
   display: flex;
   justify-content: flex-end;
@@ -2483,10 +2459,6 @@ body.vscode-high-contrast-light .brand-ops {
 #cfg-pop #effort-label {
   font-size: var(--jn-fs);
 }
-#cfg-pop .effort-model {
-  min-height: 16px;
-  font-size: var(--jn-fs-xs);
-}
 #cfg-pop #effort-scale {
   --jn-thumb: 22px;
 }
@@ -2593,6 +2565,27 @@ body.vscode-high-contrast-light .brand-ops {
 #composer-settings {
   margin-top: 6px;
   border-top: 1px solid var(--jn-line);
+}
+/* Outils du chat (compétences, connecteurs, recherche web) : section de « Réglages du chat ». */
+#cfg-tools #composer-resources {
+  border-top: 0;
+  margin-top: 0;
+}
+#cfg-tools #composer-resources:empty {
+  display: none;
+}
+#cfg-tools #composer-settings {
+  margin-top: 0;
+}
+#cfg-tools #composer-resources:not(:empty) + #composer-settings {
+  margin-top: 6px;
+}
+/* Menu « … » de l'en-tête. */
+#more-pop:not(:popover-open) {
+  display: none;
+}
+#more-btn {
+  flex: none;
 }
 .selected-resources {
   display: flex;
@@ -2880,10 +2873,6 @@ body.vscode-high-contrast-light .welcome-spider {
 #tools-pop .composer-action {
   display: flex;
   width: 100%;
-}
-
-#cfg-pop #ctl-group {
-  max-width: 100%;
 }
 
 .conversation-only
