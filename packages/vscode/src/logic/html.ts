@@ -182,7 +182,6 @@ export function chatHtml({
 <textarea id="input" rows="1" data-i18n-aria-label="Votre consigne" aria-label="${localized("Votre consigne", locale)}" data-i18n-placeholder="Écrivez un message…" placeholder="${localized("Écrivez un message…", locale)}" data-i18n-title="Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne" title="${localized("Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne", locale)}"></textarea>
 <div id="toolbar">
 <button id="composer-menu-btn" type="button" data-i18n-title="Ajouter des options" title="${localized("Ajouter des options", locale)}" class="ghost tool-btn" popovertarget="composer-menu" aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="Ajouter des options" aria-label="${localized("Ajouter des options", locale)}">${icon("plus")}</button>
-<button id="tools-btn" type="button" data-i18n-title="Outils" title="${localized("Outils", locale)}" class="ghost tool-btn input-action" popovertarget="tools-pop" aria-haspopup="dialog" aria-controls="tools-pop" aria-expanded="false">${icon("folder")}<span class="btn-text" data-i18n="Outils">${localized("Outils", locale)}</span></button>
 <button id="cfg-btn" type="button" class="ghost tool-btn input-action" popovertarget="cfg-pop" aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="Réglages du chat" aria-label="${localized("Réglages du chat", locale)}" data-i18n-title="Réglages du chat" title="${localized("Réglages du chat", locale)}">${icon("sliders", "ico chip-ico")}<span class="cfg-text"><span data-i18n="Réglages du chat">${localized("Réglages du chat", locale)}</span></span>${icon("caret", "caret")}</button>
 <button id="history-btn" type="button" class="ghost tool-btn input-action" aria-expanded="false" aria-controls="history" data-i18n-title="Historique des conversations" title="${localized("Historique des conversations", locale)}">${icon("history")}<span class="btn-text"><span data-i18n="Historique">${localized("Historique", locale)}</span></span></button>
 <button id="terminal-btn" type="button" data-i18n-title="Terminal" title="${localized("Terminal", locale)}" class="ghost tool-btn input-action">${icon("terminal")}<span class="btn-text" data-i18n="Terminal">${localized("Terminal", locale)}</span></button>
@@ -193,13 +192,6 @@ export function chatHtml({
 </div>
 
 </form>
-<div id="tools-pop" class="pop composer-menu" popover="auto" role="dialog" aria-label="${localized("Outils", locale)}">
-<button id="monitor-btn" type="button" class="ghost composer-action" data-i18n-title="Monitor" title="${localized("Monitor", locale)}" data-i18n-aria-label="Monitor" aria-label="${localized("Monitor", locale)}">${icon("pulse")}<span data-i18n="Monitor">${localized("Monitor", locale)}</span></button>
-<button id="killchain-btn" type="button" class="ghost composer-action" data-i18n-title="Kill chain" title="${localized("Kill chain", locale)}" data-i18n-aria-label="Kill chain" aria-label="${localized("Kill chain", locale)}">${icon("graph")}<span data-i18n="Kill chain">${localized("Kill chain", locale)}</span></button>
-<button id="toile-btn" type="button" class="ghost composer-action" data-i18n-title="Toile" title="${localized("Toile", locale)}" data-i18n-aria-label="Toile" aria-label="${localized("Toile", locale)}">${icon("toile")}<span data-i18n="Toile">${localized("Toile", locale)}</span></button>
-<button id="report-btn" type="button" class="ghost composer-action">${icon("book")}<span data-i18n="Rapport">${localized("Rapport", locale)}</span></button>
-<button id="cockpit-btn" type="button" class="ghost composer-action">${icon("container")}<span data-i18n="Cockpit">${localized("Cockpit", locale)}</span></button>
-</div>
 <div id="composer-menu" class="pop composer-menu" popover="auto" data-i18n-aria-label="Outils et contexte" aria-label="${localized("Outils et contexte", locale)}">
 <div id="composer-project-context">
 <p class="composer-section" data-i18n="Ajouter">${localized("Ajouter", locale)}</p>

@@ -63,6 +63,19 @@ place inside VS Code.
 
 The AI is a helper you call, not the pilot.
 
+### The interface in four places
+
+Each place has a single door (**Mission**, **Cockpit**, **Settings** in the title bar of the view and of the tabs). Nothing is lost: everything else opens from there, from the chat's `/` commands or from the launcher (`Alt+J Alt+J`, `Ctrl+J Ctrl+J` on macOS).
+
+| Place | Role | What is inside |
+| :-- | :-- | :-- |
+| **Chat** | Do | The conversation, the history, the sessions and the `/` commands (`/mission`, `/killchain`, `/toile`, `/monitor`, `/cockpit`, `/environnement`…). The **MODE** badge switches between Supervised, Learning and Bypass. |
+| **Mission** | Follow and prove | One tab with: Overview (Project, Program sheet, Engagement, Test accounts), Kill chain, Web (Graph or List of commands), Evidence and audit, Report. |
+| **Cockpit** | Equip | Containers, terminals and the Environment of the project (status and observations). |
+| **Settings** | Configure | Providers, Integrations, Appearance (language included), System, Atlas. |
+
+Shortcuts (`Alt+J`, then): `C` chat, `N` new chat, `M` Mission, `K` Cockpit, `S` Settings, `T` terminal. The command palette only lists what is worth typing: the other commands stay registered and open from the Mission, the launcher or `/`.
+
 <br>
 
 ## 01 Weave · Recon
@@ -79,7 +92,7 @@ The AI is a helper you call, not the pilot.
 
 <img src="docs/img/readme/02-watch.png" alt="Watch: the kill chain graph of linked findings above the Monitor and its live, numbered output" width="100%">
 
-- **The Monitor** follows every command and web request the agent makes, live, with filters.
+- **The command list** (Mission › Web › List, formerly the Monitor) follows every command and web request the agent makes, live, with filters.
 - **The kill chain** links hosts, credentials, sites, steps and loot. Every finding has a state (confirmed, hypothesis, failed) and its **MITRE ATT&CK** technique. **Replay** walks the selected path node by node, and a click on a node opens its full card.
 - **Long outputs** are kept in full and can be read back by slice or by search.
 
@@ -215,7 +228,7 @@ On macOS, Docker Desktop must be running. RedWidow looks for `docker` in your
 ## Quick start
 
 1. **Settings → Providers**: set up a model provider.
-2. **Settings → Project**: create a project. Its folder is created for you.
+2. **Mission → Overview → Project**: create a project. Its folder is created for you.
 3. **Cockpit → New container**: it links itself to the project.
 4. In the chat, **Configure**: pick the provider, the model and the supervision level.
 5. Give it a target, for example *“scan 10.10.11.42 and summarize the exposed services”*.

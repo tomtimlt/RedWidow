@@ -2874,15 +2874,6 @@ body.vscode-high-contrast-light .welcome-spider {
     display: none;
   }
 }
-#tools-pop:not(:popover-open) {
-  display: none;
-}
-
-#tools-pop .composer-action {
-  display: flex;
-  width: 100%;
-}
-
 .conversation-only
   :is(
     #selected-resources,

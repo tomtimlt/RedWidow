@@ -1194,35 +1194,7 @@
   });
   $("export-chat-btn")?.addEventListener("click", () => vscode.postMessage({ type: "exportChat" }));
   $("sessions-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openSessions" }));
-  const toolsPop = $("tools-pop");
-  const toolsBtn = $("tools-btn");
-  if (toolsPop && toolsBtn) {
-    wirePop(toolsPop, toolsBtn, {
-      render() {},
-      focus: () => $("monitor-btn").focus(),
-    });
-  }
   $("terminal-btn")?.addEventListener("click", () => vscode.postMessage({ type: "openTerminal" }));
-  $("monitor-btn").addEventListener("click", () => {
-    toolsPop?.hidePopover();
-    vscode.postMessage({ type: "openMonitor" });
-  });
-  $("killchain-btn").addEventListener("click", () => {
-    toolsPop?.hidePopover();
-    vscode.postMessage({ type: "openKillchain" });
-  });
-  $("toile-btn")?.addEventListener("click", () => {
-    toolsPop?.hidePopover();
-    vscode.postMessage({ type: "openToile" });
-  });
-  $("report-btn")?.addEventListener("click", () => {
-    toolsPop?.hidePopover();
-    vscode.postMessage({ type: "openReport" });
-  });
-  $("cockpit-btn")?.addEventListener("click", () => {
-    toolsPop?.hidePopover();
-    vscode.postMessage({ type: "openCockpit" });
-  });
   const mentionBtn = $("mention-btn");
   const hashBtn = $("hash-btn");
   // Commandes « / » : autocomplétion sur « / » en début de saisie. Le registre vient de l'hôte (libellés

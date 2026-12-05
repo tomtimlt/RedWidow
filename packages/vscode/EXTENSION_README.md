@@ -13,7 +13,7 @@ The update keeps your projects, conversation history and settings.
 - **Cockpit**: create, start and link Kali or Exegol containers to a project.
 - **Terminals**: use your tools by hand, without an AI account.
 - **Chat**: ask an agent to analyze output, find documentation or run a check.
-- **Monitor**: follow the agent’s commands and their live output.
+- **Mission**: one tab for the overview (project, program sheet, engagement, test accounts), the kill chain, the web (graph or command list, formerly the Monitor), evidence and audit, and the report.
 - **Kill chain**: connect findings, hypotheses and failed attempts in a graph.
 - **Evidence and reports**: capture observations, export the graph as SVG and prepare a Markdown report draft.
 
@@ -23,7 +23,7 @@ The cockpit, terminals, manual evidence capture and exports work without an AI c
 
 You need **VS Code 1.90+** and **Docker installed and running** for containers. VSIX packages are available for **Windows x64** and **Linux x64**. You do not need Node.js or a development environment.
 
-1. Open **RedWidow: Open settings** from the command palette (`Ctrl+Shift+P`). Under **Project**, create a project with a name and folder, or activate an existing project. Trust the folder in VS Code if you trust its contents.
+1. Open **RedWidow: Open the Mission** from the command palette (`Ctrl+Shift+P`). Under **Overview › Project**, create a project with a name and folder, or activate an existing project. Trust the folder in VS Code if you trust its contents.
 2. Open the **Cockpit**, link an existing container or create one with **New container**, then start it.
 3. Run **RedWidow: Open or restore the RedWidow workspace** to bring back the chat, kill chain and Monitor. Open a terminal to work by hand.
 4. For AI assistance, open **Settings → Global → Providers**, configure a provider and enable it. The **Use RedWidow for free** guide there lists the no-subscription options. Pick that provider in the chat’s **Configure** menu, then select a model available on your account.
@@ -38,7 +38,7 @@ English is the default interface language. Choose **EN / FR** in Settings. Nativ
 
 ## Add context and tools
 
-The chat’s **+** menu brings together files, container mentions, terminal context, commands, Monitor and kill chain shortcuts.
+The chat’s **+** menu brings together files, container mentions and terminal context. Type **`/`** in the chat to open any other place (`/mission`, `/killchain`, `/monitor`, `/cockpit`…).
 
 Use **`@`** to mention a project container and **`#`** to attach an excerpt from a terminal opened by the extension. You can also type these shortcuts directly.
 

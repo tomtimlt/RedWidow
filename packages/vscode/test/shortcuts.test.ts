@@ -28,4 +28,29 @@ describe("raccourcis du lanceur", () => {
     }
     expect(bindings.length).toBe(Object.keys(SHORTCUTS).length);
   });
+
+  it("raccourcis du lot 14 : J, C, N, M (Mission), K, S, T ; G et E sont retirés", () => {
+    const manifest = JSON.parse(read("../extension.manifest.json"));
+    const bindings: { command: string; key: string; mac: string }[] =
+      manifest.contributes.keybindings;
+    expect(bindings.map((b) => [b.command, b.key])).toEqual([
+      ["redwidow.launcher", "alt+j alt+j"],
+      ["redwidow.focusChat", "alt+j c"],
+      ["redwidow.openChat", "alt+j n"],
+      ["redwidow.openMission", "alt+j m"],
+      ["redwidow.openCockpit", "alt+j k"],
+      ["redwidow.openStudio", "alt+j s"],
+      ["redwidow.openTerminal", "alt+j t"],
+    ]);
+    // Même égalité des deux côtés : la table et le manifeste portent exactement les mêmes commandes et touches.
+    expect(Object.values(SHORTCUTS).map((s) => s.command)).toEqual(bindings.map((b) => b.command));
+    const keys = Object.values(SHORTCUTS).map((s) => s.key);
+    expect(keys).toEqual([null, "c", "n", "m", "k", "s", "t"]);
+    expect(keys).not.toContain("g");
+    expect(keys).not.toContain("e");
+    expect(shortcutLabel("openMission", "linux")).toBe("Alt+J M");
+    expect(shortcutLabel("openMission", "darwin")).toBe("Ctrl+J M");
+    // Le Monitor n'a plus de raccourci : Alt+J M ouvre la Mission.
+    expect("openMonitor" in SHORTCUTS).toBe(false);
+  });
 });

@@ -112,22 +112,32 @@ describe("pages montées par l'hôte (lots 8 et 9)", () => {
     return source.slice(start, source.indexOf(to, start));
   };
 
-  it("chaque ouvreur monte sa page par attachPage ; les singletons ne sont que des références", () => {
-    // Programme, Engagement, Kill chain et Toile : anciens panneaux autonomes, gardés jusqu'au lot 14.
-    for (const [opener, factory] of [
-      ["openProgramPanel", "createProgramPage"],
-      ["openEngagementPanel", "createEngagementPage"],
-      ["openKillchainPanel", "createKillchainPage"],
-      ["openToilePanel", "createToilePage"],
-      ["openMonitorPanel", "createMonitorPage"],
-      ["openStudio", "createStudioPage"],
-    ] as const) {
-      const body = section(`const ${opener} = `, `const ${factory} = `);
-      expect(body, opener).toContain(`attachPage(panel, ${factory}(panel`);
-      // L'ouvreur ne branche plus de gestionnaire de messages lui-même.
-      expect(body, opener).not.toContain("onDidReceiveMessage");
-    }
-    expect(source).toMatch(/attachPage\(panel, page\)/); // Rapport
+  it("les pages se montent par attachPage ; les anciens panneaux autonomes ont disparu (lot 14)", () => {
+    // Réglages : seul ouvreur autonome qui reste (Réglages), les autres pages vivent dans la Mission.
+    const settings = section("const openStudio = ", "const createStudioPage = ");
+    expect(settings).toContain("attachPage(panel, createStudioPage(panel");
+    expect(settings).not.toContain("onDidReceiveMessage");
+    expect(source).toContain("attachPage(panel, withMissionNav(page.host, shown))");
+    for (const gone of [
+      "openProgramPanel",
+      "openEngagementPanel",
+      "openKillchainPanel",
+      "openToilePanel",
+      "openMonitorPanel",
+      "openReportPanel",
+      "legacyPanels",
+    ])
+      expect(source, gone).not.toContain(gone);
+    // Un seul viewType par espace : plus de panneau Programme, Engagement, Kill chain, Toile, Monitor, Rapport.
+    for (const viewType of [
+      "redwidow.program",
+      "redwidow.engagement",
+      "redwidow.killchain",
+      "redwidow.toile",
+      "redwidow.monitor",
+      "redwidow.report",
+    ])
+      expect(source, viewType).not.toContain(`"${viewType}"`);
   });
 
   it("les pages implémentent le contrat PageHost", () => {

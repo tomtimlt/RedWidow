@@ -106,8 +106,8 @@ describe("ouverture de la page : menu projet, cockpit et palette", () => {
 
   it("les gestes de l'hôte passent par une modale native et jamais par la webview", () => {
     const extension = read("src/extension/extension.ts");
-    const start = extension.indexOf("const openEngagementPanel = ");
-    const body = extension.slice(start, extension.indexOf("const openMonitorPanel = ", start));
+    const start = extension.indexOf("const createEngagementPage = ");
+    const body = extension.slice(start, extension.indexOf("const createMonitorPage = ", start));
     for (const gesture of [
       "controls.halt()",
       "controls.resume()",

@@ -194,96 +194,36 @@
     "menus": {
       "view/title": [
         {
-          "command": "redwidow.openStudio",
+          "command": "redwidow.openMission",
           "when": "view == redwidow.chat",
           "group": "navigation@1"
         },
         {
-          "command": "redwidow.openProgram",
+          "command": "redwidow.openCockpit",
           "when": "view == redwidow.chat",
           "group": "navigation@2"
         },
         {
-          "command": "redwidow.openCockpit",
+          "command": "redwidow.openStudio",
           "when": "view == redwidow.chat",
           "group": "navigation@3"
-        },
-        {
-          "command": "redwidow.openTerminal",
-          "when": "view == redwidow.chat",
-          "group": "navigation@4"
-        },
-        {
-          "command": "redwidow.openKillchain",
-          "when": "view == redwidow.chat",
-          "group": "navigation@5"
-        },
-        {
-          "command": "redwidow.openChat",
-          "when": "view == redwidow.chat",
-          "group": "1_more@1"
-        },
-        {
-          "command": "redwidow.openMonitor",
-          "when": "view == redwidow.chat",
-          "group": "1_more@2"
-        },
-        {
-          "command": "redwidow.openSessions",
-          "when": "view == redwidow.chat",
-          "group": "1_more@3"
-        },
-        {
-          "command": "redwidow.launcher",
-          "when": "view == redwidow.chat",
-          "group": "1_more@4"
         }
       ],
       "editor/title": [
         {
-          "command": "redwidow.openStudio",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "navigation@6"
-        },
-        {
-          "command": "redwidow.openProgram",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "1_more@4"
-        },
-        {
-          "command": "redwidow.openCockpit",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "navigation@4"
-        },
-        {
-          "command": "redwidow.openTerminal",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "navigation@2"
-        },
-        {
-          "command": "redwidow.openKillchain",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "navigation@5"
-        },
-        {
-          "command": "redwidow.openChat",
+          "command": "redwidow.openMission",
           "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@1"
         },
         {
-          "command": "redwidow.openMonitor",
+          "command": "redwidow.openCockpit",
+          "when": "activeWebviewPanelId =~ /^redwidow\\./",
+          "group": "navigation@2"
+        },
+        {
+          "command": "redwidow.openStudio",
           "when": "activeWebviewPanelId =~ /^redwidow\\./",
           "group": "navigation@3"
-        },
-        {
-          "command": "redwidow.openSessions",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "1_more@3"
-        },
-        {
-          "command": "redwidow.launcher",
-          "when": "activeWebviewPanelId =~ /^redwidow\\./",
-          "group": "1_more@4"
         }
       ],
       "commandPalette": [
@@ -292,19 +232,11 @@
           "when": "false"
         },
         {
-          "command": "redwidow.exportAudit",
-          "when": "false"
-        },
-        {
           "command": "redwidow.listProjectEvidence",
           "when": "false"
         },
         {
           "command": "redwidow.exportKillchain",
-          "when": "false"
-        },
-        {
-          "command": "redwidow.exportReport",
           "when": "false"
         },
         {
@@ -321,6 +253,18 @@
         },
         {
           "command": "redwidow.configureIntegrations",
+          "when": "false"
+        },
+        {
+          "command": "redwidow.openProgram",
+          "when": "false"
+        },
+        {
+          "command": "redwidow.openEngagement",
+          "when": "false"
+        },
+        {
+          "command": "redwidow.openSessions",
           "when": "false"
         },
         {
@@ -394,9 +338,9 @@
         "mac": "ctrl+j n"
       },
       {
-        "command": "redwidow.openTerminal",
-        "key": "alt+j t",
-        "mac": "ctrl+j t"
+        "command": "redwidow.openMission",
+        "key": "alt+j m",
+        "mac": "ctrl+j m"
       },
       {
         "command": "redwidow.openCockpit",
@@ -404,24 +348,14 @@
         "mac": "ctrl+j k"
       },
       {
-        "command": "redwidow.openMonitor",
-        "key": "alt+j m",
-        "mac": "ctrl+j m"
-      },
-      {
-        "command": "redwidow.openKillchain",
-        "key": "alt+j g",
-        "mac": "ctrl+j g"
-      },
-      {
         "command": "redwidow.openStudio",
         "key": "alt+j s",
         "mac": "ctrl+j s"
       },
       {
-        "command": "redwidow.openSessions",
-        "key": "alt+j e",
-        "mac": "ctrl+j e"
+        "command": "redwidow.openTerminal",
+        "key": "alt+j t",
+        "mac": "ctrl+j t"
       }
     ],
     "viewsContainers": {

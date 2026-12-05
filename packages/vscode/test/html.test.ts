@@ -12,6 +12,7 @@ import {
   toileHtml,
 } from "../src/logic/html.js";
 import { shortcutLabel } from "../src/logic/shortcuts.js";
+import { findSlash } from "../src/logic/slash.js";
 import { readCss } from "./css.js";
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8");
@@ -137,16 +138,14 @@ describe("page Toile", () => {
     const posted = [...js.matchAll(/postMessage\(\{ type: "([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(posted)).toEqual(new Set(["ready", "rendered"]));
   });
-  it("l'extension déclare la commande, le panneau et le bouton Outils envoie openToile", () => {
+  it("l'extension déclare la commande ; la Toile s'ouvre depuis la Mission et « /toile », plus depuis Outils", () => {
     const ext = read("../src/extension/extension.ts");
     expect(ext).toContain('"redwidow.openToile"');
-    expect(ext).toContain('"redwidow.toile"');
     expect(ext).toMatch(/case "openToile":\s*openToile\(\);/);
     expect(ext).toContain("enableCommandUris: false");
-    expect(read("../media/chat.js")).toContain('vscode.postMessage({ type: "openToile" })');
-    const tools = chatHtml({ ...opts });
-    expect(tools.indexOf('id="toile-btn"')).toBeGreaterThan(tools.indexOf('id="killchain-btn"'));
-    expect(tools.indexOf('id="toile-btn"')).toBeLessThan(tools.indexOf('id="report-btn"'));
+    expect(read("../media/chat.js")).not.toContain('vscode.postMessage({ type: "openToile" })');
+    expect(chatHtml({ ...opts })).not.toContain('id="toile-btn"');
+    expect(findSlash("toile")?.command).toBe("redwidow.openToile");
   });
 });
 
@@ -275,13 +274,13 @@ describe("composer et Configurer (lot P1)", () => {
   it("le compositeur rassemble les outils, les réglages, l’historique et le terminal", () => {
     const header = section('id="bar"', 'id="container-warning"');
     const toolbar = section('id="toolbar"', "</form>");
-    for (const id of ["terminal-btn", "history-btn", "tools-btn", "cfg-btn"]) {
+    for (const id of ["terminal-btn", "history-btn", "cfg-btn"]) {
       expect(toolbar).toContain(`id="${id}"`);
       expect(header).not.toContain(`id="${id}"`);
     }
-    const tools = section('id="tools-pop"', 'id="composer-menu"');
-    for (const id of ["monitor-btn", "killchain-btn", "toile-btn", "report-btn", "cockpit-btn"])
-      expect(tools).toContain(`id="${id}"`);
+    // Plus de menu Outils (lot 14) : les portes Mission et Cockpit et les commandes « / » le remplacent.
+    expect(toolbar).not.toContain('id="tools-btn"');
+    expect(html).not.toContain('id="tools-pop"');
     expect(toolbar).toContain('id="send"');
     // Le modèle courant se choisit près d'Envoyer (lot 6) ; la jauge de contexte reste dans Réglages du chat.
     expect(toolbar).toContain('id="model-chip"');
@@ -290,7 +289,7 @@ describe("composer et Configurer (lot P1)", () => {
     const settings = section('id="cfg-pop"', "</body>");
     expect(settings).not.toContain('id="model-chip"');
     expect(settings).toContain('id="provider"');
-    expect(js).toContain('vscode.postMessage({ type: "openMonitor" })');
+    expect(js).not.toContain('vscode.postMessage({ type: "openMonitor" })');
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openMonitor":\s*openMonitor\(\);/);
   });
@@ -346,14 +345,13 @@ describe("composer et Configurer (lot P1)", () => {
     expect(cfg).not.toContain("data-layout");
     expect(cfg.indexOf("encadrement")).toBeGreaterThanOrEqual(0);
   });
-  it("Kill chain : accès dans Outils et vue plein écran dédiée", () => {
-    const tools = section('id="tools-pop"', 'id="composer-menu"');
-    expect(tools).toContain('id="killchain-btn"');
-    expect(tag("killchain-btn")).toContain('aria-label="Kill chain"');
-    expect(js).toContain('vscode.postMessage({ type: "openKillchain" })');
+  it("Kill chain : accès par la Mission et « /killchain » (plus d'Outils), vue plein écran dédiée", () => {
+    expect(tag("killchain-btn")).toBe("");
+    expect(js).not.toContain('vscode.postMessage({ type: "openKillchain" })');
+    expect(findSlash("killchain")?.command).toBe("redwidow.openKillchain");
     const ext = read("../src/extension/extension.ts");
     expect(ext).toMatch(/case "openKillchain":\s*openKillchain\(\);/);
-    expect(ext).toContain('"redwidow.killchain"');
+    expect(ext).not.toContain('"redwidow.killchain"');
     const studio = read("../media/studio.js");
     // Les réglages n'ont plus de page Kill chain : le panneau autonome s'ouvre depuis l'hôte.
     expect(studio).not.toContain('type: "openKillchain"');
@@ -381,8 +379,6 @@ describe("composer et Configurer (lot P1)", () => {
       "history-btn",
       "thinking",
       "send",
-      "monitor-btn",
-      "killchain-btn",
       "no-provider-add",
     ]) {
       expect(tag(id), id).not.toBe("");
@@ -487,10 +483,29 @@ describe("Compositeur (lot 6) : « + » pour le contexte, modèle près d'Envoye
       "model-chip": section('id="toolbar"', "</form>"),
       "history-btn": section('id="toolbar"', "</form>"),
       "terminal-btn": section('id="toolbar"', "</form>"),
-      "tools-btn": section('id="toolbar"', "</form>"),
       send: section('id="toolbar"', "</form>"),
     };
     for (const [id, zone] of Object.entries(reachable)) expect(zone, id).toContain(`id="${id}"`);
+  });
+
+  it("chaque entrée de l'ancien menu Outils est joignable par « / » (le menu est retiré au lot 14)", () => {
+    const former: Record<string, string> = {
+      environnement: "redwidow.openCockpit",
+      monitor: "redwidow.openMonitor",
+      killchain: "redwidow.openKillchain",
+      toile: "redwidow.openToile",
+      rapport: "redwidow.previewReport",
+      cockpit: "redwidow.openCockpit",
+    };
+    for (const [id, command] of Object.entries(former))
+      expect(findSlash(id)?.command, id).toBe(command);
+    expect(html).not.toMatch(
+      /id="(?:tools-btn|tools-pop|monitor-btn|killchain-btn|toile-btn|report-btn|cockpit-btn)"/,
+    );
+    expect(js).not.toMatch(
+      /tools-pop|toolsPop|monitor-btn|killchain-btn|toile-btn|report-btn|cockpit-btn/,
+    );
+    expect(readCss()).not.toContain("#tools-pop");
   });
 
   it("Envoyer reste compact et le « + » pivote toujours", () => {

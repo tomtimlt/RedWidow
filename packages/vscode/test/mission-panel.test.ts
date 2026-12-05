@@ -185,7 +185,7 @@ describe("panneau Mission (câblage de l'hôte)", () => {
     expect(source).toContain(
       'const openMonitor = () => openMission(missionTarget("toile", "list"));',
     );
-    expect(source).toContain("const openMonitorPanel = (column?: vscode.ViewColumn) => {");
+    expect(source).not.toContain("openMonitorPanel");
   });
 
   it("missionNav est validé par la liste fermée avant d'être transmis à la page", () => {
@@ -231,9 +231,6 @@ describe("panneau Mission (câblage de l'hôte)", () => {
     // Le titre de l'onglet d'éditeur reste celui de la Mission, et la fenêtre n'est mémorisée qu'une fois.
     expect(push).toContain("if (panel !== missionPanel) panel.title");
     expect(source).toContain("if (monitorPanel && monitorPanel !== missionPanel)");
-    // Plus aucune commande n'ouvre l'ancien panneau autonome.
-    expect(source).not.toMatch(/[^a-zA-Z]openMonitorPanel\(/);
-    expect(source).toContain("openMonitorPanel,\n  };\n  void legacyPanels;");
   });
 
   it("la Toile propose Graphe | Liste comme sous-onglets de la barre de la Mission", () => {

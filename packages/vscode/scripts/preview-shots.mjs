@@ -61,6 +61,8 @@ const ALL = [
   "mission-toile-list",
   "mission-report",
   "mission-overview-project",
+  "chat-final",
+  "settings-appearance",
   "mission-overview-accounts",
   "mission-evidence",
   "settings-providers",

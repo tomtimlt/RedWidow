@@ -123,6 +123,7 @@ import {
 import { matchesFingerprint } from "../logic/integrity.js";
 import { killchainImage } from "../logic/killchain-image.js";
 import { setSelectedPathEdge } from "../logic/killchain-path.js";
+import { LAUNCHER_GROUPS } from "../logic/launcher.js";
 import { legacyStorageRoots } from "../logic/legacy-extension.js";
 import { saveMachinePreference } from "../logic/machine-preference.js";
 import {
@@ -499,8 +500,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let monitorPanel: vscode.WebviewPanel | undefined;
   const watches: { panel: vscode.WebviewPanel; chatId: string; toolUseId: string }[] = [];
   let cockpitPanel: vscode.WebviewPanel | undefined;
-  let programPanel: vscode.WebviewPanel | undefined;
-  let engagementPanel: vscode.WebviewPanel | undefined;
   let sessionsPanel: vscode.WebviewPanel | undefined;
   let studioPanel: vscode.WebviewPanel | undefined;
   let reportPanel: vscode.WebviewPanel | undefined;
@@ -633,8 +632,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     for (const panel of [
       monitorPanel,
       cockpitPanel,
-      programPanel,
-      engagementPanel,
       sessionsPanel,
       studioPanel,
       killchainPanel,
@@ -673,8 +670,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       for (const panel of [
         monitorPanel,
         cockpitPanel,
-        programPanel,
-        engagementPanel,
         sessionsPanel,
         studioPanel,
         killchainPanel,
@@ -2703,25 +2698,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       engagement: engagementLine(defaultConfigDir(), projectId) ?? null,
     });
   };
-  const openProgramPanel = () => {
-    if (programPanel) {
-      programPanel.reveal();
-      return;
-    }
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel(
-      "redwidow.program",
-      `${PRODUCT_NAME} · ${t("Fiche programme")}`,
-      redwidowColumn(),
-      { enableScripts: true, enableCommandUris: false, localResourceRoots: [media] },
-    );
-    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    programPanel = panel;
-    attachPage(panel, createProgramPage(panel));
-    panel.onDidDispose(() => {
-      programPanel = undefined;
-    });
-  };
   /** Page Fiche programme, montable dans n'importe quel panneau (lot 8). */
   const createProgramPage = (panel: vscode.WebviewPanel): PageHost => {
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
@@ -2895,30 +2871,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    * geste passe par une modale native confirmée côté hôte. Aucun journal de session n'existe côté
    * hôte : les événements d'état ne sont pas émis ici (le geste n'en dépend pas).
    */
-  const openEngagementPanel = () => {
-    if (engagementPanel) {
-      engagementPanel.reveal();
-      return;
-    }
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel(
-      "redwidow.engagement",
-      `${PRODUCT_NAME} · ${t("Engagement")}`,
-      redwidowColumn(),
-      {
-        enableScripts: true,
-        enableCommandUris: false,
-        retainContextWhenHidden: true,
-        localResourceRoots: [media],
-      },
-    );
-    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    engagementPanel = panel;
-    attachPage(panel, createEngagementPage(panel));
-    panel.onDidDispose(() => {
-      engagementPanel = undefined;
-    });
-  };
   /** Page Engagement, montable dans n'importe quel panneau (lot 8). */
   const createEngagementPage = (panel: vscode.WebviewPanel): PageHost => {
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
@@ -3113,33 +3065,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
   };
 
-  const openMonitorPanel = (column?: vscode.ViewColumn) => {
-    if (monitorPanel) {
-      monitorPanel.reveal(column);
-      pushMonitor();
-      return;
-    }
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    const panel = vscode.window.createWebviewPanel(
-      "redwidow.monitor",
-      `${PRODUCT_NAME} · Monitor`,
-      column ?? redwidowColumn(),
-      {
-        enableScripts: true,
-        enableCommandUris: false,
-        retainContextWhenHidden: true,
-        localResourceRoots: [media],
-      },
-    );
-    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    monitorPanel = panel;
-    attachPage(panel, createMonitorPage(panel));
-    panel.onDidDispose(() => {
-      monitorPanel = undefined;
-      void saveWindows();
-    });
-    void saveWindows();
-  };
   /** Page Monitor (vue lecture seule du chat actif), montable dans n'importe quel panneau (lot 9). */
   const createMonitorPage = (panel: vscode.WebviewPanel): PageHost => {
     const onReady = () => {
@@ -3328,36 +3253,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     findingsWatcher.onDidCreate(onFindingsChanged),
     findingsWatcher.onDidDelete(onFindingsChanged),
   );
-  const openKillchainPanel = () => {
-    if (killchainPanel) {
-      killchainPanel.reveal();
-      void pushKillchain();
-      return;
-    }
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    killchainPayload = "";
-    const panel = vscode.window.createWebviewPanel(
-      "redwidow.killchain",
-      `${PRODUCT_NAME} · Kill chain`,
-      redwidowColumn(),
-      {
-        enableScripts: true,
-        enableCommandUris: false,
-        retainContextWhenHidden: true,
-        localResourceRoots: [media],
-      },
-    );
-    killchainPanel = panel;
-    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    attachPage(panel, createKillchainPage(panel));
-    panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
-    panelMark(panel, "Kill chain", "création");
-    panel.onDidDispose(() => {
-      killchainPanel = undefined;
-      void saveWindows();
-    });
-    void saveWindows();
-  };
   /** Page Kill chain, montable dans n'importe quel panneau (lot 8). */
   const createKillchainPage = (panel: vscode.WebviewPanel): PageHost => {
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
@@ -3462,37 +3357,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       toileTimer = undefined;
       pushToile();
     }, 120);
-  };
-  const openToilePanel = () => {
-    if (toilePanel) {
-      toilePanel.reveal();
-      pushToile();
-      return;
-    }
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    toilePayload = "";
-    toileDirty = false;
-    const panel = vscode.window.createWebviewPanel(
-      "redwidow.toile",
-      `${PRODUCT_NAME} · Toile`,
-      redwidowColumn(),
-      {
-        enableScripts: true,
-        enableCommandUris: false,
-        retainContextWhenHidden: true,
-        localResourceRoots: [media],
-      },
-    );
-    toilePanel = panel;
-    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-    attachPage(panel, createToilePage(panel));
-    panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
-    panelMark(panel, "Toile", "création");
-    panel.onDidDispose(() => {
-      if (toilePanel === panel) toilePanel = undefined;
-      void saveWindows();
-    });
-    void saveWindows();
   };
   /**
    * Page Toile, montable dans n'importe quel panneau (lot 9). La disposition (emplacements et rangées
@@ -3881,33 +3745,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (generation !== findingProjectGeneration || projectChanging)
       throw new CodedError("project.absent");
     return { project, findings, generation };
-  };
-  const openReportPanel = async (expectedProjectId?: string) => {
-    try {
-      const { project, findings, generation } = await prepareReport(expectedProjectId);
-      reportPanel?.dispose();
-      const media = vscode.Uri.joinPath(context.extensionUri, "media");
-      const panel = vscode.window.createWebviewPanel(
-        "redwidow.report",
-        t`${PRODUCT_NAME} · Rapport · Brouillon`,
-        redwidowColumn(),
-        {
-          enableScripts: true,
-          enableCommandUris: false,
-          localResourceRoots: [media],
-        },
-      );
-      reportPanel = panel;
-      panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
-      panel.onDidDispose(() => {
-        if (reportPanel === panel) reportPanel = undefined;
-      });
-      const page = createReportPage(panel, project, findings, generation);
-      refreshReportLocale = page.refresh;
-      attachPage(panel, page);
-    } catch (error) {
-      void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
-    }
   };
   /** Page Rapport (brouillon en lecture seule), montable dans n'importe quel panneau (lot 9). */
   const createReportPage = (
@@ -5281,19 +5118,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const openMonitor = () => openMission(missionTarget("toile", "list"));
   const openReport = async (expectedProjectId?: string) =>
     openMission(missionTarget("report"), expectedProjectId);
-  /**
-   * Anciens panneaux autonomes (un viewType par page), gardés jusqu'au lot 14 ; plus aucune commande ne
-   * les ouvre. Cette table les rend atteignables au compilateur et signale ce qu'il reste à retirer.
-   */
-  const legacyPanels = {
-    openProgramPanel,
-    openEngagementPanel,
-    openKillchainPanel,
-    openToilePanel,
-    openReportPanel,
-    openMonitorPanel,
-  };
-  void legacyPanels;
 
   /**
    * Geste humain direct : jamais déclenché par l'agent ni automatisé, le Bypass n'y change rien.
@@ -5407,7 +5231,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (missionPanel) missionPanel.title = missionTitle(missionState.target);
     if (studioPanel) studioPanel.title = t`${PRODUCT_NAME} · Réglages`;
     if (sessionsPanel) sessionsPanel.title = t`${PRODUCT_NAME} · Sessions`;
-    if (reportPanel) reportPanel.title = t`${PRODUCT_NAME} · Rapport · Brouillon`;
     for (const watch of watches) watch.panel.title = t`${PRODUCT_NAME} · Sortie`;
     barLauncher.tooltip = launcherTooltip();
     refreshBypassLocale();
@@ -5418,42 +5241,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
 
   const openLauncher = () => {
-    const actions: LauncherItem[] = [
-      {
-        label: t("$(comment) Chat principal"),
-        description: shortcutLabel("focusChat"),
-        run: () => openEditorChat(SIDEBAR_CHAT),
-      },
-      {
-        label: t("$(comment-discussion) Nouveau chat"),
-        description: shortcutLabel("openChat"),
-        run: () => openEditorChat(),
-      },
-      {
-        label: t("$(dashboard) Cockpit"),
-        description: shortcutLabel("openCockpit"),
-        run: () => openCockpit(),
-      },
-      {
-        label: t("$(target) Mission"),
-        run: () => openMission(),
-      },
-      {
-        label: t("$(pulse) Monitor"),
-        description: shortcutLabel("openMonitor"),
-        run: () => openMonitor(),
-      },
-      {
-        label: t("$(type-hierarchy) Kill chain"),
-        description: shortcutLabel("openKillchain"),
-        run: () => openKillchain(),
-      },
-      {
-        label: t("$(settings-gear) Réglages"),
-        description: shortcutLabel("openStudio"),
-        run: () => openStudio(),
-      },
-    ];
+    // Groupé par espace (table fermée de `logic/launcher.ts`) : chaque entrée lance une commande du manifeste.
+    const actions: LauncherItem[] = LAUNCHER_GROUPS.flatMap((group) => [
+      { label: t(group.space), kind: vscode.QuickPickItemKind.Separator },
+      ...group.entries.map(
+        (entry): LauncherItem => ({
+          label: t(entry.label),
+          ...(entry.shortcut !== undefined && { description: shortcutLabel(entry.shortcut) }),
+          run: () => vscode.commands.executeCommand(entry.command),
+        }),
+      ),
+    ]);
     const pick = vscode.window.createQuickPick<LauncherItem>();
     pick.title = PRODUCT_NAME;
     pick.placeholder = t("Ouvrir une fenêtre ou un terminal…");

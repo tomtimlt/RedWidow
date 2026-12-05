@@ -32,32 +32,32 @@ describe("commandes du manifeste", () => {
     expect(extension).toContain('"setContext", "redwidow.bypassActive"');
   });
 
-  it("la palette expose exactement les commandes utiles ; le reste est ouvert ailleurs", () => {
+  it("la palette expose exactement les quinze commandes utiles ; le reste devient alias masqué", () => {
     const palette: { command: string; when: string }[] = manifest.contributes.menus.commandPalette;
     const hidden = new Set(palette.filter((p) => p.when === "false").map((p) => p.command));
     const visible = declared.filter((c) => !hidden.has(c) && c !== "redwidow.disableBypass").sort();
-    // Liste exacte : tout ajout ou retrait de la palette doit être décidé ici.
+    // Liste exacte (lot 14) : tout ajout ou retrait de la palette doit être décidé ici.
     expect(visible).toEqual(
       [
-        "redwidow.captureEditorEvidence",
-        "redwidow.captureTerminalEvidence",
-        "redwidow.clearToken",
-        "redwidow.diagnostic",
-        "redwidow.exportChat",
         "redwidow.launcher",
-        "redwidow.missionContext",
         "redwidow.openChat",
         "redwidow.openMission",
         "redwidow.openCockpit",
-        "redwidow.openEngagement",
-        "redwidow.openProgram",
-        "redwidow.openSessions",
         "redwidow.openStudio",
-        "redwidow.setToken",
+        "redwidow.captureEditorEvidence",
+        "redwidow.captureTerminalEvidence",
+        "redwidow.missionContext",
+        "redwidow.exportAudit",
+        "redwidow.exportReport",
+        "redwidow.exportChat",
         "redwidow.trustRepoPolicy",
+        "redwidow.setToken",
+        "redwidow.clearToken",
+        "redwidow.diagnostic",
       ].sort(),
     );
-    // Masquées car ouvertes plus directement : Réglages (pages Projet/Global), cockpit, barre de titre.
+    expect(visible).toHaveLength(15);
+    // Alias masqués : enregistrés et fonctionnels, ouverts depuis la Mission, le lanceur, « / » ou un raccourci.
     expect([...hidden].sort()).toEqual(
       [
         "redwidow.chooseProfile",
@@ -66,14 +66,15 @@ describe("commandes du manifeste", () => {
         "redwidow.configureIntegrations",
         "redwidow.configureProvider",
         "redwidow.exportAttackFlow",
-        "redwidow.exportAudit",
         "redwidow.exportKillchain",
-        "redwidow.exportReport",
         "redwidow.focusChat",
         "redwidow.listProjectEvidence",
         "redwidow.openAudit",
+        "redwidow.openEngagement",
         "redwidow.openKillchain",
         "redwidow.openMonitor",
+        "redwidow.openProgram",
+        "redwidow.openSessions",
         "redwidow.openTerminal",
         "redwidow.openToile",
         "redwidow.openWorkspace",
@@ -89,47 +90,69 @@ describe("commandes du manifeste", () => {
     expect(palette.length).toBe(declared.length - visible.length);
   });
 
-  it("au plus 5 entrées principales dans view/title, 6 dans editor/title, avec les accès rapides", () => {
+  it("les 37 commandes d'origine sont toujours déclarées et enregistrées (aucune n'est retirée)", () => {
+    const original = [
+      "redwidow.openAudit",
+      "redwidow.exportAudit",
+      "redwidow.listProjectEvidence",
+      "redwidow.captureEditorEvidence",
+      "redwidow.captureTerminalEvidence",
+      "redwidow.missionContext",
+      "redwidow.exportKillchain",
+      "redwidow.exportReport",
+      "redwidow.trustRepoPolicy",
+      "redwidow.openWorkspace",
+      "redwidow.prepareMission",
+      "redwidow.chooseProfile",
+      "redwidow.configureIntegrations",
+      "redwidow.launcher",
+      "redwidow.openChat",
+      "redwidow.openCockpit",
+      "redwidow.openProgram",
+      "redwidow.openEngagement",
+      "redwidow.openSessions",
+      "redwidow.openStudio",
+      "redwidow.openTerminal",
+      "redwidow.openMonitor",
+      "redwidow.openKillchain",
+      "redwidow.openToile",
+      "redwidow.focusChat",
+      "redwidow.setToken",
+      "redwidow.clearToken",
+      "redwidow.diagnostic",
+      "redwidow.configureBurp",
+      "redwidow.testBurp",
+      "redwidow.choosePalette",
+      "redwidow.previewReport",
+      "redwidow.exportAttackFlow",
+      "redwidow.configureProvider",
+      "redwidow.disableBypass",
+      "redwidow.revealPendingApproval",
+      "redwidow.exportChat",
+    ];
+    expect(original).toHaveLength(37);
+    for (const command of original) {
+      expect(declared, command).toContain(command);
+      expect(registered, command).toContain(command);
+    }
+    // Seule openMission s'y ajoute (lot 10).
+    expect(declared.filter((c) => !original.includes(c))).toEqual(["redwidow.openMission"]);
+  });
+
+  it("trois portes dans view/title et dans editor/title : Mission, Cockpit, Réglages, dans cet ordre", () => {
     for (const menu of ["view/title", "editor/title"]) {
       const entries: { command: string; group: string }[] = manifest.contributes.menus[menu];
-      const main = entries.filter((e) => e.group.startsWith("navigation")).map((e) => e.command);
-      expect(main.length).toBeLessThanOrEqual(menu === "editor/title" ? 6 : 5);
-      expect(main).toContain("redwidow.openStudio");
-      if (menu === "view/title") expect(main).toContain("redwidow.openProgram");
-      else {
-        for (const command of [
-          "redwidow.openChat",
-          "redwidow.openMonitor",
-          "redwidow.openTerminal",
-          "redwidow.openCockpit",
-          "redwidow.openKillchain",
-        ])
-          expect(main).toContain(command);
-      }
-      // Le reste passe dans le menu « … », rien n'est supprimé.
-      expect(entries.length).toBe(9);
-      expect(entries.filter((e) => !e.group.startsWith("navigation")).length).toBe(
-        menu === "editor/title" ? 3 : 4,
-      );
-      expect(entries.map((e) => e.command)).toContain("redwidow.openSessions");
+      expect(entries.map((e) => [e.command, e.group])).toEqual([
+        ["redwidow.openMission", "navigation@1"],
+        ["redwidow.openCockpit", "navigation@2"],
+        ["redwidow.openStudio", "navigation@3"],
+      ]);
     }
   });
 
-  it("barre d'icônes des onglets : ordre exact de gauche à droite", () => {
-    const entries: { command: string; group: string }[] =
-      manifest.contributes.menus["editor/title"];
-    const ordered = entries
-      .filter((e) => e.group.startsWith("navigation@"))
-      .sort((a, b) => Number(a.group.split("@")[1]) - Number(b.group.split("@")[1]))
-      .map((e) => e.command);
-    expect(ordered).toEqual([
-      "redwidow.openChat",
-      "redwidow.openTerminal",
-      "redwidow.openMonitor",
-      "redwidow.openCockpit",
-      "redwidow.openKillchain",
-      "redwidow.openStudio",
-    ]);
+  it("palette de commandes : la porte Mission est une commande déclarée avec titre traduit", () => {
+    for (const nls of ["package.nls.json", "package.nls.en.json", "package.nls.fr.json"])
+      expect(JSON.parse(read(`../${nls}`))["command.openMission"], nls).toBeTruthy();
   });
 
   it("palette, intégrations et Burp ouvrent les réglages, sans sélecteur propre", () => {

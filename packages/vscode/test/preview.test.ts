@@ -110,6 +110,8 @@ const STATES = [
   "chat-settings-pop",
   "chat-slash-open",
   "chat-slash-filtered",
+  // État final du chat (lot 14) : plus de menu Outils, portes Mission et Cockpit.
+  "chat-final",
 ] as const;
 type PreviewState = (typeof STATES)[number];
 /** Clic simulé après réception de la vue (ouvre le popover correspondant). */
@@ -930,6 +932,13 @@ describe("pages de prévisualisation", () => {
         view: studioView(p),
         scope: "settings" as const,
       })),
+      // Réglages (lot 14) : l'Apparence, langue comprise, sous le nom de l'état final.
+      {
+        name: "settings-appearance",
+        kind: "studio",
+        view: studioView("appearance"),
+        scope: "settings",
+      },
       {
         name: "settings-providers",
         kind: "studio",

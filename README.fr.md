@@ -57,6 +57,19 @@ dans VS Code.
 
 L’IA est une aide que vous appelez, pas le pilote.
 
+### L’interface en quatre espaces
+
+Chaque espace a une seule porte (**Mission**, **Cockpit**, **Réglages** dans la barre de titre de la vue et des onglets). Rien ne disparaît : le reste s’ouvre depuis là, depuis les commandes « / » du chat ou depuis le lanceur (`Alt+J Alt+J`, `Ctrl+J Ctrl+J` sur macOS).
+
+| Espace | Rôle | Contenu |
+| :-- | :-- | :-- |
+| **Chat** | Faire | La conversation, l’historique, les sessions et les commandes « / » (`/mission`, `/killchain`, `/toile`, `/monitor`, `/cockpit`, `/environnement`…). La pastille **MODE** bascule entre Supervisé, Apprentissage et Bypass. |
+| **Mission** | Suivre et prouver | Un seul onglet : Vue d’ensemble (Projet, Fiche programme, Engagement, Comptes de test), Kill chain, Toile (Graphe ou Liste des commandes), Preuves et audit, Rapport. |
+| **Cockpit** | Outiller | Conteneurs, terminaux et Environnement du projet (état et observations). |
+| **Réglages** | Configurer | Fournisseurs, Intégrations, Apparence (langue comprise), Système, Atlas. |
+
+Raccourcis (`Alt+J`, puis) : `C` chat, `N` nouveau chat, `M` Mission, `K` Cockpit, `S` Réglages, `T` terminal. La palette de commandes ne liste que ce qui vaut d’être saisi : les autres commandes restent enregistrées et s’ouvrent depuis la Mission, le lanceur ou « / ».
+
 <br>
 
 ## 01 Tisse · Repérage
@@ -73,7 +86,7 @@ L’IA est une aide que vous appelez, pas le pilote.
 
 <img src="docs/img/readme/02-watch-fr.png" alt="Guette : la kill chain, graphe des trouvailles reliées, au-dessus du Monitor et de sa sortie numérotée en direct" width="100%">
 
-- **Le Monitor** suit chaque commande et chaque requête web de l’agent, en direct, avec des filtres.
+- **La liste des commandes** (Mission › Toile › Liste, l’ancien Monitor) suit chaque commande et chaque requête web de l’agent, en direct, avec des filtres.
 - **La kill chain** relie hôtes, identifiants, sites, étapes et butin. Chaque trouvaille a un état (confirmé, hypothèse, échec) et sa technique **MITRE ATT&CK**. **Rejouer** parcourt le chemin retenu nœud par nœud, et un clic sur un nœud ouvre sa fiche complète.
 - **Les sorties longues** sont conservées en entier et se relisent par tranche ou par recherche.
 
@@ -181,7 +194,7 @@ Sous macOS, Docker Desktop doit être démarré. RedWidow cherche `docker` dans 
 ## Démarrage rapide
 
 1. **Réglages → Fournisseurs** : configurez un fournisseur de modèles.
-2. **Réglages → Projet** : créez un projet. Son dossier est créé pour vous.
+2. **Mission → Vue d’ensemble → Projet** : créez un projet. Son dossier est créé pour vous.
 3. **Cockpit → Nouveau conteneur** : il se lie tout seul au projet.
 4. Dans le chat, **Configurer** : choisissez le fournisseur, le modèle et le niveau d’encadrement.
 5. Donnez-lui une cible, par exemple *« scanne 10.10.11.42 et résume les services exposés »*.

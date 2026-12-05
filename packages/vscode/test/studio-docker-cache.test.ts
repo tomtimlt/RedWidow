@@ -61,7 +61,7 @@ describe("cache Docker réservé à l'affichage des réglages", () => {
       expect(parseStudioMessage({ type, extra: true })).toBeNull();
     }
     const source = readFileSync(new URL("../src/extension/extension.ts", import.meta.url), "utf8");
-    for (const name of ["cockpit", "studio", "killchain", "monitor", "engagement"]) {
+    for (const name of ["cockpit", "studio", "mission"]) {
       const start = source.indexOf(`"redwidow.${name}",`);
       expect(start).toBeGreaterThan(0);
       expect(source.slice(start, start + 500)).toContain("retainContextWhenHidden: true");
@@ -79,14 +79,14 @@ describe("cache Docker réservé à l'affichage des réglages", () => {
     const source = readFileSync(new URL("../src/extension/extension.ts", import.meta.url), "utf8");
     const metadata = source.slice(
       source.indexOf("const refreshCockpitMetadata"),
-      source.indexOf("const openProgram"),
+      source.indexOf("const createProgramPage"),
     );
     expect(metadata).toContain("programLine(");
     expect(metadata).toContain("engagementLine(");
     expect(metadata).not.toContain("loadCockpitView");
     for (const [start, end] of [
-      ["const openProgram", "const openEngagement"],
-      ["const openEngagement", "const openMonitor"],
+      ["const createProgramPage", "const createEngagementPage"],
+      ["const createEngagementPage", "const createMonitorPage"],
     ] as const) {
       const section = source.slice(source.indexOf(start), source.indexOf(end));
       expect(section).toContain("refreshCockpitMetadata(projectId)");
