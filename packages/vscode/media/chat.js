@@ -1135,6 +1135,10 @@
     toolsPop?.hidePopover();
     vscode.postMessage({ type: "openKillchain" });
   });
+  $("toile-btn")?.addEventListener("click", () => {
+    toolsPop?.hidePopover();
+    vscode.postMessage({ type: "openToile" });
+  });
   $("report-btn")?.addEventListener("click", () => {
     toolsPop?.hidePopover();
     vscode.postMessage({ type: "openReport" });

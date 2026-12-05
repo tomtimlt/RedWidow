@@ -10,6 +10,7 @@ export const CSS_FILES = [
   "engagement",
   "sessions",
   "killchain",
+  "toile",
   "viewer",
 ] as const;
 export type CssFile = (typeof CSS_FILES)[number];

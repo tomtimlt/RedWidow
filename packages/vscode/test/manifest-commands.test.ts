@@ -74,6 +74,7 @@ describe("commandes du manifeste", () => {
         "redwidow.openKillchain",
         "redwidow.openMonitor",
         "redwidow.openTerminal",
+        "redwidow.openToile",
         "redwidow.openWorkspace",
         "redwidow.prepareMission",
         "redwidow.previewReport",

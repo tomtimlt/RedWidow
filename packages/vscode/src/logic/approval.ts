@@ -138,6 +138,8 @@ export type WebviewMessage =
   | { type: "setLearning"; enabled: boolean }
   /** Ouvre la Kill chain en vue plein écran. Aucun champ. */
   | { type: "openKillchain" }
+  /** Ouvre la Toile (activité du moteur en direct). Aucun champ. */
+  | { type: "openToile" }
   /** Ouvre le panneau Monitor. Aucun champ : l'hôte seul choisit la colonne. */
   | { type: "openMonitor" }
   | { type: "exportChat" }
@@ -302,6 +304,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case "addProvider":
     case "ready":
     case "openKillchain":
+    case "openToile":
     case "exportChat":
     case "openMonitor":
     case "openTerminal":

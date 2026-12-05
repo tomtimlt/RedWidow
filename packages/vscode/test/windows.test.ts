@@ -11,6 +11,7 @@ describe("parseWindows", () => {
         { kind: "cockpit" },
         { kind: "settings" },
         { kind: "killchain" },
+        { kind: "toile" },
       ]),
     ).toEqual([
       { kind: "chat", chatId: "c2" },
@@ -19,6 +20,7 @@ describe("parseWindows", () => {
       { kind: "cockpit" },
       { kind: "settings" },
       { kind: "killchain" },
+      { kind: "toile" },
     ]);
     expect(parseWindows({ kind: "editor" })).toEqual([]);
   });

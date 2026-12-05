@@ -68,6 +68,7 @@ const ICONS = new Set([
   "slash",
   "pulse",
   "graph",
+  "toile",
   "killchain",
   "stop",
   "send",
@@ -202,6 +203,7 @@ export function chatHtml({
 <button id="environment-btn" type="button" class="ghost composer-action" aria-controls="environment-page">${icon("container")}<span data-i18n="Environnement">${localized("Environnement", locale)}</span></button>
 <button id="monitor-btn" type="button" class="ghost composer-action" data-i18n-title="Monitor" title="${localized("Monitor", locale)}" data-i18n-aria-label="Monitor" aria-label="${localized("Monitor", locale)}">${icon("pulse")}<span data-i18n="Monitor">${localized("Monitor", locale)}</span></button>
 <button id="killchain-btn" type="button" class="ghost composer-action" data-i18n-title="Kill chain" title="${localized("Kill chain", locale)}" data-i18n-aria-label="Kill chain" aria-label="${localized("Kill chain", locale)}">${icon("graph")}<span data-i18n="Kill chain">${localized("Kill chain", locale)}</span></button>
+<button id="toile-btn" type="button" class="ghost composer-action" data-i18n-title="Toile" title="${localized("Toile", locale)}" data-i18n-aria-label="Toile" aria-label="${localized("Toile", locale)}">${icon("toile")}<span data-i18n="Toile">${localized("Toile", locale)}</span></button>
 <button id="report-btn" type="button" class="ghost composer-action">${icon("book")}<span data-i18n="Rapport">${localized("Rapport", locale)}</span></button>
 <button id="cockpit-btn" type="button" class="ghost composer-action">${icon("container")}<span data-i18n="Cockpit">${localized("Cockpit", locale)}</span></button>
 </div>
@@ -610,6 +612,70 @@ export function killchainHtml({
 <div class="studio-shell">
 <main id="studio-main"></main>
 </div>
+<script nonce="${nonce}" src="${i18nUri}"></script>
+<script nonce="${nonce}" src="${iconsUri}"></script>
+<script nonce="${nonce}" src="${spiderUri}"></script>
+<script nonce="${nonce}" src="${scriptUri}"></script>
+</body>
+</html>
+`;
+}
+
+/** Page « Toile » : activité du moteur en direct. Même CSP et mêmes contrôles que la Kill chain, `toile.js` seul comme script de page. */
+export function toileHtml({
+  nonce,
+  cspSource,
+  scriptUri,
+  styleUri,
+  baseStyleUri = styleUri.replace(/[^/]+$/, "base.css"),
+  iconsUri = scriptUri.replace(/[^/]+$/, "icons.js"),
+  i18nUri = scriptUri.replace(/[^/]+$/, "i18n.js"),
+  spiderUri = scriptUri.replace(/[^/]+$/, "spider.js"),
+  locale = "fr",
+  palette,
+}: StudioHtmlOptions): string {
+  for (const [name, value] of Object.entries({
+    nonce,
+    cspSource,
+    scriptUri,
+    styleUri,
+    baseStyleUri,
+    iconsUri,
+    i18nUri,
+    spiderUri,
+  })) {
+    const ok = name === "cspSource" ? !/["<>]/.test(value) && value !== "" : SAFE.test(value);
+    if (!ok) throw new Error(`valeur invalide pour ${name}`);
+  }
+  const csp = [
+    "default-src 'none'",
+    `script-src 'nonce-${nonce}'`,
+    `style-src ${cspSource}`,
+    `img-src ${cspSource}`,
+    `font-src ${cspSource}`,
+  ].join("; ");
+  return `<!doctype html>
+<html lang="${locale === "en" ? "en" : "fr"}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="${baseStyleUri}">
+<link rel="stylesheet" href="${styleUri}">
+<title data-i18n="Toile">${localized("Toile", locale)}</title>
+</head>
+<body class="toile" data-palette="${paletteOf(palette)}">
+<header id="toile-bar">
+<h1 id="toile-title">${icon("toile")}<span data-i18n="Toile">${localized("Toile", locale)}</span></h1>
+<span id="toile-context" class="context-title" hidden></span>
+<ul id="toile-counts" class="toile-counts" data-i18n-aria-label="Compteurs d'activité" aria-label="${localized("Compteurs d'activité", locale)}"></ul>
+</header>
+<main id="toile-main" role="main">
+<svg id="toile-svg" class="toile-svg" viewBox="-500 -500 1000 1000" role="img" data-i18n-aria-label="Activité de l'agent sur la Toile" aria-label="${localized("Activité de l'agent sur la Toile", locale)}" focusable="false"></svg>
+<p id="toile-empty" class="empty" data-i18n="Aucune activité pour ce chat.">${localized("Aucune activité pour ce chat.", locale)}</p>
+<ul id="toile-legend" class="toile-legend" data-i18n-aria-label="Types de cible" aria-label="${localized("Types de cible", locale)}"></ul>
+<p id="toile-status" class="sr-only" role="status" aria-live="polite"></p>
+</main>
 <script nonce="${nonce}" src="${i18nUri}"></script>
 <script nonce="${nonce}" src="${iconsUri}"></script>
 <script nonce="${nonce}" src="${spiderUri}"></script>

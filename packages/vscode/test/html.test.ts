@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { chatHtml, cockpitHtml, killchainHtml, makeNonce, studioHtml } from "../src/logic/html.js";
+import {
+  chatHtml,
+  cockpitHtml,
+  killchainHtml,
+  makeNonce,
+  studioHtml,
+  toileHtml,
+} from "../src/logic/html.js";
 import { shortcutLabel } from "../src/logic/shortcuts.js";
 import { readCss } from "./css.js";
 
@@ -94,6 +101,52 @@ describe("araignée dans les réglages et la Kill chain", () => {
       expect(() => render({ ...opts, spiderUri: 'x" onerror="y' })).toThrow();
     },
   );
+});
+
+describe("page Toile", () => {
+  const html = toileHtml({ ...opts, scriptUri: "https://x.vscode-cdn.net/media/toile.js" });
+  it("CSP stricte : aucun unsafe-inline, aucun script ni style inline, scripts sous nonce", () => {
+    const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? "";
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain(`script-src 'nonce-${opts.nonce}'`);
+    expect(csp).not.toContain("unsafe-inline");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(html).not.toMatch(/\sstyle=/);
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    expect(scripts.map((m) => /src="([^"]+)"/.exec(m[1] ?? "")?.[1])).toEqual([
+      "https://x.vscode-cdn.net/media/i18n.js",
+      opts.iconsUri,
+      "https://x.vscode-cdn.net/media/spider.js",
+      "https://x.vscode-cdn.net/media/toile.js",
+    ]);
+    for (const m of scripts) {
+      expect(m[1]).toContain(`nonce="${opts.nonce}"`);
+      expect(m[2]).toBe("");
+    }
+  });
+  it("refuse une valeur dangereuse et se traduit", () => {
+    const base = { ...opts, scriptUri: "https://x.vscode-cdn.net/media/toile.js" };
+    expect(() => toileHtml({ ...base, nonce: 'x" onload="y' })).toThrow();
+    expect(() => toileHtml({ ...base, spiderUri: "x y" })).toThrow();
+    expect(toileHtml({ ...base, locale: "en" })).toContain('<title data-i18n="Toile">Web</title>');
+  });
+  it("la page ne porte aucun style inline ni innerHTML, et n'émet que ready, rendered, refresh", () => {
+    const js = read("../media/toile.js");
+    expect(js).not.toMatch(/innerHTML|insertAdjacentHTML|setAttribute\(\s*["']style["']|\.style\./);
+    const posted = [...js.matchAll(/postMessage\(\{ type: "([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(posted)).toEqual(new Set(["ready", "rendered"]));
+  });
+  it("l'extension déclare la commande, le panneau et le bouton Outils envoie openToile", () => {
+    const ext = read("../src/extension/extension.ts");
+    expect(ext).toContain('"redwidow.openToile"');
+    expect(ext).toContain('"redwidow.toile"');
+    expect(ext).toMatch(/case "openToile":\s*openToile\(\);/);
+    expect(ext).toContain("enableCommandUris: false");
+    expect(read("../media/chat.js")).toContain('vscode.postMessage({ type: "openToile" })');
+    const tools = chatHtml({ ...opts });
+    expect(tools.indexOf('id="toile-btn"')).toBeGreaterThan(tools.indexOf('id="killchain-btn"'));
+    expect(tools.indexOf('id="toile-btn"')).toBeLessThan(tools.indexOf('id="report-btn"'));
+  });
 });
 
 describe("scripts de la webview", () => {
@@ -227,7 +280,7 @@ describe("composer et Configurer (lot P1)", () => {
       expect(header).not.toContain(`id="${id}"`);
     }
     const tools = section('id="tools-pop"', 'id="composer-menu"');
-    for (const id of ["monitor-btn", "killchain-btn", "report-btn", "cockpit-btn"])
+    for (const id of ["monitor-btn", "killchain-btn", "toile-btn", "report-btn", "cockpit-btn"])
       expect(tools).toContain(`id="${id}"`);
     expect(toolbar).toContain('id="send"');
     expect(toolbar).not.toMatch(/model-chip|context-gauge/);

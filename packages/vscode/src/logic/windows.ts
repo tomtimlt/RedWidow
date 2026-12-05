@@ -7,6 +7,7 @@ export const WINDOW_KINDS = [
   "cockpit",
   "settings",
   "killchain",
+  "toile",
 ] as const;
 export type WindowKind = (typeof WINDOW_KINDS)[number];
 
@@ -21,7 +22,7 @@ const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:@/-]*$/;
 const CONTAINER_NAME_MAX = 256;
 /** Plafond de la liste restaurée : au-delà, le reste est ignoré. */
 export const WINDOW_CAP = 16;
-const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "killchain"]);
+const SINGLETONS = new Set<WindowKind>(["monitor", "cockpit", "settings", "killchain", "toile"]);
 
 /**
  * Liste validée. Entrée inconnue, clé en trop, chatId ou container invalides, singleton doublé : ignorés.

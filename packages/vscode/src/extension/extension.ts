@@ -4,11 +4,13 @@ import { mkdir, mkdtemp, realpath, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import {
+  type ActivityState,
   AuditStore,
   type AuditView,
   activeProject,
   agentProfileLabel,
   appendFinding,
+  applyActivity,
   attachEvidence,
   buildAttackFlow,
   burpToolSpecs,
@@ -21,6 +23,7 @@ import {
   defaultConfigDir,
   type EngineEvent,
   type EvidenceSource,
+  emptyActivity,
   ensureRedWidowKaliImage,
   type Finding,
   listEvidence,
@@ -112,6 +115,7 @@ import {
   programHtml,
   sessionsHtml,
   studioHtml,
+  toileHtml,
   type ViewerKind,
   viewerHtml,
 } from "../logic/html.js";
@@ -208,6 +212,7 @@ import {
   tailCommand,
   withTerminalContext,
 } from "../logic/termlog.js";
+import { parseToileMessage, type ToileView, toileView } from "../logic/toile.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
 
 const TOKEN_KEY = "redwidow.token";
@@ -417,6 +422,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const injectedContexts = new Map<string, { runId: string; text: string }>();
   const observe = (id: string, event: EngineEvent | null) => {
     auditCapture.event(integrationProjectId, event);
+    if (event === null) activities.delete(id);
+    else
+      activities.set(
+        id,
+        applyActivity(activities.get(id) ?? emptyActivity(), event, process.platform),
+      );
+    if (event === null) toileViews.delete(id);
+    if (id === activeId) scheduleToile();
     const next = observeMission(observedRuns.get(id), event);
     if (next) observedRuns.set(id, next);
     else observedRuns.delete(id);
@@ -474,8 +487,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let studioPanel: vscode.WebviewPanel | undefined;
   let reportPanel: vscode.WebviewPanel | undefined;
   let killchainPanel: vscode.WebviewPanel | undefined;
+  let toilePanel: vscode.WebviewPanel | undefined;
   let studioReady = false;
   let killchainReady = false;
+  let toileReady = false;
   let cockpitReady = false;
   let cockpitFocusPending = false;
   /** Incohérence de partage signalée par le moteur (un seul à la fois) ; effacée par un changement de projet, un déplacement ou « Masquer ». */
@@ -506,6 +521,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   let killchainRevision = 0;
   let killchainPayload = "";
+  /** Activité du moteur par chat (ADR 0054), tenue panneau ouvert ou non ; vue précédente par chat pour la stabilité des emplacements. */
+  const activities = new Map<string, ActivityState>();
+  const toileViews = new Map<string, ToileView>();
+  let toilePayload = "";
+  /** Vue modifiée pendant que le panneau était caché : envoyée à sa réapparition. */
+  let toileDirty = false;
+  let toileTimer: ReturnType<typeof setTimeout> | undefined;
   let findingProjectGeneration = 0;
   const findingDeletions = new Map<
     vscode.WebviewPanel,
@@ -519,6 +541,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     findingProjectGeneration++;
     scheduleAudit();
     observedRuns.clear();
+    activities.clear();
+    toileViews.clear();
     reportPanel?.dispose();
     for (const pending of findingDeletions.values()) pending.abort.abort();
   };
@@ -534,6 +558,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     dispose: () => {
       cancelFindingDeletions();
       if (findingsTimer !== undefined) clearTimeout(findingsTimer);
+      if (toileTimer !== undefined) clearTimeout(toileTimer);
       killchainRevision++;
     },
   });
@@ -574,6 +599,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       sessionsPanel,
       studioPanel,
       killchainPanel,
+      toilePanel,
       reportPanel,
     ])
       void panel?.webview.postMessage(message);
@@ -612,6 +638,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         sessionsPanel,
         studioPanel,
         killchainPanel,
+        toilePanel,
         reportPanel,
       ])
         void panel?.webview.postMessage(message);
@@ -780,6 +807,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     bypassHosts.get(id)?.dispose();
     bypassHosts.delete(id);
     slots.delete(id);
+    activities.delete(id);
+    toileViews.delete(id);
   };
   const chatForConversation = (conversation: string) =>
     [...slots.entries()].find(([, slot]) => {
@@ -1278,6 +1307,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           case "linkMention":
           case "openCockpit":
           case "openKillchain":
+          case "openToile":
           case "openReport":
             if (message.type === "mentionAttach")
               reply({ type: "mentionRefused", requestId: message.requestId, reason: "path" });
@@ -1627,6 +1657,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return;
         case "openKillchain":
           openKillchain();
+          return;
+        case "openToile":
+          openToile();
           return;
         case "exportChat":
           await exportMissionChat(id);
@@ -2224,6 +2257,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (cockpitPanel) entries.push({ kind: "cockpit" });
     if (studioPanel) entries.push({ kind: "settings" });
     if (killchainPanel) entries.push({ kind: "killchain" });
+    if (toilePanel) entries.push({ kind: "toile" });
     await context.workspaceState.update(WINDOWS_KEY, entries);
   };
   const pushMonitor = (view?: ChatView) => {
@@ -2244,6 +2278,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     activeId = id;
     renderBypass(getBypass(id).snapshot());
     pushMonitor();
+    // La Toile suit le chat actif : l'empreinte est oubliée pour que la page reparte de la vue du nouveau chat.
+    toilePayload = "";
+    if (toilePanel) scheduleToile();
   };
   const mountChatHtml = (webview: vscode.Webview) => {
     const media = vscode.Uri.joinPath(context.extensionUri, "media");
@@ -3225,6 +3262,109 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await panel.webview.postMessage(localeMessage());
         killchainPayload = "";
         await pushKillchain();
+      }
+    });
+    void saveWindows();
+  };
+
+  /** Envoie la vue de la Toile (chat actif) : dédoublonnée par empreinte, différée si le panneau est caché. */
+  const pushToile = () => {
+    const panel = toilePanel;
+    if (!panel || !toileReady) return;
+    if (!panel.visible) {
+      toileDirty = true;
+      return;
+    }
+    const id = activeId;
+    const view = toileView(activities.get(id) ?? emptyActivity(), toileViews.get(id));
+    toileViews.set(id, view);
+    const chatNumber = slots.get(id)?.number ?? 1;
+    const payload = { type: "view", page: "toile", chatNumber, view };
+    const fingerprint = JSON.stringify(payload);
+    toileDirty = false;
+    panel.title = `${PRODUCT_NAME} · Toile · ${chatName(id)}`;
+    if (toilePayload === fingerprint) return;
+    toilePayload = fingerprint;
+    firstViewMark(panel, "Toile");
+    void panel.webview.postMessage(payload);
+  };
+  /** Minuterie de fin de rafale : au plus un envoi toutes les 120 ms. */
+  const scheduleToile = () => {
+    if (toilePanel === undefined || toileTimer !== undefined) return;
+    toileTimer = setTimeout(() => {
+      toileTimer = undefined;
+      pushToile();
+    }, 120);
+  };
+  const openToile = () => {
+    if (toilePanel) {
+      toilePanel.reveal();
+      pushToile();
+      return;
+    }
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    toilePayload = "";
+    toileDirty = false;
+    const panel = vscode.window.createWebviewPanel(
+      "redwidow.toile",
+      `${PRODUCT_NAME} · Toile`,
+      redwidowColumn(),
+      {
+        enableScripts: true,
+        enableCommandUris: false,
+        retainContextWhenHidden: true,
+        localResourceRoots: [media],
+      },
+    );
+    toilePanel = panel;
+    panel.iconPath = vscode.Uri.joinPath(media, "logo-small.svg");
+    const uri = (...parts: string[]) =>
+      panel.webview.asWebviewUri(vscode.Uri.joinPath(media, ...parts)).toString();
+    panel.webview.html = toileHtml({
+      locale: getUiLocale(),
+      i18nUri: uri("i18n.js"),
+      palette: currentPalette(),
+      nonce: makeNonce(),
+      cspSource: panel.webview.cspSource,
+      scriptUri: uri("toile.js"),
+      styleUri: uri("css", "toile.css"),
+    });
+    panelTimes.set(panel, { start: Date.now(), sent: false, rendered: false });
+    panelMark(panel, "Toile", "création");
+    panel.onDidDispose(() => {
+      if (toilePanel === panel) {
+        toilePanel = undefined;
+        toileReady = false;
+        toilePayload = "";
+        toileDirty = false;
+        if (toileTimer !== undefined) clearTimeout(toileTimer);
+        toileTimer = undefined;
+      }
+      void saveWindows();
+    });
+    panel.onDidChangeViewState(() => {
+      if (panel.visible && toileDirty) pushToile();
+    });
+    // Liste fermée : la page ne décide de rien, elle signale seulement qu'elle est prête, rendue ou veut une vue.
+    panel.webview.onDidReceiveMessage((raw: unknown) => {
+      const message = parseToileMessage(raw);
+      if (message?.type === "ready") {
+        if (toileReady) return;
+        toileReady = true;
+        panelMark(panel, "Toile", "prêt");
+        void panel.webview.postMessage(localeMessage());
+        toilePayload = "";
+        pushToile();
+        return;
+      }
+      if (message?.type === "rendered") {
+        if (toileReady) firstRenderMark(panel, "Toile");
+        return;
+      }
+      if (message?.type === "refresh" && toileReady) {
+        void panel.webview.postMessage(localeMessage());
+        toilePayload = "";
+        pushToile();
       }
     });
     void saveWindows();
@@ -5208,6 +5348,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand("redwidow.openTerminal", () => void pickContainerTerminal()),
     vscode.commands.registerCommand("redwidow.openMonitor", () => openMonitor()),
     vscode.commands.registerCommand("redwidow.openKillchain", () => openKillchain()),
+    vscode.commands.registerCommand("redwidow.openToile", () => openToile()),
     vscode.commands.registerCommand("redwidow.trustRepoPolicy", () => void approveRepoPolicy()),
     vscode.commands.registerCommand("redwidow.configureBurp", () => openStudio("integrations")),
     vscode.commands.registerCommand("redwidow.testBurp", async () => {
@@ -5629,6 +5770,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         bypassHosts.get(id)?.dispose();
         bypassHosts.delete(id);
         slots.delete(id);
+        activities.delete(id);
+        toileViews.delete(id);
       }
       proposedLinks.clear();
       folder = folders.length === 1 ? folders[0] : undefined;
@@ -5725,6 +5868,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       else if (entry.kind === "cockpit") openCockpit();
       else if (entry.kind === "settings") openStudio();
       else if (entry.kind === "killchain") openKillchain();
+      else if (entry.kind === "toile") openToile();
     }
     if (pendingTerminalRestore.length > 0) {
       try {

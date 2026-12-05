@@ -1,0 +1,225 @@
+/*
+ * Page « Toile » : activité du moteur en direct. Chargée après base.css ; aucune palette, police ni couleur
+ * propre : uniquement les jetons de base.css. Les classes (`tl-*`) et attributs (`data-status`, `data-kind`)
+ * posés par toile.js portent l'état ; le lot d'animations s'y accroche sans toucher au rendu statique.
+ */
+body.toile {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+#toile-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jn-s2) var(--jn-s3);
+  padding: var(--jn-s2) var(--jn-gutter);
+  border-bottom: 1px solid var(--jn-line);
+}
+#toile-title {
+  display: flex;
+  align-items: center;
+  gap: var(--jn-s2);
+  margin: 0;
+  font-size: var(--jn-fs);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+#toile-context {
+  min-width: 0;
+  white-space: nowrap;
+}
+.toile-counts,
+.toile-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jn-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toile-counts {
+  margin-left: auto;
+}
+.tl-count {
+  padding: 2px var(--jn-s3);
+  border: 1px solid var(--jn-line);
+  border-radius: var(--jn-r-pill);
+  font-size: var(--jn-fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--jn-muted);
+}
+.tl-count-pending {
+  border-color: var(--jn-accent-edge);
+  color: var(--vscode-foreground);
+}
+.tl-count-error {
+  border-color: var(--jn-err);
+  color: var(--jn-err);
+}
+.tl-count-denied {
+  border-style: dashed;
+  border-color: var(--jn-warn);
+  color: var(--jn-warn);
+}
+#toile-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.toile-svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+}
+#toile-empty {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--jn-s5);
+  text-align: center;
+}
+.toile-legend {
+  flex: none;
+  justify-content: center;
+  padding: var(--jn-s2) var(--jn-gutter);
+  border-top: 1px solid var(--jn-line);
+  font-size: var(--jn-fs-xs);
+  color: var(--jn-muted);
+}
+.tl-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--jn-s1);
+}
+/* ───────────────────────────── Fond : secteurs et anneaux ───────────────────────────── */
+.tl-ring,
+.tl-sector {
+  fill: none;
+  stroke: var(--jn-line);
+  stroke-width: 1;
+}
+.tl-ring {
+  stroke-dasharray: 4 6;
+}
+/* ───────────────────────────── Fils ───────────────────────────── */
+.tl-wire {
+  stroke: var(--jn-line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+.tl-thread.tl-status-pending .tl-wire {
+  stroke: var(--jn-accent);
+}
+.tl-thread.tl-status-ok .tl-wire {
+  stroke: var(--jn-ok);
+}
+.tl-thread.tl-status-error .tl-wire {
+  stroke: var(--jn-err);
+}
+.tl-thread.tl-status-denied .tl-wire {
+  stroke: var(--jn-warn);
+  stroke-dasharray: 6 6;
+}
+.tl-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.tl-cut {
+  color: var(--jn-warn);
+}
+/* ───────────────────────────── Nœuds ───────────────────────────── */
+.tl-node-disc {
+  fill: var(--jn-widget);
+  stroke: var(--jn-line-strong);
+  stroke-width: 2;
+}
+.tl-glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tl-dot {
+  fill: currentColor;
+  stroke: none;
+}
+.tl-node {
+  color: var(--vscode-foreground);
+}
+.tl-node.tl-status-pending {
+  color: var(--jn-accent);
+}
+.tl-node.tl-status-pending .tl-node-disc {
+  stroke: var(--jn-accent);
+}
+.tl-node.tl-status-ok {
+  color: var(--jn-ok);
+}
+.tl-node.tl-status-ok .tl-node-disc {
+  stroke: var(--jn-ok);
+}
+.tl-node.tl-status-error {
+  color: var(--jn-err);
+}
+.tl-node.tl-status-error .tl-node-disc {
+  stroke: var(--jn-err);
+}
+/* Refusé : nœud éteint, contour en tirets, cadenas. */
+.tl-node.tl-status-denied {
+  color: var(--jn-faint);
+  opacity: 0.7;
+}
+.tl-node.tl-status-denied .tl-node-disc {
+  stroke: var(--jn-warn);
+  stroke-dasharray: 5 4;
+}
+.tl-label {
+  fill: var(--jn-muted);
+  font-family: var(--jn-mono);
+  font-size: 14px;
+  text-anchor: middle;
+}
+/* ───────────────────────────── Badges « +N » et sous-agents ───────────────────────────── */
+.tl-badge-bg {
+  fill: var(--jn-widget);
+  stroke: var(--jn-line-strong);
+  stroke-width: 1.5;
+}
+.tl-badge-text {
+  fill: var(--vscode-foreground);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tl-agent {
+  color: var(--jn-secondary);
+}
+.tl-agent .rw-spider {
+  --rw-red: var(--jn-secondary);
+}
+.tl-agent .tl-mini {
+  opacity: 0.75;
+}
+.tl-agent.tl-active .tl-mini {
+  opacity: 1;
+}
+body.vscode-high-contrast .tl-node-disc,
+body.vscode-high-contrast-light .tl-node-disc,
+body.vscode-high-contrast .tl-wire,
+body.vscode-high-contrast-light .tl-wire {
+  stroke: var(--vscode-contrastBorder, var(--vscode-foreground));
+}

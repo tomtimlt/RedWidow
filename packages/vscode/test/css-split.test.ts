@@ -11,6 +11,7 @@ import {
   programHtml,
   sessionsHtml,
   studioHtml,
+  toileHtml,
   viewerHtml,
 } from "../src/logic/html.js";
 import { CSS_FILES, readCssFile } from "./css.js";
@@ -30,6 +31,7 @@ const PAGES: [string, string, (o: CockpitHtmlOptions & { uiUri: string }) => str
   ["sessions", "sessions", sessionsHtml],
   ["studio", "studio", studioHtml],
   ["killchain", "killchain", killchainHtml],
+  ["toile", "toile", toileHtml],
   ["viewer", "viewer", (o) => viewerHtml({ ...o, kind: "monitor" })],
 ];
 const links = (html: string) =>
@@ -104,6 +106,7 @@ describe("fichiers de media/css", () => {
       "sessions",
       "studio",
       "killchain",
+      "toile",
       "viewer",
     ])
       expect(extension).toContain(`"css", "${sheet}.css"`);

@@ -1734,6 +1734,34 @@
       "{0} item{1}: open the full screen view for the interactive graph.",
   };
 
+  // packages/messages/src/ui-domains/toile.ts
+  var toileEn = {
+    Toile: "Web",
+    "Compteurs d'activité": "Activity counters",
+    "Activité de l'agent sur la Toile": "Agent activity on the Web",
+    "Aucune activité pour ce chat.": "No activity for this chat.",
+    "Types de cible": "Target types",
+    "Actions : {0}": "Actions: {0}",
+    "Refusées : {0}": "Denied: {0}",
+    "Erreurs : {0}": "Errors: {0}",
+    "En cours : {0}": "Pending: {0}",
+    "Toile : fichiers": "Web: files",
+    "Toile : commandes": "Web: commands",
+    "Toile : hôtes": "Web: hosts",
+    "Toile : recherches": "Web: queries",
+    "Toile : outils": "Web: tools",
+    "Toile : agents": "Web: agents",
+    "+{0}": "+{0}",
+    "{0} cibles masquées dans ce secteur": "{0} hidden targets in this sector",
+    "Toile : cible en cours": "Web: pending target",
+    "Toile : cible réussie": "Web: successful target",
+    "Toile : cible en erreur": "Web: failed target",
+    "Toile : cible refusée": "Web: denied target",
+    "Sous-agent {0}": "Sub-agent {0}",
+    "Sous-agent {0} (actif)": "Sub-agent {0} (active)",
+    "Araignée centrale : agent principal": "Central spider: main agent",
+  };
+
   // packages/messages/src/ui-domains/viewer.ts
   var viewerEn = {
     "Monitor — lecture seule, ce n'est pas un shell": "Monitor — read-only, not a shell",
@@ -1775,6 +1803,7 @@
     ...engagementEn,
     ...sessionsEn,
     ...viewerEn,
+    ...toileEn,
   };
   var currentLocale = "fr";
   var getUiLocale = () => currentLocale;

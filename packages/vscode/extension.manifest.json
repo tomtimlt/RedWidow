@@ -126,6 +126,11 @@
         "icon": "$(type-hierarchy)"
       },
       {
+        "command": "redwidow.openToile",
+        "title": "%command.openToile%",
+        "icon": "$(type-hierarchy)"
+      },
+      {
         "command": "redwidow.focusChat",
         "title": "%command.focusChat%",
         "icon": "$(comment)"
@@ -324,6 +329,10 @@
         },
         {
           "command": "redwidow.openKillchain",
+          "when": "false"
+        },
+        {
+          "command": "redwidow.openToile",
           "when": "false"
         },
         {

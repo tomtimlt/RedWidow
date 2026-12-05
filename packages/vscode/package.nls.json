@@ -22,6 +22,7 @@
   "command.openEngagement": "RedWidow: Open the engagement",
   "command.openSessions": "RedWidow: Open the sessions grid",
   "command.openKillchain": "RedWidow: Open the Kill chain",
+  "command.openToile": "RedWidow: Open the Web (live agent activity)",
   "command.focusChat": "RedWidow: Focus the main chat",
   "command.setToken": "RedWidow: Set token",
   "command.clearToken": "RedWidow: Clear token",

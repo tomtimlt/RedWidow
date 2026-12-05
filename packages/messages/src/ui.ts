@@ -10,6 +10,7 @@ import { redwidowEn } from "./ui-domains/redwidow.js";
 import { resourcesEn } from "./ui-domains/resources.js";
 import { sessionsEn } from "./ui-domains/sessions.js";
 import { studioEn } from "./ui-domains/studio.js";
+import { toileEn } from "./ui-domains/toile.js";
 import { viewerEn } from "./ui-domains/viewer.js";
 
 /** Les clés sont les textes produit français ; les valeurs dynamiques restent des données. */
@@ -26,6 +27,7 @@ export const UI_EN: Readonly<Record<string, string>> = {
   ...engagementEn,
   ...sessionsEn,
   ...viewerEn,
+  ...toileEn,
 };
 let currentLocale: Locale = "fr";
 export const getUiLocale = (): Locale => currentLocale;
