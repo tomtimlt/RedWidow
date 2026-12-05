@@ -374,7 +374,7 @@ const COCKPIT_VIEW = {
     workspace: "/home/user/projets/htb/box-1/engagement",
   },
 };
-const STUDIO_PAGES_PREVIEW = ["project", "containers", "atlas", "killchain"] as const;
+const STUDIO_PAGES_PREVIEW = ["project", "containers", "atlas", "appearance"] as const;
 const studioView = (page: string) => ({
   type: "view",
   page,
@@ -709,6 +709,16 @@ describe("pages de prévisualisation", () => {
         kind: "studio" as const,
         view: studioView(p),
       })),
+      // Aucun projet : l'action principale devient « Créer un projet ».
+      {
+        name: "studio-project-empty",
+        kind: "studio" as const,
+        view: {
+          ...studioView("project"),
+          projectChoices: { activeId: null, projects: [] },
+          projectSummary: undefined,
+        },
+      },
     ];
     for (const p of pages) writeHostPage(dir, cspSource, p.name, p.kind, p.view);
     // Toile : même vue que l'hôte (`foldActivity` puis `toileView`), injectée par un message `view` simulé.

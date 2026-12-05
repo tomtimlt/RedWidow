@@ -1670,6 +1670,14 @@
     "Attendez la fin du travail en cours pour changer de projet.":
       "Wait for the current task to finish before switching projects.",
     "Aucun projet actif": "No active project",
+    "Préparer la mission": "Prepare the mission",
+    "Créer un projet": "Create a project",
+    "Autres actions du projet": "More project actions",
+    "Ouvrir l’espace de travail": "Open the workspace",
+    "Choisir le profil": "Choose the profile",
+    Danger: "Danger",
+    "Retire le projet de RedWidow. Le dossier, les conteneurs, les journaux et les notes restent sur le disque. Une confirmation est demandée.":
+      "Removes the project from RedWidow. The folder, containers, logs and notes stay on disk. A confirmation is requested.",
     "Gestion des projets": "Project management",
     "Choisir un projet": "Choose a project",
     "Nouveau projet": "New project",

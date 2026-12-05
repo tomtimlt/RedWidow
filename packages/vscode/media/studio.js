@@ -486,25 +486,6 @@ function start() {
     navSignature = signature;
     while (nav.firstChild) nav.removeChild(nav.firstChild);
     nav.append(el("div", "studio-nav-title", t("Réglages")));
-    const language = el("label", "studio-help", t("Langue"));
-    language.htmlFor = "studio-locale";
-    const locale = el("select", "studio-project-control");
-    locale.id = "studio-locale";
-    locale.setAttribute("aria-label", t("Langue"));
-    for (const [value, label] of [
-      ["fr", "FR"],
-      ["en", "EN"],
-    ]) {
-      const option = el("option", "", label);
-      option.value = value;
-      locale.append(option);
-    }
-    locale.value = globalThis.RedWidowI18n?.getLocale() ?? "fr";
-    locale.addEventListener("change", () => {
-      if (locale.value === "fr" || locale.value === "en")
-        vscode.postMessage({ type: "setLocale", locale: locale.value });
-    });
-    nav.append(language, locale);
     const active = view.projectChoices?.projects?.find(
       (project) => project.id === view.projectChoices.activeId,
     );
@@ -978,6 +959,26 @@ function start() {
         ),
       );
     }
+    // Langue de l'interface : l'hôte relit la préférence et rafraîchit toutes les vues.
+    const language = el("label", "studio-help", t("Langue"));
+    language.htmlFor = "studio-locale";
+    const locale = el("select", "studio-project-control");
+    locale.id = "studio-locale";
+    locale.setAttribute("aria-label", t("Langue"));
+    for (const [value, label] of [
+      ["fr", "FR"],
+      ["en", "EN"],
+    ]) {
+      const option = el("option", "", label);
+      option.value = value;
+      locale.append(option);
+    }
+    locale.value = globalThis.RedWidowI18n?.getLocale() ?? "fr";
+    locale.addEventListener("change", () => {
+      if (locale.value === "fr" || locale.value === "en")
+        vscode.postMessage({ type: "setLocale", locale: locale.value });
+    });
+    sec.append(language, locale);
     const group = el("div", "pal-grid");
     group.setAttribute("role", "radiogroup");
     group.setAttribute("aria-label", t("Jeu de couleurs"));
@@ -2318,15 +2319,104 @@ function start() {
     if (page === "project") {
       const sec = el("section", "studio-card");
       sec.append(el("h2", "", t("Projet")));
-      for (const [label, type] of [
-        [t("Ouvrir l’espace RedWidow"), "openWorkspace"],
-        [t("Préparer et vérifier les fichiers de mission"), "prepareMission"],
-      ]) {
-        const button = el("button", "ghost", label);
-        button.type = "button";
-        button.addEventListener("click", () => vscode.postMessage({ type }));
-        sec.append(button);
-      }
+      const choices = view.projectChoices;
+      const projectBusy = view.projectBusy === true;
+      const current = Array.isArray(choices?.projects)
+        ? choices.projects.find((p) => p.id === choices.activeId)
+        : undefined;
+      // Carte « projet actif » (affichée une seule fois) : une action principale, un menu « … » pour le reste.
+      // Chaque clic ne fait que demander ; l'hôte relit le projet et confirme les actions destructrices.
+      let goCreate = () => {};
+      const active = el("div", "studio-project-active");
+      active.append(el("p", "studio-kicker", t("Projet actif")));
+      active.append(
+        el("p", "studio-project-active-name", current?.name ?? t("Aucun projet actif")),
+      );
+      if (current) active.append(el("p", "studio-project-path", current.workspace));
+      const actions = el("div", "studio-project-actions");
+      const primary = el(
+        "button",
+        "primary",
+        current ? t("Préparer la mission") : t("Créer un projet"),
+      );
+      primary.type = "button";
+      primary.id = current ? "project-prepare" : "project-new";
+      primary.addEventListener("click", () => {
+        if (current) vscode.postMessage({ type: "prepareMission" });
+        else goCreate();
+      });
+      const menuWrap = el("div", "studio-menu");
+      const menuButton = el("button", "ghost studio-menu-button");
+      menuButton.type = "button";
+      menuButton.id = "project-menu-button";
+      menuButton.textContent = "…";
+      menuButton.setAttribute("aria-label", t("Autres actions du projet"));
+      menuButton.setAttribute("aria-haspopup", "menu");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-controls", "project-menu");
+      const menu = el("div", "studio-menu-list");
+      menu.id = "project-menu";
+      menu.setAttribute("role", "menu");
+      menu.hidden = true;
+      const setMenu = (open) => {
+        menu.hidden = !open;
+        menuButton.setAttribute("aria-expanded", String(open));
+      };
+      menuButton.addEventListener("click", () => setMenu(menu.hidden));
+      menu.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          setMenu(false);
+          menuButton.focus?.();
+        }
+      });
+      const menuItem = (id, label, onClick, needsProject) => {
+        const item = el("button", "ghost", label);
+        item.type = "button";
+        item.id = id;
+        item.setAttribute("role", "menuitem");
+        item.disabled = needsProject && (!current || projectBusy);
+        item.addEventListener("click", () => {
+          if (item.disabled) return;
+          setMenu(false);
+          onClick(item);
+        });
+        menu.append(item);
+        return item;
+      };
+      menuItem(
+        "project-rename",
+        t("Renommer…"),
+        (item) => {
+          item.disabled = true;
+          vscode.postMessage({ type: "renameProject", projectId: current.id });
+        },
+        true,
+      );
+      menuItem(
+        "project-export",
+        t("Exporter…"),
+        (item) => {
+          item.disabled = true;
+          vscode.postMessage({ type: "exportProject", projectId: current.id });
+        },
+        true,
+      );
+      menuItem(
+        "project-workspace",
+        t("Ouvrir l’espace de travail"),
+        () => vscode.postMessage({ type: "openWorkspace" }),
+        false,
+      );
+      menuItem(
+        "project-profile",
+        t("Choisir le profil"),
+        () => vscode.postMessage({ type: "open", page: "integrations" }),
+        false,
+      );
+      menuWrap.append(menuButton, menu);
+      actions.append(primary, menuWrap);
+      active.append(actions);
+      sec.append(active);
       const repoPolicy = view.repoPolicy;
       if (repoPolicy && typeof repoPolicy.state === "string") {
         const policySec = el("div", "studio-project-active");
@@ -2352,9 +2442,7 @@ function start() {
         }
         sec.append(policySec);
       }
-      const choices = view.projectChoices;
       if (choices && Array.isArray(choices.projects)) {
-        const projectBusy = view.projectBusy === true;
         if (projectBusy)
           sec.append(
             el(
@@ -2394,14 +2482,6 @@ function start() {
           pickers.push(pick);
           return pick;
         };
-        const current = choices.projects.find((p) => p.id === choices.activeId);
-        const active = el("div", "studio-project-active");
-        active.append(el("p", "studio-kicker", t("Projet actif")));
-        active.append(
-          el("p", "studio-project-active-name", current?.name ?? t("Aucun projet actif")),
-        );
-        if (current) active.append(el("p", "studio-project-path", current.workspace));
-        sec.append(active);
         if (choices.projects.length === 0) projectPanel = "create";
         else if (projectPanel === null) projectPanel = "choose";
         const tabs = el("div", "studio-project-tabs");
@@ -2477,8 +2557,6 @@ function start() {
             vscode.postMessage({ type: "activateProject", projectId: select.value });
           });
           update2();
-          const rename = el("button", "ghost", t("Renommer…"));
-          const remove = el("button", "ghost", t("Supprimer…"));
           const program = el("button", "ghost", t("Fiche programme…"));
           program.type = "button";
           program.id = "project-program";
@@ -2489,35 +2567,6 @@ function start() {
           engagement.addEventListener("click", () =>
             vscode.postMessage({ type: "openEngagement" }),
           );
-          const exportButton = el("button", "ghost", t("Exporter…"));
-          exportButton.type = "button";
-          exportButton.id = "project-export";
-          exportButton.addEventListener("click", () => {
-            if (exportButton.disabled) return;
-            exportButton.disabled = true;
-            vscode.postMessage({ type: "exportProject", projectId: select.value });
-          });
-          rename.type = remove.type = "button";
-          rename.id = "project-rename";
-          remove.id = "project-delete";
-          const managementState = () => {
-            rename.disabled =
-              remove.disabled =
-              exportButton.disabled =
-                projectBusy || !select.value;
-          };
-          select.addEventListener("change", managementState);
-          for (const [button, type] of [
-            [rename, "renameProject"],
-            [remove, "deleteProject"],
-          ]) {
-            button.addEventListener("click", () => {
-              if (button.disabled) return;
-              rename.disabled = remove.disabled = true;
-              vscode.postMessage({ type, projectId: select.value });
-            });
-          }
-          managementState();
           // Projet « non associé » (ADR 0053) : badge et déplacement confirmé par l'hôte, sans chemin.
           const relocateRow = el("div", "studio-project-relocate");
           relocateRow.id = "project-relocate";
@@ -2549,17 +2598,7 @@ function start() {
             ...(containers.length === 0 ? [el("p", "studio-help", noContainerText)] : []),
           );
           relocateState();
-          choosePanel.append(
-            label2,
-            select,
-            relocateRow,
-            activate,
-            program,
-            engagement,
-            exportButton,
-            rename,
-            remove,
-          );
+          choosePanel.append(label2, select, relocateRow, activate, program, engagement);
         }
         // ADR 0053 : un seul parcours. Le conteneur est obligatoire ; l'hôte relit son dossier partagé.
         const label = el("label", "studio-help", t("Nom du nouveau projet"));
@@ -2617,6 +2656,10 @@ function start() {
           vscode.postMessage({ type: "importProject", container: containerSelect.value });
         });
         update();
+        goCreate = () => {
+          showPanel("create");
+          name.focus?.();
+        };
         createPanel.append(
           el("p", "studio-help", t("Choisissez le conteneur du projet, puis donnez-lui un nom.")),
           containerLabel,
@@ -2725,6 +2768,31 @@ function start() {
         sec.append(error);
       }
       main.append(sec);
+      if (current) {
+        // Zone « Danger » : la suppression n'est qu'une demande, l'hôte affiche la confirmation modale (nom rappelé).
+        const danger = el("section", "studio-card studio-danger");
+        danger.append(
+          el("h2", "", t("Danger")),
+          el(
+            "p",
+            "studio-help",
+            t(
+              "Retire le projet de RedWidow. Le dossier, les conteneurs, les journaux et les notes restent sur le disque. Une confirmation est demandée.",
+            ),
+          ),
+        );
+        const remove = el("button", "ghost danger", t("Supprimer…"));
+        remove.type = "button";
+        remove.id = "project-delete";
+        remove.disabled = projectBusy;
+        remove.addEventListener("click", () => {
+          if (remove.disabled) return;
+          remove.disabled = true;
+          vscode.postMessage({ type: "deleteProject", projectId: current.id });
+        });
+        danger.append(remove);
+        main.append(danger);
+      }
       return;
     }
     if (page === "containers" || page === "system") {

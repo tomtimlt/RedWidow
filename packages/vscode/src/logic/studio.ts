@@ -17,7 +17,6 @@ export const STUDIO_PAGES = [
   "project",
   "accounts",
   "containers",
-  "killchain",
   "audit",
   "integrations",
   "providers",
@@ -35,7 +34,6 @@ const GROUPS: Record<StudioPage, StudioGroup> = {
   project: "project",
   accounts: "project",
   containers: "project",
-  killchain: "project",
   audit: "project",
   integrations: "project",
   providers: "global",
@@ -53,7 +51,6 @@ const LABELS: Record<StudioPage, string> = {
   accounts: "Comptes de test",
   containers: "Conteneurs",
   atlas: "Atlas",
-  killchain: "Kill chain",
   audit: "Audit",
   integrations: "Intégrations",
   providers: "Fournisseurs",
@@ -67,6 +64,14 @@ export function studioLabel(page: StudioPage): string {
 
 export function isStudioPage(value: string): value is StudioPage {
   return (STUDIO_PAGES as readonly string[]).includes(value);
+}
+
+/**
+ * Page à afficher pour une valeur mémorisée ou reçue : la Kill chain n'est plus une page des réglages
+ * (elle a son panneau), et toute valeur inconnue retombe sur le projet.
+ */
+export function normalizeStudioPage(value: unknown): StudioPage {
+  return typeof value === "string" && isStudioPage(value) ? value : "project";
 }
 
 export type StudioMessage =
@@ -380,9 +385,10 @@ export function parseStudioMessage(raw: unknown): StudioMessage | null {
     keys.length === 2 &&
     keys.includes("page") &&
     typeof m.page === "string" &&
-    isStudioPage(m.page)
+    (isStudioPage(m.page) || m.page === "killchain")
   ) {
-    return { type: "open", page: m.page };
+    // Ancienne page « killchain » : retombe sur le projet (la Kill chain a son propre panneau).
+    return { type: "open", page: normalizeStudioPage(m.page) };
   }
   return null;
 }

@@ -330,3 +330,23 @@ it("proposedProjectName borne le nom de base du dossier", () => {
   expect(proposedProjectName("/a/b/Client X")).toBe("Client X");
   expect(proposedProjectName(`/a/${"x".repeat(200)}`)).toHaveLength(80);
 });
+
+it("la suppression demande la confirmation hôte avec le nom du projet et ne s'exécute pas sans elle", async () => {
+  const dir = await temp();
+  const id = await createSelectedProject(dir, "Mission Alpha", dir, "kali-1");
+  const demandes: string[] = [];
+  const host = (accord: boolean) => ({
+    busy: () => false,
+    isCurrent: () => true,
+    rename: async () => undefined,
+    confirmRemove: async (name: string) => {
+      demandes.push(name);
+      return accord;
+    },
+  });
+  expect(await manageSelectedProject(dir, id, "remove", host(false))).toBe(false);
+  expect((await readProjectChoices(dir)).projects.map((p) => p.id)).toEqual([id]);
+  expect(await manageSelectedProject(dir, id, "remove", host(true))).toBe(true);
+  expect((await readProjectChoices(dir)).projects).toEqual([]);
+  expect(demandes).toEqual(["Mission Alpha", "Mission Alpha"]);
+});

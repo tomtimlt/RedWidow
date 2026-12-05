@@ -191,6 +191,7 @@ import { shortcutLabel } from "../logic/shortcuts.js";
 import { readSources } from "../logic/sources.js";
 import {
   creationContainers,
+  normalizeStudioPage,
   type ObservedMission,
   observeMission,
   parseStudioMessage,
@@ -4226,12 +4227,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
   };
   const openStudio = (page?: StudioPage) => {
-    // La Kill chain n'est plus une page des réglages : elle a son propre panneau.
-    if (page === "killchain") {
-      openKillchain();
-      return;
-    }
-    if (page !== undefined) studioPage = page;
+    if (page !== undefined) studioPage = normalizeStudioPage(page);
     if (studioPanel) {
       studioPanel.reveal();
       void pushStudio({}, true);
@@ -4541,11 +4537,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       if (message.type === "open") {
-        if (message.page === "killchain") {
-          openKillchain();
-          return;
-        }
-        studioPage = message.page;
+        studioPage = normalizeStudioPage(message.page);
       }
       if (message.type === "openCockpit") {
         openCockpit();

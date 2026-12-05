@@ -407,6 +407,47 @@ select.studio-project-control {
   font-size: var(--jn-fs-xs);
   overflow-wrap: anywhere;
 }
+/* Action principale du projet actif et menu « … ». */
+.studio-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.studio-menu {
+  position: relative;
+}
+.studio-menu-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 4px;
+  border: 1px solid var(--jn-line);
+  border-radius: var(--jn-r-md);
+  background: var(--jn-raise);
+}
+.studio-menu-list[hidden] {
+  display: none;
+}
+.studio-menu-list > button {
+  justify-content: flex-start;
+  text-align: left;
+}
+/* Zone « Danger » distincte de l'activité courante. */
+.studio-menu-button {
+  min-width: 36px;
+  font-weight: 700;
+}
+.studio-danger {
+  margin-top: var(--jn-s5, 20px);
+  border-color: color-mix(in srgb, var(--jn-err) 45%, var(--jn-line));
+}
 /* Onglets : soulignés, comme dans l'éditeur. */
 .studio-project-tabs {
   display: flex;
@@ -844,11 +885,6 @@ body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contra
   .studio-nav-btn[data-page="atlas"]
   .ico {
   color: var(--jn-rb-5);
-}
-body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
-  .studio-nav-btn[data-page="killchain"]
-  .ico {
-  color: var(--jn-rb-2);
 }
 body[data-palette="multi"]:where(:not(.vscode-high-contrast, .vscode-high-contrast-light))
   .studio-nav-btn[data-page="appearance"]

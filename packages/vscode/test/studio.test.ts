@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { studioHtml } from "../src/logic/html.js";
 import {
   creationContainers,
+  normalizeStudioPage,
   observeMission,
   parseStudioMessage,
   STUDIO_PAGES,
@@ -326,10 +327,7 @@ describe("navigation en deux rubriques", () => {
 
   it("chaque page existante apparaît une seule fois, avec son libellé d'origine", () => {
     const entries = studio.STUDIO_GROUPS.flatMap((g) => g.pages).filter((p) => p[3] === undefined);
-    // La Kill chain a son propre panneau : elle reste un type de page mais n'est plus dans la nav.
-    expect([...entries.map((p) => p[0])].sort()).toEqual(
-      STUDIO_PAGES.filter((page) => page !== "killchain").sort(),
-    );
+    expect([...entries.map((p) => p[0])].sort()).toEqual([...STUDIO_PAGES].sort());
     for (const [key, label, icon] of entries) {
       expect(label).toBe(studioLabel(key as (typeof STUDIO_PAGES)[number]));
       expect([
@@ -384,6 +382,19 @@ describe("Kill chain hors des réglages", () => {
     expect(studio.killchainCount([])).toBeNull();
     expect(studio.killchainCount(undefined)).toBeNull();
     expect(studio.killchainCount(null)).toBeNull();
+  });
+
+  it("la Kill chain n'est plus une page des réglages : un état mémorisé retombe sur le projet", () => {
+    expect((STUDIO_PAGES as readonly string[]).includes("killchain")).toBe(false);
+    expect(normalizeStudioPage("killchain")).toBe("project");
+    expect(normalizeStudioPage(undefined)).toBe("project");
+    expect(normalizeStudioPage("n'importe quoi")).toBe("project");
+    expect(normalizeStudioPage("audit")).toBe("audit");
+    expect(parseStudioMessage({ type: "open", page: "killchain" })).toEqual({
+      type: "open",
+      page: "project",
+    });
+    expect(parseStudioMessage({ type: "open", page: "inconnue" })).toBeNull();
   });
 
   it("la navigation des réglages n'a plus d'entrée ni de compteur Kill chain", () => {
@@ -1207,13 +1218,11 @@ it("projets : conteneur obligatoire, création, dossier existant, import et dép
     projectId: second,
     container: "kali-b",
   });
-  // Export du projet sélectionné : aucun chemin n'est envoyé.
+  // Export du projet actif (menu « … ») : aucun chemin n'est envoyé.
   const exportButton = find((n) => n.id === "project-export");
-  choose2.value = second;
-  choose2.fire("change");
   expect(exportButton.disabled).toBe(false);
   exportButton.fire("click");
-  expect(sent.at(-1)).toEqual({ type: "exportProject", projectId: second });
+  expect(sent.at(-1)).toEqual({ type: "exportProject", projectId: first });
   // Sans conteneur, le déplacement est désactivé avec le même texte.
   receive({
     data: {
@@ -1308,6 +1317,130 @@ it("projets : conteneur obligatoire, création, dossier existant, import et dép
   remove.fire("click");
   expect(sent.at(-1)).toEqual({ type: "deleteProject", projectId: first });
   expect(main.find((n) => n.textContent === "Délier le conteneur affiché")).toBeUndefined();
+});
+
+describe("page Projet : carte du projet actif, menu « … » et zone Danger", () => {
+  const first = "11111111-1111-4111-8111-111111111111";
+  const harness = () => {
+    const main = new StudioNode("main");
+    const nav = new StudioNode("nav");
+    const sent: unknown[] = [];
+    let receive: (event: { data: unknown }) => void = () => {};
+    runInNewContext(read(studioJs), {
+      TextEncoder,
+      setTimeout,
+      clearTimeout,
+      acquireVsCodeApi: () => ({ postMessage: (message: unknown) => sent.push(message) }),
+      document: {
+        addEventListener() {},
+        body: new StudioNode("body"),
+        getElementById: (id: string) =>
+          id === "studio-main" ? main : id === "studio-nav" ? nav : null,
+        createElement: (tag: string) => new StudioNode(tag),
+      },
+      window: {
+        RedWidowIcons: { create: () => new StudioNode("svg") },
+        addEventListener: (_type: string, listener: typeof receive) => {
+          receive = listener;
+        },
+      },
+    });
+    const find = (id: string) => main.find((n) => n.id === id);
+    const all = (predicate: (n: StudioNode) => boolean) => {
+      const out: StudioNode[] = [];
+      main.find((n) => {
+        if (predicate(n)) out.push(n);
+        return false;
+      });
+      return out;
+    };
+    return { main, sent, receive: (data: unknown) => receive({ data }), find, all };
+  };
+  const withProject = {
+    type: "view",
+    page: "project",
+    projectChoices: {
+      activeId: first,
+      projects: [{ id: first, name: "Premier", workspace: "/mission" }],
+    },
+  };
+
+  it("affiche le projet actif une seule fois, avec une action principale « Préparer la mission »", () => {
+    const h = harness();
+    h.receive(withProject);
+    expect(h.all((n) => n.className === "studio-project-active-name")).toHaveLength(1);
+    const primary = h.find("project-prepare");
+    expect(primary?.textContent).toBe("Préparer la mission");
+    expect(primary?.className).toBe("primary");
+    primary?.fire("click");
+    expect(h.sent.at(-1)).toEqual({ type: "prepareMission" });
+  });
+
+  it("sans projet actif, l'action principale est « Créer un projet » et n'envoie rien", () => {
+    const h = harness();
+    h.receive({ type: "view", page: "project", projectChoices: { activeId: null, projects: [] } });
+    const primary = h.find("project-new");
+    expect(primary?.textContent).toBe("Créer un projet");
+    expect(h.find("project-prepare")).toBeUndefined();
+    expect(h.find("project-delete")).toBeUndefined();
+    const before = h.sent.length;
+    primary?.fire("click");
+    expect(h.sent).toHaveLength(before);
+    expect(h.find("project-create-panel")?.hidden).toBe(false);
+  });
+
+  it("le menu « … » porte Renommer, Exporter, Ouvrir l'espace de travail et Choisir le profil", () => {
+    const h = harness();
+    h.receive(withProject);
+    const button = h.find("project-menu-button");
+    const menu = h.find("project-menu");
+    expect(menu?.hidden).toBe(true);
+    expect(button?.attributes.get("aria-expanded")).toBe("false");
+    button?.fire("click");
+    expect(menu?.hidden).toBe(false);
+    expect(button?.attributes.get("aria-expanded")).toBe("true");
+    expect(menu?.children.map((n) => n.textContent)).toEqual([
+      "Renommer…",
+      "Exporter…",
+      "Ouvrir l’espace de travail",
+      "Choisir le profil",
+    ]);
+    h.find("project-workspace")?.fire("click");
+    expect(h.sent.at(-1)).toEqual({ type: "openWorkspace" });
+    expect(menu?.hidden).toBe(true);
+    h.find("project-profile")?.fire("click");
+    expect(h.sent.at(-1)).toEqual({ type: "open", page: "integrations" });
+    h.find("project-rename")?.fire("click");
+    expect(h.sent.at(-1)).toEqual({ type: "renameProject", projectId: first });
+    expect(parseStudioMessage({ type: "open", page: "integrations" })).toEqual({
+      type: "open",
+      page: "integrations",
+    });
+  });
+
+  it("Supprimer est dans une zone Danger distincte et n'envoie qu'une demande (confirmation hôte)", () => {
+    const h = harness();
+    h.receive(withProject);
+    const remove = h.find("project-delete");
+    expect(remove?.textContent).toBe("Supprimer…");
+    // Hors de la carte du projet actif et hors du menu « … ».
+    expect(h.find("project-menu")?.find((n) => n.id === "project-delete")).toBeUndefined();
+    expect(remove?.closest("section")?.className).toContain("studio-danger");
+    remove?.fire("click");
+    expect(h.sent.at(-1)).toEqual({ type: "deleteProject", projectId: first });
+    expect(remove?.disabled).toBe(true);
+  });
+
+  it("pendant un travail en cours, les actions sur le projet sont désactivées", () => {
+    const h = harness();
+    h.receive({ ...withProject, projectBusy: true });
+    for (const id of ["project-rename", "project-export", "project-delete"])
+      expect(h.find(id)?.disabled).toBe(true);
+    const before = h.sent.length;
+    h.find("project-delete")?.fire("click");
+    h.find("project-rename")?.fire("click");
+    expect(h.sent).toHaveLength(before);
+  });
 });
 
 it("graphe : conserve la caméra, libère les observateurs et signale une erreur sans vider les trouvailles", () => {
@@ -1770,7 +1903,10 @@ it("Réglages : sélecteur FR/EN, mémoire privée et création conservées pend
       createElement: (tag: string) => new StudioNode(tag),
     },
     window: {
-      RedWidowIcons: { create: () => new StudioNode("svg") },
+      RedWidowIcons: {
+        create: () => new StudioNode("svg"),
+        createBrand: () => new StudioNode("svg"),
+      },
       addEventListener: (_type: string, listener: typeof receive) => {
         receive = listener;
       },
@@ -1787,7 +1923,12 @@ it("Réglages : sélecteur FR/EN, mémoire privée et création conservées pend
     if (!node) throw Error(id);
     return node;
   };
+  // La langue vit dans Apparence, plus dans la tête du menu.
   receive({ data: view });
+  expect(nav.find((node) => node.id === "studio-locale")).toBeUndefined();
+  expect(main.find((node) => node.id === "studio-locale")).toBeUndefined();
+  receive({ data: { ...view, page: "appearance" } });
+  expect(nav.find((node) => node.id === "studio-locale")).toBeUndefined();
   expect(field("studio-locale").children.map((node) => [node.value, node.textContent])).toEqual([
     ["fr", "FR"],
     ["en", "EN"],
@@ -1795,18 +1936,20 @@ it("Réglages : sélecteur FR/EN, mémoire privée et création conservées pend
   field("studio-locale").value = "en";
   field("studio-locale").fire("change");
   expect(sent.at(-1)).toEqual({ type: "setLocale", locale: "en" });
+  receive({ data: view });
   field("project-name").value = "Projet personnel";
   field("project-name").fire("input");
   field("project-summary").value = "Résumé privé";
   field("project-summary").fire("input");
   receive({ data: { type: "locale", locale: "en" } });
-  expect(field("studio-locale").value).toBe("en");
   expect(main.find((node) => node.textContent === "Save summary")).toBeDefined();
   expect(field("project-name").value).toBe("Projet personnel");
   expect(field("project-summary").value).toBe("Résumé privé");
   receive({ data: { type: "locale", locale: "fr" } });
   expect(main.find((node) => node.textContent === "Enregistrer le résumé")).toBeDefined();
   expect(field("project-summary").value).toBe("Résumé privé");
+  receive({ data: { ...view, page: "appearance" } });
+  expect(field("studio-locale").value).toBe("fr");
 });
 
 describe("page Audit : couverture", () => {
