@@ -1,19 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import {
-  CodedError,
-  prepareContainerProjectWorkspace,
-  resolveExegolContainer,
-  resolveKaliContainer,
-  type StoredProject,
-} from "@redwidow/core";
+import { resolveExegolContainer, resolveKaliContainer, type StoredProject } from "@redwidow/core";
 import { expect, it, vi } from "vitest";
 import { parseWebviewMessage } from "../src/logic/approval.js";
 import {
-  linkWithProjectWorkspace,
-  recoverWorkspaceLink,
+  linkContainerToProject,
   unlinkedContainerMentions,
 } from "../src/logic/project-container-link.js";
 
@@ -39,7 +29,7 @@ it("un conteneur lié est utilisable sans mention, pour les deux familles", () =
   expect(resolveExegolContainer(target, "exegol-lab", rows)).toBe("exegol-lab");
 });
 
-it("la carte et le cockpit partagent le même parcours vérifié, avant et après liaison", async () => {
+it("la carte et le cockpit partagent le même parcours, avant et après liaison", async () => {
   const project: StoredProject = {
     id: randomUUID(),
     name: "Démo",
@@ -47,60 +37,14 @@ it("la carte et le cockpit partagent le même parcours vérifié, avant et aprè
     containers: [],
   };
   const read = async () => ({ activeId: project.id, projects: [project] });
-  const prepare = vi.fn(async () => undefined);
   const link = vi.fn(async () => {
     project.containers = [...project.containers, "kali-1"];
     return "lié";
   });
   expect(
-    await linkWithProjectWorkspace("kali-1", {
-      read,
-      prepare,
-      prepareRuntime: async () => undefined,
-      link,
-    }),
+    await linkContainerToProject("kali-1", { read, prepareRuntime: async () => undefined, link }),
   ).toBe("lié");
-  expect(prepare).toHaveBeenCalledTimes(2);
   expect(link).toHaveBeenCalledOnce();
-});
-
-it("refuse un montage divergent avant de modifier l’allowlist", async () => {
-  const root = await mkdtemp(join(tmpdir(), "link-chat-"));
-  try {
-    const project: StoredProject = {
-      id: randomUUID(),
-      name: "Démo",
-      workspace: join(root, "projet"),
-      containers: [],
-    };
-    const { mkdir } = await import("node:fs/promises");
-    await mkdir(project.workspace);
-    await mkdir(join(root, "autre"));
-    const link = vi.fn(async () => undefined);
-    await expect(
-      linkWithProjectWorkspace("kali-1", {
-        read: async () => ({ activeId: project.id, projects: [project] }),
-        prepare: (candidate, name) =>
-          prepareContainerProjectWorkspace(candidate, name, {
-            listLabelPrefix: async () => [
-              {
-                name,
-                family: "kali",
-                state: "running",
-                image: "kali",
-                workspace: join(root, "autre"),
-              },
-            ],
-            execWorkspace: async () => [],
-          }),
-        prepareRuntime: async () => undefined,
-        link,
-      }),
-    ).rejects.toMatchObject({ code: "project.workspaceNotMounted" });
-    expect(link).not.toHaveBeenCalled();
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
 });
 
 it("refuse une liaison si le projet change pendant la préparation", async () => {
@@ -113,12 +57,11 @@ it("refuse une liaison si le projet change pendant la préparation", async () =>
   let activeId = project.id;
   const link = vi.fn(async () => undefined);
   await expect(
-    linkWithProjectWorkspace("kali-1", {
+    linkContainerToProject("kali-1", {
       read: async () => ({ activeId, projects: [project] }),
-      prepare: async () => {
+      prepareRuntime: async () => {
         activeId = randomUUID();
       },
-      prepareRuntime: async () => undefined,
       link,
     }),
   ).rejects.toMatchObject({ code: "project.absent" });
@@ -132,18 +75,17 @@ it("vérifie l’identité de la proposition avant toute préparation", async ()
     workspace: "/projet",
     containers: [],
   };
-  const prepare = vi.fn(async () => undefined);
+  const prepareRuntime = vi.fn(async () => undefined);
   const link = vi.fn(async () => undefined);
   await expect(
-    linkWithProjectWorkspace("kali-1", {
+    linkContainerToProject("kali-1", {
       expectedProjectId: randomUUID(),
       read: async () => ({ activeId: project.id, projects: [project] }),
-      prepare,
-      prepareRuntime: async () => undefined,
+      prepareRuntime,
       link,
     }),
   ).rejects.toMatchObject({ code: "project.absent" });
-  expect(prepare).not.toHaveBeenCalled();
+  expect(prepareRuntime).not.toHaveBeenCalled();
   expect(link).not.toHaveBeenCalled();
 });
 
@@ -169,23 +111,13 @@ it("un changement de dossier sous le même id annule la liaison avant l’allowl
   let current = project;
   const link = vi.fn(async () => undefined);
   await expect(
-    linkWithProjectWorkspace("kali-1", {
+    linkContainerToProject("kali-1", {
       read: async () => ({ activeId: project.id, projects: [current] }),
-      prepare: async () => {
+      prepareRuntime: async () => {
         current = { ...project, workspace: "/autre" };
       },
-      prepareRuntime: async () => undefined,
       link,
     }),
   ).rejects.toMatchObject({ code: "project.absent" });
   expect(link).not.toHaveBeenCalled();
-});
-
-it("l’auto-liaison ne récupère jamais une erreur de montage en choisissant une autre cible", async () => {
-  const error = new CodedError("project.workspaceNotMounted");
-  const recover = vi.fn(async () => "autre-conteneur");
-  await expect(recoverWorkspaceLink(error, true, recover)).rejects.toBe(error);
-  expect(recover).not.toHaveBeenCalled();
-  expect(await recoverWorkspaceLink(error, false, recover)).toBe("autre-conteneur");
-  expect(recover).toHaveBeenCalledOnce();
 });

@@ -5,19 +5,7 @@ import {
   type ProjectFile,
   parseMentions,
   promptForTargets,
-  type StoredProject,
 } from "@redwidow/core";
-
-/** Seule une liaison manuelle peut proposer une autre cible après un défaut de montage. */
-export async function recoverWorkspaceLink<T>(
-  error: unknown,
-  automatic: boolean,
-  recover: () => Promise<T>,
-): Promise<T> {
-  if (automatic || !(error instanceof CodedError) || error.code !== "project.workspaceNotMounted")
-    throw error;
-  return recover();
-}
 
 /** Une mention propose une liaison humaine ; elle ne donne jamais une permission. */
 export function unlinkedContainerMentions(
@@ -35,13 +23,12 @@ export function unlinkedContainerMentions(
   ];
 }
 
-/** Parcours partagé par le cockpit et la carte du chat : montage vérifié avant liaison. */
-export async function linkWithProjectWorkspace<T>(
+/** Parcours partagé par le cockpit et la carte du chat : le projet actif ne doit pas changer pendant la liaison. */
+export async function linkContainerToProject<T>(
   name: string,
   deps: {
     expectedProjectId?: string;
     read(): Promise<ProjectFile | null>;
-    prepare(project: StoredProject, name: string): Promise<unknown>;
     prepareRuntime(name: string): Promise<void>;
     link(name: string, projectId: string): Promise<T>;
   },
@@ -50,7 +37,6 @@ export async function linkWithProjectWorkspace<T>(
   const before = file && activeProject(file);
   if (!before || (deps.expectedProjectId !== undefined && before.id !== deps.expectedProjectId))
     throw new CodedError("project.absent");
-  await deps.prepare({ ...before, containers: [...new Set([...before.containers, name])] }, name);
   await deps.prepareRuntime(name);
   const freshFile = await deps.read();
   const fresh = freshFile && activeProject(freshFile);
@@ -61,6 +47,5 @@ export async function linkWithProjectWorkspace<T>(
   const after = afterFile && activeProject(afterFile);
   if (!after || after.id !== before.id || after.workspace !== before.workspace)
     throw new CodedError("project.absent");
-  await deps.prepare(after, name);
   return result;
 }

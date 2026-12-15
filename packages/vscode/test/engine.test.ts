@@ -1121,7 +1121,6 @@ describe("moteur : projet autonome, sans conteneur (ADR 0055)", () => {
     expect(await done).toBe(0);
     expect(received).toEqual(["premier tour"]);
     expect(seen).toEqual([cwd]);
-    expect(t.sent.some((m) => m.type === "mountIssue")).toBe(false);
     expect(t.sent.some((m) => m.type === "error")).toBe(false);
     expect(
       eventsOf(t.sent).some((e) => e.kind === "user.message" && e.text === "premier tour"),
@@ -1148,7 +1147,6 @@ describe("moteur : projet autonome, sans conteneur (ADR 0055)", () => {
     t.receive({ v: 1, type: "start", cwd });
     t.receive({ v: 1, type: "prompt", text: "x" });
     expect(await done).toBe(1);
-    expect(t.sent.some((m) => m.type === "mountIssue")).toBe(false);
     expect(JSON.stringify(t.sent.filter((m) => m.type === "error"))).toContain("project.invalid");
   });
 });

@@ -29,7 +29,6 @@ import {
   opencodeAuthFile,
   parseIntegrations,
   parseMentions,
-  prepareContainerProjectWorkspace,
   prepareKaliContainer,
   promptForTargets,
   pullDockerImage,
@@ -98,7 +97,6 @@ import {
 import { notifyWaitingHuman } from "../logic/continuation-notification.js";
 import { createEngineController } from "../logic/controller.js";
 import { awaitCreatedContainer } from "../logic/created-container-link.js";
-import { prepareEditorShellWorkspace } from "../logic/editor-shell-workspace.js";
 import type { Provider } from "../logic/effort.js";
 import {
   createEngagementControls,
@@ -157,8 +155,7 @@ import {
 } from "../logic/program-controls.js";
 import { exportProjectArchive, importProjectArchive } from "../logic/project-archive.js";
 import {
-  linkWithProjectWorkspace,
-  recoverWorkspaceLink,
+  linkContainerToProject,
   unlinkedContainerMentions,
 } from "../logic/project-container-link.js";
 import {
@@ -1025,15 +1022,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         token === null ? null : containerLogPath(token, randomBytes(4).toString("hex"));
       const projectFile = await readProjects(defaultConfigDir());
       const auditProject = projectFile === null ? null : activeProject(projectFile);
-      const workdir = await prepareEditorShellWorkspace(
-        auditProject?.containers.includes(plan.name)
-          ? () => prepareContainerProjectWorkspace(auditProject, plan.name, shellDocker())
-          : null,
-        (error) =>
-          void vscode.window.showWarningMessage(
-            t`Partage du projet non vérifié : terminal ouvert dans /workspace. ${formatError(error, getUiLocale())}`,
-          ),
-      );
       const { shellPath, shellArgs } = await prepareTerminal(
         plan.name,
         undefined,
@@ -1041,7 +1029,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           ? terminalShell(currentTerminalPrompt())
           : capturedShell(logPath, currentTerminalPrompt()),
         undefined,
-        workdir,
+        "/workspace",
       );
       const projectId = auditProject?.containers.includes(plan.name) ? auditProject.id : null;
       const term = vscode.window.createTerminal({
@@ -1102,48 +1090,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     projectChanging = true;
     try {
       expectedProjectId ??= (await readProjects(defaultConfigDir()))?.activeId ?? undefined;
-      return await linkWithProjectWorkspace(name, {
+      return await linkContainerToProject(name, {
         ...(expectedProjectId && { expectedProjectId }),
         read: () => readProjects(defaultConfigDir()),
-        prepare: (project, container) =>
-          prepareContainerProjectWorkspace(project, container, shellDocker()),
         prepareRuntime: prepareIfKali,
         link: async (container, projectId) => {
           await verifyContainer?.();
           return linkContainer(container, { expectedProjectId: projectId });
         },
-      });
-    } catch (error) {
-      return await recoverWorkspaceLink(error, verifyContainer !== undefined, async () => {
-        const create = t("Créer un conteneur pour ce projet");
-        const choose = t("Choisir un autre conteneur");
-        const choice = await vscode.window.showWarningMessage(
-          formatError(error, getUiLocale()),
-          { modal: true, detail: t("Créer un conteneur pour ce projet est recommandé.") },
-          create,
-          choose,
-        );
-        if (choice === create) openCockpit(true);
-        else if (choice === choose) {
-          const view = await loadCockpitView();
-          const options = view.containers.filter(
-            (row) => row.name !== name && row.state === "running" && row.exchange !== "missing",
-          );
-          const picked = await vscode.window.showQuickPick(
-            options.map((row) => ({
-              label: row.short,
-              description: row.workspace ?? "",
-              name: row.name,
-            })),
-            { title: choose },
-          );
-          if (picked) {
-            // Le prochain parcours doit prendre le verrou et refaire tous les contrôles.
-            projectChanging = false;
-            return await linkForProject(picked.name, expectedProjectId);
-          }
-        }
-        throw error;
       });
     } finally {
       projectChanging = false;
@@ -4865,24 +4819,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
         if (!root) return;
         await prepareMissionFolder(root);
-        const choices = await readProjectChoices(defaultConfigDir());
-        const current = choices.projects.find((p) => p.id === choices.activeId);
-        const rows = await shellDocker().listLabelPrefix();
-        const linked =
-          (await readProjects(defaultConfigDir()))?.projects.find((p) => p.id === current?.id)
-            ?.containers ?? [];
-        const stored = (await readProjects(defaultConfigDir()))?.projects.find(
-          (p) => p.id === current?.id,
-        );
-        const mappings: string[] = [];
-        if (stored)
-          for (const row of rows.filter((r) => linked.includes(r.name) && r.state === "running")) {
-            const target = await prepareContainerProjectWorkspace(stored, row.name, shellDocker());
-            mappings.push(`${row.name} : ${root} → ${target}`);
-          }
-        await vscode.window.showInformationMessage(
-          t`Dossier de mission : ${root}. ${mappings.join(" ; ") || t("Aucun montage lié vérifié : créez ou associez un conteneur avant de travailler.")}`,
-        );
+        await vscode.window.showInformationMessage(t`Dossier de mission : ${root}.`);
         await vscode.commands.executeCommand("workbench.files.action.focusFilesExplorer");
       } catch (error) {
         await vscode.window.showErrorMessage(formatError(error, getUiLocale()));

@@ -218,7 +218,6 @@ export const REASON_CODES = [
   "finding.pathNotSubset",
   "finding.invalidInput",
   "project.absent",
-  "project.workspaceNotMounted",
   "project.parentInvalid",
   "container.rootInvalid",
   "project.folderAlreadyProject",

@@ -286,8 +286,6 @@ export const reasons: Catalog = {
     `teardown item ${text(p.itemId)} is not in the approved campaign plan list`,
   "teardown.closeBlocked": (p) =>
     `closure blocked: ${text(p.count)} teardown items remaining (artifacts, accounts, infrastructure); tick them with record_teardown and a proof`,
-  "project.workspaceNotMounted": (p) =>
-    `Container ${text(p.container)} shares ${text(p.mounted)}, which does not contain project ${text(p.project)}. The agent and container would not see the same files.`,
   "project.absent": () => "no active project",
   "project.parentInvalid": () =>
     "folder refused: it must be absolute, exist, avoid symbolic links and not expose a sensitive path",
