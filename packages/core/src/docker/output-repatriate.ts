@@ -1,0 +1,313 @@
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readSync,
+  realpathSync,
+  rmSync,
+  writeSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { isInside } from "../cours/confine.js";
+import {
+  createOutputCapture,
+  OUTPUT_MAX_BYTES,
+  type OutputCapture,
+  type OutputStream,
+  type StreamSummary,
+} from "./output-capture.js";
+
+/** Plafonds du rapatriement (ADR 0055) : au-delà, les entrées restantes sont « non copiées ». */
+export const REPATRIATE_MAX_FILES = 256;
+export const REPATRIATE_MAX_FILE_BYTES = OUTPUT_MAX_BYTES;
+export const REPATRIATE_MAX_TOTAL_BYTES = 128 * 1024 * 1024;
+export const REPATRIATE_MAX_DEPTH = 8;
+
+const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
+
+/** Nom de boîte utilisable comme dossier du projet ; `undefined` si refusé. */
+export function safeBoxName(name: string): string | undefined {
+  return SAFE_NAME.test(name) && name !== "." && name !== ".." && name.length <= 128
+    ? name
+    : undefined;
+}
+
+/** Nom d'entrée copiable : ni `..`, ni `.`, ni séparateur, ni NUL. */
+function safeEntry(name: string): boolean {
+  return (
+    name !== "" &&
+    name !== "." &&
+    name !== ".." &&
+    !name.includes("\0") &&
+    !name.includes("/") &&
+    !name.includes("\\")
+  );
+}
+
+/** Bilan d'une copie. `copied` : chemins relatifs au dossier d'exécution, séparés par `/`. */
+export interface RepatriateReport {
+  copied: string[];
+  /** Liens, sockets, FIFO, périphériques ignorés. */
+  ignored: number;
+  /** Noms dangereux refusés. */
+  refused: number;
+  /** Entrées au-delà d'un plafond (nombre, taille, profondeur). */
+  notCopied: number;
+  /** Destinations déjà présentes, non écrasées. */
+  existing: number;
+  /** Copie impossible en bloc (destination hors du projet, erreur), sinon `undefined`. */
+  failed?: string;
+}
+
+function emptyReport(): RepatriateReport {
+  return { copied: [], ignored: 0, refused: 0, notCopied: 0, existing: 0 };
+}
+
+/** Crée un dossier de destination, sans suivre ni accepter un lien. Un dossier existant est toléré. */
+function ensureDir(path: string): void {
+  try {
+    mkdirSync(path, { mode: 0o700 });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+  }
+  const st = lstatSync(path);
+  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error("destination invalide");
+}
+
+/** Copie un fichier régulier en création exclusive ; `false` si le plafond d'octets est dépassé. */
+function copyFile(src: string, dst: string, limit: number): number | "exists" | "capped" {
+  const rfd = openSync(src, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    if (!fstatSync(rfd).isFile()) return "capped";
+    let wfd: number;
+    try {
+      wfd = openSync(
+        dst,
+        constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0),
+        0o600,
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") return "exists";
+      throw error;
+    }
+    let total = 0;
+    let capped = false;
+    try {
+      const buffer = Buffer.alloc(65_536);
+      for (;;) {
+        const n = readSync(rfd, buffer, 0, buffer.length, null);
+        if (n === 0) break;
+        total += n;
+        if (total > limit) {
+          capped = true;
+          break;
+        }
+        writeSync(wfd, buffer, 0, n);
+      }
+    } finally {
+      closeSync(wfd);
+    }
+    if (capped) {
+      rmSync(dst, { force: true });
+      return "capped";
+    }
+    return total;
+  } finally {
+    closeSync(rfd);
+  }
+}
+
+/**
+ * Copie `source` (dossier d'exécution côté hôte, dans le dossier d'échange de la boîte) vers
+ * `<projectOutputs>/<boîte>/<dossier d'exécution>/`. Ne supprime rien dans la boîte. Les liens et
+ * fichiers spéciaux sont ignorés, les noms dangereux refusés, la destination est créée sans
+ * écrasement ni suivi de lien et confinée au dossier du projet (parent de `projectOutputs`).
+ */
+export function repatriateOutputs({
+  source,
+  projectOutputs,
+  box,
+}: {
+  source: string;
+  projectOutputs: string;
+  box: string;
+}): RepatriateReport {
+  const report = emptyReport();
+  const boxName = safeBoxName(box);
+  const execName = source.split(/[\\/]/).pop() ?? "";
+  if (boxName === undefined || !safeEntry(execName)) {
+    report.failed = "nom de boîte ou de dossier invalide";
+    return report;
+  }
+  let destRoot: string;
+  try {
+    const sourceStat = lstatSync(source);
+    if (sourceStat.isSymbolicLink() || !sourceStat.isDirectory()) {
+      report.failed = "dossier source invalide";
+      return report;
+    }
+    const projectReal = realpathSync(dirname(projectOutputs));
+    ensureDir(projectOutputs);
+    const boxDir = join(projectOutputs, boxName);
+    ensureDir(boxDir);
+    destRoot = join(boxDir, execName);
+    ensureDir(destRoot);
+    if (!isInside(projectReal, realpathSync(destRoot), process.platform)) {
+      report.failed = "destination hors du projet";
+      return report;
+    }
+  } catch {
+    report.failed = "destination inutilisable";
+    return report;
+  }
+  let files = 0;
+  let total = 0;
+  const walk = (src: string, dst: string, rel: string, depth: number): void => {
+    let names: string[];
+    try {
+      names = readdirSync(src).sort();
+    } catch {
+      report.notCopied++;
+      return;
+    }
+    for (const name of names) {
+      if (!safeEntry(name)) {
+        report.refused++;
+        continue;
+      }
+      const from = join(src, name);
+      const to = join(dst, name);
+      const path = rel === "" ? name : `${rel}/${name}`;
+      try {
+        const st = lstatSync(from);
+        if (st.isDirectory()) {
+          if (depth + 1 > REPATRIATE_MAX_DEPTH) {
+            report.notCopied++;
+            continue;
+          }
+          ensureDir(to);
+          walk(from, to, path, depth + 1);
+        } else if (st.isFile()) {
+          if (
+            files >= REPATRIATE_MAX_FILES ||
+            st.size > REPATRIATE_MAX_FILE_BYTES ||
+            total + st.size > REPATRIATE_MAX_TOTAL_BYTES
+          ) {
+            report.notCopied++;
+            continue;
+          }
+          const done = copyFile(
+            from,
+            to,
+            Math.min(REPATRIATE_MAX_FILE_BYTES, REPATRIATE_MAX_TOTAL_BYTES - total),
+          );
+          if (done === "exists") report.existing++;
+          else if (done === "capped") report.notCopied++;
+          else {
+            files++;
+            total += done;
+            report.copied.push(path);
+          }
+        } else report.ignored++;
+      } catch (error) {
+        // Lien substitué entre l'inspection et l'ouverture (ELOOP) : traité comme un lien.
+        if ((error as NodeJS.ErrnoException).code === "ELOOP") report.ignored++;
+        else report.notCopied++;
+      }
+    }
+  };
+  walk(source, destRoot, "", 0);
+  return report;
+}
+
+/** Phrase du résultat : ce qui a été copié et ce qui ne l'a pas été. Vide si rien à signaler. */
+export function describeRepatriation(report: RepatriateReport, box: string): string[] {
+  if (report.failed !== undefined) return [`résultats non rapatriés : ${report.failed}`];
+  const lines: string[] = [];
+  if (report.copied.length > 0)
+    lines.push(
+      `résultats rapatriés dans le projet : outputs/${box}/ (${report.copied.length} fichier(s))`,
+    );
+  const skipped: string[] = [];
+  if (report.notCopied > 0) skipped.push(`${report.notCopied} non copié(s) (plafond ou erreur)`);
+  if (report.ignored > 0)
+    skipped.push(`${report.ignored} lien(s) ou fichier(s) spécial(aux) ignoré(s)`);
+  if (report.refused > 0) skipped.push(`${report.refused} nom(s) dangereux refusé(s)`);
+  if (report.existing > 0) skipped.push(`${report.existing} déjà présent(s), non écrasé(s)`);
+  if (skipped.length > 0) lines.push(`entrées non rapatriées : ${skipped.join(", ")}`);
+  return lines;
+}
+
+/** Note citée avec un fichier rapatrié. */
+export const REPATRIATED_NOTE =
+  "Les fichiers cités sont lisibles avec read_output (chemin relatif au dossier outputs du projet).";
+
+export interface BoxOutputsTarget {
+  /** Nom du conteneur (dossier de destination sous `outputs/`). */
+  box: string;
+  /** Dossier hôte monté sur /workspace de la boîte ; absent si la boîte n'en a pas. */
+  workspace: string | undefined;
+  /** Dossier `outputs` du projet ; absent sans projet ouvert. */
+  projectOutputs: string | undefined;
+}
+
+export interface BoxCapture {
+  capture: OutputCapture;
+  /** Clôt la capture, rapatrie, et ne cite que les fichiers effectivement copiés. */
+  finish(): { out: Record<OutputStream, StreamSummary>; notes: string[]; note: string };
+}
+
+/**
+ * Capture d'une commande exécutée dans une boîte : écrite dans `<échange>/outputs/redwidow-exec-<id>/`
+ * (vu `/workspace/outputs/…` par la boîte), puis copiée par le moteur dans
+ * `<projet>/outputs/<boîte>/redwidow-exec-<id>/`. Le chemin cité est relatif à `outputs/`.
+ * Sans dossier d'échange, sans projet ou avec un nom de boîte refusé : rien n'est sauvegardé.
+ */
+export function openBoxCapture(target: BoxOutputsTarget): BoxCapture {
+  const box = safeBoxName(target.box);
+  let reason: string | undefined;
+  if (target.workspace === undefined) reason = "la boîte n'a pas de dossier d'échange";
+  else if (target.projectOutputs === undefined) reason = "aucun dossier de projet disponible";
+  else if (box === undefined) reason = "nom de boîte non utilisable comme dossier";
+  const usable = reason === undefined && target.workspace !== undefined && box !== undefined;
+  const capture = createOutputCapture(
+    usable ? join(target.workspace as string, "outputs") : undefined,
+    { cite: (dir, file) => `${box}/${dir}/${file}` },
+  );
+  return {
+    capture,
+    finish() {
+      const out = capture.finish();
+      const notes: string[] = [];
+      let kept: Set<string> | undefined;
+      if (!usable) {
+        // Silence pour une sortie courte : rien n'avait besoin d'être sauvegardé.
+        if (out.stdout.unsaved || out.stderr.unsaved)
+          notes.push(`résultats non rapatriés : ${reason}`);
+      } else if (capture.hostDirectory !== undefined && existsSync(capture.hostDirectory)) {
+        const report = repatriateOutputs({
+          source: capture.hostDirectory,
+          projectOutputs: target.projectOutputs as string,
+          box: box as string,
+        });
+        kept = new Set(report.copied);
+        notes.push(...describeRepatriation(report, box as string));
+      }
+      const result = { ...out };
+      for (const stream of ["stdout", "stderr"] as const) {
+        const s = out[stream];
+        if (s.file === undefined) continue;
+        const name = s.file.split("/").pop() ?? "";
+        if (kept?.has(name)) continue;
+        const { file: _dropped, ...rest } = s;
+        result[stream] = { ...rest, unsaved: true };
+      }
+      return { out: result, notes, note: REPATRIATED_NOTE };
+    },
+  };
+}

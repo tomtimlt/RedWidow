@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { defaultConfigDir } from "../approval/source.js";
 import type { CallOptions, CaptureResult, DockerClient } from "../docker/client.js";
-import { createOutputCapture, renderCommandResult } from "../docker/output-capture.js";
+import { renderCommandResult } from "../docker/output-capture.js";
+import { openBoxCapture } from "../docker/output-repatriate.js";
 import type { DockerToolContext, DockerToolSpec } from "../docker/tool-specs.js";
 import { writeSummary } from "../project.js";
 import { CodedError } from "../reason.js";
@@ -102,18 +103,26 @@ export function exegolToolSpecs(
         const rows = await docker.listLabelPrefix(call);
         const container = resolveExegolContainer(targets.current(), String(args.container), rows);
         const argv = args.argv as string[];
-        const capture = createOutputCapture(targets.outputRoot?.());
+        const box = openBoxCapture({
+          box: container,
+          workspace: rows.find((r) => r.name === container)?.workspace,
+          projectOutputs: targets.outputRoot?.(),
+        });
         let result: CaptureResult;
         try {
-          result = await docker.execCapture(container, argv, capture, {
+          result = await docker.execCapture(container, argv, box.capture, {
             ...call,
             ...(containerEnv && { containerEnv }),
           });
         } catch (error) {
-          capture.finish();
+          box.finish();
           throw error;
         }
-        return renderCommandResult(result, capture.finish());
+        const done = box.finish();
+        return renderCommandResult(result, done.out, {
+          fileNote: done.note,
+          footer: done.notes,
+        });
       },
     }),
     spec({

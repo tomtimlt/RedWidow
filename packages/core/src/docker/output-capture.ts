@@ -12,7 +12,7 @@ export const OUTPUT_MAX_LINES = OUTPUT_HEAD_LINES + OUTPUT_TAIL_LINES;
 export const OUTPUT_MAX_BYTES = 32 * 1024 * 1024;
 /** Préfixe des dossiers de sortie des commandes synchrones. */
 export const OUTPUT_DIR_PREFIX = "redwidow-exec-";
-/** Racine vue du conteneur (le dossier du projet y est monté quand le partage est vérifié). */
+/** Racine des sorties vue du conteneur : sous le dossier d'échange de la boîte (ADR 0055) ou, pour les capture hors boîte, du projet. */
 export const CONTAINER_OUTPUTS = "/workspace/outputs";
 
 export type OutputStream = "stdout" | "stderr";
@@ -41,6 +41,8 @@ export interface OutputCapture {
   finish(): Record<OutputStream, StreamSummary>;
   /** Chemin du dossier, vu du conteneur, ou `undefined` sans sauvegarde. */
   readonly directory: string | undefined;
+  /** Dossier de capture côté hôte, ou `undefined` sans sauvegarde. */
+  readonly hostDirectory: string | undefined;
 }
 
 interface StreamState {
@@ -67,11 +69,14 @@ export function createOutputCapture(
     prefix = OUTPUT_DIR_PREFIX,
     files = { stdout: "stdout.txt", stderr: "stderr.txt" },
     keep = false,
+    cite = (dir, file) => `${CONTAINER_OUTPUTS}/${dir}/${file}`,
   }: {
     maxBytes?: number;
     prefix?: string;
     files?: Record<OutputStream, string>;
     keep?: boolean;
+    /** Chemin cité au modèle pour un fichier (`dossier`, `fichier`) ; par défaut, vu du conteneur. */
+    cite?: (directory: string, file: string) => string;
   } = {},
 ): OutputCapture {
   const simple = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
@@ -135,6 +140,7 @@ export function createOutputCapture(
   let finished = false;
   return {
     directory: directory === undefined ? undefined : `${CONTAINER_OUTPUTS}/${name}`,
+    hostDirectory: directory,
     write(stream, chunk) {
       if (finished) return;
       const s = streams[stream];
@@ -175,7 +181,7 @@ export function createOutputCapture(
           lineCut: s.lineCut,
           capped: s.capped,
           unsaved: needed && !kept,
-          ...(kept && { file: `${CONTAINER_OUTPUTS}/${name}/${files[stream]}` }),
+          ...(kept && { file: cite(name, files[stream]) }),
         };
       }
       // Dossier vide : rien n'est conservé pour une sortie courte.
@@ -224,6 +230,7 @@ export interface CommandResult {
 export function renderCommandResult(
   result: CommandResult,
   out: Record<OutputStream, StreamSummary>,
+  extra: { fileNote?: string; footer?: readonly string[] } = {},
 ): string {
   const plain =
     result.code === 0 &&
@@ -232,7 +239,8 @@ export function renderCommandResult(
     out.stdout.omitted === 0 &&
     !out.stdout.file &&
     !out.stdout.unsaved;
-  if (plain) return streamText(out.stdout);
+  const footer = extra.footer ?? [];
+  if (plain) return [streamText(out.stdout), ...footer].join("\n");
   const status =
     result.termination === "timeout"
       ? "délai dépassé, commande interrompue"
@@ -249,6 +257,7 @@ export function renderCommandResult(
     );
     if (s.bytes > 0) parts.push(streamText(s));
   }
-  if (out.stdout.file || out.stderr.file) parts.push(MOUNT_NOTE);
+  if (out.stdout.file || out.stderr.file) parts.push(extra.fileNote ?? MOUNT_NOTE);
+  parts.push(...footer);
   return parts.join("\n");
 }

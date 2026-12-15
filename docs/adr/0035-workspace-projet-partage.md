@@ -1,6 +1,6 @@
 # ADR 0035 — workspace de mission partagé avec Docker
 
-Statut : accepté ; étendu aux sous-dossiers du partage en 0.3.74.
+Statut : accepté ; étendu aux sous-dossiers du partage en 0.3.74 ; remplacé en partie par l'ADR 0055 (le dossier projet n'est plus partagé avec la boîte).
 
 ## Parcours
 

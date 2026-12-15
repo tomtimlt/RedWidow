@@ -547,7 +547,10 @@ export function kaliToolSpecs(
               },
           call,
         );
-        return renderKaliResponse(lines.join("\n"), targets.outputRoot?.());
+        return renderKaliResponse(lines.join("\n"), targets.outputRoot?.(), {
+          box: container,
+          workspace: row.workspace,
+        });
       },
     }),
   );

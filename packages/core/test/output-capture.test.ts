@@ -42,15 +42,25 @@ process.exitCode = Number(code ?? 0);
   });
 }
 
-async function execTool(root: string | undefined, mode: string, code = "0") {
+/** Dernier dossier d'échange attribué à la boîte `lab` par `execTool`. */
+let lastExchange = "";
+
+async function execTool(root: string | undefined, mode: string, code = "0", withWorkspace = true) {
   const dir = await mkdtemp(join(tmpdir(), "redwidow-fake-"));
   const real = await fakeDocker(dir);
   const targets = createExegolTargets({ outputRoot: () => root });
   targets.note("go @lab", ["lab"], "11111111-1111-4111-8111-111111111111");
+  lastExchange = await mkdtemp(join(tmpdir(), "redwidow-box-"));
   const docker = {
     ...real,
     listLabelPrefix: async () => [
-      { state: "running" as const, name: "lab", image: "exegol", family: "exegol" as const },
+      {
+        state: "running" as const,
+        name: "lab",
+        image: "exegol",
+        family: "exegol" as const,
+        ...(withWorkspace && { workspace: lastExchange }),
+      },
     ],
   } as DockerClient;
   const exec = exegolToolSpecs(docker, targets).find((s) => s.name === "exec");
@@ -71,7 +81,7 @@ describe("exec : sortie complète sauvegardée", () => {
     const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
     const text = await execTool(root, "long");
     const marker = new RegExp(
-      `… ${1000 - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES} lignes omises ; sortie complète : (/workspace/outputs/redwidow-exec-[0-9a-f]{32}/stdout\\.txt)`,
+      `… ${1000 - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES} lignes omises ; sortie complète : (lab/redwidow-exec-[0-9a-f]{32}/stdout\\.txt)`,
     );
     const found = marker.exec(text);
     expect(found).not.toBeNull();
@@ -82,11 +92,21 @@ describe("exec : sortie complète sauvegardée", () => {
     expect(text).not.toContain("out 61\n");
     expect(text).toContain("warn 1\nwarn 2");
     expect(text).toContain("read_output");
-    const [dir] = await dirs(root);
-    const full = await readFile(join(root, dir ?? "", "stdout.txt"), "utf8");
+    // Capture sous le dossier d'échange de la boîte, copie dans le projet par le moteur.
+    expect(text).toContain("résultats rapatriés dans le projet : outputs/lab/");
+    const [exec] = await dirs(join(lastExchange, "outputs"));
+    expect(exec).toMatch(/^redwidow-exec-/);
+    expect(found?.[1]).toBe(`lab/${exec}/stdout.txt`);
+    const full = await readFile(join(root, "lab", exec ?? "", "stdout.txt"), "utf8");
     expect(full).toBe(Array.from({ length: 1000 }, (_, i) => `out ${i + 1}\n`).join(""));
     // stderr court : pas de fichier superflu.
-    expect(await dirs(join(root, dir ?? ""))).toEqual(["stdout.txt"]);
+    expect(await dirs(join(root, "lab", exec ?? ""))).toEqual(["stdout.txt"]);
+    // Le chemin cité est lisible par read_output.
+    const reader = outputFileSpecs(() => root)[0];
+    const read = JSON.parse(
+      (await reader?.run({ path: found?.[1], startLine: 1000 }, ctx)) ?? "{}",
+    );
+    expect(read.lines).toBe("out 1000");
   });
 
   it("stderr volumineux ne chasse pas stdout", async () => {
@@ -94,7 +114,7 @@ describe("exec : sortie complète sauvegardée", () => {
     const text = await execTool(root, "noisy");
     for (let i = 1; i <= 10; i++) expect(text).toContain(`out ${i}\n`);
     expect(text).toContain("stderr (");
-    expect(text).toMatch(/lignes omises ; sortie complète : \/workspace\/outputs\/.*stderr\.txt/);
+    expect(text).toMatch(/lignes omises ; sortie complète : lab\/redwidow-exec-.*stderr\.txt/);
   });
 
   it("code ≠ 0 : stdout conservé avec stderr, code et tailles", async () => {
@@ -113,6 +133,15 @@ describe("exec : sortie complète sauvegardée", () => {
     expect(text).toContain("code de sortie : 1");
     expect(text).toContain("out 900\n");
     expect(text).toContain("sortie complète");
+  });
+
+  it("boîte sans dossier d'échange : commande exécutée, message explicite, rien d'écrit", async () => {
+    const root = join(await mkdtemp(join(tmpdir(), "redwidow-out-")), "outputs");
+    const text = await execTool(root, "long", "0", false);
+    expect(text).toContain("out 1000");
+    expect(text).toContain("résultats non rapatriés : la boîte n'a pas de dossier d'échange");
+    expect(text).toContain("sortie non sauvegardée");
+    expect(await dirs(root)).toEqual([]);
   });
 
   it("sans dossier de projet : extrait et mention explicite de non-sauvegarde", async () => {
