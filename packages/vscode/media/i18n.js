@@ -1,4 +1,3 @@
-"use strict";
 (() => {
   // packages/messages/src/ui-domains/audit.ts
   var auditEn = {
@@ -439,29 +438,23 @@
       "Creating a container for this project is recommended.",
     "Le projet reste sur votre PC dans {0} ; seuls les fichiers créés hors de /workspace dans le conteneur sont perdus.":
       "The project stays on your PC in {0}; only files created outside /workspace in the container are lost.",
-    "Le projet « {0} » n’est pas visible depuis le conteneur « {1} ».":
-      "Project “{0}” is not visible from container “{1}”.",
-    "Le conteneur partage : {0}": "The container shares: {0}",
     "Dossier du conteneur": "Container folder",
+    "Dossier d'échange : ok": "Exchange folder: ok",
+    "Dossier d'échange : ancien montage": "Exchange folder: old mount",
+    "Dossier d'échange : manquant": "Exchange folder: missing",
+    "Recréez la boîte.": "Recreate the box.",
+    "Préférée par : {0}": "Preferred by: {0}",
+    "Aucun projet ne la préfère.": "No project prefers it.",
+    "Aucune boîte": "No box",
+    "Boîte préférée": "Preferred box",
+    Aucune: "None",
+    Projets: "Projects",
+    "Copier la commande": "Copy the command",
     "La racine des conteneurs sera demandée à la création.":
       "The containers root will be requested at creation.",
-    "Choisir un conteneur compatible": "Choose a compatible container",
-    "Afficher tous les conteneurs": "Show all containers",
-    "Aucun conteneur compatible.": "No compatible container.",
     "Déplacer dans un conteneur…": "Move into a container…",
     Masquer: "Dismiss",
     Déplacer: "Move",
-    "Déplacer le projet « {0} » dans le conteneur {1} ?": "Move project “{0}” into container {1}?",
-    "Le dossier {0} sera déplacé sous {1}. Les conteneurs qui ne voient plus le projet seront déliés.":
-      "The folder {0} will be moved under {1}. Containers that no longer see the project will be unlinked.",
-    "Arrêtez les tours en cours avant de déplacer le projet.":
-      "Stop running turns before moving the project.",
-    "Projet déplacé : {0}": "Project moved: {0}",
-    "Projets dans ce conteneur": "Projects in this container",
-    "Aucun projet dans ce partage.": "No project in this share.",
-    "Compatible avec le projet actif": "Compatible with the active project",
-    "Ce conteneur ne voit pas le dossier du projet.":
-      "This container cannot see the project folder.",
     "Choisissez un projet avant de créer son conteneur.":
       "Choose a project before creating its container.",
     "Le projet a changé pendant la préparation.": "The project changed during preparation.",
@@ -541,7 +534,6 @@
     "Définir comme conteneur principal (affichage seulement)":
       "Set as primary container (display only)",
     Lier: "Link",
-    "Association indisponible": "Link unavailable",
     Démarrer: "Start",
     "Sans dossier hôte": "No host folder",
     "Détails de {0}": "Details for {0}",

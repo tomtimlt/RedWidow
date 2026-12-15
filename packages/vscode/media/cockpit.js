@@ -124,8 +124,6 @@
     network: "nat",
     shareResources: true,
     shareMyResources: true,
-    // Bandeau de partage : n'afficher que les conteneurs qui voient le projet actif.
-    compatibleOnly: false,
     images: [],
     imagesAsked: false,
   };
@@ -219,8 +217,11 @@
       }, 2400);
   };
 
+  // Seul ce que l'hôte annonce est proposé (ADR 0056) ; sans `capabilities`, rien.
+  const can = (view, key) => view?.capabilities?.[key] === true;
+
   const engineOf = (view) => {
-    if (view.exegol !== "present") return "kali";
+    if (view.exegol !== "present" || !can(view, "createExegol")) return "kali";
     if (form.touched && (form.engine === "exegol" || form.engine === "kali")) return form.engine;
     return "exegol";
   };
@@ -321,7 +322,8 @@
     if (creation) section.append(buildProgressCard(true));
 
     const engines = el("div", "cockpit-actions");
-    const choices = view.exegol === "present" ? ["exegol", "kali"] : ["kali"];
+    const choices =
+      view.exegol === "present" && can(view, "createExegol") ? ["exegol", "kali"] : ["kali"];
     const labels = { exegol: "Exegol", kali: "Kali" };
     for (const choice of choices) {
       const selected = choice === engine;
@@ -646,36 +648,25 @@
     ellipsize(im, row.image, 64);
     const ws = el("div", "cockpit-ellipsis cockpit-muted cockpit-row-ws");
     ellipsize(ws, row.workspace ?? t("Sans dossier hôte"), 64);
-    // Projets enregistrés dans le partage du conteneur ; cliquer sur un autre projet l'active (ADR 0052).
-    const projectsBox = el("div", "cockpit-card-projects");
-    if (Array.isArray(row.projects) && typeof row.workspace === "string") {
-      projectsBox.append(
-        el("div", "cockpit-muted cockpit-card-projects-title", t("Projets dans ce conteneur")),
+    // État du dossier d'échange : le conseil « recréez la boîte » vaut pour un ancien montage.
+    const exchange = el("div", "cockpit-card-exchange");
+    if (row.exchange === "ok") exchange.append(pill("ok", t("Dossier d'échange : ok")));
+    else if (row.exchange === "legacy") {
+      exchange.append(
+        pill("warn", t("Dossier d'échange : ancien montage")),
+        el("span", "cockpit-help", t("Recréez la boîte.")),
       );
-      if (row.projects.length === 0)
-        projectsBox.append(el("div", "cockpit-muted", t("Aucun projet dans ce partage.")));
-      for (const project of row.projects) {
-        if (project.active) {
-          const current = el("span", "cockpit-linked-tag is-project", project.name);
-          current.title = t("Projet actif");
-          projectsBox.append(current);
-        } else {
-          const choose = button("ghost cockpit-project-link", project.name, undefined, () =>
-            vscode.postMessage({ type: "activateProject", projectId: project.id }),
-          );
-          choose.disabled = operation.busy;
-          projectsBox.append(choose);
-        }
-      }
-    }
-    // Compatibilité avec le projet actif (calculée par l'hôte, jamais déduite ici).
-    const hasActive = typeof lastView?.projectWorkspace === "string";
-    const compat =
-      hasActive && typeof row.workspace === "string"
-        ? row.compatible === true
-          ? el("span", "cockpit-compat is-ok", t("Compatible avec le projet actif"))
-          : el("span", "cockpit-compat is-no", t("Ce conteneur ne voit pas le dossier du projet."))
-        : null;
+    } else if (row.exchange === "missing")
+      exchange.append(pill("warn", t("Dossier d'échange : manquant")));
+    const preferredBy = Array.isArray(row.preferredBy) ? row.preferredBy : [];
+    const preferred = el("div", "cockpit-ellipsis cockpit-muted cockpit-row-preferred");
+    ellipsize(
+      preferred,
+      preferredBy.length > 0
+        ? t("Préférée par : {0}", { 0: preferredBy.map((project) => project.name).join(", ") })
+        : t("Aucun projet ne la préfère."),
+      64,
+    );
     const act = el("div", "cockpit-card-act");
     if (row.linked && !row.primary && linkedCount >= 2) {
       const primaryBtn = button("secondary", t("Principal"), "link", () =>
@@ -684,18 +675,12 @@
       primaryBtn.title = t("Définir comme conteneur principal (affichage seulement)");
       act.append(primaryBtn);
     }
-    if (!row.linked) {
-      const linkBtn = button("secondary", t("Lier"), "link");
-      if (!row.canLink) {
-        linkBtn.disabled = true;
-        linkBtn.title = t(row.linkTitle || "Association indisponible");
-      } else {
-        linkBtn.addEventListener("click", () =>
-          vscode.postMessage({ type: "link", name: row.name }),
-        );
-      }
-      act.append(linkBtn);
-    }
+    if (row.state === "running" && can(lastView, "copyExec"))
+      act.append(
+        button("secondary", t("Copier la commande"), "terminal", () =>
+          vscode.postMessage({ type: "copyExec", name: row.name }),
+        ),
+      );
     if (row.state === "running") {
       act.append(
         button("danger", t("Arrêter"), "stop", () =>
@@ -718,63 +703,56 @@
       if ([t("Démarrer"), t("Arrêter"), t("Supprimer")].includes(control.title))
         control.disabled = operation.busy;
     }
-    li.append(head, sub, im, ws, projectsBox);
-    if (compat) li.append(compat);
-    li.append(act);
+    li.append(head, sub, im, ws, exchange, preferred, act);
     return li;
   }
 
-  // Bandeau du moteur : le projet actif n'est pas dans le partage du conteneur lié (ADR 0052, point 5).
-  const buildMountIssue = (issue) => {
-    const box = el("section", "cockpit-notice cockpit-mount-issue");
-    box.id = "cockpit-mount-issue";
-    box.setAttribute("role", "alert");
-    const title = el(
-      "strong",
-      "",
-      t("Le projet « {0} » n’est pas visible depuis le conteneur « {1} ».", {
-        0: issue.projectName,
-        1: shortOf(issue.container),
-      }),
+  /** Liste des projets : activation et choix de la boîte préférée (« Aucune » vide la liste). */
+  function renderProject(project, boxes) {
+    const li = el("li", `cockpit-card cockpit-project${project.active ? " is-linked" : ""}`);
+    const head = el("div", "cockpit-card-head");
+    const name = el("span", "cockpit-ellipsis cockpit-row-name");
+    ellipsize(name, project.name);
+    head.append(el("span", "dot"), name);
+    if (project.active) head.append(el("span", "cockpit-linked-tag is-project", t("Projet actif")));
+    const sub = el("div", "cockpit-row-sub");
+    const boxLabel =
+      project.box === null
+        ? t("Aucune boîte")
+        : `${project.boxShort ?? project.box} · ${
+            { running: t("en cours"), stopped: t("arrêté"), absent: t("absent") }[
+              project.boxState
+            ] ?? "—"
+          }`;
+    sub.append(el("span", "cockpit-row-state", boxLabel));
+    const select = el("select", "cockpit-preferred");
+    select.setAttribute("aria-label", t("Boîte préférée"));
+    const options = [["", t("Aucune")]];
+    for (const box of boxes) options.push([box.name, box.short || box.name]);
+    if (project.box !== null && !boxes.some((box) => box.name === project.box))
+      options.push([project.box, `${project.boxShort ?? project.box} (${t("absent")})`]);
+    for (const [value, label] of options) {
+      const option = el("option", "", label);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = project.box ?? "";
+    select.disabled = operation.busy;
+    select.addEventListener("change", () =>
+      vscode.postMessage({ type: "setPreferredBox", projectId: project.id, name: select.value }),
     );
-    const mounted = el("div", "cockpit-ellipsis cockpit-muted");
-    ellipsize(mounted, t("Le conteneur partage : {0}", { 0: issue.mounted }), 64);
-    const acts = el("div", "cockpit-actions");
-    // Déplacement confirmé par l'hôte (modale native) sous le partage du conteneur concerné (ADR 0053).
-    const move = button("primary", t("Déplacer dans un conteneur…"), "folder", () =>
-      vscode.postMessage({
-        type: "relocateProject",
-        projectId: issue.projectId,
-        container: issue.container,
-      }),
-    );
-    move.id = "cockpit-issue-move";
-    const choose = button(
-      "secondary",
-      form.compatibleOnly
-        ? t("Afficher tous les conteneurs")
-        : t("Choisir un conteneur compatible"),
-      "link",
-      () => {
-        form.compatibleOnly = !form.compatibleOnly;
-        rerender();
-      },
-    );
-    choose.id = "cockpit-issue-choose";
-    const dismiss = button("ghost", t("Masquer"), undefined, () => {
-      form.compatibleOnly = false;
-      vscode.postMessage({ type: "dismissMountIssue" });
-    });
-    dismiss.id = "cockpit-issue-dismiss";
-    move.disabled = operation.busy;
-    acts.append(move, choose, dismiss);
-    box.append(title, mounted, acts);
-    return box;
-  };
-  const shortOf = (name) => {
-    const row = (lastView?.containers ?? []).find((r) => r.name === name);
-    return row?.short ?? name;
-  };
+    const act = el("div", "cockpit-card-act");
+    act.append(labeled(t("Boîte préférée"), select));
+    if (!project.active) {
+      const activate = button("secondary", t("Activer"), undefined, () =>
+        vscode.postMessage({ type: "activateProject", projectId: project.id }),
+      );
+      activate.disabled = operation.busy;
+      act.append(activate);
+    }
+    li.append(head, sub, act);
+    return li;
+  }
 
   function render(view) {
     if (!main) return;
@@ -906,16 +884,6 @@
       status.append(eline);
     }
     main.append(status);
-    const issue = view.mountIssue;
-    const issueShown =
-      issue !== undefined &&
-      issue !== null &&
-      typeof issue.projectName === "string" &&
-      typeof issue.container === "string" &&
-      typeof issue.mounted === "string";
-    if (issueShown) main.append(buildMountIssue(issue));
-    else form.compatibleOnly = false;
-
     if (view.docker === "absent" || view.empty === "docker") {
       main.append(el("p", "cockpit-notice", t("Docker est absent.")));
       return;
@@ -978,23 +946,23 @@
       const meta = el("dl", "cockpit-meta");
       const img = el("dd", "cockpit-ellipsis");
       ellipsize(img, b.image ?? "—", 64);
-      const path = el("dd", "cockpit-ellipsis");
-      ellipsize(path, b.workspace, 64);
-      meta.append(el("dt", "", "Image"), img, el("dt", "", t("Dossier hôte")), path);
+      meta.append(el("dt", "", "Image"), img);
       const actions = el("div", "cockpit-actions");
-      const termBtn = button("primary", "Terminal", "terminal", () =>
-        vscode.postMessage({ type: "terminal" }),
-      );
-      const hasRunningLinked = (view.containers ?? []).some(
-        (c) => c.linked && c.state === "running",
-      );
-      if (!hasRunningLinked || view.projectInvalid) {
-        termBtn.disabled = true;
-        termBtn.title = view.projectInvalid
-          ? t("Projet invalide")
-          : t("Aucun conteneur lié en cours");
+      if (can(view, "terminal")) {
+        const termBtn = button("primary", "Terminal", "terminal", () =>
+          vscode.postMessage({ type: "terminal" }),
+        );
+        const hasRunningLinked = (view.containers ?? []).some(
+          (c) => c.linked && c.state === "running",
+        );
+        if (!hasRunningLinked || view.projectInvalid) {
+          termBtn.disabled = true;
+          termBtn.title = view.projectInvalid
+            ? t("Projet invalide")
+            : t("Aucun conteneur lié en cours");
+        }
+        actions.append(termBtn);
       }
-      actions.append(termBtn);
       actions.append(
         button("secondary", t("Ouvrir le dossier"), "folder", () =>
           vscode.postMessage({ type: "openWorkspace" }),
@@ -1016,14 +984,21 @@
 
     // Grille de cartes vivantes.
     const allRows = view.containers ?? [];
-    const rows =
-      issueShown && form.compatibleOnly ? allRows.filter((r) => r.compatible === true) : allRows;
+    const rows = allRows;
+    const projectRows = Array.isArray(view.projects) ? view.projects : [];
+    if (projectRows.length > 0) {
+      const projectSec = el("section", "cockpit-list cockpit-projects");
+      projectSec.setAttribute("aria-label", t("Projets"));
+      projectSec.append(heading(t("Projets"), projectRows.length));
+      const projectList = el("ul", "cockpit-cards");
+      for (const project of projectRows) projectList.append(renderProject(project, allRows));
+      projectSec.append(projectList);
+      main.append(projectSec);
+    }
     const listSec = el("section", "cockpit-list");
     listSec.setAttribute("aria-label", t("Conteneurs"));
     listSec.append(heading(t("Conteneurs"), rows.length));
     const linkedCount = allRows.filter((r) => r.linked).length;
-    if (rows.length === 0 && allRows.length > 0)
-      listSec.append(el("p", "cockpit-muted", t("Aucun conteneur compatible.")));
     const ul = el("ul", "cockpit-cards");
     for (const row of rows) ul.append(renderCard(row, linkedCount));
     listSec.append(ul);

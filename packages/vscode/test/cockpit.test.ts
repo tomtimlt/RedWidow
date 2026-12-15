@@ -10,6 +10,7 @@ import {
   type CockpitContainerView,
   containerMentions,
   controlListedContainer,
+  exchangeState,
   imageRefs,
   linkedProjectStatus,
   linkedTerminalChoices,
@@ -288,7 +289,6 @@ describe("prepareTerminal", () => {
 describe("parseCockpitMessage", () => {
   it("accepte les messages prévus", () => {
     expect(parseCockpitMessage({ type: "refresh" })).toEqual({ type: "refresh" });
-    expect(parseCockpitMessage({ type: "link", name: "c1" })).toEqual({ type: "link", name: "c1" });
     expect(parseCockpitMessage({ type: "openWorkspace" })).toEqual({ type: "openWorkspace" });
     expect(parseCockpitMessage({ type: "terminal" })).toEqual({ type: "terminal" });
     expect(parseCockpitMessage({ type: "setPrimary", name: "exegol-htb1" })).toEqual({
@@ -321,30 +321,43 @@ describe("parseCockpitMessage", () => {
     expect(parseCockpitMessage({ type: "activateProject", projectId, path: "/etc" })).toBeNull();
   });
 
-  it("dismissMountIssue : type seul, toute clé en trop est rejetée ; moveProject n'existe plus", () => {
-    const type = "dismissMountIssue";
-    expect(parseCockpitMessage({ type })).toEqual({ type });
-    expect(parseCockpitMessage({ type, path: "/tmp" })).toBeNull();
-    expect(parseCockpitMessage({ type, projectId: "x" })).toBeNull();
-    expect(parseCockpitMessage({ type: "moveProject" })).toBeNull();
+  it("setPreferredBox : id canonique et nom de boîte (ou vide), aucun chemin", () => {
+    const projectId = "11111111-1111-4111-8111-111111111111";
+    expect(parseCockpitMessage({ type: "setPreferredBox", projectId, name: "exegol-lab" })).toEqual(
+      {
+        type: "setPreferredBox",
+        projectId,
+        name: "exegol-lab",
+      },
+    );
+    // « Aucune » : nom vide.
+    expect(parseCockpitMessage({ type: "setPreferredBox", projectId, name: "" })).toEqual({
+      type: "setPreferredBox",
+      projectId,
+      name: "",
+    });
+    for (const message of [
+      { type: "setPreferredBox" },
+      { type: "setPreferredBox", projectId },
+      { type: "setPreferredBox", name: "exegol-lab" },
+      { type: "setPreferredBox", projectId: "p1", name: "exegol-lab" },
+      { type: "setPreferredBox", projectId, name: 3 },
+      { type: "setPreferredBox", projectId, name: "x".repeat(257) },
+      { type: "setPreferredBox", projectId, name: "a\nb" },
+      { type: "setPreferredBox", projectId, name: "exegol-lab", path: "/etc" },
+    ])
+      expect(parseCockpitMessage(message)).toBeNull();
   });
 
-  it("relocateProject : id canonique et conteneur, aucun chemin", () => {
+  it("types retirés (déplacement, bandeau de montage, Lier) : refusés comme inconnus", () => {
     const projectId = "11111111-1111-4111-8111-111111111111";
     expect(
       parseCockpitMessage({ type: "relocateProject", projectId, container: "exegol-lab" }),
-    ).toEqual({ type: "relocateProject", projectId, container: "exegol-lab" });
-    for (const message of [
-      { type: "relocateProject" },
-      { type: "relocateProject", projectId },
-      { type: "relocateProject", container: "exegol-lab" },
-      { type: "relocateProject", projectId: "p1", container: "exegol-lab" },
-      { type: "relocateProject", projectId, container: "" },
-      { type: "relocateProject", projectId, container: "x".repeat(257) },
-      { type: "relocateProject", projectId, container: "a\nb" },
-      { type: "relocateProject", projectId, container: "exegol-lab", path: "/etc" },
-    ])
-      expect(parseCockpitMessage(message)).toBeNull();
+    ).toBeNull();
+    expect(parseCockpitMessage({ type: "relocateProject" })).toBeNull();
+    expect(parseCockpitMessage({ type: "dismissMountIssue" })).toBeNull();
+    expect(parseCockpitMessage({ type: "link", name: "c1" })).toBeNull();
+    expect(parseCockpitMessage({ type: "moveProject" })).toBeNull();
   });
 
   it("shareMode et source n'existent plus : toute clé en trop est rejetée sur les deux créations", () => {
@@ -478,6 +491,20 @@ describe("loadCockpitView", () => {
     { state: "running" as const, name: "c", image: "i:3", family: "exegol" as const },
   ];
 
+  it("capacités de l'extension : terminal et création Exegol, pas de copie de commande", async () => {
+    const view = await loadCockpitView({
+      resolveBin: () => null,
+      readProj: async () => null,
+    });
+    expect(view.capabilities).toEqual({ terminal: true, copyExec: false, createExegol: true });
+    const web = await loadCockpitView({
+      resolveBin: () => null,
+      readProj: async () => null,
+      capabilities: { terminal: false, copyExec: true, createExegol: false },
+    });
+    expect(web.capabilities).toEqual({ terminal: false, copyExec: true, createExegol: false });
+  });
+
   it("docker absent : message dédié, pas d'erreur projet", async () => {
     const view = await loadCockpitView({
       resolveBin: () => null,
@@ -550,58 +577,16 @@ describe("loadCockpitView", () => {
     expect(view.containers.map((c) => c.short)).toEqual(["a", "c", "b"]);
     expect(view.linkedBanner?.short).toBe("a");
     const stopped = view.containers.find((c) => c.name === "b");
-    expect(stopped?.canLink).toBe(false);
-    expect(stopped?.linkTitle).toBe("Conteneur arrêté");
+    expect(stopped?.state).toBe("stopped");
     expect(stopped?.family).toBe("exegol");
     const noWs = view.containers.find((c) => c.name === "c");
-    expect(noWs?.linkTitle).toBe("Sans montage /workspace");
-    expect(noWs?.canLink).toBe(false);
+    expect(noWs?.exchange).toBe("missing");
     expect(noWs?.family).toBe("exegol");
     const linked = view.containers.find((c) => c.name === "a");
     expect(linked?.linked).toBe(true);
-    expect(linked?.canLink).toBe(false);
     expect(linked?.family).toBe("exegol");
-  });
-
-  it("kali : lien seulement s'il tourne, a un workspace et voit le projet actif", async () => {
-    const view = await loadCockpitView({
-      resolveBin: (n) => (n === "docker" ? "/d/docker" : null),
-      readProj: async () => projectFile([], join(shareRoot, "proj")),
-      createDocker: () => ({
-        listLabelPrefix: async () => [
-          {
-            state: "running" as const,
-            name: "kali-up",
-            image: "kalilinux/kali-rolling",
-            workspace: shareRoot,
-            family: "kali" as const,
-          },
-          {
-            state: "stopped" as const,
-            name: "kali-off",
-            image: "kalilinux/kali-rolling",
-            workspace: shareRoot,
-            family: "kali" as const,
-          },
-          {
-            state: "running" as const,
-            name: "kali-nows",
-            image: "kalilinux/kali-rolling",
-            family: "kali" as const,
-          },
-        ],
-      }),
-    });
-    const up = view.containers.find((c) => c.name === "kali-up");
-    expect(up?.family).toBe("kali");
-    expect(up?.canLink).toBe(true);
-    expect(up?.linkTitle).toBeUndefined();
-    const off = view.containers.find((c) => c.name === "kali-off");
-    expect(off?.canLink).toBe(false);
-    expect(off?.linkTitle).toBe("Conteneur arrêté");
-    const nows = view.containers.find((c) => c.name === "kali-nows");
-    expect(nows?.canLink).toBe(false);
-    expect(nows?.linkTitle).toBe("Sans montage /workspace");
+    // Le chemin du projet n'est plus dans la bannière.
+    expect(view.linkedBanner).not.toHaveProperty("workspace");
   });
 
   it("project.invalid : indicateur sans liste", async () => {
@@ -627,25 +612,18 @@ describe("loadCockpitView", () => {
     const none = await loadCockpitView({ ...deps, readProj: async () => projectFile([], ws) });
     expect(none.linkedBanner).toBeNull();
     expect(none.linked).toBe("none");
-    expect(none.containers.find((c) => c.name === "a")?.canLink).toBe(true);
     const many = await loadCockpitView({
       ...deps,
       readProj: async () => projectFile(["a", "c"], ws),
     });
     expect(many.linkedBanner).toBeNull();
     expect(many.linked).toBe("none");
-    expect(many.containers.find((c) => c.name === "a")).toMatchObject({
-      linked: true,
-      canLink: false,
-    });
-    expect(many.containers.find((c) => c.name === "c")).toMatchObject({
-      linked: true,
-      canLink: false,
-    });
+    expect(many.containers.find((c) => c.name === "a")).toMatchObject({ linked: true });
+    expect(many.containers.find((c) => c.name === "c")).toMatchObject({ linked: true });
     expect(many.containers.find((c) => c.name === "b")?.linked).toBe(false);
   });
 
-  it("un Kali déjà dans l'allowlist reste non liable", async () => {
+  it("un Kali déjà associé reste affiché comme lié", async () => {
     const view = await loadCockpitView({
       resolveBin: (n) => (n === "docker" ? "/d/docker" : null),
       readProj: async () => projectFile(["kali-box"], "/host/proj"),
@@ -662,34 +640,8 @@ describe("loadCockpitView", () => {
       }),
     });
     const kali = view.containers.find((c) => c.name === "kali-box");
-    expect(kali).toMatchObject({ linked: true, canLink: false });
-    expect(view.linkedBanner).toMatchObject({
-      name: "kali-box",
-      workspace: "/host/proj",
-      state: "running",
-    });
-  });
-
-  it("un montage relatif ne se lie pas", async () => {
-    const view = await loadCockpitView({
-      resolveBin: (n) => (n === "docker" ? "/d/docker" : null),
-      readProj: async () => projectFile([]),
-      createDocker: () => ({
-        listLabelPrefix: async () => [
-          {
-            state: "running" as const,
-            name: "box",
-            image: "i",
-            workspace: "rel/ws",
-            family: "exegol" as const,
-          },
-        ],
-      }),
-    });
-    expect(view.containers[0]).toMatchObject({
-      canLink: false,
-      linkTitle: "Sans montage /workspace",
-    });
+    expect(kali).toMatchObject({ linked: true });
+    expect(view.linkedBanner).toMatchObject({ name: "kali-box", state: "running" });
   });
 
   it("un seul conteneur lié : jamais de primary même si posé", async () => {
@@ -716,104 +668,135 @@ describe("loadCockpitView", () => {
   });
 });
 
-describe("loadCockpitView : projets d'un conteneur et compatibilité (ADR 0052)", () => {
-  const deps = (
-    registry: { activeId: string | null; projects: ReturnType<typeof projectFile>["projects"] },
+describe("loadCockpitView : deux listes, boîtes préférées et dossier d'échange (ADR 0055)", () => {
+  const boxesRoot = join(tempRoot, "boxes");
+  const exchangeOk = join(boxesRoot, "kali-1");
+  mkdirSync(exchangeOk, { recursive: true });
+  const box = (
+    name: string,
     workspace: string | undefined,
     state: "running" | "stopped" = "running",
   ) => ({
-    resolveBin: (n: string) => (n === "docker" ? "/d/docker" : null),
-    readProj: async () => registry,
-    createDocker: () => ({
-      listLabelPrefix: async () => [
-        {
-          state,
-          name: "box",
-          image: "i",
-          family: "kali" as const,
-          ...(workspace !== undefined && { workspace }),
-        },
-      ],
-    }),
+    state,
+    name,
+    image: "i",
+    family: "kali" as const,
+    ...(workspace !== undefined && { workspace }),
   });
-  const entry = (id: string, name: string, workspace: string) => ({
+  const entry = (id: string, name: string, containers: string[], primary?: string) => ({
     id,
     name,
-    workspace,
-    containers: [] as string[],
+    workspace: `/projets/${name}`,
+    containers,
+    ...(primary !== undefined && { primary }),
   });
+  const load = (
+    projects: ReturnType<typeof entry>[],
+    rows: ReturnType<typeof box>[],
+    activeId: string | null = null,
+  ) =>
+    loadCockpitView({
+      resolveBin: (n) => (n === "docker" ? "/d/docker" : null),
+      readProj: async () => ({ activeId, projects }),
+      createDocker: () => ({ listLabelPrefix: async () => rows }),
+      containersRoot: () => boxesRoot,
+      listRootFolders: async () => [],
+    });
 
-  it("liste les projets enregistrés dans le partage et marque le projet actif", async () => {
-    const view = await loadCockpitView(
-      deps(
-        {
-          activeId: "p2",
-          projects: [
-            entry("p1", "un", join(shareRoot, "proj")),
-            entry("p2", "deux", join(shareRoot, "autre")),
-            entry("p3", "dehors", outsideRoot),
-          ],
-        },
-        shareRoot,
-      ),
-    );
-    expect(view.containers[0]).toMatchObject({
-      compatible: true,
-      canLink: true,
-      projects: [
-        { id: "p1", name: "un", active: false },
-        { id: "p2", name: "deux", active: true },
+  it("état du dossier d'échange : ok, manquant, ancien montage", async () => {
+    const view = await load(
+      [],
+      [
+        box("kali-1", exchangeOk),
+        box("kali-sans", undefined),
+        box("kali-absent", join(boxesRoot, "disparu")),
+        box("kali-relatif", "rel/ws"),
+        box("kali-ancien", outsideRoot),
+        box("kali-lien", linkToOutside),
       ],
-    });
-  });
-
-  it("un projet hors du partage rend le conteneur incompatible : Lier désactivé et expliqué", async () => {
-    const view = await loadCockpitView(
-      deps({ activeId: "p3", projects: [entry("p3", "dehors", outsideRoot)] }, shareRoot),
     );
-    expect(view.containers[0]).toMatchObject({
-      compatible: false,
-      canLink: false,
-      linkTitle: "Ce conteneur ne voit pas le dossier du projet.",
-      projects: [],
-    });
+    const exchange = (name: string) => view.containers.find((c) => c.name === name)?.exchange;
+    expect(exchange("kali-1")).toBe("ok");
+    expect(exchange("kali-sans")).toBe("missing");
+    expect(exchange("kali-absent")).toBe("missing");
+    expect(exchange("kali-relatif")).toBe("missing");
+    expect(exchange("kali-ancien")).toBe("legacy");
+    // Un lien sortant de la racine est jugé sur sa cible réelle.
+    expect(exchange("kali-lien")).toBe("legacy");
   });
 
-  it("sans projet actif : incompatible, Lier désactivé, projets tout de même listés", async () => {
-    const view = await loadCockpitView(
-      deps({ activeId: null, projects: [entry("p1", "un", join(shareRoot, "proj"))] }, shareRoot),
+  it("sans racine connue : un dossier existant reste ok, un dossier absent manque", async () => {
+    expect(await exchangeState(outsideRoot, undefined)).toBe("ok");
+    expect(await exchangeState(outsideRoot, "")).toBe("ok");
+    expect(await exchangeState(join(outsideRoot, "absent"), undefined)).toBe("missing");
+    expect(await exchangeState(undefined, boxesRoot)).toBe("missing");
+  });
+
+  it("deux listes : projets avec boîte préférée et état, boîtes avec les projets qui les préfèrent", async () => {
+    const view = await load(
+      [
+        entry("p1", "un", ["kali-1"], "kali-1"),
+        entry("p2", "deux", ["kali-1", "kali-2"]),
+        entry("p3", "trois", ["kali-fantome"]),
+        entry("p4", "quatre", []),
+        entry("p5", "cinq", ["kali-2"]),
+      ],
+      [box("kali-1", exchangeOk), box("kali-2", exchangeOk, "stopped")],
+      "p2",
     );
-    expect(view.containers[0]).toMatchObject({
-      compatible: false,
-      canLink: false,
-      linkTitle: "Aucun projet actif.",
-      projects: [{ id: "p1", name: "un", active: false }],
-    });
+    expect(view.projects).toEqual([
+      {
+        id: "p1",
+        name: "un",
+        active: false,
+        box: "kali-1",
+        boxShort: "kali-1",
+        boxState: "running",
+      },
+      {
+        id: "p2",
+        name: "deux",
+        active: true,
+        box: "kali-1",
+        boxShort: "kali-1",
+        boxState: "running",
+      },
+      {
+        id: "p3",
+        name: "trois",
+        active: false,
+        box: "kali-fantome",
+        boxShort: "kali-fantome",
+        boxState: "absent",
+      },
+      { id: "p4", name: "quatre", active: false, box: null, boxShort: null, boxState: "none" },
+      {
+        id: "p5",
+        name: "cinq",
+        active: false,
+        box: "kali-2",
+        boxShort: "kali-2",
+        boxState: "stopped",
+      },
+    ]);
+    expect(view.containers.find((c) => c.name === "kali-1")?.preferredBy).toEqual([
+      { id: "p1", name: "un", active: false },
+      { id: "p2", name: "deux", active: true },
+    ]);
+    expect(view.containers.find((c) => c.name === "kali-2")?.preferredBy).toEqual([
+      { id: "p5", name: "cinq", active: false },
+    ]);
+    // Plus de calcul « dans le partage » ni de Lier.
+    expect(view.containers[0]).not.toHaveProperty("compatible");
+    expect(view.containers[0]).not.toHaveProperty("canLink");
+    expect(view).not.toHaveProperty("mountIssue");
+    expect(view).not.toHaveProperty("projectWorkspace");
   });
 
-  it("un lien symbolique sortant du partage ne compte pas comme dans le partage", async () => {
-    const view = await loadCockpitView(
-      deps({ activeId: "p4", projects: [entry("p4", "lien", linkToOutside)] }, shareRoot),
-    );
-    // Le lien est résolu vers sa cible réelle, hors du partage.
-    expect(view.containers[0]).toMatchObject({ compatible: false, canLink: false, projects: [] });
-  });
-
-  it("un lien symbolique vers l'intérieur du partage reste compatible (chemins réels)", async () => {
-    const view = await loadCockpitView(
-      deps({ activeId: "p5", projects: [entry("p5", "lien", linkToInside)] }, shareRoot),
-    );
-    expect(view.containers[0]).toMatchObject({ compatible: true, canLink: true });
-  });
-
-  it("sans montage ou arrêté : aucun projet, jamais lié", async () => {
-    const registry = { activeId: "p1", projects: [entry("p1", "un", join(shareRoot, "proj"))] };
-    const noMount = await loadCockpitView(deps(registry, undefined));
-    expect(noMount.containers[0]).toMatchObject({ compatible: false, projects: [] });
-    expect(noMount.containers[0]?.linkTitle).toBe("Sans montage /workspace");
-    const stopped = await loadCockpitView(deps(registry, shareRoot, "stopped"));
-    expect(stopped.containers[0]).toMatchObject({ compatible: true, canLink: false });
-    expect(stopped.containers[0]?.linkTitle).toBe("Conteneur arrêté");
+  it("sans projet : liste de projets vide, boîtes listées sans préférence", async () => {
+    const view = await load([], [box("kali-1", exchangeOk)]);
+    expect(view.projects).toEqual([]);
+    expect(view.containers[0]?.preferredBy).toEqual([]);
   });
 });
 
@@ -935,9 +918,8 @@ describe("linkedTerminalChoices", () => {
     family: "exegol",
     linked,
     primary,
-    canLink: false,
-    projects: [],
-    compatible: false,
+    exchange: "ok",
+    preferredBy: [],
   });
 
   it("exclut les lignes non liées ou arrêtées", () => {

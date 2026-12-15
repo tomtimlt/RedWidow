@@ -2048,15 +2048,10 @@ it("export / import : dialogues natifs sans defaultUri, archive appelée seuleme
   expect(handlers).toContain("activateSelectedProject");
 });
 
-it("déplacement d'un projet non associé : modale native, destination calculée, pas de sélecteur de dossier", () => {
+it("le déplacement d'un projet sous un conteneur n'existe plus côté hôte (ADR 0055)", () => {
   const source = read(fileURLToPath(new URL("../src/extension/extension.ts", import.meta.url)));
-  const start = source.indexOf("const relocateProjectToContainer = async");
-  const body = source.slice(start, source.indexOf("const showMountIssue", start));
-  expect(body).toContain("modal: true");
-  expect(body).toContain("relocateProject(projectId, container");
-  expect(body).toContain("chatsBusy()");
-  expect(body).not.toContain("showOpenDialog");
-  expect(body).not.toContain("defaultUri");
+  expect(source).not.toContain("relocateProject");
+  expect(source).not.toContain("project-relocate");
   expect(source).not.toContain("moveActiveProject");
 });
 

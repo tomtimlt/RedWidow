@@ -89,7 +89,9 @@ it("création repliée, brouillon préservé et actions portées par la carte", 
     docker: "present",
     exegol: "absent",
     daemon: "reachable",
+    capabilities: { terminal: true, copyExec: false, createExegol: true },
     linked: "none",
+    projects: [],
     containers: [
       {
         name: "kali-lab",
@@ -97,7 +99,8 @@ it("création repliée, brouillon préservé et actions portées par la carte", 
         image: "kali:latest",
         family: "kali",
         state: "running",
-        canLink: true,
+        exchange: "ok",
+        preferredBy: [],
         workspace: "/host/lab",
       },
     ],
@@ -131,8 +134,8 @@ it("création repliée, brouillon préservé et actions portées par la carte", 
   receive({ data: view });
   find((n) => n.attributes.get("aria-label") === "Arrêter").click();
   expect(sent).toContainEqual({ type: "stop", name: "kali-lab" });
-  find((n) => n.attributes.get("aria-label") === "Lier").click();
-  expect(sent).toContainEqual({ type: "link", name: "kali-lab" });
+  // Plus de bouton « Lier » : la boîte préférée se choisit depuis la liste des projets.
+  expect(main.find((n) => n.attributes.get("aria-label") === "Lier")).toBeUndefined();
 });
 
 const cockpit = (exegol = "present") => {
@@ -183,8 +186,19 @@ const cockpit = (exegol = "present") => {
     docker: "present",
     exegol,
     daemon: "reachable",
+    capabilities: { terminal: true, copyExec: false, createExegol: true },
     linked: "none",
-    containers: [{ name: "lab", family: "kali", image: "kali", state: "stopped", canLink: true }],
+    projects: [],
+    containers: [
+      {
+        name: "lab",
+        family: "kali",
+        image: "kali",
+        state: "stopped",
+        exchange: "ok",
+        preferredBy: [],
+      },
+    ],
   };
   send(view);
   const find = (predicate: (node: CockpitNode) => boolean) => {
@@ -448,7 +462,7 @@ it("la carte liée affiche image et dossier sans repli, et l'ordre suit le lien"
   expect(sectionOrder(ui.main)).toEqual(["create", "cockpit-list"]);
   ui.send({
     ...ui.view,
-    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali", workspace: "/w" },
+    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali" },
   });
   expect(ui.main.find((n) => n.tag === "details")).toBeUndefined();
   expect(ui.main.find((n) => n.textContent === "Dossier et image")).toBeUndefined();
@@ -581,13 +595,13 @@ it("la position du panneau reste figée quand la liaison réussit pendant l’op
   expect(order()[0]).toBe("create");
   ui.send({
     ...ui.view,
-    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali", workspace: "/w" },
+    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali" },
   });
   expect(order()[0]).toBe("create");
   ui.send({ type: "operation", busy: false, stage: "Opération annulée" });
   ui.send({
     ...ui.view,
-    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali", workspace: "/w" },
+    linkedBanner: { name: "lab", short: "lab", state: "running", image: "kali" },
   });
   expect(order().at(-1)).toBe("create");
 });
@@ -625,10 +639,23 @@ it("cockpit.css : toute animation cockpit vit sous prefers-reduced-motion: no-pr
   expect(css).toMatch(/@media \(hover: none\)/);
 });
 
-const withProjects = (ui: ReturnType<typeof cockpit>, extra: object = {}) =>
+const PROJECT_A = "11111111-1111-4111-8111-111111111111";
+const PROJECT_B = "22222222-2222-4222-8222-222222222222";
+
+const withLists = (ui: ReturnType<typeof cockpit>, extra: object = {}) =>
   ui.send({
     ...ui.view,
-    projectWorkspace: "/srv/partage/mission",
+    projects: [
+      {
+        id: PROJECT_A,
+        name: "mission",
+        active: true,
+        box: "kali-ok",
+        boxShort: "ok",
+        boxState: "running",
+      },
+      { id: PROJECT_B, name: "autre", active: false, box: null, boxShort: null, boxState: "none" },
+    ],
     containers: [
       {
         name: "kali-ok",
@@ -636,128 +663,144 @@ const withProjects = (ui: ReturnType<typeof cockpit>, extra: object = {}) =>
         family: "kali",
         image: "kali",
         state: "running",
-        canLink: true,
-        workspace: "/srv/partage",
-        compatible: true,
-        projects: [
-          { id: "11111111-1111-4111-8111-111111111111", name: "mission", active: true },
-          { id: "22222222-2222-4222-8222-222222222222", name: "autre", active: false },
-        ],
+        exchange: "ok",
+        workspace: "/srv/boxes/kali-ok",
+        preferredBy: [{ id: PROJECT_A, name: "mission", active: true }],
       },
       {
-        name: "kali-ko",
-        short: "ko",
+        name: "kali-old",
+        short: "old",
+        family: "kali",
+        image: "kali",
+        state: "stopped",
+        exchange: "legacy",
+        workspace: "/srv/ailleurs",
+        preferredBy: [],
+      },
+      {
+        name: "kali-none",
+        short: "none",
         family: "kali",
         image: "kali",
         state: "running",
-        canLink: false,
-        linkTitle: "Ce conteneur ne voit pas le dossier du projet.",
-        workspace: "/srv/ailleurs",
-        compatible: false,
-        projects: [],
+        exchange: "missing",
+        preferredBy: [],
       },
     ],
     ...extra,
   });
 
-it("la carte liste les projets du partage, marque le projet actif et active un autre projet", () => {
+it("deux listes distinctes : projets d'un côté, boîtes de l'autre", () => {
   const ui = cockpit();
-  withProjects(ui);
-  expect(ui.main.find((n) => n.textContent === "Projets dans ce conteneur")).toBeDefined();
-  expect(ui.main.find((n) => n.textContent === "Aucun projet dans ce partage.")).toBeDefined();
-  const current = ui.find((n) => n.className.includes("is-project"));
-  expect(current.textContent).toBe("mission");
-  expect(current.title).toBe("Projet actif");
-  ui.button("autre").click();
-  expect(ui.sent).toContainEqual({
-    type: "activateProject",
-    projectId: "22222222-2222-4222-8222-222222222222",
-  });
-  // Le projet actif n'est pas un bouton : il n'y a rien à activer.
-  expect(ui.main.find((n) => n.attributes.get("aria-label") === "mission")).toBeUndefined();
-});
-
-it("le badge de compatibilité suit la vue et Lier est désactivé pour un conteneur incompatible", () => {
-  const ui = cockpit();
-  withProjects(ui);
-  expect(ui.main.find((n) => n.textContent === "Compatible avec le projet actif")).toBeDefined();
-  expect(
-    ui.main.find(
-      (n) =>
-        n.className.includes("cockpit-compat") &&
-        n.textContent === "Ce conteneur ne voit pas le dossier du projet.",
-    ),
-  ).toBeDefined();
-  const links = ui.main.findAll((n) => n.attributes.get("aria-label") === "Lier");
-  expect(links).toHaveLength(2);
-  expect(links.map((n) => n.disabled)).toEqual([false, true]);
-  expect(links[1]?.title).toBe("Ce conteneur ne voit pas le dossier du projet.");
-  links[1]?.click();
-  expect(ui.sent.filter((m) => (m as { type: string }).type === "link")).toEqual([]);
-  links[0]?.click();
-  expect(ui.sent).toContainEqual({ type: "link", name: "kali-ok" });
-});
-
-it("sans projet actif, aucun badge de compatibilité n'est affiché", () => {
-  const ui = cockpit();
-  ui.send({
-    ...ui.view,
-    containers: [{ ...ui.view.containers[0], workspace: "/s", compatible: false, projects: [] }],
-  });
+  withLists(ui);
+  const projects = ui.find((n) => n.className.includes("cockpit-projects"));
+  expect(projects.findAll((n) => n.className.startsWith("cockpit-card ")).length).toBe(2);
+  const boxes = ui.main.findAll((n) => n.className === "cockpit-list");
+  expect(boxes).toHaveLength(1);
+  expect(boxes[0]?.findAll((n) => n.className.startsWith("cockpit-card ")).length).toBe(3);
+  expect(ui.main.find((n) => n.textContent === "Préférée par : mission")).toBeDefined();
+  // Aucune trace de l'ancien calcul « dans le partage ».
+  expect(ui.main.find((n) => n.textContent === "Projets dans ce conteneur")).toBeUndefined();
   expect(ui.main.find((n) => n.className.includes("cockpit-compat"))).toBeUndefined();
-});
-
-const mountIssue = {
-  container: "kali-ko",
-  mounted: "/srv/ailleurs",
-  projectId: "11111111-1111-4111-8111-111111111111",
-  projectName: "mission",
-};
-
-it("le bandeau de partage s'affiche avec ses trois actions", () => {
-  const ui = cockpit();
-  withProjects(ui, { mountIssue });
-  expect(ui.main.find((n) => n.id === "cockpit-mount-issue")).toBeDefined();
-  expect(
-    ui.main.find(
-      (n) =>
-        n.textContent === "Le projet « mission » n’est pas visible depuis le conteneur « ko ».",
-    ),
-  ).toBeDefined();
-  expect(ui.button("Déplacer dans un conteneur…")).toBeDefined();
-  expect(ui.button("Choisir un conteneur compatible")).toBeDefined();
-  expect(ui.main.find((n) => n.id === "cockpit-issue-move")).toBeDefined();
-  // L'ancienne action « Créer un conteneur projet pour ce dossier » a disparu du bandeau.
-  expect(ui.main.find((n) => n.id === "cockpit-issue-create")).toBeUndefined();
-});
-
-it("sans mountIssue, pas de bandeau", () => {
-  const ui = cockpit();
-  withProjects(ui);
   expect(ui.main.find((n) => n.id === "cockpit-mount-issue")).toBeUndefined();
 });
 
-it("« Choisir un conteneur compatible » ne garde que les compatibles, puis les réaffiche", () => {
+it("l'état du dossier d'échange est affiché, avec le conseil pour un ancien montage", () => {
   const ui = cockpit();
-  withProjects(ui, { mountIssue });
-  const cards = () => ui.main.findAll((n) => n.className.startsWith("cockpit-card ")).length;
-  expect(cards()).toBe(2);
-  ui.button("Choisir un conteneur compatible").click();
-  expect(cards()).toBe(1);
-  expect(ui.main.find((n) => n.textContent === "ok")).toBeDefined();
-  ui.button("Afficher tous les conteneurs").click();
-  expect(cards()).toBe(2);
+  withLists(ui);
+  expect(ui.main.find((n) => n.textContent === "Dossier d'échange : ok")).toBeDefined();
+  expect(ui.main.find((n) => n.textContent === "Dossier d'échange : ancien montage")).toBeDefined();
+  expect(ui.main.find((n) => n.textContent === "Recréez la boîte.")).toBeDefined();
+  expect(ui.main.find((n) => n.textContent === "Dossier d'échange : manquant")).toBeDefined();
+  // Le conseil ne vaut que pour l'ancien montage.
+  expect(ui.main.findAll((n) => n.textContent === "Recréez la boîte.")).toHaveLength(1);
 });
 
-it("Déplacer dans un conteneur envoie relocateProject (id et conteneur, aucun chemin), Masquer envoie dismissMountIssue", () => {
+it("un projet autre que l'actif s'active ; le projet actif n'a pas de bouton Activer", () => {
   const ui = cockpit();
-  withProjects(ui, { mountIssue });
-  ui.field("cockpit-issue-move").click();
+  withLists(ui);
+  const activate = ui.main.findAll((n) => n.attributes.get("aria-label") === "Activer");
+  expect(activate).toHaveLength(1);
+  activate[0]?.click();
+  expect(ui.sent).toContainEqual({ type: "activateProject", projectId: PROJECT_B });
+});
+
+it("choisir une boîte préférée envoie setPreferredBox ; « Aucune » envoie un nom vide", () => {
+  const ui = cockpit();
+  withLists(ui);
+  const selects = ui.main.findAll((n) => n.tag === "select" && n.className === "cockpit-preferred");
+  expect(selects).toHaveLength(2);
+  // Les valeurs reflètent la boîte préférée : la boîte du projet actif, « Aucune » pour l'autre.
+  expect(selects.map((n) => n.value)).toEqual(["kali-ok", ""]);
+  const [first, second] = selects;
+  if (first === undefined || second === undefined) throw new Error("Sélecteurs attendus");
+  expect(second.children.map((o) => o.textContent)).toEqual(["Aucune", "ok", "old", "none"]);
+  second.value = "kali-old";
+  second.listeners.get("change")?.();
   expect(ui.sent).toContainEqual({
-    type: "relocateProject",
-    projectId: mountIssue.projectId,
-    container: mountIssue.container,
+    type: "setPreferredBox",
+    projectId: PROJECT_B,
+    name: "kali-old",
   });
-  ui.field("cockpit-issue-dismiss").click();
-  expect(ui.sent).toContainEqual({ type: "dismissMountIssue" });
+  first.value = "";
+  first.listeners.get("change")?.();
+  expect(ui.sent).toContainEqual({ type: "setPreferredBox", projectId: PROJECT_A, name: "" });
+});
+
+it("une boîte préférée disparue reste visible dans le sélecteur du projet", () => {
+  const ui = cockpit();
+  withLists(ui, {
+    projects: [
+      {
+        id: PROJECT_A,
+        name: "mission",
+        active: true,
+        box: "kali-fantome",
+        boxShort: "fantome",
+        boxState: "absent",
+      },
+    ],
+  });
+  const select = ui.find((n) => n.tag === "select" && n.className === "cockpit-preferred");
+  expect(select.value).toBe("kali-fantome");
+  expect(select.children.at(-1)?.textContent).toBe("fantome (absent)");
+});
+
+const linkedView = {
+  linkedBanner: { name: "kali-ok", short: "ok", state: "running", image: "kali" },
+};
+
+it("le bouton Terminal n'existe que si l'hôte annonce capabilities.terminal", () => {
+  const ui = cockpit();
+  const terminal = () => ui.main.find((n) => n.attributes.get("aria-label") === "Terminal");
+  const caps = (terminal: boolean) => ({ terminal, copyExec: false, createExegol: true });
+  withLists(ui, { ...linkedView, capabilities: caps(false) });
+  expect(terminal()).toBeUndefined();
+  withLists(ui, { ...linkedView, capabilities: caps(true) });
+  expect(terminal()).toBeDefined();
+  // Sans `capabilities`, rien n'est supposé.
+  withLists(ui, { ...linkedView, capabilities: undefined });
+  expect(terminal()).toBeUndefined();
+});
+
+it("« Copier la commande » n'existe que si l'hôte annonce capabilities.copyExec", () => {
+  const ui = cockpit();
+  withLists(ui);
+  expect(
+    ui.main.find((n) => n.attributes.get("aria-label") === "Copier la commande"),
+  ).toBeUndefined();
+  withLists(ui, { capabilities: { terminal: false, copyExec: true, createExegol: false } });
+  // Seules les boîtes en cours proposent la copie.
+  expect(
+    ui.main.findAll((n) => n.attributes.get("aria-label") === "Copier la commande"),
+  ).toHaveLength(2);
+});
+
+it("la création Exegol n'est proposée que si l'hôte annonce capabilities.createExegol", () => {
+  const ui = cockpit("present");
+  ui.field("cockpit-create-toggle").click();
+  expect(ui.main.find((n) => n.attributes.get("aria-label") === "Exegol")).toBeDefined();
+  ui.send({ ...ui.view, capabilities: { terminal: true, copyExec: false, createExegol: false } });
+  expect(ui.main.find((n) => n.attributes.get("aria-label") === "Exegol")).toBeUndefined();
+  expect(ui.main.find((n) => n.attributes.get("aria-label") === "Kali")).toBeDefined();
 });

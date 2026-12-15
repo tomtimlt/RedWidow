@@ -74,7 +74,6 @@ import {
   readOpenAiKey,
 } from "../logic/chat-host.js";
 import {
-  type CockpitMountIssue,
   containerMentions,
   controlListedContainer,
   engagementLine,
@@ -165,13 +164,13 @@ import {
 import {
   activateSelectedProject,
   applyProjectPlan,
+  choosePreferredBox,
   manageSelectedProject,
   type ProjectCreationChoice,
   planProjectCreation,
   readProjectChoices,
 } from "../logic/project-controls.js";
 import { integrationMap, projectIntegrations } from "../logic/project-integrations.js";
-import { relocateProject } from "../logic/project-relocate.js";
 import { readProjectSummary, saveProjectSummary } from "../logic/project-summary.js";
 import {
   matchesActiveProjectWorkspace,
@@ -473,9 +472,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let cockpitReady = false;
   let cockpitFocusPending = false;
   /** Incohérence de partage signalée par le moteur (un seul à la fois) ; effacée par un changement de projet, un déplacement ou « Masquer ». */
-  let mountIssue: CockpitMountIssue | undefined;
-  const withMountIssue = <V extends object>(view: V): V =>
-    mountIssue === undefined ? view : { ...view, mountIssue };
   const panelTimes = new WeakMap<
     vscode.WebviewPanel,
     { start: number; sent: boolean; rendered: boolean }
@@ -778,7 +774,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       readSettings:
         purpose === "programDraft" ? () => programDraftSettings(readSettings()) : readSettings,
       onProviders: acceptProviders,
-      onMountIssue: (issue) => showMountIssue(issue),
       bypass: getBypass(id),
       prefsKey: `redwidow.prefs.chat.${id}`,
       getToken,
@@ -1131,7 +1126,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (choice === create) openCockpit(true);
         else if (choice === choose) {
           const view = await loadCockpitView();
-          const options = view.containers.filter((row) => row.name !== name && row.canLink);
+          const options = view.containers.filter(
+            (row) => row.name !== name && row.state === "running" && row.exchange !== "missing",
+          );
           const picked = await vscode.window.showQuickPick(
             options.map((row) => ({
               label: row.short,
@@ -1571,14 +1568,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       postCockpit(localeMessage());
       if (loading) postCockpit({ type: "view", loading: true });
       try {
-        const payload = withMountIssue(
-          await loadCockpitView({
-            containersRoot: () => {
-              const value = readMachineSetting("containers.root");
-              return typeof value === "string" ? value : undefined;
-            },
-          }),
-        );
+        const payload = await loadCockpitView({
+          containersRoot: () => {
+            const value = readMachineSetting("containers.root");
+            return typeof value === "string" ? value : undefined;
+          },
+        });
         if (!alive) return;
         postCockpit(payload);
         broadcastContainers(payload.containers);
@@ -1669,13 +1664,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         switch (message.type) {
           case "refresh":
             return void pushView(true);
-          case "link": {
-            await pushView(true);
-            const linkedView = await linkForProject(message.name);
-            postCockpit(linkedView);
-            await vscode.commands.executeCommand("redwidow.prepareMission");
-            return;
-          }
           case "setPrimary": {
             await pushView(true);
             postCockpit(await setPrimary(message.name));
@@ -1690,12 +1678,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             });
             return;
           }
-          case "dismissMountIssue":
-            mountIssue = undefined;
-            return void pushView();
-          case "relocateProject": {
-            // Jamais sans confirmation modale ; la destination est calculée par l'hôte (ADR 0053).
-            await relocateProjectToContainer(message.projectId, message.container);
+          case "setPreferredBox": {
+            // Un tour en cours sur le projet actif garde sa liste de boîtes jusqu'à son terme.
+            const activeId = (await readProjects(defaultConfigDir()))?.activeId;
+            if (message.projectId === activeId && (projectChanging || chatsBusy()))
+              throw new Error(t("Arrêtez les tours en cours avant de changer de projet."));
+            await choosePreferredBox(
+              defaultConfigDir(),
+              message.projectId,
+              message.name,
+              shellDocker(),
+            );
+            void refreshContainerStatus();
             return void pushView(true);
           }
           case "openProgram":
@@ -3040,7 +3034,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     try {
       projectCreated = await select();
       projectSelected = true;
-      mountIssue = undefined;
       resetAllBypass();
       await Promise.all([...slots.values()].map((slot) => slot.session?.refreshHistoryProjects()));
       await beforeOpen?.();
@@ -3059,7 +3052,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
     if (cockpitPanel !== undefined && cockpitReady) {
       const view = await loadCockpitView();
-      await cockpitPanel.webview.postMessage(withMountIssue(view));
+      await cockpitPanel.webview.postMessage(view);
       broadcastContainers(view.containers);
     }
     return { projectSelected, ...(projectError !== undefined && { projectError }) };
@@ -3075,61 +3068,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       (candidate) => candidate.name === container,
     );
     return row === undefined ? undefined : { name: row.name, share: row.mount };
-  };
-  /**
-   * Déplace un projet « non associé » sous le partage d'un conteneur (ADR 0053, point 8), pour le
-   * studio comme pour le cockpit. Refus pendant un tour ; aucune écriture sans confirmation modale ;
-   * le conteneur et son partage sont relus par docker, jamais fournis par la webview.
-   */
-  const relocateProjectToContainer = async (projectId: string, container: string) => {
-    if (projectChanging || chatsBusy())
-      throw new Error(t("Arrêtez les tours en cours avant de déplacer le projet."));
-    projectChanging = true;
-    let moved: { workspace: string } | null = null;
-    try {
-      const wasActive = (await readProjects(defaultConfigDir()))?.activeId === projectId;
-      moved = await relocateProject(projectId, container, {
-        busy: () => chatsBusy(),
-        listContainers: () => shellDocker().listLabelPrefix(),
-        confirm: async ({ name, workspace, container: target, destination }) => {
-          const action = t("Déplacer");
-          return (
-            (await vscode.window.showWarningMessage(
-              t`Déplacer le projet « ${name} » dans le conteneur ${shortContainerName(target)} ?`,
-              {
-                modal: true,
-                detail: t`Le dossier ${workspace} sera déplacé sous ${destination}. Les conteneurs qui ne voient plus le projet seront déliés.`,
-              },
-              action,
-            )) === action
-          );
-        },
-      });
-      if (moved !== null) {
-        mountIssue = undefined;
-        await Promise.all(
-          [...slots.values()].map((slot) => slot.session?.refreshHistoryProjects()),
-        );
-        if (wasActive)
-          await openActiveProjectWorkspace(defaultConfigDir(), projectWorkspaceHost, "selection");
-      }
-    } finally {
-      projectChanging = false;
-    }
-    if (moved !== null) {
-      void vscode.window.showInformationMessage(t`Projet déplacé : ${moved.workspace}`);
-      await pushStudio();
-    }
-  };
-  /** Mémorise l'incohérence signalée par le moteur, ouvre le cockpit et rafraîchit sa vue s'il est déjà ouvert. */
-  const showMountIssue = (issue: CockpitMountIssue) => {
-    mountIssue = issue;
-    openCockpit();
-    if (cockpitPanel !== undefined && cockpitReady)
-      void loadCockpitView().then(
-        (view) => void cockpitPanel?.webview.postMessage(withMountIssue(view)),
-        () => undefined,
-      );
   };
   let burpStatus = "";
   const studioDocker = createStudioDockerCache(async (project) => {
@@ -4276,7 +4214,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }
         await pushStudio({ ...(projectError !== undefined ? { projectError } : {}) });
         if (cockpitPanel && cockpitReady)
-          await cockpitPanel.webview.postMessage(withMountIssue(await loadCockpitView()));
+          await cockpitPanel.webview.postMessage(await loadCockpitView());
         return;
       }
       if (message.type === "exportProject") {
@@ -4366,17 +4304,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           void vscode.window.showInformationMessage(
             t("Un nouvel identifiant a été attribué au projet importé."),
           );
-        return;
-      }
-      if (message.type === "relocateProject") {
-        // Aucune écriture sans confirmation modale ; la destination est calculée par l'hôte.
-        let relocateError: string | undefined;
-        try {
-          await relocateProjectToContainer(message.projectId, message.container);
-        } catch (error) {
-          relocateError = formatError(error, getUiLocale());
-        }
-        await pushStudio({ ...(relocateError !== undefined && { projectError: relocateError }) });
         return;
       }
       if (message.type === "activateProject") {

@@ -1,12 +1,17 @@
 import { basename } from "node:path";
 import {
   adoptProjectDirectory,
+  associateContainer,
   CodedError,
   createManagedProject,
+  type DockerClient,
+  dissociateContainer,
+  lookupContainer,
   readProjects,
   removeProject,
   renameProject,
   setActiveProject,
+  setPrimaryContainer,
 } from "@redwidow/core";
 import { t } from "@redwidow/messages";
 
@@ -27,6 +32,31 @@ export async function readProjectChoices(configDir: string): Promise<ProjectChoi
 /** L'id est validé et recherché par le cœur, sans cible d'exécution implicite. */
 export async function activateSelectedProject(configDir: string, projectId: string): Promise<void> {
   await setActiveProject(configDir, projectId);
+}
+
+/**
+ * Boîte préférée d'un projet : `containers` ne contient plus qu'elle et `primary` la désigne ;
+ * `""` vide la liste. Le nom est résolu dans la liste Docker relue côté hôte : inconnu ou ambigu,
+ * `project.notFound` et rien n'est écrit. Les fonctions du cœur font chaque écriture.
+ */
+export async function choosePreferredBox(
+  configDir: string,
+  projectId: string,
+  name: string,
+  docker: Pick<DockerClient, "listLabelPrefix">,
+): Promise<void> {
+  const project = (await readProjects(configDir))?.projects.find((p) => p.id === projectId);
+  if (project === undefined) throw new CodedError("project.absent");
+  if (name === "") {
+    for (const other of project.containers) await dissociateContainer(configDir, projectId, other);
+    return;
+  }
+  const real = lookupContainer(name, await docker.listLabelPrefix());
+  if (real === null) throw new CodedError("project.notFound", { name });
+  await associateContainer(configDir, projectId, real, docker);
+  for (const other of project.containers)
+    if (other !== real) await dissociateContainer(configDir, projectId, other);
+  await setPrimaryContainer(configDir, projectId, real);
 }
 
 /** Le projet est créé sous la racine des projets du serveur (ADR 0055) ; la boîte est facultative. */

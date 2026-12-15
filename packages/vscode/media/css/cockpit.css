@@ -386,24 +386,18 @@ body.cockpit .cockpit-row.is-running > .dot {
 .cockpit-linked-tag.is-project {
   border-color: var(--jn-accent);
 }
-.cockpit-card-projects {
+.cockpit-card-exchange {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: var(--jn-fs-xs);
 }
-.cockpit-card-projects-title {
-  flex-basis: 100%;
-}
-.cockpit-compat {
+.cockpit-row-preferred {
   font-size: var(--jn-fs-xs);
 }
-.cockpit-compat.is-ok {
-  color: var(--jn-ok);
-}
-.cockpit-compat.is-no {
-  color: var(--vscode-descriptionForeground);
+.cockpit-preferred {
+  max-width: 100%;
 }
 .cockpit-field-inline {
   flex-direction: row;

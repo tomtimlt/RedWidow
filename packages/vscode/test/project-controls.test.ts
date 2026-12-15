@@ -15,6 +15,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   activateSelectedProject,
   applyProjectPlan,
+  choosePreferredBox,
   createManagedSelectedProject,
   manageSelectedProject,
   type ProjectCreationHost,
@@ -300,4 +301,68 @@ it("dossier existant (plan direct) : déjà projet refusé par le cœur", async 
 it("proposedProjectName borne le nom de base du dossier", () => {
   expect(proposedProjectName("/a/b/Client X")).toBe("Client X");
   expect(proposedProjectName(`/a/${"x".repeat(200)}`)).toHaveLength(80);
+});
+
+const boxRow = (name: string) => ({
+  state: "running" as const,
+  name,
+  image: "i",
+  family: "kali" as const,
+});
+const fakeDocker = (...names: string[]) => ({
+  listLabelPrefix: async () => names.map(boxRow),
+});
+
+it("boîte préférée : écrit containers et primary, remplace l'ancienne et reste unique", async () => {
+  const config = await temp();
+  const data = await temp();
+  const project = await createManagedSelectedProject(config, "Pref", data, "kali-a");
+  const docker = fakeDocker("kali-a", "kali-b");
+  await choosePreferredBox(config, project.id, "kali-b", docker);
+  const stored = (await readProjects(config))?.projects[0];
+  expect(stored?.containers).toEqual(["kali-b"]);
+  expect(stored?.primary).toBe("kali-b");
+  // Répéter le même choix ne change rien.
+  await choosePreferredBox(config, project.id, "kali-b", docker);
+  expect((await readProjects(config))?.projects[0]?.containers).toEqual(["kali-b"]);
+});
+
+it("boîte préférée « aucune » : vide containers et primary", async () => {
+  const config = await temp();
+  const data = await temp();
+  const project = await createManagedSelectedProject(config, "Pref", data, "kali-a");
+  await choosePreferredBox(config, project.id, "", fakeDocker("kali-a"));
+  const stored = (await readProjects(config))?.projects[0];
+  expect(stored?.containers).toEqual([]);
+  expect(stored?.primary).toBeUndefined();
+});
+
+it("boîte préférée : un nom inconnu de Docker ou un projet inconnu n'écrit rien", async () => {
+  const config = await temp();
+  const data = await temp();
+  const project = await createManagedSelectedProject(config, "Pref", data, "kali-a");
+  await expect(
+    choosePreferredBox(config, project.id, "kali-fantome", fakeDocker("kali-a")),
+  ).rejects.toMatchObject({ code: "project.notFound" });
+  await expect(
+    choosePreferredBox(
+      config,
+      "33333333-3333-4333-8333-333333333333",
+      "kali-a",
+      fakeDocker("kali-a"),
+    ),
+  ).rejects.toMatchObject({ code: "project.absent" });
+  const stored = (await readProjects(config))?.projects[0];
+  expect(stored?.containers).toEqual(["kali-a"]);
+  expect(stored?.primary).toBe("kali-a");
+});
+
+it("boîte préférée : le nom court est résolu en nom réel", async () => {
+  const config = await temp();
+  const data = await temp();
+  const project = await createManagedSelectedProject(config, "Pref", data);
+  await choosePreferredBox(config, project.id, "exegol-lab", {
+    listLabelPrefix: async () => [{ ...boxRow("exegol-lab"), family: "exegol" as const }],
+  });
+  expect((await readProjects(config))?.projects[0]?.primary).toBe("exegol-lab");
 });

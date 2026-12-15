@@ -1,3 +1,4 @@
+import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import {
   activeProject,
@@ -37,8 +38,9 @@ import { encodedBashScript } from "./terminal-prompt.js";
 export type CockpitMessage =
   | { type: "ready" | "rendered" }
   | { type: "refresh" }
-  | { type: "link"; name: string }
   | { type: "setPrimary"; name: string }
+  /** Boîte préférée d'un projet (`""` : aucune) ; l'hôte relit le projet et la liste Docker. */
+  | { type: "setPreferredBox"; projectId: string; name: string }
   | { type: "openWorkspace" }
   | { type: "terminal" }
   | { type: "openProgram" }
@@ -61,10 +63,7 @@ export type CockpitMessage =
   | { type: "pickVpn" }
   | { type: "cancelOperation" }
   | { type: "createKali"; image: string; name: string }
-  | { type: "listImages" }
-  /** Déplacement confirmé du projet sous le partage du conteneur (ADR 0053) ; aucun chemin. */
-  | { type: "relocateProject"; projectId: string; container: string }
-  | { type: "dismissMountIssue" };
+  | { type: "listImages" };
 
 const CONTAINER_NAME_MAX = 256;
 /** Nom saisi pour créer : une lettre ou un chiffre, puis au plus 63 caractères `.`, `_` ou `-`. */
@@ -109,7 +108,6 @@ export function parseCockpitMessage(raw: unknown): CockpitMessage | null {
     case "openEngagement":
     case "terminal":
       return only("type") ? { type: m.type } : null;
-    case "link":
     case "setPrimary":
     case "start":
     case "stop":
@@ -124,14 +122,13 @@ export function parseCockpitMessage(raw: unknown): CockpitMessage | null {
       return only("type", "projectId") && isProjectId(m.projectId)
         ? { type: "activateProject", projectId: m.projectId }
         : null;
-    case "relocateProject":
-      return only("type", "projectId", "container") &&
+    case "setPreferredBox":
+      return only("type", "projectId", "name") &&
         isProjectId(m.projectId) &&
-        typeof m.container === "string" &&
-        m.container !== "" &&
-        m.container.length <= CONTAINER_NAME_MAX &&
-        !/\p{Cc}/u.test(m.container)
-        ? { type: "relocateProject", projectId: m.projectId, container: m.container }
+        typeof m.name === "string" &&
+        m.name.length <= CONTAINER_NAME_MAX &&
+        !/\p{Cc}/u.test(m.name)
+        ? { type: "setPreferredBox", projectId: m.projectId, name: m.name }
         : null;
     case "createExegol": {
       if (
@@ -170,7 +167,6 @@ export function parseCockpitMessage(raw: unknown): CockpitMessage | null {
         ? { type: "createKali", image: m.image, name: m.name }
         : null;
     case "listImages":
-    case "dismissMountIssue":
     case "pickVpn":
     case "cancelOperation":
       return only("type") ? { type: m.type } : null;
@@ -348,6 +344,24 @@ export function planEditorShell(
 export type CockpitDaemon = "reachable" | "unreachable" | "na";
 export type CockpitLinkedLine = "running" | "stopped" | "absent" | "none" | "na";
 
+/** État du dossier d'échange d'une boîte (ADR 0055) : `legacy` = montage hors de la racine des boîtes. */
+export type CockpitExchange = "ok" | "missing" | "legacy";
+
+/** Ce que l'hôte sait faire ; la webview n'affiche rien d'autre (ADR 0056, décision 2). */
+export interface CockpitCapabilities {
+  terminal: boolean;
+  copyExec: boolean;
+  createExegol: boolean;
+}
+
+/** Capacités de l'extension : terminal intégré et création Exegol, pas de copie de commande. */
+export const EXTENSION_CAPABILITIES: CockpitCapabilities = {
+  terminal: true,
+  copyExec: false,
+  createExegol: true,
+};
+
+/** Boîte (conteneur Exegol ou Kali) listée par le cockpit. */
 export interface CockpitContainerView {
   /** Nom Docker. */
   name: string;
@@ -358,30 +372,31 @@ export interface CockpitContainerView {
   /** Famille recopiée de la ligne, sans déduction. */
   family: "exegol" | "kali";
   workspace?: string;
+  /** État du dossier d'échange monté sur /workspace. */
+  exchange: CockpitExchange;
+  /** Associée au projet actif (`containers`). */
   linked: boolean;
-  /** Conteneur affiché (`primary`) ; vrai seulement si le projet a au moins deux conteneurs liés. */
+  /** Boîte affichée (`primary`) ; vrai seulement si le projet actif a au moins deux boîtes liées. */
   primary: boolean;
-  canLink: boolean;
-  linkTitle?: string;
-  /** Projets enregistrés dont le dossier est dans le partage du conteneur (ADR 0052). */
-  projects: { id: string; name: string; active: boolean }[];
-  /** Le conteneur voit le dossier du projet actif ; faux sans projet actif ni montage. */
-  compatible: boolean;
+  /** Projets qui préfèrent cette boîte. */
+  preferredBy: { id: string; name: string; active: boolean }[];
 }
 
-/** Incohérence de partage signalée par le moteur (ADR 0052, point 5), affichée en bandeau. */
-export interface CockpitMountIssue {
-  container: string;
-  mounted: string;
-  projectId: string;
-  projectName: string;
+/** Projet enregistré avec sa boîte préférée et l'état de celle-ci. */
+export interface CockpitProjectView {
+  id: string;
+  name: string;
+  active: boolean;
+  /** Nom Docker de la boîte préférée ; `null` si le projet n'en a pas. */
+  box: string | null;
+  boxShort: string | null;
+  boxState: "running" | "stopped" | "absent" | "none";
 }
 
 export interface CockpitLinkedBanner {
   name: string;
   short: string;
   image: string | null;
-  workspace: string;
   state: "running" | "stopped" | "absent";
 }
 
@@ -389,15 +404,16 @@ export interface CockpitLinkedBanner {
 export interface CockpitViewPayload {
   type: "view";
   loading?: boolean;
-  projectWorkspace?: string;
   docker: "present" | "absent";
   daemon: CockpitDaemon;
   exegol: "present" | "absent";
+  capabilities: CockpitCapabilities;
   linked: CockpitLinkedLine;
   linkedBanner: CockpitLinkedBanner | null;
+  /** Liste des projets, séparée de celle des boîtes. */
+  projects: CockpitProjectView[];
+  /** Liste des boîtes. */
   containers: CockpitContainerView[];
-  /** Dossier du projet absent du partage d'un conteneur lié : bandeau à trois actions. */
-  mountIssue?: CockpitMountIssue;
   /** Racine des conteneurs (réglage machine) ; absente tant qu'elle n'est pas choisie (ADR 0053). */
   containersRoot?: string;
   /** Prochain nom libre par type : suffixe pour Exegol (`1`), nom complet pour Kali (`kali-1`). */
@@ -428,6 +444,7 @@ type DockerList = Pick<DockerClient, "listLabelPrefix">;
 
 export interface CockpitDeps {
   expectedProjectId?: string;
+  capabilities?: CockpitCapabilities;
   configDir?: string;
   resolveBin?: typeof resolveBinary;
   createDocker?: () => DockerList;
@@ -495,8 +512,43 @@ export function engagementLine(
   }
 }
 
-/** Sonde Docker / projet et construit la vue cockpit. */
+/**
+ * État du dossier d'échange monté sur /workspace : `missing` sans montage absolu ou sans dossier,
+ * `legacy` s'il n'est pas sous la racine des boîtes, `ok` sinon. Racine inconnue : pas de
+ * comparaison possible, le dossier existant est `ok`.
+ */
+export async function exchangeState(
+  workspace: string | undefined,
+  root: string | undefined,
+): Promise<CockpitExchange> {
+  if (workspace === undefined || !isAbsolute(workspace)) return "missing";
+  try {
+    if (!(await stat(workspace)).isDirectory()) return "missing";
+  } catch {
+    return "missing";
+  }
+  if (typeof root === "string" && root !== "" && !(await projectInSharedFolder(root, workspace)))
+    return "legacy";
+  return "ok";
+}
+
+/** Boîte préférée d'un projet : `primary`, sinon la première boîte associée. */
+const preferredBoxOf = (project: {
+  containers: readonly string[];
+  primary?: string | undefined;
+}): string | null => project.primary ?? project.containers[0] ?? null;
+
+/** Sonde Docker / projet et construit la vue cockpit, avec les capacités de l'hôte. */
 export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitViewPayload> {
+  return {
+    ...(await buildCockpitView(deps)),
+    capabilities: deps.capabilities ?? EXTENSION_CAPABILITIES,
+  };
+}
+
+async function buildCockpitView(
+  deps: CockpitDeps,
+): Promise<Omit<CockpitViewPayload, "capabilities">> {
   const configDir = deps.configDir ?? defaultConfigDir();
   const resolveBin = deps.resolveBin ?? resolveBinary;
   const readProj = deps.readProj ?? readProjects;
@@ -511,6 +563,7 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
       exegol,
       linked: "na",
       linkedBanner: null,
+      projects: [],
       containers: [],
       empty: "docker",
     };
@@ -528,6 +581,7 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
         exegol,
         linked: "na",
         linkedBanner: null,
+        projects: [],
         containers: [],
         projectInvalid: true,
       };
@@ -555,6 +609,7 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
       exegol,
       linked: stored === null || activeProject(stored) === null ? "none" : "na",
       linkedBanner: null,
+      projects: [],
       containers: [],
       error: formatError(err, getUiLocale()),
     };
@@ -578,7 +633,6 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
         name: displayed,
         short: shortContainerName(displayed),
         image: null,
-        workspace: active.workspace,
         state: "absent",
       };
     } else {
@@ -587,7 +641,6 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
         name: displayed,
         short: shortContainerName(displayed),
         image: row.image,
-        workspace: active.workspace,
         state: row.state,
       };
     }
@@ -596,60 +649,41 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
   }
 
   const registered = stored?.projects ?? [];
+  const root = deps.containersRoot?.();
   const containers: CockpitContainerView[] = await Promise.all(
-    sorted.map(async (r) => {
-      const isLinked = allowed.includes(r.name);
-      const share = r.workspace !== undefined && isAbsolute(r.workspace) ? r.workspace : undefined;
-      // Un projet est « dans » le conteneur si son dossier est dans le partage (chemins réels).
-      const projects: CockpitContainerView["projects"] = [];
-      if (share !== undefined) {
-        const inside = await Promise.all(
-          registered.map((project) => projectInSharedFolder(share, project.workspace)),
-        );
-        registered.forEach((project, index) => {
-          if (inside[index])
-            projects.push({
-              id: project.id,
-              name: project.name,
-              active: project.id === active?.id,
-            });
-        });
-      }
-      const compatible = projects.some((project) => project.active);
-      let canLink = false;
-      let linkTitle: string | undefined;
-      if (isLinked) {
-        canLink = false;
-      } else if (r.state !== "running") {
-        linkTitle = t("Conteneur arrêté");
-      } else if (share === undefined) {
-        linkTitle = t("Sans montage /workspace");
-      } else if (active === null) {
-        linkTitle = t("Aucun projet actif.");
-      } else if (!compatible) {
-        linkTitle = t("Ce conteneur ne voit pas le dossier du projet.");
-      } else {
-        canLink = true;
-      }
-      return {
-        name: r.name,
-        short: shortContainerName(r.name),
-        image: r.image,
-        state: r.state,
-        family: r.family,
-        ...(r.workspace !== undefined && { workspace: r.workspace }),
-        linked: isLinked,
-        primary: multiLinked && active?.primary === r.name,
-        canLink,
-        ...(linkTitle !== undefined && { linkTitle }),
-        projects,
-        compatible,
-      };
-    }),
+    sorted.map(async (r) => ({
+      name: r.name,
+      short: shortContainerName(r.name),
+      image: r.image,
+      state: r.state,
+      family: r.family,
+      ...(r.workspace !== undefined && { workspace: r.workspace }),
+      exchange: await exchangeState(r.workspace, root),
+      linked: allowed.includes(r.name),
+      primary: multiLinked && active?.primary === r.name,
+      preferredBy: registered
+        .filter((project) => preferredBoxOf(project) === r.name)
+        .map((project) => ({
+          id: project.id,
+          name: project.name,
+          active: project.id === active?.id,
+        })),
+    })),
   );
+  const projects: CockpitProjectView[] = registered.map((project) => {
+    const box = preferredBoxOf(project);
+    const row = box === null ? undefined : rows.find((r) => r.name === box);
+    return {
+      id: project.id,
+      name: project.name,
+      active: project.id === active?.id,
+      box,
+      boxShort: box === null ? null : shortContainerName(box),
+      boxState: box === null ? "none" : (row?.state ?? "absent"),
+    };
+  });
 
   const engagement = active ? engagementLine(configDir, active.id) : undefined;
-  const root = deps.containersRoot?.();
   const hasRoot = typeof root === "string" && root !== "";
   const taken = [
     ...rows.map((r) => r.name),
@@ -662,10 +696,10 @@ export async function loadCockpitView(deps: CockpitDeps = {}): Promise<CockpitVi
     exegol,
     linked,
     linkedBanner,
+    projects,
     containers,
     ...(hasRoot && { containersRoot: root }),
     suggestedName: { kali: suggestName("kali", taken), exegol: suggestName("exegol", taken) },
-    ...(active && { projectWorkspace: active.workspace }),
     ...(active && { program: programLine(configDir, active.id) }),
     ...(engagement && { engagement }),
     ...(containers.length === 0 && { empty: "list" }),
