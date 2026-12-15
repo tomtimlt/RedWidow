@@ -327,6 +327,13 @@ export const reasons: Catalog = {
       return `Kali prerequisite check failed in ${name}: see RedWidow output`;
     return `Kali server unavailable in the container: ${name}`;
   },
+  "agentTask.invalid": (p) => `invalid task (field: ${text(p.field)})`,
+  "agentTask.notFound": () => "task not found",
+  "agentTask.projectNotFound": () => "the task's project no longer exists or its folder is invalid",
+  "agentTask.projectNotActive": () =>
+    "the task's project is not the active project: activate it, then retry the task",
+  "agentTask.noProvider": () => "no provider connected: add a token, then retry the task",
+  "agentTask.engineFailed": () => "the task's engine stopped on an error",
   "shell.unanalyzable": (p) =>
     `shell cannot be analysed safely (${text(p.tool)}): never auto-approved nor remembered`,
   "sdk.unexpectedTool": (p) =>

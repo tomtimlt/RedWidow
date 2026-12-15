@@ -238,6 +238,13 @@ export const REASON_CODES = [
   "box.sendTooLarge",
   "box.sendExists",
   "kali.unavailable",
+  // Tasks d'agent (ADR 0058)
+  "agentTask.invalid",
+  "agentTask.notFound",
+  "agentTask.projectNotFound",
+  "agentTask.projectNotActive",
+  "agentTask.noProvider",
+  "agentTask.engineFailed",
   // Divers
   "error.unknown",
   /** Motif ou erreur d'un ancien journal, relu comme texte (`params.text`). */
