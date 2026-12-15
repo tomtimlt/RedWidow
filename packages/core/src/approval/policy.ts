@@ -1,4 +1,9 @@
 import type { AgentProfile } from "../agent-profiles.js";
+import {
+  TASK_CREATE_TOOL,
+  TASK_GRAPH_ADD_TOOL,
+  TASK_GRAPH_UPDATE_TOOL,
+} from "../agent-tasks/tool-names.js";
 import { BOX_SEND_TOOL } from "../docker/box-send.js";
 import type { CampaignOverview } from "../engagement/campaign-progress.js";
 import type { EngagementStatus } from "../engagement/store.js";
@@ -111,6 +116,11 @@ export const DEFAULT_POLICY: Policy = {
     },
     // Envoi d'un fichier du projet vers une boîte (ADR 0055) : toujours demandé, jamais mémorisable.
     { tool: BOX_SEND_TOOL, decision: "ask" },
+    // Lancement d'une task depuis le chat (ADR 0058) : toujours demandé, jamais mémorisable.
+    { tool: TASK_CREATE_TOOL, decision: "ask" },
+    // Graphe d'exploration de SA task : écrit seulement `graph.jsonl` de la task, borné. Un deny l'emporte.
+    { tool: TASK_GRAPH_ADD_TOOL, decision: "allow" },
+    { tool: TASK_GRAPH_UPDATE_TOOL, decision: "allow" },
     // Annotation réversible de liens déjà existants, bornée au projet par le toolset.
     { tool: "mcp__exegol__mark_path", decision: "allow" },
   ],
@@ -615,8 +625,9 @@ function evaluateUncapped(
       rule: null,
     };
   }
-  if (tool === BOX_SEND_TOOL) {
-    // Envoi vers une boîte (ADR 0055) : jamais d'`allow` automatique, même sous une règle globale.
+  if (tool === BOX_SEND_TOOL || tool === TASK_CREATE_TOOL) {
+    // Envoi vers une boîte (ADR 0055) ou lancement d'une task (ADR 0058) : jamais d'`allow`
+    // automatique, même sous une règle globale.
     const rule = firstMatch(policy.rules, (r) => r.command === undefined && toolMatches(r, tool));
     if (rule?.decision === "deny") return rule;
     return {

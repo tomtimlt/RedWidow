@@ -140,6 +140,21 @@ describe("parseTaskFile", () => {
     expect(check({ createdAt: "2026-02-31T00:00:00.000Z" })).toBe("createdAt");
   });
 
+  it("projet : projectId OU newProject (seulement à l'état created), jamais les deux ni aucun", () => {
+    const { projectId: _id, ...sansProjet } = task();
+    const parse = (t: Record<string, unknown>) => () => parseTaskFile(raw(t), t.id as string);
+    const withNew = { ...sansProjet, newProject: "Nouveau projet" };
+    expect(parse(withNew)()).toMatchObject({ newProject: "Nouveau projet" });
+    expect(parse(withNew)().projectId).toBeUndefined();
+    expect(invalidField(parse({ ...task(), newProject: "x" }))).toBe("newProject");
+    expect(invalidField(parse(sansProjet))).toBe("projectId");
+    expect(invalidField(parse({ ...withNew, state: "running" }))).toBe("newProject");
+    expect(invalidField(parse({ ...withNew, newProject: "" }))).toBe("newProject");
+    expect(invalidField(parse({ ...withNew, newProject: "x".repeat(81) }))).toBe("newProject");
+    expect(invalidField(parse({ ...withNew, newProject: "a\nb" }))).toBe("newProject");
+    expect(invalidField(parse({ ...withNew, newProject: 3 }))).toBe("newProject");
+  });
+
   it("refuse une erreur mal formée ou au code inconnu", () => {
     const check = (error: unknown) => {
       const t = { ...task(), error };

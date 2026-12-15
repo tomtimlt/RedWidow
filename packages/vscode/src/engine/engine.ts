@@ -68,6 +68,8 @@ export interface EngineOptions {
     opencodeProviders?: StartParams["opencodeProviders"],
     webSearch?: boolean,
     profile?: StartParams["profile"],
+    /** Dossier des journaux de la session (`journalDir` du `start`) : sert à déduire le contexte `task`. */
+    journalDir?: string,
   ) => AgentRunner | Promise<AgentRunner>;
   /** Environnement dont on tire les secrets à masquer (défaut : `process.env`). */
   env?: NodeJS.ProcessEnv;
@@ -321,6 +323,7 @@ export function runEngine({
           params.opencodeProviders,
           params.webSearch,
           params.profile,
+          params.journalDir,
         );
         const summary = await runner.run(
           {

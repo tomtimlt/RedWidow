@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { join, resolve } from "node:path";
+import { MAX_CREATE_NAME } from "../project.js";
 import { CodedError, REASON_CODES, type ReasonCode, type ReasonParams } from "../reason.js";
 
 /**
@@ -31,8 +32,13 @@ export interface AgentTask {
   /** Consigne de l'utilisateur : une donnée à exécuter dans le cadre de la politique, pas une exemption. */
   objective: string;
   target: string;
-  /** Projet existant du serveur auquel la task est rattachée. */
-  projectId: string;
+  /** Projet existant du serveur auquel la task est rattachée (absent tant que `newProject` est posé). */
+  projectId?: string;
+  /**
+   * Nom d'un projet à créer avant le démarrage (task lancée par l'agent). Exclusif de `projectId`,
+   * valable seulement à l'état `created` : le serveur crée le projet, renseigne `projectId` et le retire.
+   */
+  newProject?: string;
   state: AgentTaskState;
   createdAt: string;
   updatedAt: string;
@@ -58,6 +64,7 @@ const FIELDS = new Set([
   "objective",
   "target",
   "projectId",
+  "newProject",
   "state",
   "createdAt",
   "updatedAt",
@@ -165,14 +172,20 @@ export function parseTaskFile(raw: string, dirName: string): AgentTask {
   const state = record.state;
   if (typeof state !== "string" || !(AGENT_TASK_STATES as readonly string[]).includes(state))
     throw invalid("state");
-  const projectId = record.projectId;
-  if (typeof projectId !== "string" || !PROJECT_ID_RE.test(projectId)) throw invalid("projectId");
+  // Un seul des deux : un projet existant, ou un projet à créer (seulement avant le premier démarrage).
+  const hasId = record.projectId !== undefined;
+  const hasNew = record.newProject !== undefined;
+  if (hasId === hasNew) throw invalid(hasId ? "newProject" : "projectId");
+  if (hasId && (typeof record.projectId !== "string" || !PROJECT_ID_RE.test(record.projectId)))
+    throw invalid("projectId");
+  if (hasNew && state !== "created") throw invalid("newProject");
   return {
     id,
     title: text(record.title, "title", AGENT_TASK_TITLE_MAX),
     objective: text(record.objective, "objective", AGENT_TASK_OBJECTIVE_MAX, { multiline: true }),
     target: text(record.target, "target", AGENT_TASK_TARGET_MAX, { empty: true }),
-    projectId,
+    ...(hasId && { projectId: record.projectId as string }),
+    ...(hasNew && { newProject: text(record.newProject, "newProject", MAX_CREATE_NAME) }),
     state: state as AgentTaskState,
     createdAt: isoDate(record.createdAt, "createdAt"),
     updatedAt: isoDate(record.updatedAt, "updatedAt"),

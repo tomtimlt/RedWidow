@@ -8,12 +8,14 @@ import {
   exegolToolset as openCodeExegol,
   integrationToolset as openCodeIntegration,
   kaliToolset as openCodeKali,
+  taskToolset as openCodeTask,
   webToolset as openCodeWeb,
 } from "@redwidow/agent-opencode";
 import {
   burpToolset as claudeBurp,
   deskToolset as claudeDesk,
   integrationToolset as claudeIntegration,
+  taskToolset as claudeTask,
   createSdkRunner,
   createSpecTools,
 } from "@redwidow/agent-sdk";
@@ -37,6 +39,7 @@ import {
   readEngagementSync,
   readProgramSync,
   readProjects,
+  resolveTaskToolContext,
   type StoredProject,
   writeProgramDraft,
 } from "@redwidow/core";
@@ -158,9 +161,19 @@ const done = runEngine({
     opencodeProviders,
     webSearch = true,
     profile = "out-of-box",
+    journalDir,
   ) => {
     activeProfile = isAgentProfile(profile) ? profile : "out-of-box";
     learningMode = mode === "learning";
+    // Outils `task` (ADR 0058) : déduits du `journalDir` de la session, sans message de protocole.
+    // Moteur d'une task : graphe seulement ; chat web : `create` seulement ; sinon aucun.
+    const taskContext =
+      mode === "learning"
+        ? null
+        : await resolveTaskToolContext(journalDir, {
+            configDir: defaultConfigDir(),
+            currentProject: () => activeProjectId,
+          });
     if (provider !== "claude") {
       const binary = join(root, "bin", process.platform === "win32" ? "opencode.exe" : "opencode");
       const hash = typeof __OPENCODE_SHA256__ === "string" ? __OPENCODE_SHA256__ : "";
@@ -179,6 +192,7 @@ const done = runEngine({
                 openCodeExegol({ targets, binary: "docker", includeMemory: false }),
                 openCodeKali({ targets, binary: "docker", includeMemory: false }),
                 openCodeBox({ targets, binary: "docker" }),
+                ...(taskContext ? [openCodeTask(taskContext)] : []),
                 ...(webSearch ? [openCodeWeb(webProgram)] : []),
                 openCodeDesk(),
                 { name: "projectfiles", create: projectFileTools },
@@ -204,6 +218,7 @@ const done = runEngine({
             resolveCall(`mcp__projectfiles__${name}`, args, extra),
           ),
       });
+    if (taskContext) options.toolsets?.push(claudeTask(taskContext));
     if (mode !== "learning" && burp)
       options.toolsets?.push(claudeBurp(burp, createBurpBackend(burp)));
     if (mode !== "learning")

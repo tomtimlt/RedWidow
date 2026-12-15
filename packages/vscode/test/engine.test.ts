@@ -1041,12 +1041,25 @@ it.each([undefined, "learning"] as const)(
         opencodeProviders,
         false,
         "htb",
+        undefined,
       ),
     );
     t.receive({ v: 1, type: "dispose" });
     expect(await done).toBe(0);
   },
 );
+
+it("transmet le journalDir de la session au runner (contexte des outils task)", async () => {
+  const t = fakeChannel();
+  const journalDir = join(cwd, "journaux");
+  const createRunner = vi.fn((..._args: unknown[]) => idleRunner);
+  const done = runEngine({ channel: t.channel, createRunner });
+  t.receive({ v: 1, type: "start", cwd, journalDir });
+  await vi.waitFor(() => expect(createRunner).toHaveBeenCalled());
+  expect(createRunner.mock.calls[0]?.[7]).toBe(journalDir);
+  t.receive({ v: 1, type: "dispose" });
+  expect(await done).toBe(0);
+});
 
 it("transmet les endpoints validés au catalogue éphémère", async () => {
   const t = fakeChannel();

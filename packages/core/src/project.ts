@@ -43,7 +43,8 @@ const SUMMARY_TRUNCATED = "\n[… résumé tronqué]";
 
 const MAX_PROJECTS = 32;
 const MAX_CONTAINERS = 32;
-const MAX_CREATE_NAME = 80;
+/** Longueur maximale du nom d'un projet créé. */
+export const MAX_CREATE_NAME = 80;
 
 /** UUID v4 canonique, minuscules. */
 const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

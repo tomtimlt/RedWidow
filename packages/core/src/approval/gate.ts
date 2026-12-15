@@ -1,3 +1,4 @@
+import { TASK_CREATE_TOOL } from "../agent-tasks/tool-names.js";
 import { BOX_SEND_TOOL } from "../docker/box-send.js";
 import type { Decision } from "../events.js";
 import { isProgramShellTool } from "../program/scope.js";
@@ -144,6 +145,8 @@ function sessionKey(request: ApprovalRequest, verdict: PolicyVerdict): string | 
     return null;
   // Envoi de fichier vers une boîte : chaque fichier est une décision, jamais d'autorisation de session.
   if (request.tool === BOX_SEND_TOOL) return null;
+  // Lancement d'une task (ADR 0058) : chaque task est une décision, jamais d'autorisation de session.
+  if (request.tool === TASK_CREATE_TOOL) return null;
   if (verdict.decision !== "ask" || !REMEMBERABLE.has(verdict.reason.code)) return null;
   // Accès à des répertoires externes (permission OpenCode ou champ déclaré par l'adaptateur) :
   // jamais mémorisable, sinon un « toujours » sur `Read` couvrirait des lectures hors de l'espace de travail.

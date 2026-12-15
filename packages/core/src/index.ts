@@ -4,6 +4,7 @@ export { agentProfileLabel, DEFAULT_AGENT_PROFILE } from "./agent-profiles.js";
 export * from "./agent-tasks/graph.js";
 export * from "./agent-tasks/model.js";
 export * from "./agent-tasks/store.js";
+export * from "./agent-tasks/tools.js";
 export * from "./approval/bypass.js";
 export * from "./approval/gate.js";
 export * from "./approval/paths.js";

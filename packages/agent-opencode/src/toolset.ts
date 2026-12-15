@@ -1,4 +1,5 @@
 import {
+  agentTaskToolSpecs,
   BOX_SERVER_INSTRUCTIONS,
   BOX_SERVER_NAME,
   BURP_INSTRUCTIONS,
@@ -29,6 +30,9 @@ import {
   kaliToolSpecs,
   type MissionDesk,
   type Recorder,
+  TASK_SERVER_NAME,
+  type TaskToolContext,
+  taskServerInstructions,
   taskToolSpecs,
   WEB_SERVER_INSTRUCTIONS,
   WEB_SERVER_NAME,
@@ -135,6 +139,15 @@ export function boxToolset(options: ExegolToolsetOptions): OpencodeToolset {
     instructions: BOX_SERVER_INSTRUCTIONS,
     create: ({ recorder }) =>
       boxToolSpecs(createDockerClient({ ...options, recorder }), options.targets),
+  };
+}
+
+/** `task` : `create` (chat principal) ou `graph_add`/`graph_update` (moteur d'une task), ADR 0058. */
+export function taskToolset(context: TaskToolContext): OpencodeToolset {
+  return {
+    name: TASK_SERVER_NAME,
+    instructions: taskServerInstructions(context),
+    create: ({ recorder }) => agentTaskToolSpecs(context, recorder),
   };
 }
 
