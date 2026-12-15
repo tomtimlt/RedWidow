@@ -12,7 +12,7 @@ import {
   rmSync,
   writeSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { isInside } from "../cours/confine.js";
 import {
   createOutputCapture,
@@ -203,7 +203,10 @@ export function repatriateOutputs({
   }
   let sourceRoot: string;
   try {
-    sourceRoot = realpathSync(source);
+    // Racine ancrée sur le parent réel + le nom, jamais sur le `realpath` du dossier lui-même : une
+    // boîte qui remplacerait le dossier source par un lien après le `lstat` ferait sinon de la cible du
+    // lien la racine de confinement. Le chemin réel de chaque fichier ouvert doit rester sous ce nom.
+    sourceRoot = join(realpathSync(dirname(source)), basename(source));
   } catch {
     report.failed = "dossier source invalide";
     return report;
