@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  describeRepatriation,
   REPATRIATE_MAX_DEPTH,
   REPATRIATE_MAX_FILES,
   repatriateOutputs,
@@ -153,5 +154,101 @@ describe("repatriateOutputs", () => {
     });
     expect(again.failed).toBeDefined();
     expect(existsSync(join(out2, "lab"))).toBe(false);
+  });
+});
+
+describe("repatriateOutputs : dossier d'échange complet", () => {
+  const run = (base: string, extra: { maxVisited?: number } = {}) =>
+    repatriateOutputs({
+      source: join(base, "echange", "outputs"),
+      projectOutputs: join(base, "projet", "outputs"),
+      box: "lab",
+      exchange: true,
+      ...extra,
+    });
+
+  it("copie un fichier de l'outil, un sous-dossier et le dossier d'exécution", async () => {
+    const { base, source, projectOutputs } = await setup();
+    const outputs = join(base, "echange", "outputs");
+    await writeFile(join(outputs, "scan.xml"), "<x/>");
+    await mkdir(join(outputs, "web", "sub"), { recursive: true });
+    await writeFile(join(outputs, "web", "sub", "a.txt"), "a");
+    await writeFile(join(source, "stdout.txt"), "out");
+    const report = run(base);
+    expect(report.copied).toEqual(["redwidow-exec-x/stdout.txt", "scan.xml", "web/sub/a.txt"]);
+    expect(readFileSync(join(projectOutputs, "lab", "scan.xml"), "utf8")).toBe("<x/>");
+    expect(readFileSync(join(projectOutputs, "lab", "web", "sub", "a.txt"), "utf8")).toBe("a");
+    expect(readFileSync(join(projectOutputs, "lab", "redwidow-exec-x", "stdout.txt"), "utf8")).toBe(
+      "out",
+    );
+  });
+
+  it("ignore un lien, refuse un nom dangereux, signale un fichier trop gros et le plafond de fichiers", async () => {
+    if (process.platform === "win32") return;
+    const { base, projectOutputs } = await setup();
+    const outputs = join(base, "echange", "outputs");
+    await symlink("/etc/passwd", join(outputs, "lien"));
+    await writeFile(join(outputs, "bon.txt"), "ok");
+    await writeFile(join(outputs, "gros.bin"), Buffer.alloc(32 * 1024 * 1024 + 1));
+    await mkdir(join(outputs, "many"));
+    for (let i = 0; i < REPATRIATE_MAX_FILES + 2; i++)
+      await writeFile(join(outputs, "many", `f${String(i).padStart(4, "0")}`), "x");
+    const report = run(base);
+    expect(report.ignored).toBe(1);
+    expect(report.notCopied).toBeGreaterThanOrEqual(3);
+    expect(report.copied.length).toBe(REPATRIATE_MAX_FILES);
+    expect(existsSync(join(projectOutputs, "lab", "lien"))).toBe(false);
+    expect(existsSync(join(projectOutputs, "lab", "gros.bin"))).toBe(false);
+  });
+
+  it("n'écrase pas un fichier existant et le signale avec la consigne de renommer", async () => {
+    const { base, projectOutputs } = await setup();
+    const outputs = join(base, "echange", "outputs");
+    await writeFile(join(outputs, "scan.xml"), "nouveau");
+    await mkdir(join(projectOutputs, "lab"), { recursive: true });
+    await writeFile(join(projectOutputs, "lab", "scan.xml"), "ancien");
+    const report = run(base);
+    expect(report.existing).toBe(1);
+    expect(report.copied).toEqual([]);
+    expect(readFileSync(join(projectOutputs, "lab", "scan.xml"), "utf8")).toBe("ancien");
+    expect(describeRepatriation(report, "lab").join(" ")).toMatch(
+      /1 déjà présent\(s\), non écrasé\(s\).*autre nom/,
+    );
+  });
+
+  it("ne recopie pas un dossier d'exécution déjà rapatrié", async () => {
+    const { base, source, projectOutputs } = await setup();
+    await writeFile(join(source, "stdout.txt"), "un");
+    expect(run(base).copied).toEqual(["redwidow-exec-x/stdout.txt"]);
+    const second = join(base, "echange", "outputs", "redwidow-exec-y");
+    await mkdir(second);
+    await writeFile(join(second, "stdout.txt"), "deux");
+    const report = run(base);
+    expect(report.copied).toEqual(["redwidow-exec-y/stdout.txt"]);
+    expect(report.existing).toBe(0);
+    expect(readFileSync(join(projectOutputs, "lab", "redwidow-exec-x", "stdout.txt"), "utf8")).toBe(
+      "un",
+    );
+  });
+
+  it("s'arrête au plafond d'entrées visitées et le dit", async () => {
+    const { base } = await setup();
+    const outputs = join(base, "echange", "outputs");
+    for (let i = 0; i < 12; i++) await writeFile(join(outputs, `f${i}`), "x");
+    const report = run(base, { maxVisited: 5 });
+    expect(report.truncated).toBe(true);
+    expect(report.copied.length).toBe(5);
+    expect(describeRepatriation(report, "lab").join(" ")).toContain("non parcouru : plafond");
+  });
+
+  it("cite au plus 10 chemins `<boîte>/<chemin>`, sans fichier non copié", () => {
+    const copied = Array.from({ length: 12 }, (_, i) => `f${i}`);
+    const [line] = describeRepatriation(
+      { copied, ignored: 0, refused: 0, notCopied: 0, existing: 0, truncated: false },
+      "lab",
+    );
+    expect(line).toContain("(12 fichier(s))");
+    expect(line).toContain("lab/f9");
+    expect(line).not.toContain("lab/f10");
   });
 });
