@@ -2,6 +2,7 @@ import { realpath } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import {
   createOpencodeRunner,
+  boxToolset as openCodeBox,
   burpToolset as openCodeBurp,
   coursToolset as openCodeCours,
   deskToolset as openCodeDesk,
@@ -177,6 +178,7 @@ const done = runEngine({
               toolsets: [
                 openCodeExegol({ targets, binary: "docker", includeMemory: false }),
                 openCodeKali({ targets, binary: "docker", includeMemory: false }),
+                openCodeBox({ targets, binary: "docker" }),
                 ...(webSearch ? [openCodeWeb(webProgram)] : []),
                 openCodeDesk(),
                 { name: "projectfiles", create: projectFileTools },

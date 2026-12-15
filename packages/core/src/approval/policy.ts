@@ -1,4 +1,5 @@
 import type { AgentProfile } from "../agent-profiles.js";
+import { BOX_SEND_TOOL } from "../docker/box-send.js";
 import type { CampaignOverview } from "../engagement/campaign-progress.js";
 import type { EngagementStatus } from "../engagement/store.js";
 import { KALI_EXECUTE_TOOL, KALI_OPERATIONAL_TOOLS } from "../kali/tool-specs.js";
@@ -108,6 +109,8 @@ export const DEFAULT_POLICY: Policy = {
       decision: "deny",
       reason: "suppression de conteneur : à faire à la main",
     },
+    // Envoi d'un fichier du projet vers une boîte (ADR 0055) : toujours demandé, jamais mémorisable.
+    { tool: BOX_SEND_TOOL, decision: "ask" },
     // Annotation réversible de liens déjà existants, bornée au projet par le toolset.
     { tool: "mcp__exegol__mark_path", decision: "allow" },
   ],
@@ -604,6 +607,16 @@ function evaluateUncapped(
   }
   if (tool === EXTERNAL_DIRECTORY_TOOL) {
     // Accès hors de l'espace de travail : jamais d'`allow` automatique, quelle que soit la règle.
+    const rule = firstMatch(policy.rules, (r) => r.command === undefined && toolMatches(r, tool));
+    if (rule?.decision === "deny") return rule;
+    return {
+      decision: stricter("ask", policy.default),
+      reason: reason("policy.default", { tool }),
+      rule: null,
+    };
+  }
+  if (tool === BOX_SEND_TOOL) {
+    // Envoi vers une boîte (ADR 0055) : jamais d'`allow` automatique, même sous une règle globale.
     const rule = firstMatch(policy.rules, (r) => r.command === undefined && toolMatches(r, tool));
     if (rule?.decision === "deny") return rule;
     return {

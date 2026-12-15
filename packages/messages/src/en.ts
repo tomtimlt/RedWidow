@@ -309,6 +309,16 @@ export const reasons: Catalog = {
     p.unlinked
       ? `${text(p.name)} is not linked to the project: an @ mention is not enough; link it in the cockpit.`
       : `container not allowed for this message: ${text(p.name)} (choose a linked container, named with @ or designated by #)`,
+  "box.nameInvalid": (p) =>
+    `file name refused: ${text(p.name)} (single element, no separator or control character)`,
+  "box.noExchange": (p) => `cannot send: box ${text(p.box)} has no usable exchange folder`,
+  "box.notRunning": (p) => `cannot send: box ${text(p.box)} is not running`,
+  "box.sendRefused": (p) => `send refused: ${text(p.path)} is a sensitive file`,
+  "box.sendNotFile": (p) =>
+    `send refused: ${text(p.path)} is not a regular file (link, folder or special file)`,
+  "box.sendTooLarge": (p) => `send refused: ${text(p.path)} exceeds ${text(p.max)} bytes`,
+  "box.sendExists": (p) =>
+    `send refused: ${text(p.name)} already exists in the box (choose another name)`,
   "kali.unavailable": (p) => {
     const name = text(p.name);
     if (p.reason === "unsupportedImage")

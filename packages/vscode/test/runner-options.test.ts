@@ -16,14 +16,14 @@ describe("options du runner selon le mode (ADR 0010)", () => {
   it("sans recherche choisie : aucun outil web n’est exposé", () => {
     expect(
       runnerOptions(undefined, "/bin/claude", targets, false).toolsets?.map((t) => t.name),
-    ).toEqual(["exegol", "kali"]);
+    ).toEqual(["exegol", "kali", "box"]);
     expect(
       runnerOptions("learning", "/bin/claude", targets, true).toolsets?.map((t) => t.name),
     ).toEqual(["cours"]);
   });
   it("sans mode : Exegol et Kali, options par défaut pour le reste", () => {
     const o = runnerOptions(undefined, "/bin/claude", targets);
-    expect(o.toolsets?.map((t) => t.name)).toEqual(["exegol", "kali", "web"]);
+    expect(o.toolsets?.map((t) => t.name)).toEqual(["exegol", "kali", "box", "web"]);
     const context = {
       recorder: createRecorder({ runId: "test" }),
       resolveParent: () => null,
@@ -31,6 +31,11 @@ describe("options du runner selon le mode (ADR 0010)", () => {
     };
     for (const toolset of o.toolsets ?? []) {
       const names = toolset.create(context).map((tool) => tool.name);
+      // `box` n'expose `send_file` qu'avec un dossier de projet (ici absent des cibles).
+      if (toolset.name === "box") {
+        expect(names).toEqual([]);
+        continue;
+      }
       expect(names).toContain(
         toolset.name === "exegol" ? "exec" : toolset.name === "web" ? "search_web" : "nmap_scan",
       );

@@ -1,4 +1,5 @@
 import {
+  boxToolset,
   coursToolset,
   exegolToolset,
   kaliToolset,
@@ -28,6 +29,7 @@ export function runnerOptions(
     toolsets: [
       exegolToolset({ targets, binary: "docker", includeMemory: false }),
       kaliToolset({ targets, binary: "docker", includeMemory: false }),
+      boxToolset({ targets, binary: "docker" }),
       ...(webSearch ? [webToolset(webProgram)] : []),
     ],
   };

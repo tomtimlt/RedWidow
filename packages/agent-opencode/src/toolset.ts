@@ -1,7 +1,10 @@
 import {
+  BOX_SERVER_INSTRUCTIONS,
+  BOX_SERVER_NAME,
   BURP_INSTRUCTIONS,
   type BurpBackend,
   type BurpConfig,
+  boxToolSpecs,
   burpToolSpecs,
   COURS_SERVER_INSTRUCTIONS,
   COURS_SERVER_NAME,
@@ -122,6 +125,16 @@ export function kaliToolset(options: KaliToolsetOptions): OpencodeToolset {
         ...taskToolSpecs("kali", docker, options.targets, recorder, accounts?.environment()),
       ].filter((spec) => options.includeMemory !== false || spec.name !== "remember");
     },
+  };
+}
+
+/** `send_file` : envoi d'un fichier du projet vers une boîte lancée (ADR 0055). */
+export function boxToolset(options: ExegolToolsetOptions): OpencodeToolset {
+  return {
+    name: BOX_SERVER_NAME,
+    instructions: BOX_SERVER_INSTRUCTIONS,
+    create: ({ recorder }) =>
+      boxToolSpecs(createDockerClient({ ...options, recorder }), options.targets),
   };
 }
 

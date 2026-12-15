@@ -69,7 +69,7 @@ function emptyReport(): RepatriateReport {
 }
 
 /** Crée un dossier de destination, sans suivre ni accepter un lien. Un dossier existant est toléré. */
-function ensureDir(path: string): void {
+export function ensureDir(path: string): void {
   try {
     mkdirSync(path, { mode: 0o700 });
   } catch (error) {
@@ -93,7 +93,7 @@ function openedPath(fd: number, src: string): string {
 }
 
 /** Copie un fichier régulier en création exclusive ; `false` si le plafond d'octets est dépassé. */
-function copyFile(
+export function copyFile(
   src: string,
   dst: string,
   limit: number,

@@ -231,6 +231,13 @@ export const REASON_CODES = [
   "project.readFailed",
   "cours.absent",
   "exegol.containerDenied",
+  "box.nameInvalid",
+  "box.noExchange",
+  "box.notRunning",
+  "box.sendRefused",
+  "box.sendNotFile",
+  "box.sendTooLarge",
+  "box.sendExists",
   "kali.unavailable",
   // Divers
   "error.unknown",
