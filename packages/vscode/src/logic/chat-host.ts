@@ -10,7 +10,12 @@ import { type ChatSelection, capabilitySettings, providerChoices } from "./chat-
 import type { EngineController, EngineControllerOptions } from "./controller.js";
 import type { Host } from "./host.js";
 import { lastToolOutput, type MentionFile } from "./mentions.js";
-import { type ChatSession, createChatSession, type TokenChoice } from "./session.js";
+import {
+  type ChatSession,
+  type ChatSessionDeps,
+  createChatSession,
+  type TokenChoice,
+} from "./session.js";
 import { type ChatSettings, resolveSettings } from "./settings.js";
 import {
   createSharedHistoryIndex,
@@ -363,6 +368,38 @@ export interface HostChatOptions {
   createController?(options: EngineControllerOptions): EngineController;
 }
 
+/** Réglages machine validés de l'hôte (même lecture pour le chat et pour les sessions de task). */
+export function hostChatSettings(host: Host): ChatSettings {
+  const get = (key: string) => host.settings.get(key);
+  return { capabilities: capabilitySettings(get), providerCatalog: [], ...resolveSettings(get) };
+}
+
+/** Ce que chaque session d'un hôte sans VS Code choisit elle-même : tout le reste est commun. */
+export type HostSessionDeps = Omit<
+  ChatSessionDeps,
+  "readSettings" | "getToken" | "requireProvider" | "confirmAlways" | "readHistoryProjects"
+> &
+  Partial<Pick<ChatSessionDeps, "confirmAlways" | "readHistoryProjects">>;
+
+/**
+ * Fabrique d'une session d'agent d'un hôte sans barre latérale : mêmes réglages machine, même coffre
+ * de jetons (Claude seul, sans moteur OpenCode embarqué), fournisseur exigé. Le chat web et les tasks
+ * (ADR 0058) l'utilisent chacun pour sa propre session : rien n'est partagé entre deux sessions que
+ * ce que l'appelant leur donne (Bypass, stockage, historique, dossier des journaux).
+ */
+export function createHostSession(host: Host, deps: HostSessionDeps): ChatSession {
+  return createChatSession({
+    readSettings: () => hostChatSettings(host),
+    getToken: async (provider = "claude") =>
+      provider === "claude" ? readClaudeToken(host) : undefined,
+    requireProvider: true,
+    readHistoryProjects: async () =>
+      (await readProjects(defaultConfigDir())) ?? { activeId: null, projects: [] },
+    confirmAlways: (text) => host.dialogs.confirm(text, { confirmLabel: t("Toujours autoriser") }),
+    ...deps,
+  });
+}
+
 /**
  * Chat d'un hôte sans barre latérale ni panneaux (serveur web) : une seule session, créée au premier
  * message, qui pousse ses vues par `host.postToView("chat", …)`. Le Bypass vit en mémoire avec elle
@@ -372,10 +409,7 @@ export function createHostChat(options: HostChatOptions) {
   const { host } = options;
   let session: ChatSession | undefined;
   let bypass: ReturnType<typeof createBypassHost> | undefined;
-  const readSettings = (): ChatSettings => {
-    const get = (key: string) => host.settings.get(key);
-    return { capabilities: capabilitySettings(get), providerCatalog: [], ...resolveSettings(get) };
-  };
+  const readSettings = (): ChatSettings => hostChatSettings(host);
   const getBypass = () => {
     bypass ??= createBypassHost({
       clock: {
@@ -395,15 +429,10 @@ export function createHostChat(options: HostChatOptions) {
       set: (key, value) => host.state.update(key, value),
       keys: () => [],
     });
-    session = createChatSession({
+    session = createHostSession(host, {
       cwd,
       enginePath: options.enginePath,
       engineArgs: options.engineArgs,
-      readSettings,
-      // Sans moteur OpenCode embarqué, seul Claude est disponible dans cet hôte.
-      getToken: async (provider = "claude") =>
-        provider === "claude" ? readClaudeToken(host) : undefined,
-      requireProvider: true,
       bypass: getBypass(),
       prefsKey: `redwidow.prefs.chat.${HOST_CHAT_ID}`,
       learningKey: `redwidow.learning.${HOST_CHAT_ID}`,
@@ -411,8 +440,6 @@ export function createHostChat(options: HostChatOptions) {
         get: (key) => host.state.get(key),
         set: (key, value) => host.state.update(key, value),
       },
-      readHistoryProjects: async () =>
-        (await readProjects(defaultConfigDir())) ?? { activeId: null, projects: [] },
       history: {
         key: GLOBAL_HISTORY_KEY,
         owner: HOST_CHAT_ID,
@@ -421,8 +448,6 @@ export function createHostChat(options: HostChatOptions) {
         files: createSharedJournalFiles(join(options.dataDir, "runs"), []),
         confirmDelete: (text) => host.dialogs.confirm(text, { confirmLabel: t("Supprimer") }),
       },
-      confirmAlways: (text) =>
-        host.dialogs.confirm(text, { confirmLabel: t("Toujours autoriser") }),
       onView: (view: ChatView) =>
         void host.postToView("chat", { type: "view", view, chatId: HOST_CHAT_ID }),
       ...(options.onLog === undefined ? {} : { onLog: options.onLog }),

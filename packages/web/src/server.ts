@@ -1,7 +1,12 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
-import { ensureChatWorkspace, validateProjectFolder } from "@redwidow/core";
+import {
+  defaultConfigDir,
+  ensureChatWorkspace,
+  errorInfo,
+  validateProjectFolder,
+} from "@redwidow/core";
 import type { Host } from "@redwidow/vscode/logic/host";
 import { makeNonce } from "@redwidow/vscode/logic/html";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
@@ -10,7 +15,7 @@ import { ensureBoxesRoot } from "./boxes.js";
 import { attachChat } from "./chat.js";
 import { clientIp } from "./client-ip.js";
 import { attachCockpit } from "./cockpit.js";
-import { defaultMediaDir, defaultPublicDir, type ServerConfig } from "./config.js";
+import { defaultEngine, defaultMediaDir, defaultPublicDir, type ServerConfig } from "./config.js";
 import { DialogBroker } from "./dialogs.js";
 import { ensureDataDir } from "./files.js";
 import { createWebHost } from "./host.js";
@@ -20,6 +25,7 @@ import { resolveMedia, sendFile } from "./media.js";
 import { loginPage, notFoundPage, setupPage, shellPage, unavailablePage } from "./pages.js";
 import { RateLimiter } from "./rate-limit.js";
 import { ViewRegistry } from "./registry.js";
+import { TaskManager } from "./tasks.js";
 import { renderChat, renderCockpit, viewCsp } from "./view-html.js";
 import { isView, type ViewName } from "./views.js";
 
@@ -62,6 +68,8 @@ export interface WebServer {
   setupToken: string | undefined;
   /** Dossier de travail du chat (neutre `<données>/chat` ou `REDWIDOW_WORKSPACE`). */
   chatCwd: string;
+  /** Tasks d'agent indépendantes du chat (ADR 0058) : une session d'agent par task. */
+  tasks: TaskManager;
   /** Arrête la session du chat après un changement de projet actif ; `false` si aucune. */
   restartChatForProject(): boolean;
   close(): Promise<void>;
@@ -153,6 +161,20 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     chat,
     log,
   });
+  // Tasks d'agent (ADR 0058) : balayage de `<données>/tasks`, une session d'agent par task active.
+  // Pas encore de vue ni de message WebSocket : le lot produit suivant les branchera.
+  const tasks = new TaskManager({
+    dataDir: config.dataDir,
+    configDir: config.cockpit?.configDir ?? defaultConfigDir(),
+    host,
+    engine: config.engine ?? defaultEngine(),
+    ...(config.createController === undefined ? {} : { createController: config.createController }),
+    log,
+  });
+  // Un dossier `tasks` inutilisable (lien symbolique, droits) n'empêche pas le serveur de démarrer.
+  await tasks
+    .start()
+    .catch((error: unknown) => log(`tasks : démarrage impossible (${errorInfo(error).code})`));
   const sockets = new Set<Socket>();
 
   const sessionCookie = (token: string, maxAge: number): string =>
@@ -513,10 +535,12 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     auth,
     setupToken,
     chatCwd,
+    tasks,
     restartChatForProject: () => chat.restartForProject(),
     async close() {
       for (const socket of sockets) socket.ws.terminate();
       chat.dispose();
+      await tasks.close();
       wss.close();
       await new Promise<void>((done) => {
         server.close(() => done());
