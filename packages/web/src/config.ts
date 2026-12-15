@@ -14,7 +14,7 @@ export interface ServerConfig {
   /** Ajoute `Secure` au cookie de session (derrière HTTPS). */
   secureCookie: boolean;
   /**
-   * `REDWIDOW_TRUST_PROXY=1` : la limitation de débit lit le premier `X-Forwarded-For` (proxy
+   * `REDWIDOW_TRUST_PROXY=1` : la limitation de débit lit le dernier `X-Forwarded-For` (proxy
    * inverse de confiance uniquement ; ignoré sinon, ADR 0057).
    */
   trustProxy?: boolean;

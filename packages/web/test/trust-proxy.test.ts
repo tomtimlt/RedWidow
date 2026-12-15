@@ -9,15 +9,17 @@ describe("clientIp", () => {
     expect(clientIp(undefined, "203.0.113.9", false)).toBe("inconnue");
   });
 
-  it("prend le premier élément valide quand le proxy est de confiance", () => {
-    expect(clientIp("10.0.0.2", "203.0.113.9, 10.0.0.1", true)).toBe("203.0.113.9");
-    expect(clientIp("10.0.0.2", " 2001:db8::1 ,10.0.0.1", true)).toBe("2001:db8::1");
-    expect(clientIp("10.0.0.2", ["198.51.100.4", "10.0.0.1"], true)).toBe("198.51.100.4");
+  it("prend le dernier élément (ajouté par le proxy) quand il est de confiance", () => {
+    expect(clientIp("10.0.0.2", "10.0.0.1, 203.0.113.9", true)).toBe("203.0.113.9");
+    expect(clientIp("10.0.0.2", "10.0.0.1 ,2001:db8::1 ", true)).toBe("2001:db8::1");
+    expect(clientIp("10.0.0.2", ["10.0.0.1", "198.51.100.4"], true)).toBe("198.51.100.4");
+    // Un client qui forge le début de l'en-tête ne choisit pas son adresse.
+    expect(clientIp("10.0.0.2", "1.1.1.1, 203.0.113.9", true)).toBe("203.0.113.9");
   });
 
   it("se replie sur le socket si l'en-tête est absent ou invalide", () => {
     expect(clientIp("10.0.0.2", undefined, true)).toBe("10.0.0.2");
-    for (const forged of ["", "pas-une-ip", "999.1.1.1", "1.2.3.4:80", "<script>", ", 1.2.3.4"])
+    for (const forged of ["", "pas-une-ip", "999.1.1.1", "1.2.3.4:80", "<script>", "1.2.3.4, "])
       expect(clientIp("10.0.0.2", forged, true)).toBe("10.0.0.2");
   });
 });

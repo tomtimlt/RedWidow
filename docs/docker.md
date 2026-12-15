@@ -57,7 +57,7 @@ Placez un proxy inverse HTTPS (Caddy, nginx, Traefik…) devant `127.0.0.1:8787`
 
 ```
 REDWIDOW_SECURE_COOKIE=1   # cookie de session marqué Secure
-REDWIDOW_TRUST_PROXY=1     # limitation du débit de connexion selon le premier X-Forwarded-For
+REDWIDOW_TRUST_PROXY=1     # limitation du débit de connexion selon le dernier X-Forwarded-For (celui ajouté par votre proxy)
 ```
 
 `REDWIDOW_TRUST_PROXY=1` n'est sûr que si **seul** le proxy atteint le serveur et qu'il écrase l'en-tête reçu : sinon un client choisirait son adresse. Désactivé (défaut), l'en-tête est ignoré. Relancez avec `docker compose up -d`.
