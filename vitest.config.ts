@@ -13,9 +13,13 @@ export default defineConfig({
       "@redwidow/core": src("core"),
       "@redwidow/export-html": src("export-html"),
       "@redwidow/messages": src("messages"),
+      "@redwidow/vscode/logic": fileURLToPath(
+        new URL("./packages/vscode/src/logic", import.meta.url),
+      ),
       "@redwidow/vscode": fileURLToPath(
         new URL("./packages/vscode/src/logic/integrity.ts", import.meta.url),
       ),
+      "@redwidow/web": src("web"),
     },
   },
   test: {

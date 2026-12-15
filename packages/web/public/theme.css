@@ -1,0 +1,242 @@
+/*
+ * Thème sombre pour l'interface web : définit les variables `--vscode-*` que VS Code injecte dans
+ * ses webviews et que les feuilles de `media/` utilisent. Valeurs inspirées du thème sombre par
+ * défaut. Contient aussi les styles des pages propres au serveur (connexion, menu, dialogues).
+ */
+:root {
+  color-scheme: dark;
+  --vscode-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --vscode-font-size: 13px;
+  --vscode-editor-font-family:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --vscode-foreground: #cccccc;
+  --vscode-descriptionForeground: #9d9d9d;
+  --vscode-errorForeground: #f85149;
+  --vscode-focusBorder: #0078d4;
+  --vscode-contrastBorder: transparent;
+  --vscode-contrastActiveBorder: transparent;
+  --vscode-widget-border: #313131;
+  --vscode-widget-shadow: rgba(0, 0, 0, 0.36);
+  --vscode-panel-border: #2b2b2b;
+  --vscode-textLink-foreground: #4daafc;
+  --vscode-textCodeBlock-background: #2b2b2b;
+  --vscode-scrollbarSlider-background: rgba(121, 121, 121, 0.4);
+
+  --vscode-editor-background: #1f1f1f;
+  --vscode-editor-selectionBackground: #264f78;
+  --vscode-editorWidget-background: #202020;
+  --vscode-editorWidget-border: #454545;
+  --vscode-editorWarning-foreground: #cca700;
+  --vscode-editorInfo-foreground: #3794ff;
+  --vscode-sideBar-background: #181818;
+
+  --vscode-input-background: #313131;
+  --vscode-input-foreground: #cccccc;
+  --vscode-input-border: #3c3c3c;
+  --vscode-input-placeholderForeground: #989898;
+  --vscode-inputValidation-warningBackground: #352a05;
+  --vscode-inputValidation-warningBorder: #9d8a1f;
+
+  --vscode-button-background: #0078d4;
+  --vscode-button-foreground: #ffffff;
+  --vscode-button-hoverBackground: #026ec1;
+  --vscode-button-secondaryBackground: #313131;
+  --vscode-button-secondaryForeground: #cccccc;
+  --vscode-button-secondaryHoverBackground: #3c3c3c;
+
+  --vscode-dropdown-background: #313131;
+  --vscode-dropdown-foreground: #cccccc;
+  --vscode-dropdown-border: #3c3c3c;
+
+  --vscode-badge-background: #616161;
+  --vscode-badge-foreground: #f8f8f8;
+
+  --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-list-activeSelectionBackground: #04395e;
+  --vscode-list-activeSelectionForeground: #ffffff;
+  --vscode-list-inactiveSelectionForeground: #cccccc;
+  --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+
+  --vscode-testing-iconPassed: #73c991;
+  --vscode-terminal-foreground: #cccccc;
+  --vscode-terminal-ansiGreen: #23d18b;
+  --vscode-terminal-ansiYellow: #f5f543;
+  --vscode-terminal-ansiBlue: #3b8eea;
+  --vscode-terminal-ansiMagenta: #d670d6;
+  --vscode-terminal-ansiCyan: #29b8db;
+}
+
+html {
+  background: var(--vscode-editor-background);
+}
+body {
+  margin: 0;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+/* ---- Pages du serveur (connexion, configuration, menu) ---- */
+.rw-page {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  padding: 48px 16px;
+  box-sizing: border-box;
+}
+.rw-card {
+  width: min(420px, 100%);
+  background: var(--vscode-editorWidget-background);
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 8px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.rw-card h1 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.rw-card label {
+  display: block;
+  margin: 12px 0;
+}
+.rw-card input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 8px;
+  box-sizing: border-box;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 4px;
+  font: inherit;
+}
+.rw-page button,
+.rw-modal button {
+  padding: 7px 14px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.rw-page button:hover,
+.rw-modal button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+.rw-page a {
+  color: var(--vscode-textLink-foreground);
+}
+.rw-error {
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-errorForeground);
+  border-radius: 4px;
+  color: var(--vscode-errorForeground);
+}
+.rw-menu {
+  width: 200px;
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.rw-menu ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.rw-menu li a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.rw-menu li a:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+/* ---- Dialogues affichés par vscode-shim.js ---- */
+.rw-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.rw-modal {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-foreground);
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px var(--vscode-widget-shadow);
+}
+.rw-modal h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.rw-modal p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rw-modal .rw-detail {
+  color: var(--vscode-descriptionForeground);
+}
+.rw-modal input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 7px 8px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 4px;
+  font: inherit;
+}
+.rw-modal .rw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.rw-modal .rw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.rw-modal .rw-list button {
+  text-align: left;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+.rw-modal .rw-list button:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+.rw-modal button.rw-secondary {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+.rw-modal button.rw-secondary:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+.rw-modal :focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}

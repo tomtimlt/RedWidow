@@ -8,6 +8,13 @@
   "engines": {
     "node": ">=22.12"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    "./logic/*": {
+      "types": "./dist/logic/*.d.ts",
+      "default": "./dist/logic/*.js"
+    }
+  },
   "scripts": {
     "package": "node scripts/package-vsix.mjs"
   },

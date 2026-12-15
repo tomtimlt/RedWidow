@@ -1,0 +1,55 @@
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export interface ServerConfig {
+  host: string;
+  port: number;
+  /** Dossier de données : authentification, secrets, état, réglages (fichiers en 0600). */
+  dataDir: string;
+  /** Ajoute `Secure` au cookie de session (derrière HTTPS). */
+  secureCookie: boolean;
+  /** `REDWIDOW_SECRET_KEY` : base64, 32 octets. */
+  secretKey?: string | undefined;
+  workspaceDir?: string | undefined;
+  /** Dossier `media/` du paquet vscode (résolu automatiquement par défaut). */
+  mediaDir?: string;
+  /** Dossier des ressources du paquet web (`vscode-shim.js`, `theme.css`). */
+  publicDir?: string;
+  /** Taille maximale d'une trame WebSocket acceptée (octets). */
+  maxFrameBytes?: number;
+  /** Limite de tentatives de connexion et de configuration, par IP. */
+  rateLimit?: { max: number; windowMs: number };
+  dialogTimeoutMs?: number;
+  /** Journal (une ligne par appel, jamais de secret ni de contenu de message). */
+  log?: (line: string) => void;
+  /** Sortie d'information destinée à l'opérateur (jeton de configuration, adresse). */
+  stderr?: (text: string) => void;
+}
+
+export const DEFAULT_HOST = "127.0.0.1";
+export const DEFAULT_PORT = 8787;
+
+/** Lit la configuration depuis l'environnement (`REDWIDOW_*`). */
+export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+  const port = env.REDWIDOW_PORT === undefined ? DEFAULT_PORT : Number(env.REDWIDOW_PORT);
+  if (!Number.isInteger(port) || port < 0 || port > 65535)
+    throw new Error("REDWIDOW_PORT doit être un entier entre 0 et 65535.");
+  return {
+    host: env.REDWIDOW_HOST?.trim() || DEFAULT_HOST,
+    port,
+    dataDir: resolve(env.REDWIDOW_DATA?.trim() || "./data"),
+    secureCookie: env.REDWIDOW_SECURE_COOKIE === "1",
+    secretKey: env.REDWIDOW_SECRET_KEY,
+    workspaceDir: env.REDWIDOW_WORKSPACE?.trim() ? resolve(env.REDWIDOW_WORKSPACE) : undefined,
+  };
+}
+
+/** `media/` du paquet vscode, retrouvé par son `package.json` (exporté). */
+export function defaultMediaDir(): string {
+  const manifest = createRequire(import.meta.url).resolve("@redwidow/vscode/package.json");
+  return join(dirname(manifest), "media");
+}
+
+/** `public/` du paquet web, à côté de `src/` et de `dist/`. */
+export const defaultPublicDir = (): string => fileURLToPath(new URL("../public/", import.meta.url));
