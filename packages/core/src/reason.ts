@@ -244,6 +244,14 @@ export const REASON_CODES = [
   "agentTask.projectNotFound",
   "agentTask.noProvider",
   "agentTask.engineFailed",
+  // Outils d'agent des tasks et graphe d'exploration (ADR 0058)
+  "task.graphInvalid",
+  "task.graphFull",
+  "task.graphParentUnknown",
+  "task.graphObjective",
+  "task.graphStatus",
+  "task.notAvailable",
+  "task.projectUnknown",
   // Divers
   "error.unknown",
   /** Motif ou erreur d'un ancien journal, relu comme texte (`params.text`). */

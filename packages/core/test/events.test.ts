@@ -160,6 +160,17 @@ const SAMPLES: { [K in EventKind]: Extract<EventPayload, { kind: K }> } = {
     phase: "progress",
     usage: { totalTokens: 1, toolUses: 2, durationMs: 3 },
   },
+  "exploration.node": {
+    kind: "exploration.node",
+    nodeId: "n2",
+    nodeType: "hypothesis",
+    title: "t",
+    content: "c",
+    parents: ["n1"],
+    evidence: ["e"],
+    status: "open",
+  },
+  "exploration.status": { kind: "exploration.status", nodeId: "n2", status: "confirmed" },
   "continuation.waitingHuman": {
     kind: "continuation.waitingHuman",
     openLeads: 1,

@@ -48,6 +48,8 @@ export const KIND_CLASS: Record<EventKind, string> = {
   "permission.denied": "k-approval",
   "api.retry": "k-warn",
   "task.updated": "k-tool",
+  "exploration.node": "k-tool",
+  "exploration.status": "k-tool",
   "rate.limited": "k-warn",
   "pace.adjusted": "k-warn",
   "pace.halted": "k-error",

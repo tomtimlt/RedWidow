@@ -232,6 +232,18 @@ export type EventPayload =
       usage?: TaskUsage;
     }
   | {
+      /** Nœud ajouté au graphe d'exploration d'une task (ADR 0058) ; contenu masqué par le recorder. */
+      kind: "exploration.node";
+      nodeId: string;
+      nodeType: string;
+      title: string;
+      content: string;
+      parents: string[];
+      evidence: string[];
+      status?: string;
+    }
+  | { kind: "exploration.status"; nodeId: string; status: string }
+  | {
       kind: "rate.limited";
       status: string;
       resetsAt?: number;
@@ -581,6 +593,16 @@ export const EVENT_VALIDATORS: { [K in EventKind]: PayloadValidator } = {
       summary: "string?",
       usage: "object?",
     })(p) ?? (p.usage === undefined ? null : prefix("usage", USAGE_FIELDS(p.usage as Obj))),
+  "exploration.node": shape({
+    nodeId: "string",
+    nodeType: "string",
+    title: "string",
+    content: "string",
+    parents: "string[]",
+    evidence: "string[]",
+    status: "string?",
+  }),
+  "exploration.status": shape({ nodeId: "string", status: "string" }),
   "rate.limited": shape({
     status: "string",
     resetsAt: "number?",

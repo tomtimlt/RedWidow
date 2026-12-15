@@ -159,6 +159,10 @@ export function formatEvent(
       const status = e.status ? ` [${e.status}]` : "";
       return `${tag("cyan", "task")} ${e.phase}${status} ${paint("dim", detail)}`;
     }
+    case "exploration.node":
+      return `${tag("cyan", "graphe")} ${stripControl(e.nodeType)} ${stripControl(e.nodeId)} ${paint("dim", stripControl(e.title))}`;
+    case "exploration.status":
+      return `${tag("cyan", "graphe")} ${stripControl(e.nodeId)} ${paint("dim", stripControl(e.status))}`;
     case "rate.limited":
       return `${tag(e.status === "rejected" ? "red" : "yellow", "limit")} ${e.status}${e.limitType ? ` · ${e.limitType}` : ""}${e.utilization === undefined ? "" : ` · ${Math.round(e.utilization * 100)} %`}`;
     case "pace.adjusted":

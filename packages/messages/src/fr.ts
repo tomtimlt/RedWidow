@@ -470,6 +470,15 @@ export const reasons: Catalog = {
   "agentTask.noProvider": () =>
     "aucun fournisseur connecté : ajoutez un jeton puis relancez la task",
   "agentTask.engineFailed": () => "le moteur de la task s’est arrêté sur une erreur",
+  "task.graphInvalid": (p) => `nœud du graphe invalide (champ : ${text(p.field)})`,
+  "task.graphFull": () => "le graphe d’exploration de la task est plein",
+  "task.graphParentUnknown": (p) => `nœud du graphe inconnu : ${text(p.id)}`,
+  "task.graphObjective": () =>
+    "l’objectif est unique et doit être le premier nœud : il est créé par le serveur",
+  "task.graphStatus": (p) =>
+    `statut ${text(p.status)} invalide pour un nœud de type ${text(p.type)}`,
+  "task.notAvailable": (p) => `outil de task indisponible ici (${text(p.tool)})`,
+  "task.projectUnknown": () => "projet inconnu : choisissez un projet existant ou un nouveau nom",
 
   "journal.invalidJson": (p) => `JSON invalide : ${text(p.message)}`,
   "event.notObject": () => "objet attendu",

@@ -1,6 +1,7 @@
 export * from "./agent-desk.js";
 export * from "./agent-profile-skill.js";
 export { agentProfileLabel, DEFAULT_AGENT_PROFILE } from "./agent-profiles.js";
+export * from "./agent-tasks/graph.js";
 export * from "./agent-tasks/model.js";
 export * from "./agent-tasks/store.js";
 export * from "./approval/bypass.js";

@@ -332,6 +332,14 @@ export const reasons: Catalog = {
   "agentTask.projectNotFound": () => "the task's project no longer exists or its folder is invalid",
   "agentTask.noProvider": () => "no provider connected: add a token, then retry the task",
   "agentTask.engineFailed": () => "the task's engine stopped on an error",
+  "task.graphInvalid": (p) => `invalid graph node (field: ${text(p.field)})`,
+  "task.graphFull": () => "the task's exploration graph is full",
+  "task.graphParentUnknown": (p) => `unknown graph node: ${text(p.id)}`,
+  "task.graphObjective": () =>
+    "the objective is unique and must be the first node: the server creates it",
+  "task.graphStatus": (p) => `status ${text(p.status)} is invalid for a ${text(p.type)} node`,
+  "task.notAvailable": (p) => `task tool unavailable here (${text(p.tool)})`,
+  "task.projectUnknown": () => "unknown project: choose an existing project or a new name",
   "shell.unanalyzable": (p) =>
     `shell cannot be analysed safely (${text(p.tool)}): never auto-approved nor remembered`,
   "sdk.unexpectedTool": (p) =>

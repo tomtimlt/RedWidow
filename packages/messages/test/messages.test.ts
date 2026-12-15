@@ -380,6 +380,16 @@ describe("eventLabel", () => {
       error: "e",
     },
     "task.updated": { kind: "task.updated", taskId: "k", phase: "started", description: "d" },
+    "exploration.node": {
+      kind: "exploration.node",
+      nodeId: "n2",
+      nodeType: "hypothesis",
+      title: "t",
+      content: "c",
+      parents: ["n1"],
+      evidence: [],
+    },
+    "exploration.status": { kind: "exploration.status", nodeId: "n2", status: "confirmed" },
     "rate.limited": { kind: "rate.limited", status: "rejected" },
     "pace.adjusted": {
       kind: "pace.adjusted",
