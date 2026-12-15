@@ -39,7 +39,9 @@ export async function startFixture(overrides: Partial<ServerConfig> = {}): Promi
     token,
     async close() {
       await server.close();
-      rmSync(dir, { recursive: true, force: true });
+      // Le moteur du chat (processus enfant) peut encore écrire son journal pendant le délai de grâce
+      // de l'arrêt (2 s, `killGraceMs`) : on réessaie plus longtemps pour éviter un ENOTEMPTY aléatoire.
+      rmSync(dir, { recursive: true, force: true, maxRetries: 50, retryDelay: 100 });
     },
   };
 }
