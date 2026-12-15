@@ -144,7 +144,14 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
   });
   const registry = new ViewRegistry();
   const chat = attachChat({ config, cwd: chatCwd, host, hub, registry, log });
-  attachCockpit({ config, host, registry, boxesRoot: await ensureBoxesRoot(config.dataDir), log });
+  attachCockpit({
+    config,
+    host,
+    registry,
+    boxesRoot: await ensureBoxesRoot(config.dataDir),
+    chat,
+    log,
+  });
   const sockets = new Set<Socket>();
 
   const sessionCookie = (token: string, maxAge: number): string =>

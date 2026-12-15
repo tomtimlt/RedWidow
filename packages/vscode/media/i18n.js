@@ -449,6 +449,8 @@
     "Boîte préférée": "Preferred box",
     Aucune: "None",
     Projets: "Projects",
+    "Créer le projet": "Create the project",
+    "Le projet actif ne peut pas être supprimé": "The active project cannot be deleted",
     "Copier la commande": "Copy the command",
     "La racine des conteneurs sera demandée à la création.":
       "The containers root will be requested at creation.",

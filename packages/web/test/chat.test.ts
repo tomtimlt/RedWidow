@@ -2,33 +2,23 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ensureChatWorkspace } from "@redwidow/core";
-import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
+import type { EngineControllerOptions } from "@redwidow/vscode/logic/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { configFromEnv } from "../src/config.js";
 import { startWebServer } from "../src/server.js";
-import { connectWs, type Fixture, setupAccount, startFixture, until } from "./helpers.js";
+import {
+  connectWs,
+  type Fixture,
+  fakeEngine,
+  setupAccount,
+  startFixture,
+  until,
+} from "./helpers.js";
 
 let f: Fixture;
 afterEach(async () => {
   await f?.close();
 });
-
-/** Moteur factice : aucun processus, les appels sont consignés. */
-function fakeEngine() {
-  const calls: string[] = [];
-  const create = (_options: EngineControllerOptions): EngineController => ({
-    start: async () => void calls.push("start"),
-    models: async () => [],
-    prompt: (text) => void calls.push(`prompt:${text}`),
-    answer: () => void calls.push("answer"),
-    abort: () => void calls.push("abort"),
-    dispose: () => void calls.push("dispose"),
-    kill: () => void calls.push("kill"),
-    bypass: () => 1,
-    exited: Promise.resolve(),
-  });
-  return { calls, create };
-}
 
 const frameOf = (type: string) => (frame: unknown) =>
   (frame as { msg?: { type?: string } }).msg?.type === type;

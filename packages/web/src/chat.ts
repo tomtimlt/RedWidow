@@ -17,7 +17,7 @@ export function attachChat(options: {
   hub: ClientHub;
   registry: ViewRegistry;
   log: (line: string) => void;
-}): { dispose(): void; restartForProject(): boolean } {
+}): { dispose(): void; restartForProject(): boolean; busy(): boolean } {
   const { config, cwd, host, hub, registry, log } = options;
   const engine = config.engine ?? defaultEngine();
   const chat = createHostChat({
@@ -43,14 +43,18 @@ export function attachChat(options: {
      * (Bypass éteint). `false` s'il n'y avait pas de session.
      */
     restartForProject() {
-      if (!chat.hasSession()) return false;
+      // Le Bypass vit dans la session mais peut survivre à un moteur absent : toujours l'éteindre.
+      const had = chat.hasSession();
       chat.dispose();
+      if (!had) return false;
       log("chat : projet actif changé, moteur arrêté (redémarré au prochain tour)");
       void host.dialogs
         .info("Le projet actif a changé : le moteur du chat est redémarré et le Bypass est éteint.")
         .catch(() => undefined);
       return true;
     },
+    /** Un tour est en cours (le projet actif ne doit pas changer). */
+    busy: () => chat.busy(),
     dispose() {
       stopWhenLast();
       chat.dispose();

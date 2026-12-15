@@ -1,7 +1,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { LabelPrefixContainer } from "@redwidow/core";
+import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
 import { WebSocket } from "ws";
+import type { CockpitDocker } from "../src/config.js";
 import { type ServerConfig, startWebServer, type WebServer } from "../src/index.js";
 
 export const PASSWORD = "un-mot-de-passe-solide";
@@ -143,3 +146,77 @@ export const until = async (condition: () => boolean, ms = 2000): Promise<void> 
     await new Promise((r) => setTimeout(r, 5));
   }
 };
+
+/** Faux client Docker en mémoire : liste, identité, démarrage, arrêt, suppression et création Kali. */
+export const ID = (n: number) =>
+  String(n)
+    .repeat(64)
+    .slice(0, 64)
+    .replace(/[^a-f0-9]/g, "a");
+
+/** Faux client Docker en mémoire : liste, identité, démarrage, arrêt et suppression. */
+export function fakeDocker(rows: LabelPrefixContainer[]) {
+  const calls: string[] = [];
+  const failRm = { value: false };
+  const kali = {
+    created: [] as { image: string; name: string; source: string }[],
+    /** Si défini, `createKaliContainer` attend ce délai (ou l'annulation) avant de répondre. */
+    gate: null as Promise<void> | null,
+    onSource: null as ((source: string) => void) | null,
+    images: [] as { id: string; repository: string; tag: string }[],
+  };
+  const docker: CockpitDocker = {
+    images: async () => kali.images.map((i) => ({ ...i }) as never),
+    createKaliContainer: async ({ image, name, source, signal }) => {
+      kali.created.push({ image, name, source });
+      kali.onSource?.(source);
+      await new Promise<void>((resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+        void (kali.gate ?? Promise.resolve()).then(() => resolve());
+      });
+      rows.push({ name, image, state: "running", family: "kali", workspace: source });
+      return ID(rows.length);
+    },
+    listLabelPrefix: async () => rows.map((r) => ({ ...r })),
+    inspect: async (name) => {
+      const i = rows.findIndex((r) => r.name === name || ID(rows.indexOf(r) + 1) === name);
+      const row = rows[i];
+      if (!row) throw new Error("absent");
+      return [{ Id: ID(i + 1), Name: `/${row.name}`, State: { Running: row.state === "running" } }];
+    },
+    start: async (name) => {
+      calls.push(`start:${name}`);
+      const row = rows.find((r) => r.name === name);
+      if (row) row.state = "running";
+    },
+    stop: async (name) => {
+      calls.push(`stop:${name}`);
+      const row = rows.find((r) => r.name === name);
+      if (row) row.state = "stopped";
+    },
+    rm: async (id) => {
+      calls.push(`rm:${id}`);
+      if (failRm.value) throw new Error("échec");
+      const i = rows.findIndex((_, k) => ID(k + 1) === id);
+      if (i >= 0) rows.splice(i, 1);
+    },
+  };
+  return { docker, rows, calls, failRm, kali };
+}
+
+/** Moteur factice : aucun processus, les appels sont consignés. */
+export function fakeEngine() {
+  const calls: string[] = [];
+  const create = (_options: EngineControllerOptions): EngineController => ({
+    start: async () => void calls.push("start"),
+    models: async () => [],
+    prompt: (text) => void calls.push(`prompt:${text}`),
+    answer: () => void calls.push("answer"),
+    abort: () => void calls.push("abort"),
+    dispose: () => void calls.push("dispose"),
+    kill: () => void calls.push("kill"),
+    bypass: () => 1,
+    exited: Promise.resolve(),
+  });
+  return { calls, create };
+}

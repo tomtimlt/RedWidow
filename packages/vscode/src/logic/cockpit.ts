@@ -70,7 +70,7 @@ const CONTAINER_NAME_MAX = 256;
 const CREATE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const IMAGE_MAX = 256;
 
-const isCreateName = (value: unknown): value is string =>
+export const isCreateName = (value: unknown): value is string =>
   typeof value === "string" && CREATE_NAME.test(value);
 /** Nom vide : l'hôte choisit le prochain nom libre (ADR 0053, point 2). */
 const isOptionalCreateName = (value: unknown): value is string =>
@@ -88,7 +88,7 @@ const isImageRef = (value: unknown): value is string => {
 };
 
 /** Même validation que l'activation d'un projet du studio (UUID v4). */
-const isProjectId = (value: unknown): value is string =>
+export const isProjectId = (value: unknown): value is string =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 
@@ -352,6 +352,8 @@ export interface CockpitCapabilities {
   terminal: boolean;
   copyExec: boolean;
   createExegol: boolean;
+  /** Créer et supprimer un projet depuis la vue (hôte web, ADR 0056, lot 4) ; absent = non. */
+  manageProjects?: boolean;
 }
 
 /** Capacités de l'extension : terminal intégré et création Exegol, pas de copie de commande. */

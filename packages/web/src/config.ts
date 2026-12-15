@@ -2,8 +2,9 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DockerClient, resolveBinary } from "@redwidow/core";
+import type { DockerClient, KaliContainerClient, resolveBinary } from "@redwidow/core";
 import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
+import type { KaliSteps } from "./kali.js";
 
 export interface ServerConfig {
   host: string;
@@ -25,6 +26,8 @@ export interface ServerConfig {
     createDocker?: () => CockpitDocker;
     resolveBin?: typeof resolveBinary;
     configDir?: string;
+    /** Étapes lentes de la création d'une boîte Kali (image, vérification MCP). */
+    kali?: KaliSteps;
   };
   /** Dossier `media/` du paquet vscode (résolu automatiquement par défaut). */
   mediaDir?: string;
@@ -44,8 +47,9 @@ export interface ServerConfig {
 /** Client Docker du cockpit : ce que le serveur utilise (jamais le moteur des agents, ADR 0055). */
 export type CockpitDocker = Pick<
   DockerClient,
-  "listLabelPrefix" | "inspect" | "rm" | "start" | "stop"
->;
+  "listLabelPrefix" | "inspect" | "rm" | "start" | "stop" | "images"
+> &
+  KaliContainerClient;
 
 /** Racine des dossiers d'échange des boîtes : `<données>/boxes` (ADR 0056). Pas un réglage du navigateur. */
 export const boxesRootPath = (dataDir: string): string => join(resolve(dataDir), "boxes");

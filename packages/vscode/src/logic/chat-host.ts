@@ -455,6 +455,8 @@ export function createHostChat(options: HostChatOptions) {
     handle: (raw: unknown, reply: Reply): Promise<void> =>
       handler(raw, HOST_CHAT_ID, reply, () => true),
     hasSession: () => session !== undefined,
+    /** Un tour est en cours : le projet actif ne doit pas changer. */
+    busy: (): boolean => session?.view().busy === true,
     /** Arrête le moteur et éteint le Bypass (jamais conservé). */
     dispose(): void {
       session?.dispose();

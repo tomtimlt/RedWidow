@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { LabelPrefixContainer } from "@redwidow/core";
 import { afterEach, describe, expect, it } from "vitest";
-import type { CockpitDocker } from "../src/config.js";
 import { parseCockpitWebMessage } from "../src/views.js";
 import {
   connectWs,
   type Fixture,
+  fakeDocker,
   setupAccount,
   startFixture,
   until,
@@ -20,44 +20,6 @@ afterEach(async () => {
   await f?.close();
   if (cfg) rmSync(cfg, { recursive: true, force: true });
 });
-
-const ID = (n: number) =>
-  String(n)
-    .repeat(64)
-    .slice(0, 64)
-    .replace(/[^a-f0-9]/g, "a");
-
-/** Faux client Docker en mémoire : liste, identité, démarrage, arrêt et suppression. */
-function fakeDocker(rows: LabelPrefixContainer[]) {
-  const calls: string[] = [];
-  const failRm = { value: false };
-  const docker: CockpitDocker = {
-    listLabelPrefix: async () => rows.map((r) => ({ ...r })),
-    inspect: async (name) => {
-      const i = rows.findIndex((r) => r.name === name || ID(rows.indexOf(r) + 1) === name);
-      const row = rows[i];
-      if (!row) throw new Error("absent");
-      return [{ Id: ID(i + 1), Name: `/${row.name}`, State: { Running: row.state === "running" } }];
-    },
-    start: async (name) => {
-      calls.push(`start:${name}`);
-      const row = rows.find((r) => r.name === name);
-      if (row) row.state = "running";
-    },
-    stop: async (name) => {
-      calls.push(`stop:${name}`);
-      const row = rows.find((r) => r.name === name);
-      if (row) row.state = "stopped";
-    },
-    rm: async (id) => {
-      calls.push(`rm:${id}`);
-      if (failRm.value) throw new Error("échec");
-      const i = rows.findIndex((_, k) => ID(k + 1) === id);
-      if (i >= 0) rows.splice(i, 1);
-    },
-  };
-  return { docker, rows, calls, failRm };
-}
 
 interface Setup {
   client: WsClient;
@@ -127,9 +89,6 @@ describe("validateur de la vue cockpit", () => {
       expect(parseCockpitWebMessage(m)).toEqual(m);
     for (const type of ["start", "stop", "remove", "copyExec"])
       expect(parseCockpitWebMessage({ type, name: "kali-1" })).toEqual({ type, name: "kali-1" });
-    expect(parseCockpitWebMessage({ type: "createKali", image: "x", name: "" })).toEqual({
-      type: "unsupported",
-    });
     expect(parseCockpitWebMessage({ type: "terminal" })).toEqual({ type: "unsupported" });
     // Un chemin ou une commande ne passe pas, ni un champ en plus.
     for (const bad of [
@@ -138,7 +97,6 @@ describe("validateur de la vue cockpit", () => {
       { type: "copyExec", name: "a b; rm -rf /" },
       { type: "start", name: "kali-1", path: "/etc" },
       { type: "copyExec", name: "kali-1", command: "id" },
-      { type: "rendered" },
       { type: "inconnu" },
     ])
       expect(parseCockpitWebMessage(bad), JSON.stringify(bad)).toBeNull();
@@ -146,9 +104,9 @@ describe("validateur de la vue cockpit", () => {
 });
 
 describe("vue cockpit : routage et lecture", () => {
-  it("ignore createKali sans toucher à Docker, et un message cockpit sur la vue chat", async () => {
+  it("ignore une action réservée sans toucher à Docker, et un message cockpit sur la vue chat", async () => {
     const s = await setup(() => [box("kali-1")]);
-    s.client.send({ view: "cockpit", msg: { type: "createKali", image: "kali:1", name: "n" } });
+    s.client.send({ view: "cockpit", msg: { type: "terminal" } });
     await until(() => f.logs.some((l) => l.includes("non prise en charge")));
     expect(s.fake.calls).toEqual([]);
     expect(lastOp(s)?.stage).toBe("Action non disponible");
@@ -182,6 +140,7 @@ describe("vue cockpit : routage et lecture", () => {
       terminal: false,
       copyExec: true,
       createExegol: false,
+      manageProjects: true,
     });
     const by = Object.fromEntries(frame.msg.containers.map((c) => [c.name, c.exchange]));
     expect(by).toEqual({ "kali-ok": "ok", "kali-legacy": "legacy", "kali-none": "missing" });

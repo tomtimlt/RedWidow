@@ -750,8 +750,68 @@
       activate.disabled = operation.busy;
       act.append(activate);
     }
+    if (can(lastView, "manageProjects")) {
+      const remove = button("danger", t("Supprimer"), "trash", () =>
+        submitOperation({ type: "deleteProject", projectId: project.id }),
+      );
+      remove.disabled = operation.busy || project.active;
+      if (project.active) remove.title = t("Le projet actif ne peut pas être supprimé");
+      act.append(remove);
+    }
     li.append(head, sub, act);
     return li;
+  }
+
+  const PROJECT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+  const projectForm = { name: "" };
+
+  /** Création d'un projet par son nom seulement : l'hôte choisit le dossier (hôte web, ADR 0056). */
+  function renderProjectCreate() {
+    const section = el("div", "cockpit-fields cockpit-project-create");
+    const input = el("input");
+    input.id = "cockpit-project-name";
+    input.type = "text";
+    input.maxLength = 64;
+    input.spellcheck = false;
+    input.value = projectForm.name;
+    input.setAttribute("autocomplete", "off");
+    input.title = t(
+      "1 à 64 caractères : lettres, chiffres, point, tiret ou soulignement ; commence par une lettre ou un chiffre.",
+    );
+    const submit = button("secondary", t("Créer le projet"), "plus", () => {
+      if (!PROJECT_NAME.test(projectForm.name)) return;
+      const name = projectForm.name;
+      projectForm.name = "";
+      submitOperation({ type: "createProject", name });
+    });
+    submit.id = "cockpit-project-submit";
+    const sync = () => {
+      submit.disabled = operation.busy || !PROJECT_NAME.test(projectForm.name);
+    };
+    input.addEventListener("input", () => {
+      projectForm.name = input.value;
+      sync();
+    });
+    sync();
+    section.append(labeled(t("Nouveau projet"), input), submit);
+    return section;
+  }
+
+  /** Section « Projets » : formulaire de création (si l'hôte l'autorise) puis la liste. */
+  function appendProjects(view, boxes) {
+    const rows = Array.isArray(view.projects) ? view.projects : [];
+    const manage = can(view, "manageProjects");
+    if (rows.length === 0 && !manage) return;
+    const sec = el("section", "cockpit-list cockpit-projects");
+    sec.setAttribute("aria-label", t("Projets"));
+    sec.append(heading(t("Projets"), rows.length));
+    if (manage) sec.append(renderProjectCreate());
+    if (rows.length > 0) {
+      const list = el("ul", "cockpit-cards");
+      for (const project of rows) list.append(renderProject(project, boxes));
+      sec.append(list);
+    }
+    main.append(sec);
   }
 
   function render(view) {
@@ -886,6 +946,7 @@
     main.append(status);
     if (view.docker === "absent" || view.empty === "docker") {
       main.append(el("p", "cockpit-notice", t("Docker est absent.")));
+      appendProjects(view, []);
       return;
     }
 
@@ -973,11 +1034,13 @@
       main.append(linkedSec);
     }
     if (view.error) {
+      appendProjects(view, view.containers ?? []);
       if (!createFirst) appendCreate();
       return;
     }
 
     if (view.empty === "list") {
+      appendProjects(view, []);
       if (!createFirst) appendCreate();
       return;
     }
@@ -985,16 +1048,7 @@
     // Grille de cartes vivantes.
     const allRows = view.containers ?? [];
     const rows = allRows;
-    const projectRows = Array.isArray(view.projects) ? view.projects : [];
-    if (projectRows.length > 0) {
-      const projectSec = el("section", "cockpit-list cockpit-projects");
-      projectSec.setAttribute("aria-label", t("Projets"));
-      projectSec.append(heading(t("Projets"), projectRows.length));
-      const projectList = el("ul", "cockpit-cards");
-      for (const project of projectRows) projectList.append(renderProject(project, allRows));
-      projectSec.append(projectList);
-      main.append(projectSec);
-    }
+    appendProjects(view, allRows);
     const listSec = el("section", "cockpit-list");
     listSec.setAttribute("aria-label", t("Conteneurs"));
     listSec.append(heading(t("Conteneurs"), rows.length));
