@@ -156,3 +156,19 @@ export async function updateTaskState(
   await writeTaskFile(dataDir, next);
   return next;
 }
+
+/**
+ * Rattache la task à un projet créé pour elle : `projectId` posé, `newProject` retiré (ADR 0058).
+ * Seulement à l'état `created` (avant le premier démarrage) ; relit puis réécrit atomiquement.
+ */
+export async function setTaskProject(
+  dataDir: string,
+  id: string,
+  projectId: string,
+  now: Date = new Date(),
+): Promise<AgentTask> {
+  const { newProject: _created, ...rest } = await readTask(dataDir, id);
+  const next: AgentTask = { ...rest, projectId, updatedAt: now.toISOString() };
+  await writeTaskFile(dataDir, next);
+  return next;
+}

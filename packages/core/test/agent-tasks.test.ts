@@ -23,6 +23,7 @@ import {
   newAgentTaskId,
   parseTaskFile,
   readTask,
+  setTaskProject,
   taskDir,
   taskFilePath,
   taskRunsDir,
@@ -178,6 +179,16 @@ describe("parseTaskFile", () => {
 });
 
 describe("magasin", () => {
+  it("setTaskProject pose projectId et retire newProject", async () => {
+    const { projectId: _id, ...sans } = task();
+    const t: AgentTask = { ...sans, newProject: "À créer" };
+    await writeTaskFile(dataDir, t);
+    const next = await setTaskProject(dataDir, t.id, "proj-1");
+    expect(next.newProject).toBeUndefined();
+    expect(await readTask(dataDir, t.id)).toMatchObject({ projectId: "proj-1", state: "created" });
+    expect(await readTask(dataDir, t.id)).not.toHaveProperty("newProject");
+  });
+
   it("écrit puis relit une task, en 0o600 dans un dossier 0o700, sans temporaire résiduel", async () => {
     const t = task();
     await writeTaskFile(dataDir, t);

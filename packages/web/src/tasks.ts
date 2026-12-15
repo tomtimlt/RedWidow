@@ -4,17 +4,25 @@ import {
   type AgentTask,
   type AgentTaskError,
   type AgentTaskState,
+  appendNode,
   CodedError,
+  createManagedProject,
   type EngineEvent,
+  type ExplorationGraph,
   ensureTaskRunsDir,
   ensureTasksRoot,
   errorInfo,
+  GRAPH_CONTENT_MAX,
+  GRAPH_FILE,
   isAgentTaskId,
   listTasks,
   parseJournal,
   type ReasonParams,
+  readGraph,
   readProjects,
   type StoredProject,
+  setTaskProject,
+  taskDir,
   taskRunsDir,
   updateTaskState,
   validateProjectFolder,
@@ -48,7 +56,9 @@ export const TASK_EVENTS_MAX = 5000;
 /** Changements poussés aux écoutants : un état de task, ou la file d'approbation d'une task. */
 export type TaskManagerEvent =
   | { type: "task"; task: AgentTask }
-  | { type: "approvals"; taskId: string };
+  | { type: "approvals"; taskId: string }
+  /** Le graphe d'exploration de la task a changé (relire `graph(id)`). */
+  | { type: "graph"; taskId: string };
 
 /** Événements du run d'une task : en direct si la session est active, sinon relus du journal. */
 export interface TaskEvents {
@@ -111,6 +121,8 @@ export function buildTaskPrompt(task: Pick<AgentTask, "title" | "objective" | "t
     defang(task.objective),
     "OBJECTIF>>>",
     "",
+    "Consigne ton raisonnement dans le graphe d'exploration de la task avec mcp__task__graph_add : hypothèses, faits (avec leurs preuves : identifiants d'événements ou d'appels d'outil) et findings. Relie chaque nœud à son parent (n1 est l'objectif) et mets à jour le statut des hypothèses et des findings avec mcp__task__graph_update. N'y mets aucun secret.",
+    "",
     "Mène l'objectif jusqu'au bout, puis termine par un court compte rendu : ce qui a été fait, ce qui a été trouvé, ce qui reste.",
   ].join("\n");
 }
@@ -132,6 +144,8 @@ const projectProblem = (reason: string): CodedError =>
 export class TaskManager {
   private readonly tasks = new Map<string, AgentTask>();
   private readonly live = new Map<string, Live>();
+  /** Dernière signature (date, taille) de `graph.jsonl` vue par task : détecte les changements. */
+  private readonly graphSignatures = new Map<string, string>();
   private readonly listeners = new Set<(event: TaskManagerEvent) => void>();
   private readonly maxActive: number;
   private readonly log: (line: string) => void;
@@ -171,7 +185,10 @@ export class TaskManager {
       }
       const ids = new Set(found.map((task) => task.id));
       for (const id of [...this.tasks.keys()])
-        if (!ids.has(id) && !this.live.has(id)) this.tasks.delete(id);
+        if (!ids.has(id) && !this.live.has(id)) {
+          this.tasks.delete(id);
+          this.graphSignatures.delete(id);
+        }
       for (const task of found) {
         if (this.tasks.has(task.id) || this.stopped) continue;
         this.tasks.set(task.id, task);
@@ -181,6 +198,8 @@ export class TaskManager {
         } else this.emit({ type: "task", task });
       }
       this.pump();
+      // Filet : un graphe modifié sans événement vu (relance, écriture tardive) est notifié au balayage.
+      await Promise.all([...this.live.keys()].map((id) => this.checkGraph(id)));
     };
     this.scanning = this.scanning.then(run, run);
     return this.scanning;
@@ -200,6 +219,15 @@ export class TaskManager {
   onChange(listener: (event: TaskManagerEvent) => void): () => void {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
+  }
+
+  /**
+   * Graphe d'exploration de la task (lecture tolérante de `<task>/graph.jsonl`, plafonnée). Identifiant
+   * inconnu ou mal formé : graphe vide.
+   */
+  async graph(id: string): Promise<ExplorationGraph> {
+    if (!isAgentTaskId(id) || !this.tasks.has(id)) return { nodes: [], truncated: false };
+    return readGraph(taskDir(this.options.dataDir, id));
   }
 
   /** Demandes en attente d'UNE task (vide si elle n'est pas active). */
@@ -304,6 +332,67 @@ export class TaskManager {
     }
   }
 
+  /** Notifie `graph` quand la signature (date, taille) de `graph.jsonl` a changé depuis la dernière vue. */
+  private async checkGraph(id: string): Promise<void> {
+    if (this.stopped || !isAgentTaskId(id)) return;
+    let signature = "absent";
+    try {
+      const info = await stat(join(taskDir(this.options.dataDir, id), GRAPH_FILE));
+      signature = `${info.mtimeMs}:${info.size}`;
+    } catch {
+      // Fichier absent : signature « absent ».
+    }
+    const known = this.graphSignatures.get(id);
+    this.graphSignatures.set(id, signature);
+    if (signature !== (known ?? "absent")) this.emit({ type: "graph", taskId: id });
+  }
+
+  /**
+   * Crée le projet demandé par une task lancée par l'agent (`newProject`), puis le rattache : `projectId`
+   * posé, `newProject` retiré, avant tout démarrage. Échec : `agentTask.projectNotFound` (raison `create`).
+   */
+  private async materializeProject(task: AgentTask): Promise<AgentTask> {
+    if (task.newProject === undefined) return task;
+    let projectId: string;
+    try {
+      projectId = (
+        await createManagedProject(this.options.configDir, task.newProject, this.options.dataDir)
+      ).id;
+    } catch {
+      throw projectProblem("create");
+    }
+    const { newProject: _created, ...rest } = task;
+    const next: AgentTask = { ...rest, projectId, updatedAt: new Date().toISOString() };
+    // En mémoire d'abord : une relance dans ce processus ne recrée pas le projet.
+    this.tasks.set(task.id, next);
+    this.writes = this.writes.then(async () => {
+      try {
+        await setTaskProject(this.options.dataDir, task.id, projectId);
+      } catch (cause) {
+        this.log(`tasks : rattachement de ${task.id} impossible (${errorInfo(cause).code})`);
+      }
+    });
+    await this.writes;
+    return next;
+  }
+
+  /** Nœud racine `objective` du graphe (titre et objectif de la task), une seule fois par task. */
+  private async seedGraph(task: AgentTask): Promise<void> {
+    const dir = taskDir(this.options.dataDir, task.id);
+    try {
+      if ((await readGraph(dir)).nodes.length > 0) return;
+      await appendNode(dir, {
+        type: "objective",
+        title: task.title,
+        // L'objectif complet reste dans task.json ; le nœud est borné à 4000 caractères.
+        content: task.objective.slice(0, GRAPH_CONTENT_MAX),
+        parents: [],
+      });
+    } catch (cause) {
+      this.log(`tasks : graphe de ${task.id} : racine impossible (${errorInfo(cause).code})`);
+    }
+  }
+
   /** Change l'état en mémoire, prévient, puis écrit `task.json` (écritures sérialisées dans l'ordre). */
   private setState(id: string, state: AgentTaskState, error?: AgentTaskError): void {
     const task = this.tasks.get(id);
@@ -372,7 +461,10 @@ export class TaskManager {
     } catch {
       throw projectProblem("registry");
     }
-    const project = file?.projects.find((p) => p.id === task.projectId);
+    const project =
+      task.projectId === undefined
+        ? undefined
+        : file?.projects.find((p) => p.id === task.projectId);
     if (file === null || project === undefined) throw projectProblem("absent");
     // Le moteur retrouve le projet par le dossier de travail reçu : une task d'un projet non actif
     // tourne dans son propre dossier, avec les boîtes de son projet.
@@ -385,11 +477,16 @@ export class TaskManager {
     return { project, cwd };
   }
 
-  private async run(task: AgentTask, live: Live): Promise<void> {
+  private async run(created: AgentTask, live: Live): Promise<void> {
     try {
+      const task = await this.materializeProject(created);
+      if (live.cancelled || this.stopped) return;
       const { cwd } = await this.resolveProject(task);
       if (live.cancelled || this.stopped) return;
       const runs = await ensureTaskRunsDir(this.options.dataDir, task.id);
+      if (live.cancelled || this.stopped) return;
+      await this.seedGraph(task);
+      await this.checkGraph(task.id);
       if (live.cancelled || this.stopped) return;
       this.setState(task.id, "running");
       const session = this.createSession(task, live, cwd, runs);
@@ -446,6 +543,9 @@ export class TaskManager {
     live.events.push(event);
     if (live.events.length > TASK_EVENTS_MAX)
       live.events.splice(0, live.events.length - TASK_EVENTS_MAX);
+    // L'outil a écrit `graph.jsonl` avant d'émettre l'événement : la relecture voit le nouveau nœud.
+    if (event.kind === "exploration.node" || event.kind === "exploration.status")
+      void this.checkGraph(live.id);
     if (event.kind === "turn.finished") {
       // Le dernier tour décide : un tour réussi après une erreur transitoire reste un succès.
       live.success = event.status === "success";

@@ -4,10 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   type AgentTask,
+  appendNode,
   createManagedProject,
   type EngineEvent,
   newAgentTaskId,
   type PendingApproval,
+  readProjects,
   setActiveProject,
   taskDir,
   taskFilePath,
@@ -616,5 +618,157 @@ describe("serveur web", () => {
     } finally {
       await f.close();
     }
+  });
+});
+
+describe("TaskManager : graphe d'exploration (ADR 0058)", () => {
+  it("crée le nœud racine objective et consigne la consigne de graphe dans le prompt", async () => {
+    const { manager, project, engines, events } = await setup();
+    const task = newTask(project.id, { objective: "Cartographier\npuis noter." });
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => engines[0]?.prompts.length === 1);
+    const graph = await manager.graph(task.id);
+    expect(graph.nodes).toHaveLength(1);
+    expect(graph.nodes[0]).toMatchObject({
+      id: "n1",
+      type: "objective",
+      title: task.title,
+      content: "Cartographier\npuis noter.",
+      parents: [],
+    });
+    expect(events.some((e) => e.type === "graph" && e.taskId === task.id)).toBe(true);
+    expect(engines[0]?.prompts[0]).toContain("mcp__task__graph_add");
+    expect(engines[0]?.prompts[0]).toContain("graph_update");
+  });
+
+  it("graph(id) reflète les ajouts et notifie sur un événement exploration.*", async () => {
+    const { manager, project, engines, events } = await setup();
+    const task = newTask(project.id);
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => engines[0]?.prompts.length === 1);
+    const engine = engines[0] as FakeEngine;
+    const before = events.filter((e) => e.type === "graph").length;
+    await appendNode(taskDir(dataDir, task.id), {
+      type: "hypothesis",
+      title: "Port 22 ouvert",
+      content: "ssh exposé",
+      parents: ["n1"],
+    });
+    engine.handlers.onEvent?.(
+      eventOf(engine, {
+        kind: "exploration.node",
+        nodeId: "n2",
+        nodeType: "hypothesis",
+        title: "Port 22 ouvert",
+        content: "ssh exposé",
+        parents: ["n1"],
+        evidence: [],
+        status: "open",
+      }),
+    );
+    await until(() => events.filter((e) => e.type === "graph").length > before);
+    const graph = await manager.graph(task.id);
+    expect(graph.nodes.map((n) => n.id)).toEqual(["n1", "n2"]);
+    expect(graph.nodes[1]).toMatchObject({ type: "hypothesis", status: "open" });
+    // L'événement exploration.* est aussi relayé dans le flux d'événements du run.
+    expect((await manager.events(task.id)).events.some((e) => e.kind === "exploration.node")).toBe(
+      true,
+    );
+  });
+
+  it("le balayage notifie un graphe modifié sans événement, et une seule fois", async () => {
+    const { manager, project, engines, events } = await setup();
+    const task = newTask(project.id);
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => engines[0]?.prompts.length === 1);
+    await manager.scan();
+    const count = () => events.filter((e) => e.type === "graph").length;
+    const stable = count();
+    await manager.scan();
+    expect(count()).toBe(stable);
+    await appendNode(taskDir(dataDir, task.id), {
+      type: "fact",
+      title: "f",
+      content: "c",
+      parents: ["n1"],
+    });
+    await manager.scan();
+    expect(count()).toBe(stable + 1);
+    await manager.scan();
+    expect(count()).toBe(stable + 1);
+  });
+
+  it("identifiant inconnu ou mal formé : graphe vide", async () => {
+    const { manager } = await setup();
+    expect(await manager.graph("../etc")).toEqual({ nodes: [], truncated: false });
+    expect(await manager.graph(newAgentTaskId())).toEqual({ nodes: [], truncated: false });
+  });
+
+  it("relance : la racine n'est pas dupliquée", async () => {
+    const { manager, project, engines } = await setup();
+    const task = newTask(project.id);
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => engines[0]?.prompts.length === 1);
+    finish(engines[0] as FakeEngine, "error");
+    await until(() => manager.get(task.id)?.state === "failed");
+    expect(await manager.retry(task.id)).toBe(true);
+    await until(() => engines.length === 2 && engines[1]?.prompts.length === 1);
+    expect((await manager.graph(task.id)).nodes).toHaveLength(1);
+  });
+});
+
+describe("TaskManager : projet à créer (newProject)", () => {
+  it("crée le projet, rattache la task (projectId posé, newProject retiré) puis la démarre", async () => {
+    const { manager, engines } = await setup();
+    const { projectId: _unused, ...rest } = newTask("x");
+    const task: AgentTask = { ...rest, newProject: "Projet de l'agent" };
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => engines.length === 1 && engines[0]?.prompts.length === 1);
+    await manager.settle();
+    const file = await readProjects(configDir);
+    const created = file?.projects.find((p) => p.name === "Projet de l'agent");
+    expect(created).toBeDefined();
+    const current = manager.get(task.id);
+    expect(current?.projectId).toBe(created?.id);
+    expect(current?.newProject).toBeUndefined();
+    expect(current?.state).toBe("running");
+    expect(disk(task.id).projectId).toBe(created?.id);
+    expect(disk(task.id).newProject).toBeUndefined();
+    expect(engines[0]?.startParams?.cwd).toBe(created?.workspace);
+    expect((await manager.graph(task.id)).nodes).toHaveLength(1);
+  });
+
+  it("projet impossible à créer : failed avec un motif codé, aucun moteur", async () => {
+    const { manager, engines } = await setup();
+    // `<données>/projects` occupé par un fichier : la création du dossier du projet échoue.
+    rmSync(join(dataDir, "projects"), { recursive: true, force: true });
+    writeFileSync(join(dataDir, "projects"), "pas un dossier");
+    const { projectId: _unused, ...rest } = newTask("x");
+    const task: AgentTask = { ...rest, newProject: "Impossible" };
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => manager.get(task.id)?.state === "failed");
+    expect(manager.get(task.id)?.error).toEqual({
+      code: "agentTask.projectNotFound",
+      params: { reason: "create" },
+    });
+    expect(engines).toHaveLength(0);
+    expect((await manager.graph(task.id)).nodes).toEqual([]);
+  });
+
+  it("task d'un projet inexistant (projectId) : failed codé, sans graphe", async () => {
+    const { manager, engines } = await setup();
+    const task = newTask("projet-inexistant");
+    await writeTaskFile(dataDir, task);
+    await manager.start();
+    await until(() => manager.get(task.id)?.state === "failed");
+    expect(manager.get(task.id)?.error?.code).toBe("agentTask.projectNotFound");
+    expect(engines).toHaveLength(0);
+    expect((await manager.graph(task.id)).nodes).toEqual([]);
   });
 });
