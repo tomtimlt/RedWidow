@@ -467,8 +467,6 @@ export const reasons: Catalog = {
   "agentTask.notFound": () => "task introuvable",
   "agentTask.projectNotFound": () =>
     "le projet de la task n’existe plus ou son dossier est invalide",
-  "agentTask.projectNotActive": () =>
-    "le projet de la task n’est pas le projet actif : activez-le puis relancez la task",
   "agentTask.noProvider": () =>
     "aucun fournisseur connecté : ajoutez un jeton puis relancez la task",
   "agentTask.engineFailed": () => "le moteur de la task s’est arrêté sur une erreur",

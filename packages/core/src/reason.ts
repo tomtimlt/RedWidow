@@ -242,7 +242,6 @@ export const REASON_CODES = [
   "agentTask.invalid",
   "agentTask.notFound",
   "agentTask.projectNotFound",
-  "agentTask.projectNotActive",
   "agentTask.noProvider",
   "agentTask.engineFailed",
   // Divers

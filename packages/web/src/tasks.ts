@@ -374,9 +374,8 @@ export class TaskManager {
     }
     const project = file?.projects.find((p) => p.id === task.projectId);
     if (file === null || project === undefined) throw projectProblem("absent");
-    // Le moteur travaille dans le projet ACTIF (il le relit lui-même) : une task d'un autre projet
-    // tournerait dans le mauvais dossier. Refus explicite plutôt qu'un détournement silencieux.
-    if (file.activeId !== project.id) throw new CodedError("agentTask.projectNotActive");
+    // Le moteur retrouve le projet par le dossier de travail reçu : une task d'un projet non actif
+    // tourne dans son propre dossier, avec les boîtes de son projet.
     let cwd: string;
     try {
       cwd = await validateProjectFolder(project.workspace);

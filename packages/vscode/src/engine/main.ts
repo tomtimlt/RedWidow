@@ -1,4 +1,3 @@
-import { realpath } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import {
   createOpencodeRunner,
@@ -20,7 +19,6 @@ import {
 } from "@redwidow/agent-sdk";
 import {
   type AgentProfile,
-  activeProject,
   CodedError,
   createCampaignPort,
   createDockerClient,
@@ -50,6 +48,7 @@ import { enrichContainerPrompt } from "./container-prompt.js";
 import { runEngine } from "./engine.js";
 import { createIntegrationBackend } from "./integration-client.js";
 import { projectFileSpecs } from "./project-files.js";
+import { assertProjectCoherent, selectProject } from "./project-select.js";
 import { runnerOptions } from "./runner-options.js";
 
 /**
@@ -114,7 +113,7 @@ const done = runEngine({
     projectRoot = cwd;
     try {
       const file = await readProjects(defaultConfigDir());
-      const active = file === null ? null : activeProject(file);
+      const active = file === null ? null : await selectProject(file, cwd);
       activeProjectId = active?.id ?? null;
       attachedContainers = active?.containers ?? [];
       if (active !== null && active.workspace !== "" && isAbsolute(active.workspace)) {
@@ -132,21 +131,22 @@ const done = runEngine({
     // d’exception relancée pour la lecture du projet. Un dossier de projet incohérent avec le
     // moteur est en revanche bloquant : aucune action ne doit partir vers un autre dossier de mission.
     let selected: StoredProject | null = null;
-    const outcome = await readActiveProjectForPrompt(async () => {
-      const file = await readProjects(defaultConfigDir());
-      selected = file && activeProject(file);
-      activeProjectId = (selected as StoredProject | null)?.id ?? null;
-      return file;
-    }, activeProject);
+    const outcome = await readActiveProjectForPrompt(
+      async () => {
+        const file = await readProjects(defaultConfigDir());
+        selected = file && (await selectProject(file, projectRoot));
+        activeProjectId = (selected as StoredProject | null)?.id ?? null;
+        return file;
+      },
+      () => selected as StoredProject | null,
+    );
     attachedContainers = outcome.containers;
     targets.note(text, outcome.containers, outcome.projectId, outcome.blocked);
     if (learningMode) return text;
     // Le projet est autonome (ADR 0055) : aucun conteneur ni partage n'est exigé pour un tour.
     // Seule la cohérence entre le projet actif et le dossier de travail du moteur est contrôlée.
     if (selected && outcome.projectId === (selected as StoredProject).id) {
-      const project = selected as StoredProject;
-      if ((await realpath(project.workspace)) !== (await realpath(projectRoot)))
-        throw new CodedError("project.invalid");
+      await assertProjectCoherent(selected as StoredProject, projectRoot);
     }
     return enrichContainerPrompt(text, outcome.containers, () => docker.listLabelPrefix());
   },

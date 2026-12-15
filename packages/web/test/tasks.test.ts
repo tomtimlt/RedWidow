@@ -519,15 +519,29 @@ describe("TaskManager : entrées non fiables et projet", () => {
     expect(engines).toHaveLength(0);
   });
 
-  it("projet existant mais non actif : failed (le moteur travaille dans le projet actif)", async () => {
+  it("projet existant mais non actif : la task démarre dans le dossier de son projet", async () => {
     const { manager, engines } = await setup();
     const other = await createManagedProject(configDir, "autre", dataDir);
     const task = newTask(other.id);
     await writeTaskFile(dataDir, task);
     await manager.start();
-    await until(() => manager.get(task.id)?.state === "failed");
-    expect(manager.get(task.id)?.error).toEqual({ code: "agentTask.projectNotActive" });
-    expect(engines).toHaveLength(0);
+    await until(() => engines.length === 1);
+    expect(manager.get(task.id)?.state).not.toBe("failed");
+    expect(engines[0]?.startParams?.cwd).toBe(other.workspace);
+  });
+
+  it("deux tasks de deux projets distincts reçoivent chacune le workspace de leur projet", async () => {
+    const { manager, project, engines } = await setup();
+    const other = await createManagedProject(configDir, "autre", dataDir);
+    const a = newTask(project.id);
+    const b = newTask(other.id);
+    await writeTaskFile(dataDir, a);
+    await writeTaskFile(dataDir, b);
+    await manager.start();
+    await until(() => engines.length === 2);
+    expect(engineOf(engines, dataDir, a).startParams?.cwd).toBe(project.workspace);
+    expect(engineOf(engines, dataDir, b).startParams?.cwd).toBe(other.workspace);
+    expect(project.workspace).not.toBe(other.workspace);
   });
 
   it("dossier du projet disparu : failed, rien n'est créé hors de la task", async () => {
