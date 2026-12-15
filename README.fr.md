@@ -178,6 +178,10 @@ propose des modèles gratuits).
 Sous macOS, Docker Desktop doit être démarré. RedWidow cherche `docker` dans votre
 `PATH`, dans `~/.docker/bin`, dans `/usr/local/bin` et dans `/opt/homebrew/bin`.
 
+## Docker (interface web)
+
+Une image Docker du serveur web RedWidow est fournie (`docker compose up -d`). Elle donne au conteneur l'accès au socket Docker de l'hôte, donc un accès équivalent à root sur l'hôte : lisez l'[installation et les avertissements](docs/docker.md) avant de l'utiliser (ADR 0057).
+
 ## Démarrage rapide
 
 1. **Réglages → Fournisseurs** : configurez un fournisseur de modèles.

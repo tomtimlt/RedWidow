@@ -1,0 +1,23 @@
+# Contexte de construction : seulement ce qui sert à `pnpm install` et `pnpm build` (ADR 0057).
+.git
+.github
+.claude
+.env*
+!.env.example
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+packages/vscode/*.vsix
+packages/vscode/.vsix-stage
+packages/vscode/preview
+packages/vscode/run-engine.mjs
+packages/vscode/bin
+release
+.ui-snapshots
+.redwidow
+data
+cours
+containers
+docs
+*.md
+!packages/**/README.md

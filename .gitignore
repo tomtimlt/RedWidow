@@ -20,3 +20,7 @@ release/
 # Captures d'interface (packages/vscode/scripts/ui-snapshots.mjs)
 .ui-snapshots/
 !.env.example
+
+# Moteur du serveur web préparé pour l'image Docker (scripts/docker-prepare.mjs)
+packages/vscode/run-engine.mjs
+packages/vscode/bin/

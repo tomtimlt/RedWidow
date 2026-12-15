@@ -1,0 +1,37 @@
+# Serveur web RedWidow (ADR 0057). Voir docs/docker.md.
+# AVERTISSEMENT : le conteneur tourne en root et reçoit le socket Docker de l'hôte : c'est un accès
+# équivalent à root sur l'hôte. Le conteneur n'est pas une frontière de sécurité.
+services:
+  redwidow:
+    build: .
+    image: redwidow-web:local
+    restart: unless-stopped
+    # Publié sur l'hôte en local seulement. Un accès distant passe par un proxy inverse HTTPS.
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      # Écoute ouverte dans le conteneur (nécessaire au port publié) ; la restriction se fait ci-dessus.
+      REDWIDOW_HOST: "0.0.0.0"
+      REDWIDOW_PORT: "8787"
+      # Même chemin absolu qu'à l'hôte (voir le montage ci-dessous).
+      REDWIDOW_DATA: "${REDWIDOW_DATA:?Définissez REDWIDOW_DATA (chemin absolu) dans .env}"
+      REDWIDOW_SECURE_COOKIE: "${REDWIDOW_SECURE_COOKIE:-0}"
+      REDWIDOW_TRUST_PROXY: "${REDWIDOW_TRUST_PROXY:-0}"
+      REDWIDOW_SECRET_KEY: "${REDWIDOW_SECRET_KEY:-}"
+    volumes:
+      # Données au MÊME chemin absolu côté hôte et conteneur : les montages des boîtes sont résolus par
+      # le démon Docker de l'hôte.
+      - "${REDWIDOW_DATA}:${REDWIDOW_DATA}"
+      # Accès au démon Docker de l'hôte (équivalent root sur l'hôte).
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      # Pas de curl dans l'image slim : contrôle par Node sur la page publique /login.
+      test:
+        - "CMD"
+        - "node"
+        - "-e"
+        - "fetch('http://127.0.0.1:8787/login',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

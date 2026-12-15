@@ -22,6 +22,12 @@ RedWidow fait exécuter des outils offensifs par un agent IA, derrière une **ga
 
 Ne sont pas des vulnérabilités : le comportement d'un modèle d'IA (réponses erronées), ou les actions que vous avez vous-même approuvées ou autorisées via Bypass.
 
+## Image Docker du serveur web / Web server Docker image
+
+L'image du serveur web (`Dockerfile`, `docker-compose.yml`, ADR 0057) tourne **en root** dans le conteneur et reçoit le **socket Docker de l'hôte** : l'accès au socket équivaut à un accès root sur l'hôte. Le conteneur n'est **pas une frontière de sécurité** ; la gate d'approbation reste l'unique autorité. Ne l'exposez pas sans HTTPS (proxy inverse, `REDWIDOW_SECURE_COOKIE=1`, `REDWIDOW_TRUST_PROXY=1` seulement derrière ce proxy) et gardez le port publié sur `127.0.0.1`. Voir [docs/docker.md](docs/docker.md).
+
+*The web server image runs as root and mounts the host Docker socket, which is equivalent to root on the host. The container is not a security boundary. Do not expose it without HTTPS. See docs/docker.md (French).*
+
 ## Versions prises en charge
 
 Seule la dernière version publiée reçoit des correctifs (projet en bêta publique).

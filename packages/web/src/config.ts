@@ -13,6 +13,11 @@ export interface ServerConfig {
   dataDir: string;
   /** Ajoute `Secure` au cookie de session (derrière HTTPS). */
   secureCookie: boolean;
+  /**
+   * `REDWIDOW_TRUST_PROXY=1` : la limitation de débit lit le premier `X-Forwarded-For` (proxy
+   * inverse de confiance uniquement ; ignoré sinon, ADR 0057).
+   */
+  trustProxy?: boolean;
   /** `REDWIDOW_SECRET_KEY` : base64, 32 octets. */
   secretKey?: string | undefined;
   /** Espace de travail du chat s'il est imposé (`REDWIDOW_WORKSPACE`) ; sinon `<données>/chat`. */
@@ -67,6 +72,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     port,
     dataDir: resolve(env.REDWIDOW_DATA?.trim() || "./data"),
     secureCookie: env.REDWIDOW_SECURE_COOKIE === "1",
+    trustProxy: env.REDWIDOW_TRUST_PROXY === "1",
     secretKey: env.REDWIDOW_SECRET_KEY,
     ...(env.REDWIDOW_WORKSPACE?.trim() ? { workspaceDir: resolve(env.REDWIDOW_WORKSPACE) } : {}),
     ...(env.REDWIDOW_ENGINE?.trim()
@@ -89,8 +95,7 @@ export function defaultMediaDir(): string {
  * Moteur du chat : le paquetage `run-engine.mjs` s'il existe, sinon le moteur compilé du paquet
  * vscode (`dist/engine/main.js`). Le premier argument est le dossier qui contient `bin/`.
  */
-export function defaultEngine(): { path: string; args: string[] } {
-  const dir = defaultVscodeDir();
+export function defaultEngine(dir: string = defaultVscodeDir()): { path: string; args: string[] } {
   const bundled = join(dir, "run-engine.mjs");
   return {
     path: existsSync(bundled) ? bundled : join(dir, "dist", "engine", "main.js"),

@@ -8,6 +8,7 @@ import { type RawData, WebSocket, WebSocketServer } from "ws";
 import { AuthService } from "./auth.js";
 import { ensureBoxesRoot } from "./boxes.js";
 import { attachChat } from "./chat.js";
+import { clientIp } from "./client-ip.js";
 import { attachCockpit } from "./cockpit.js";
 import { defaultMediaDir, defaultPublicDir, type ServerConfig } from "./config.js";
 import { DialogBroker } from "./dialogs.js";
@@ -201,7 +202,8 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     );
     res.end(text);
   };
-  const ipOf = (req: IncomingMessage): string => req.socket.remoteAddress ?? "inconnue";
+  const ipOf = (req: IncomingMessage): string =>
+    clientIp(req.socket.remoteAddress, req.headers["x-forwarded-for"], config.trustProxy === true);
 
   // ---- Authentification --------------------------------------------------------------------
 
