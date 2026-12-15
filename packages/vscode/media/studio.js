@@ -2373,25 +2373,30 @@ function start() {
           projectContainerDraft = "";
           projectPanel = "choose";
         }
-        // Tous les conteneurs à dossier partagé, démarrés ou éteints (ADR 0053).
+        // Boîtes proposées comme boîte préférée, démarrées ou éteintes ; « aucune » est permis (ADR 0055).
         const containers = Array.isArray(view.creationContainers) ? view.creationContainers : [];
         if (!containers.some((row) => row.name === projectContainerDraft))
-          projectContainerDraft = containers[0]?.name ?? "";
+          projectContainerDraft = "";
         const noContainerText = t("Créez d'abord un conteneur.");
         const unassociated = new Set(Array.isArray(view.unassociated) ? view.unassociated : []);
         // Les sélecteurs de conteneur (création, déplacement) restent alignés sur le même brouillon.
         const pickers = [];
-        const containerPicker = (id) => {
+        const containerPicker = (id, optional = false) => {
           const pick = el("select", "studio-project-control");
           pick.id = id;
           pick.setAttribute("aria-label", t("Conteneur du projet"));
+          if (optional) {
+            const none = el("option", "", t("Aucun conteneur"));
+            none.value = "";
+            pick.append(none);
+          }
           for (const row of containers) {
             const option = el("option", "", row.short);
             option.value = row.name;
             pick.append(option);
           }
           pick.value = projectContainerDraft;
-          pick.disabled = projectBusy || containers.length === 0;
+          pick.disabled = projectBusy || (!optional && containers.length === 0);
           pick.addEventListener("change", () => {
             projectContainerDraft = pick.value;
             for (const other of pickers) other.value = pick.value;
@@ -2566,7 +2571,7 @@ function start() {
             remove,
           );
         }
-        // ADR 0053 : un seul parcours. Le conteneur est obligatoire ; l'hôte relit son dossier partagé.
+        // ADR 0055 : un seul parcours. Le projet est autonome ; la boîte préférée est facultative.
         const label = el("label", "studio-help", t("Nom du nouveau projet"));
         label.htmlFor = "project-name";
         const name = el("input", "studio-project-control");
@@ -2577,20 +2582,19 @@ function start() {
         name.disabled = projectBusy;
         const containerLabel = el("label", "studio-help", t("Conteneur du projet"));
         containerLabel.htmlFor = "project-container";
-        const containerSelect = containerPicker("project-container");
+        const containerSelect = containerPicker("project-container", true);
         const create = el("button", "primary", t("Créer le projet"));
         create.type = "button";
-        const adopt = el("button", "ghost", t("Dossier existant dans ce conteneur…"));
+        const adopt = el("button", "ghost", t("Dossier existant…"));
         adopt.type = "button";
         adopt.id = "project-adopt";
         const importButton = el("button", "ghost", t("Importer un projet…"));
         importButton.type = "button";
         importButton.id = "project-import";
         const update = () => {
-          const ready = !projectBusy && containers.length > 0 && !!containerSelect.value;
-          create.disabled = !ready || !name.value.trim();
-          adopt.disabled = !ready;
-          importButton.disabled = !ready;
+          create.disabled = projectBusy || !name.value.trim();
+          adopt.disabled = projectBusy;
+          importButton.disabled = projectBusy;
         };
         containerSelect.addEventListener("change", update);
         name.addEventListener("input", () => {
@@ -2606,7 +2610,7 @@ function start() {
             container: containerSelect.value,
           });
         });
-        // Le dossier est choisi par l'hôte, ouvert sur le partage du conteneur ; aucun chemin n'est envoyé.
+        // Le dossier est choisi par l'hôte ; aucun chemin n'est envoyé.
         adopt.addEventListener("click", () => {
           if (adopt.disabled) return;
           adopt.disabled = true;
@@ -2623,17 +2627,16 @@ function start() {
         });
         update();
         createPanel.append(
-          el("p", "studio-help", t("Choisissez le conteneur du projet, puis donnez-lui un nom.")),
+          el("p", "studio-help", t("Donnez un nom au projet. Le conteneur est facultatif.")),
           containerLabel,
           containerSelect,
-          ...(containers.length === 0 ? [el("p", "studio-help", noContainerText)] : []),
           label,
           name,
           el(
             "p",
             "studio-help",
             t(
-              "Le projet est créé sous le dossier partagé du conteneur, démarré ou éteint. Pour un dossier existant, le nom est proposé d'après le dossier choisi.",
+              "Le projet est un dossier autonome sur le serveur. Pour un dossier existant, le nom est proposé d'après le dossier choisi.",
             ),
           ),
           create,

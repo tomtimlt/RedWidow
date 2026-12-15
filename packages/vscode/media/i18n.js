@@ -1500,13 +1500,13 @@
     "Impossible d’enregistrer ce fournisseur. Réessayez.":
       "Could not save this provider. Try again.",
     "Créer le projet": "Create project",
-    "Choisissez le conteneur du projet, puis donnez-lui un nom.":
-      "Choose the project's container, then give it a name.",
+    "Donnez un nom au projet. Le conteneur est facultatif.":
+      "Give the project a name. The container is optional.",
     "Conteneur du projet": "Project container",
     "Créez d'abord un conteneur.": "Create a container first.",
-    "Le projet est créé sous le dossier partagé du conteneur, démarré ou éteint. Pour un dossier existant, le nom est proposé d'après le dossier choisi.":
-      "The project is created under the container's shared folder, running or stopped. For an existing folder, the name is proposed from the chosen folder.",
-    "Dossier existant dans ce conteneur…": "Existing folder in this container…",
+    "Le projet est un dossier autonome sur le serveur. Pour un dossier existant, le nom est proposé d'après le dossier choisi.":
+      "The project is a standalone folder on the server. For an existing folder, the name is proposed from the chosen folder.",
+    "Dossier existant…": "Existing folder…",
     "Non associé": "Not associated",
     "Déplacer dans un conteneur…": "Move into a container…",
     "Comptes de test": "Test accounts",

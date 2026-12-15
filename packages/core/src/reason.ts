@@ -220,8 +220,6 @@ export const REASON_CODES = [
   "project.absent",
   "project.workspaceNotMounted",
   "project.parentInvalid",
-  "project.containerRequired",
-  "project.outsideShare",
   "container.rootInvalid",
   "project.folderAlreadyProject",
   "project.destinationExists",

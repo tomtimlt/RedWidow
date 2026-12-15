@@ -16,9 +16,9 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import {
   createProjectDirectory,
-  prepareRedwidowRoot,
+  ensureProjectsRoot,
   projectDataDir,
-  projectsParent,
+  projectsRoot,
   readProjects,
   registerImportedProject,
 } from "@redwidow/core";
@@ -50,9 +50,9 @@ async function machine() {
   const parent = join(root, "parent");
   await mkdir(configDir, { recursive: true });
   await mkdir(parent, { recursive: true });
-  // `parent` est le dossier partagé du conteneur ; les projets vont sous `projects`.
-  await prepareRedwidowRoot(parent);
-  return { root, configDir, parent, projects: projectsParent(parent) };
+  // `parent` est le dossier de données du serveur ; les projets vont sous `projects` (ADR 0055).
+  await ensureProjectsRoot(parent);
+  return { root, configDir, parent, projects: projectsRoot(parent) };
 }
 
 async function sourceProject(
@@ -66,7 +66,6 @@ async function sourceProject(
     name,
     workspace,
     container: "kali-1",
-    share: m.parent,
   });
   await writeFile(join(workspace, "notes", "a.md"), "bonjour\n");
   await mkdir(join(workspace, "scans", "deep"), { recursive: true });
@@ -139,14 +138,14 @@ async function expectRefusal(
   m: { configDir: string; parent: string; projects: string },
   archive: string,
   code: string,
-  share: string = m.parent,
+  dataDir: string = m.parent,
 ) {
   const before = await registryOf(m.configDir);
   const parentBefore = await residue(m.projects);
   const projectsDir = join(m.configDir, "projects");
   const projectsBefore = await readdir(projectsDir).catch(() => []);
   await expect(
-    importProjectArchive(m.configDir, archive, { container: "kali-1", share }),
+    importProjectArchive(m.configDir, archive, { container: "kali-1", dataDir }),
   ).rejects.toMatchObject({ code });
   expect(await registryOf(m.configDir)).toBe(before);
   expect(await residue(m.projects)).toEqual(parentBefore);
@@ -167,7 +166,7 @@ describe("archive de projet .rwproj", () => {
     const b = await machine();
     const result = await importProjectArchive(b.configDir, file, {
       container: "kali-2",
-      share: b.parent,
+      dataDir: b.parent,
     });
     expect(result.idChanged).toBe(false);
     expect(result.project.id).toBe(src.id);
@@ -201,7 +200,7 @@ describe("archive de projet .rwproj", () => {
     await mkdir(second);
     const result = await importProjectArchive(a.configDir, file, {
       container: "kali-1",
-      share: second,
+      dataDir: second,
     });
     expect(result.idChanged).toBe(true);
     expect(result.project.id).not.toBe(src.id);
@@ -235,23 +234,26 @@ describe("archive de projet .rwproj", () => {
     });
   });
 
-  it("sans conteneur : project.containerRequired, rien n'est créé", async () => {
-    const m = await machine();
-    const file = join(m.root, "ok.rwproj");
-    await makeZip(file, [{ name: "workspace/a.txt", data: "a" }]);
-    await expect(
-      importProjectArchive(m.configDir, file, { container: "", share: m.parent }),
-    ).rejects.toMatchObject({ code: "project.containerRequired" });
-    expect(await residue(m.projects)).toEqual([]);
-    expect(await readProjects(m.configDir)).toBeNull();
+  it("sans conteneur : l'import réussit, projet autonome sans boîte", async () => {
+    const a = await machine();
+    const src = await sourceProject(a);
+    const file = join(a.root, "p.rwproj");
+    await exportProjectArchive(a.configDir, src.id, file);
+    const b = await machine();
+    const result = await importProjectArchive(b.configDir, file, { dataDir: b.parent });
+    expect(result.project.workspace).toBe(join(b.projects, "mon-projet"));
+    expect(result.project.containers).toEqual([]);
+    expect(result.project.primary).toBeUndefined();
   });
 
-  it("refuse un parent invalide", async () => {
+  it("refuse des données invalides : chemin relatif ou lien symbolique", async () => {
     const m = await machine();
     const file = join(m.root, "ok.rwproj");
     await makeZip(file, [{ name: "workspace/a.txt", data: "a" }]);
-    await expectRefusal(m, file, "project.parentInvalid", "relatif/chemin");
-    await expectRefusal(m, file, "project.parentInvalid", join(m.root, "absent"));
+    await expectRefusal(m, file, "project.invalid", "relatif/chemin");
+    const lien = join(m.root, "lien");
+    await symlink(m.parent, lien, process.platform === "win32" ? "junction" : "dir");
+    await expectRefusal(m, file, "project.parentInvalid", lien);
   });
 
   describe("refus", () => {

@@ -1,14 +1,11 @@
-import { basename, isAbsolute } from "node:path";
+import { basename } from "node:path";
 import {
   adoptProjectDirectory,
   CodedError,
   createManagedProject,
-  isInsideShare,
-  projectPlacement,
   readProjects,
   removeProject,
   renameProject,
-  type StoredProject,
   setActiveProject,
 } from "@redwidow/core";
 import { t } from "@redwidow/messages";
@@ -32,37 +29,43 @@ export async function activateSelectedProject(configDir: string, projectId: stri
   await setActiveProject(configDir, projectId);
 }
 
-/** Le conteneur et son dossier partagé sont relus par l’hôte (ADR 0053), jamais fournis par la webview. */
+/** Le projet est créé sous la racine des projets du serveur (ADR 0055) ; la boîte est facultative. */
 export async function createManagedSelectedProject(
   configDir: string,
   name: string,
-  target: { container: string; share: string },
+  dataDir: string,
+  container?: string,
 ) {
-  const project = await createManagedProject(configDir, name, target);
+  const project = await createManagedProject(configDir, name, dataDir, {
+    ...(container !== undefined && { container }),
+  });
   await activateSelectedProject(configDir, project.id);
   return project;
 }
 
-/** Choix de création venu de la webview : aucun chemin, seulement un conteneur et un nom (ADR 0053). */
+/**
+ * Choix de création venu de la webview : aucun chemin, seulement un nom et une boîte préférée
+ * facultative (`""` : aucune, ADR 0055).
+ */
 export type ProjectCreationChoice =
   | { kind: "create"; name: string; container: string }
   /** `name` vide : l'hôte propose le nom de base du dossier choisi. */
   | { kind: "adopt"; name: string; container: string };
 
-/** Dialogues et relectures de l'hôte : c'est lui seul qui fournit les chemins (ADR 0050, 0053). */
+/** Dialogues et relectures de l'hôte : c'est lui seul qui fournit les chemins (ADR 0050, 0055). */
 export interface ProjectCreationHost {
-  /** Sélecteur natif de dossier ouvert sur le partage du conteneur ; `undefined` si annulé. */
-  pickExisting(share: string): Promise<string | undefined>;
+  /** Sélecteur natif de dossier ; `undefined` si annulé. */
+  pickExisting(): Promise<string | undefined>;
   /** Nom proposé puis éventuellement modifié ; `undefined` si annulé. */
   askName(proposed: string): Promise<string | undefined>;
-  /** Montage /workspace d'un conteneur connu, relu côté hôte ; `undefined` s'il est inconnu ou sans montage. */
-  containerMount(container: string): Promise<string | undefined>;
+  /** Vrai si le conteneur est connu de l'hôte (relu côté hôte, jamais fourni par la webview). */
+  containerKnown(container: string): Promise<boolean>;
 }
 
 /** Ce qu'il reste à écrire une fois les dialogues terminés ; aucune écriture n'a eu lieu. */
 export type ProjectCreationPlan =
-  | { kind: "create"; name: string; container: string; share: string }
-  | { kind: "adopt"; name: string; folder: string; container: string; share: string };
+  | { kind: "create"; name: string; container: string }
+  | { kind: "adopt"; name: string; folder: string; container: string };
 
 /** Nom de base du dossier, borné comme un nom de projet. */
 export function proposedProjectName(folder: string): string {
@@ -73,57 +76,34 @@ export function proposedProjectName(folder: string): string {
 }
 
 /**
- * Une annulation d'un dialogue renvoie `undefined` : rien n'est créé. Le partage est relu par
- * l'hôte ; un dossier existant hors de ce partage est refusé avant tout nom demandé.
+ * Une annulation d'un dialogue renvoie `undefined` : rien n'est créé. Une boîte nommée mais
+ * inconnue de l'hôte est refusée ; sans boîte (`""`), rien d'autre n'est exigé (ADR 0055).
  */
 export async function planProjectCreation(
   choice: ProjectCreationChoice,
   host: ProjectCreationHost,
 ): Promise<ProjectCreationPlan | undefined> {
-  const share = await host.containerMount(choice.container);
-  if (share === undefined) throw new CodedError("project.containerRequired");
+  if (choice.container !== "" && !(await host.containerKnown(choice.container)))
+    throw new CodedError("project.notFound", { name: choice.container });
   if (choice.kind === "create")
-    return { kind: "create", name: choice.name, container: choice.container, share };
-  const folder = await host.pickExisting(share);
+    return { kind: "create", name: choice.name, container: choice.container };
+  const folder = await host.pickExisting();
   if (folder === undefined) return undefined;
-  if (!(await isInsideShare(share, folder))) throw new CodedError("project.outsideShare");
   const name = choice.name !== "" ? choice.name : await host.askName(proposedProjectName(folder));
   if (name === undefined || name === "") return undefined;
-  return { kind: "adopt", name, folder, container: choice.container, share };
-}
-
-/**
- * Projets « non associés » (ADR 0053, point 8) : sans conteneur, ou hors du partage de leurs
- * conteneurs. `containers` : liste Docker relue par l'hôte, `undefined` si indisponible ; seul
- * « sans conteneur » est alors affirmé (rien n'est supposé sur les montages).
- */
-export function unassociatedProjectIds(
-  projects: readonly Pick<StoredProject, "id" | "workspace" | "containers">[],
-  containers: readonly { name: string; workspace?: string }[] | undefined,
-): string[] {
-  const mounts = new Map<string, string | undefined>(
-    (containers ?? []).map(({ name, workspace }) => [
-      name,
-      workspace !== undefined && isAbsolute(workspace) ? workspace : undefined,
-    ]),
-  );
-  return projects.flatMap((project) => {
-    if (project.containers.length === 0) return [project.id];
-    if (containers === undefined) return [];
-    return projectPlacement(project, mounts) === "ok" ? [] : [project.id];
-  });
+  return { kind: "adopt", name, folder, container: choice.container };
 }
 
 /** Crée ou reprend le dossier, puis active le projet. Les contrôles de chemin restent ceux du cœur. */
-export async function applyProjectPlan(configDir: string, plan: ProjectCreationPlan) {
+export async function applyProjectPlan(
+  configDir: string,
+  dataDir: string,
+  plan: ProjectCreationPlan,
+) {
   if (plan.kind === "create")
-    return createManagedSelectedProject(configDir, plan.name, {
-      container: plan.container,
-      share: plan.share,
-    });
+    return createManagedSelectedProject(configDir, plan.name, dataDir, plan.container);
   const project = await adoptProjectDirectory(configDir, plan.name, plan.folder, {
     container: plan.container,
-    share: plan.share,
   });
   await activateSelectedProject(configDir, project.id);
   return project;

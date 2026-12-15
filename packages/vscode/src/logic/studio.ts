@@ -106,16 +106,16 @@ export type StudioMessage =
   | { type: "deleteProject"; projectId: string }
   /** Export `.rwproj` (ADR 0052, point 7) : le fichier est choisi par le sélecteur natif de l'hôte. */
   | { type: "exportProject"; projectId: string }
-  /** Import `.rwproj` (ADR 0053) : conteneur choisi dans le formulaire ; l'archive est choisie par l'hôte. */
+  /** Import `.rwproj` : boîte préférée facultative (`""` : aucune) ; l'archive est choisie par l'hôte. */
   | { type: "importProject"; container: string }
   /**
-   * Création (ADR 0053) : un projet n'existe que dans un conteneur. Aucun chemin ne vient de la
-   * webview : l'hôte relit le dossier partagé du conteneur par docker.
+   * Création (ADR 0055) : un projet est autonome, la boîte (`""` : aucune) est facultative. Aucun
+   * chemin ne vient de la webview.
    */
   | { type: "createProject"; name: string; container: string }
   /**
-   * Reprise d'un dossier existant sous le partage du conteneur : le dossier est choisi par l'hôte,
-   * un nom vide laisse l'hôte le proposer.
+   * Reprise d'un dossier existant : le dossier est choisi par l'hôte, un nom vide laisse l'hôte
+   * le proposer. La boîte (`""` : aucune) est facultative.
    */
   | { type: "adoptProject"; container: string; name: string }
   /** Déplacement confirmé d'un projet « non associé » sous le partage du conteneur ; destination calculée par l'hôte. */
@@ -144,6 +144,11 @@ function isContainerName(value: unknown): value is string {
   return (
     typeof value === "string" && value.length > 0 && value.length <= 256 && !/\p{Cc}/u.test(value)
   );
+}
+
+/** Boîte préférée facultative : un nom de conteneur, ou `""` pour aucune (ADR 0055). */
+function isOptionalContainerName(value: unknown): value is string {
+  return value === "" || isContainerName(value);
 }
 
 /** Conteneurs proposés à la création : seulement ceux dont le montage /workspace est un chemin absolu. */
@@ -302,7 +307,7 @@ export function parseStudioMessage(raw: unknown): StudioMessage | null {
     return { type: m.type };
   if ((m.type === "configureBurp" || m.type === "testBurp") && keys.length === 1)
     return { type: m.type };
-  if (m.type === "importProject" && keys.length === 2 && isContainerName(m.container))
+  if (m.type === "importProject" && keys.length === 2 && isOptionalContainerName(m.container))
     return { type: "importProject", container: m.container };
   if (
     m.type === "relocateProject" &&
@@ -335,7 +340,7 @@ export function parseStudioMessage(raw: unknown): StudioMessage | null {
     keys.every((key) => ["type", "name", "container"].includes(key)) &&
     typeof m.name === "string" &&
     isProjectName(m.name) &&
-    isContainerName(m.container)
+    isOptionalContainerName(m.container)
   )
     return { type: "createProject", name: m.name.trim(), container: m.container };
   // Nom absent ou vide : l'hôte propose alors le nom de base du dossier choisi.
@@ -343,7 +348,7 @@ export function parseStudioMessage(raw: unknown): StudioMessage | null {
     m.type === "adoptProject" &&
     (keys.length === 2 || keys.length === 3) &&
     keys.every((key) => ["type", "container", "name"].includes(key)) &&
-    isContainerName(m.container) &&
+    isOptionalContainerName(m.container) &&
     (m.name === undefined ||
       (typeof m.name === "string" && (m.name.trim() === "" || isProjectName(m.name))))
   )

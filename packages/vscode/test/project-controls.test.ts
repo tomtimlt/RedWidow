@@ -21,7 +21,6 @@ import {
   planProjectCreation,
   proposedProjectName,
   readProjectChoices,
-  unassociatedProjectIds,
 } from "../src/logic/project-controls.js";
 import { createSelectedProject } from "./fixtures/projects.js";
 
@@ -32,14 +31,12 @@ const temp = async () => {
   return dir;
 };
 
-it("crée et active le projet sans dialogue dans la racine machine", async () => {
+it("crée et active le projet sans dialogue sous la racine des projets, sans conteneur", async () => {
   const config = await temp();
   const root = await temp();
-  const project = await createManagedSelectedProject(config, "Mission Démo", {
-    container: "kali-1",
-    share: root,
-  });
-  expect(project.workspace).toBe(join(root, "RedWidow", "projects", "mission-demo"));
+  const project = await createManagedSelectedProject(config, "Mission Démo", root);
+  expect(project.workspace).toBe(join(root, "projects", "mission-demo"));
+  expect(project.containers).toEqual([]);
   expect((await readProjectChoices(config)).activeId).toBe(project.id);
   expect(await readFile(join(config, USER_PROJECT_FILE), "utf8")).toContain(project.id);
 });
@@ -180,69 +177,74 @@ it("revalide la fiche après le dialogue et refuse un projet modifié ailleurs",
 const creationHost = (over: Partial<ProjectCreationHost> = {}) => {
   const calls: string[] = [];
   const host: ProjectCreationHost = {
-    pickExisting: async (share) => {
-      calls.push(`pick:${share}`);
+    pickExisting: async () => {
+      calls.push("pick");
       return undefined;
     },
     askName: async (proposed) => {
       calls.push(`ask:${proposed}`);
       return undefined;
     },
-    containerMount: async (container) => {
-      calls.push(`mount:${container}`);
-      return undefined;
+    containerKnown: async (container) => {
+      calls.push(`known:${container}`);
+      return false;
     },
     ...over,
   };
   return { host, calls };
 };
 
-it("conteneur absent ou sans partage : project.containerRequired, aucun dialogue, rien d'écrit", async () => {
+it("conteneur nommé mais inconnu : project.notFound, aucun dialogue, rien d'écrit", async () => {
   const config = await temp();
   const { host, calls } = creationHost();
   for (const kind of ["create", "adopt"] as const)
     await expect(
       planProjectCreation({ kind, name: "Mission", container: "inconnu" }, host),
-    ).rejects.toMatchObject({ code: "project.containerRequired" });
-  expect(calls).toEqual(["mount:inconnu", "mount:inconnu"]);
+    ).rejects.toMatchObject({ code: "project.notFound" });
+  expect(calls).toEqual(["known:inconnu", "known:inconnu"]);
   expect(await readProjects(config)).toBeNull();
 });
 
-it("création : le partage relu par l'hôte donne <partage>/RedWidow/projects/<slug>, conteneur lié", async () => {
+it("création sans conteneur : aucune relecture de l'hôte, projet autonome actif", async () => {
   const config = await temp();
-  const mount = await temp();
-  const known = creationHost({
-    containerMount: async (c) => (c === "exegol-a" ? mount : undefined),
-  });
+  const data = await temp();
+  const { host, calls } = creationHost();
+  const plan = await planProjectCreation({ kind: "create", name: "Seul", container: "" }, host);
+  expect(plan).toEqual({ kind: "create", name: "Seul", container: "" });
+  expect(calls).toEqual([]);
+  if (!plan) throw Error("plan absent");
+  const project = await applyProjectPlan(config, data, plan);
+  expect(project.workspace).toBe(join(data, "projects", "seul"));
+  expect(project.containers).toEqual([]);
+  expect((await readProjectChoices(config)).activeId).toBe(project.id);
+});
+
+it("création avec une boîte connue : projet sous la racine des projets, boîte préférée liée", async () => {
+  const config = await temp();
+  const data = await temp();
+  const known = creationHost({ containerKnown: async (c) => c === "exegol-a" });
   const plan = await planProjectCreation(
     { kind: "create", name: "Dans conteneur", container: "exegol-a" },
     known.host,
   );
-  expect(plan).toEqual({
-    kind: "create",
-    name: "Dans conteneur",
-    container: "exegol-a",
-    share: mount,
-  });
+  expect(plan).toEqual({ kind: "create", name: "Dans conteneur", container: "exegol-a" });
   if (!plan) throw Error("plan absent");
-  const project = await applyProjectPlan(config, plan);
-  expect(project.workspace).toBe(join(mount, "RedWidow", "projects", "dans-conteneur"));
+  const project = await applyProjectPlan(config, data, plan);
+  expect(project.workspace).toBe(join(data, "projects", "dans-conteneur"));
   expect(project.containers).toEqual(["exegol-a"]);
   expect(project.primary).toBe("exegol-a");
   expect((await readProjectChoices(config)).activeId).toBe(project.id);
-  expect(known.calls).toEqual([]);
 });
 
-it("dossier existant : le sélecteur s'ouvre sur le partage, le nom est proposé puis le projet adopté", async () => {
+it("dossier existant : le nom est proposé puis le projet adopté, sans conteneur", async () => {
   const config = await temp();
-  const share = await temp();
-  const folder = join(share, "client");
+  const data = await temp();
+  const folder = join(await temp(), "client");
   await mkdir(folder);
   const calls: string[] = [];
   const { host } = creationHost({
-    containerMount: async () => share,
-    pickExisting: async (s) => {
-      calls.push(`pick:${s}`);
+    pickExisting: async () => {
+      calls.push("pick");
       return folder;
     },
     askName: async (proposed) => {
@@ -250,80 +252,49 @@ it("dossier existant : le sélecteur s'ouvre sur le partage, le nom est proposé
       return "Client";
     },
   });
-  const plan = await planProjectCreation({ kind: "adopt", name: "", container: "kali-1" }, host);
-  expect(calls).toEqual([`pick:${share}`, "ask:client"]);
-  expect(plan).toEqual({ kind: "adopt", name: "Client", folder, container: "kali-1", share });
+  const plan = await planProjectCreation({ kind: "adopt", name: "", container: "" }, host);
+  expect(calls).toEqual(["pick", "ask:client"]);
+  expect(plan).toEqual({ kind: "adopt", name: "Client", folder, container: "" });
   if (!plan) throw Error("plan absent");
-  const project = await applyProjectPlan(config, plan);
-  expect(project.containers).toEqual(["kali-1"]);
+  const project = await applyProjectPlan(config, data, plan);
+  expect(project.containers).toEqual([]);
   expect((await readProjectChoices(config)).activeId).toBe(project.id);
 });
 
-it("dossier existant : un nom fourni évite la question ; hors partage refusé sans nom demandé ; annulation = rien", async () => {
+it("dossier existant : un nom fourni évite la question ; annulation = rien", async () => {
   const config = await temp();
-  const share = await temp();
-  const inside = join(share, "client");
+  const inside = join(await temp(), "client");
   await mkdir(inside);
-  const outside = await temp();
   const ask = vi.fn(async () => "x");
-  const pick = vi.fn<(share: string) => Promise<string | undefined>>();
-  const { host } = creationHost({
-    containerMount: async () => share,
-    pickExisting: pick,
-    askName: ask,
-  });
+  const pick = vi.fn<() => Promise<string | undefined>>();
+  const { host } = creationHost({ pickExisting: pick, askName: ask });
   pick.mockResolvedValueOnce(inside);
   expect(
-    await planProjectCreation({ kind: "adopt", name: "Nommé", container: "kali-1" }, host),
+    await planProjectCreation({ kind: "adopt", name: "Nommé", container: "" }, host),
   ).toMatchObject({ kind: "adopt", name: "Nommé" });
-  expect(ask).not.toHaveBeenCalled();
-  pick.mockResolvedValueOnce(outside);
-  await expect(
-    planProjectCreation({ kind: "adopt", name: "", container: "kali-1" }, host),
-  ).rejects.toMatchObject({ code: "project.outsideShare" });
   expect(ask).not.toHaveBeenCalled();
   pick.mockResolvedValueOnce(undefined);
   expect(
-    await planProjectCreation({ kind: "adopt", name: "", container: "kali-1" }, host),
+    await planProjectCreation({ kind: "adopt", name: "", container: "" }, host),
   ).toBeUndefined();
   pick.mockResolvedValueOnce(inside);
   ask.mockResolvedValueOnce(undefined as never);
   expect(
-    await planProjectCreation({ kind: "adopt", name: "", container: "kali-1" }, host),
+    await planProjectCreation({ kind: "adopt", name: "", container: "" }, host),
   ).toBeUndefined();
   expect(await readProjects(config)).toBeNull();
 });
 
-it("dossier existant (plan direct) : déjà projet ou hors partage refusé par le cœur", async () => {
+it("dossier existant (plan direct) : déjà projet refusé par le cœur", async () => {
   const config = await temp();
-  const share = await temp();
-  const folder = join(share, "client");
+  const data = await temp();
+  const folder = join(await temp(), "client");
   await mkdir(folder);
-  const plan = { kind: "adopt", name: "Un", folder, container: "kali-1", share } as const;
-  await applyProjectPlan(config, plan);
-  await expect(applyProjectPlan(config, { ...plan, name: "Deux" })).rejects.toMatchObject({
+  const plan = { kind: "adopt", name: "Un", folder, container: "kali-1" } as const;
+  await applyProjectPlan(config, data, plan);
+  await expect(applyProjectPlan(config, data, { ...plan, name: "Deux" })).rejects.toMatchObject({
     code: "project.folderAlreadyProject",
   });
-  const dehors = await temp();
-  await expect(
-    applyProjectPlan(config, { ...plan, name: "Trois", folder: dehors }),
-  ).rejects.toMatchObject({ code: "project.outsideShare" });
-});
-
-it("projets non associés : sans conteneur ou hors du partage ; docker indisponible = seulement « sans conteneur »", () => {
-  const projects = [
-    { id: "a", workspace: "/srv/a/RedWidow/projects/a", containers: ["kali-1"] },
-    { id: "b", workspace: "/ailleurs/b", containers: ["kali-1"] },
-    { id: "c", workspace: "/srv/a/RedWidow/projects/c", containers: [] },
-    { id: "d", workspace: "/srv/a/x", containers: ["disparu"] },
-  ];
-  expect(unassociatedProjectIds(projects, [{ name: "kali-1", workspace: "/srv/a" }])).toEqual([
-    "b",
-    "c",
-    "d",
-  ]);
-  expect(unassociatedProjectIds(projects, [{ name: "kali-1" }])).toEqual(["a", "b", "c", "d"]);
-  expect(unassociatedProjectIds(projects, undefined)).toEqual(["c"]);
 });
 
 it("proposedProjectName borne le nom de base du dossier", () => {

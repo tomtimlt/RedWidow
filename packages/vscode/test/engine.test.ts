@@ -15,7 +15,7 @@ import {
   type Policy,
 } from "@redwidow/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { type EngineChannel, MountIssueError, runEngine } from "../src/engine/engine.js";
+import { type EngineChannel, runEngine } from "../src/engine/engine.js";
 import { SCAN_OUTPUT_GUIDANCE } from "../src/engine/scan-guidance.js";
 import type { FromEngine } from "../src/logic/protocol.js";
 
@@ -1094,59 +1094,38 @@ it("transporte l’image au seul tour demandé sans la journaliser", async () =>
   expect(JSON.stringify(t.sent)).not.toContain(image.data);
 });
 
-describe("moteur : partage du conteneur incohérent (ADR 0052, point 5)", () => {
-  const notMounted = () =>
-    new MountIssueError(
-      new CodedError("project.workspaceNotMounted", {
-        container: "exegol-a",
-        mounted: "/autre",
-        project: "Mission (/work/mission)",
-      }),
-      "p-1",
-      "Mission",
-    );
-
-  it("rattrape le refus : aucun appel au runner pour ce tour, mountIssue puis erreur texte", async () => {
+describe("moteur : projet autonome, sans conteneur (ADR 0055)", () => {
+  it("lance un tour sur le dossier du projet sans exiger de conteneur ni de partage", async () => {
     const t = fakeChannel();
     const received: unknown[] = [];
     const runner: AgentRunner = {
       run: async ({ prompt }) => {
         for await (const item of prompt as AsyncIterable<unknown>) received.push(item);
-        return { status: "success", turns: 0, costUsd: 0, result: null };
+        return { status: "success", turns: 1, costUsd: 0, result: null };
       },
     };
-    let calls = 0;
+    const seen: string[] = [];
     const done = runEngine({
       channel: t.channel,
+      containers: () => [],
       createRunner: () => runner,
-      onPrompt: (text) => {
-        calls += 1;
-        if (calls === 1) throw notMounted();
-        return text;
+      resolveCwd: async (start) => {
+        seen.push(start);
+        return cwd;
       },
+      onPrompt: (text) => text,
     });
     t.receive({ v: 1, type: "start", cwd });
-    t.receive({ v: 1, type: "prompt", text: "refusé" });
-    t.receive({ v: 1, type: "prompt", text: "suite" });
+    t.receive({ v: 1, type: "prompt", text: "premier tour" });
     t.receive({ v: 1, type: "dispose" });
     expect(await done).toBe(0);
-    expect(received).toEqual(["suite"]);
-    const issue = t.sent.find((m) => m.type === "mountIssue");
-    expect(issue).toEqual({
-      v: 1,
-      type: "mountIssue",
-      code: "project.workspaceNotMounted",
-      container: "exegol-a",
-      mounted: "/autre",
-      projectId: "p-1",
-      projectName: "Mission",
-    });
-    const errors = t.sent.filter((m) => m.type === "error");
-    expect(errors).toHaveLength(1);
-    expect(JSON.stringify(errors[0])).toContain("project.workspaceNotMounted");
-    expect(eventsOf(t.sent).some((e) => e.kind === "user.message" && e.text === "refusé")).toBe(
-      false,
-    );
+    expect(received).toEqual(["premier tour"]);
+    expect(seen).toEqual([cwd]);
+    expect(t.sent.some((m) => m.type === "mountIssue")).toBe(false);
+    expect(t.sent.some((m) => m.type === "error")).toBe(false);
+    expect(
+      eventsOf(t.sent).some((e) => e.kind === "user.message" && e.text === "premier tour"),
+    ).toBe(true);
   });
 
   it("n'avale pas une autre erreur", async () => {

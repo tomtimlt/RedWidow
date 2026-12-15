@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { projectPlacement, type StoredProject } from "../src/project.js";
+import type { StoredProject } from "../src/project.js";
 import {
   CONTAINER_ROOT_DIRS,
   containerProjectWorkspace,
@@ -239,26 +239,4 @@ it("isInsideShare : égal ou dedans, jamais un voisin au préfixe commun, faux s
   const lien = join(share, "lien");
   await symlink(voisin, lien, SYMLINK_TYPE);
   expect(await isInsideShare(share, lien)).toBe(false);
-});
-
-it("projectPlacement : ok, noContainer, outsideShare", () => {
-  const project = { workspace: "/partage/RedWidow/projects/p", containers: ["kali-1", "kali-2"] };
-  const mounts = (entries: [string, string | undefined][]) => new Map(entries);
-  expect(projectPlacement(project, mounts([["kali-1", "/partage"]]))).toBe("ok");
-  expect(
-    projectPlacement(
-      project,
-      mounts([
-        ["kali-1", "/autre"],
-        ["kali-2", "/partage/RedWidow"],
-      ]),
-    ),
-  ).toBe("ok");
-  expect(projectPlacement({ ...project, containers: [] }, mounts([["kali-1", "/partage"]]))).toBe(
-    "noContainer",
-  );
-  expect(projectPlacement(project, mounts([["kali-1", "/autre"]]))).toBe("outsideShare");
-  expect(projectPlacement(project, mounts([["kali-1", "/partage-voisin"]]))).toBe("outsideShare");
-  expect(projectPlacement(project, mounts([["kali-1", undefined]]))).toBe("outsideShare");
-  expect(projectPlacement(project, new Map())).toBe("outsideShare");
 });

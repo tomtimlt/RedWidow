@@ -33,14 +33,11 @@ import {
   isHalted,
   outputFileSpecs,
   type ProgramStatus,
-  prepareContainerProjectWorkspace,
   projectProgramPath,
   readActiveProjectForPrompt,
   readEngagementSync,
   readProgramSync,
   readProjects,
-  resolveExegolContainer,
-  resolveKaliContainer,
   type StoredProject,
   writeProgramDraft,
 } from "@redwidow/core";
@@ -49,7 +46,7 @@ import { PROTOCOL_VERSION } from "../logic/protocol.js";
 import { createBurpBackend } from "./burp-client.js";
 import { processChannel } from "./channel.js";
 import { enrichContainerPrompt } from "./container-prompt.js";
-import { MountIssueError, runEngine } from "./engine.js";
+import { runEngine } from "./engine.js";
 import { createIntegrationBackend } from "./integration-client.js";
 import { projectFileSpecs } from "./project-files.js";
 import { runnerOptions } from "./runner-options.js";
@@ -131,8 +128,8 @@ const done = runEngine({
   onPrompt: async (text) => {
     // Lecture robuste (ADR 0015 point 3) : fichier absent/pas de projet actif, project.invalid
     // (pas de nouvelle tentative) et erreur transitoire (une relecture) sont distingués. Jamais
-    // d’exception relancée pour la lecture du projet. Un partage invalide est en revanche
-    // bloquant : aucune action ne doit partir vers un autre dossier de mission.
+    // d’exception relancée pour la lecture du projet. Un dossier de projet incohérent avec le
+    // moteur est en revanche bloquant : aucune action ne doit partir vers un autre dossier de mission.
     let selected: StoredProject | null = null;
     const outcome = await readActiveProjectForPrompt(async () => {
       const file = await readProjects(defaultConfigDir());
@@ -143,46 +140,14 @@ const done = runEngine({
     attachedContainers = outcome.containers;
     targets.note(text, outcome.containers, outcome.projectId, outcome.blocked);
     if (learningMode) return text;
-    let rows: Awaited<ReturnType<typeof docker.listLabelPrefix>>;
-    try {
-      rows = await docker.listLabelPrefix();
-    } catch {
-      return enrichContainerPrompt(text, outcome.containers, () => docker.listLabelPrefix());
-    }
-    const verified = new Map<string, string>();
-    if (!learningMode && selected && outcome.projectId === (selected as StoredProject).id) {
+    // Le projet est autonome (ADR 0055) : aucun conteneur ni partage n'est exigé pour un tour.
+    // Seule la cohérence entre le projet actif et le dossier de travail du moteur est contrôlée.
+    if (selected && outcome.projectId === (selected as StoredProject).id) {
       const project = selected as StoredProject;
       if ((await realpath(project.workspace)) !== (await realpath(projectRoot)))
         throw new CodedError("project.invalid");
-      for (const row of rows.filter(
-        (r) => project.containers.includes(r.name) && r.state === "running",
-      )) {
-        let chosen: string;
-        try {
-          chosen =
-            row.family === "kali"
-              ? resolveKaliContainer(targets.current(), row.name, rows)
-              : resolveExegolContainer(targets.current(), row.name, rows);
-        } catch {
-          continue;
-        }
-        if (chosen === row.name) {
-          try {
-            verified.set(
-              row.name,
-              await prepareContainerProjectWorkspace(project, row.name, docker),
-            );
-          } catch (error) {
-            // Partage incohérent : tour refusé avant toute action d'agent, mais rattrapé et
-            // transmis à l'hôte sous forme structurée (ADR 0052, point 5). Autre erreur : inchangée.
-            if (error instanceof CodedError && error.code === "project.workspaceNotMounted")
-              throw new MountIssueError(error, project.id, project.name);
-            throw error;
-          }
-        }
-      }
     }
-    return enrichContainerPrompt(text, outcome.containers, async () => rows, verified);
+    return enrichContainerPrompt(text, outcome.containers, () => docker.listLabelPrefix());
   },
   createRunner: async (
     mode,

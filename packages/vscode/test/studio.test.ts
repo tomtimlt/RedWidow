@@ -175,7 +175,7 @@ describe("réglages", () => {
     });
     expect(parseStudioMessage({ type: "activateProject", projectId: "../autre" })).toBeNull();
     expect(parseStudioMessage({ type: "activateProject", projectId, extra: true })).toBeNull();
-    // Un projet n'existe que dans un conteneur : le conteneur est obligatoire (ADR 0053).
+    // Un projet est autonome : le conteneur est facultatif, `""` = aucun (ADR 0055).
     expect(
       parseStudioMessage({ type: "createProject", name: " Mission ", container: "exegol-lab" }),
     ).toEqual({ type: "createProject", name: "Mission", container: "exegol-lab" });
@@ -199,13 +199,23 @@ describe("réglages", () => {
     for (const name of ["x".repeat(81), "a\nb", "a\0b"]) {
       expect(parseStudioMessage({ type: "adoptProject", name, container: "kali-1" })).toBeNull();
     }
-    const badContainers: unknown[] = [undefined, "", "x".repeat(257), 3, null, "a\nb"];
+    const badContainers: unknown[] = [undefined, "x".repeat(257), 3, null, "a\nb"];
     for (const container of badContainers) {
       expect(parseStudioMessage({ type: "createProject", name: "Mission", container })).toBeNull();
       expect(parseStudioMessage({ type: "adoptProject", name: "Mission", container })).toBeNull();
       expect(parseStudioMessage({ type: "importProject", container })).toBeNull();
       expect(parseStudioMessage({ type: "relocateProject", projectId, container })).toBeNull();
     }
+    expect(parseStudioMessage({ type: "createProject", name: "Mission", container: "" })).toEqual({
+      type: "createProject",
+      name: "Mission",
+      container: "",
+    });
+    expect(parseStudioMessage({ type: "importProject", container: "" })).toEqual({
+      type: "importProject",
+      container: "",
+    });
+    expect(parseStudioMessage({ type: "relocateProject", projectId, container: "" })).toBeNull();
     const rejected: unknown[] = [
       // Anciennes formes : sans conteneur, avec `target`.
       { type: "createProject", name: "Mission" },
@@ -1057,7 +1067,7 @@ it("mémoire : saisie, plafond multioctet, conservation du brouillon et accusé 
   expect(save().disabled).toBe(false);
 });
 
-it("projets : conteneur obligatoire, création, dossier existant, import et déplacement sans chemin", () => {
+it("projets : conteneur facultatif, création, dossier existant, import et déplacement sans chemin", () => {
   const main = new StudioNode("main");
   const nav = new StudioNode("nav");
   const sent: unknown[] = [];
@@ -1124,22 +1134,27 @@ it("projets : conteneur obligatoire, création, dossier existant, import et dép
   expect(createTab.attributes.get("aria-pressed")).toBe("true");
   // Un seul parcours (ADR 0053) : plus de radios d'emplacement.
   expect(main.find((n) => n.id.startsWith("project-target-"))).toBeUndefined();
-  // Sans conteneur : tout est désactivé et le texte l'explique, rien n'est envoyé.
+  // Sans conteneur (ADR 0055) : rien ne bloque la création ; « aucun conteneur » est le seul choix.
   const create = find((n) => n.textContent === "Créer le projet");
   const adopt = find((n) => n.id === "project-adopt");
   const importButton = find((n) => n.id === "project-import");
   const name = find((n) => n.id === "project-name");
+  expect(create.disabled).toBe(true);
   name.value = " Nouvelle mission ";
   name.fire("input");
-  expect(find((n) => n.id === "project-container").disabled).toBe(true);
-  expect(create.disabled).toBe(true);
-  expect(adopt.disabled).toBe(true);
-  expect(importButton.disabled).toBe(true);
-  expect(find((n) => n.textContent === "Créez d'abord un conteneur.")).toBeTruthy();
-  const sentBefore = sent.length;
-  for (const button of [create, adopt, importButton]) button.fire("click");
-  expect(sent).toHaveLength(sentBefore);
-  // Les conteneurs démarrés comme éteints sont proposés ; le conteneur est obligatoire.
+  expect(find((n) => n.id === "project-container").disabled).toBe(false);
+  expect(find((n) => n.id === "project-container").children.map((c) => c.value)).toEqual([""]);
+  expect(create.disabled).toBe(false);
+  expect(adopt.disabled).toBe(false);
+  expect(importButton.disabled).toBe(false);
+  expect(createPanel.find((n) => n.textContent === "Créez d'abord un conteneur.")).toBeUndefined();
+  create.fire("click");
+  expect(sent.at(-1)).toEqual({ type: "createProject", name: "Nouvelle mission", container: "" });
+  adopt.fire("click");
+  expect(sent.at(-1)).toEqual({ type: "adoptProject", container: "", name: "Nouvelle mission" });
+  importButton.fire("click");
+  expect(sent.at(-1)).toEqual({ type: "importProject", container: "" });
+  // Les conteneurs démarrés comme éteints sont proposés, précédés de « aucun conteneur ».
   receive({
     data: {
       type: "view",
@@ -1159,7 +1174,7 @@ it("projets : conteneur obligatoire, création, dossier existant, import et dép
     },
   });
   const pick = find((n) => n.id === "project-container");
-  expect(pick.children.map((c) => c.value)).toEqual(["exegol-lab", "kali-b"]);
+  expect(pick.children.map((c) => c.value)).toEqual(["", "exegol-lab", "kali-b"]);
   expect(pick.disabled).toBe(false);
   expect(main.find((n) => n.textContent === "Créez d'abord un conteneur.")).toBeUndefined();
   expect(find((n) => n.id === "project-name").value).toBe(" Nouvelle mission ");
@@ -1244,8 +1259,7 @@ it("projets : conteneur obligatoire, création, dossier existant, import et dép
     },
   });
   find((n) => n.id === "project-create-tab").fire("click");
-  expect(find((n) => n.id === "project-container").disabled).toBe(true);
-  expect(find((n) => n.textContent === "Créer le projet").disabled).toBe(true);
+  expect(find((n) => n.id === "project-container").disabled).toBe(false);
   // Le brouillon du nom survit aux rafraîchissements de vue.
   const restored = find((n) => n.id === "project-name");
   restored.value = " Nouvelle mission ";
@@ -1987,7 +2001,7 @@ it("le réglage de racine des projets a disparu de la page Système", () => {
   expect(source).not.toContain("projectWorkspaceRoot");
 });
 
-it("création de projet : seul defaultUri est le partage du conteneur relu par l'hôte, aucun chemin du message", () => {
+it("création de projet : aucun defaultUri, la boîte est relue par l'hôte, aucun chemin du message", () => {
   const source = read(fileURLToPath(new URL("../src/extension/extension.ts", import.meta.url)));
   const start = source.indexOf(
     'if (message.type === "createProject" || message.type === "adoptProject")',
@@ -1996,9 +2010,8 @@ it("création de projet : seul defaultUri est le partage du conteneur relu par l
   expect(handler).toContain("showOpenDialog");
   expect(handler).toContain("planProjectCreation");
   expect(handler).toContain("applyProjectPlan");
-  // Un seul defaultUri : le partage du conteneur, relu par docker (`containerShare`).
-  expect(handler.match(/defaultUri/g)).toHaveLength(1);
-  expect(handler).toContain("defaultUri: vscode.Uri.file(share)");
+  // Plus de partage de conteneur à proposer (ADR 0055) : la boîte éventuelle est relue par docker.
+  expect(handler).not.toContain("defaultUri");
   expect(handler).toContain("containerShare(container)");
   expect(source).not.toContain("projects.workspaceRoot");
   expect(source).not.toContain("setWorkspaceRoot");

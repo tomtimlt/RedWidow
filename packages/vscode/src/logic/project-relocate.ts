@@ -57,8 +57,8 @@ export async function relocateProject(
   const target = rows.find((row) => row.name === container);
   const share =
     target?.workspace !== undefined && isAbsolute(target.workspace) ? target.workspace : undefined;
-  if (target === undefined || share === undefined)
-    throw new CodedError("project.containerRequired");
+  if (target === undefined) throw new CodedError("project.notFound", { name: container });
+  if (share === undefined) throw new CodedError("project.noWorkspace", { name: container });
   const alreadyInside = await projectInSharedFolder(share, project.workspace);
   const destination = projectsParent(share);
   if (

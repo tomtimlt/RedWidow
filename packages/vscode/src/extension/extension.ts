@@ -169,7 +169,6 @@ import {
   type ProjectCreationChoice,
   planProjectCreation,
   readProjectChoices,
-  unassociatedProjectIds,
 } from "../logic/project-controls.js";
 import { integrationMap, projectIntegrations } from "../logic/project-integrations.js";
 import { relocateProject } from "../logic/project-relocate.js";
@@ -3229,14 +3228,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       auditGeneration,
       refreshDocker && (requestedPage === "project" || requestedPage === "containers"),
       async (cockpit) => {
-        // Projets « non associés » (ADR 0053, point 8) : placement calculé avec les montages relus par docker.
-        const unassociated =
-          studioPage === "project"
-            ? unassociatedProjectIds(
-                (await readProjects(config).catch(() => null))?.projects ?? [],
-                cockpit.value?.containers,
-              )
-            : [];
         const payload = {
           ...(cockpit.value ?? { type: "view" as const, containers: [] }),
           dockerLoading:
@@ -3290,7 +3281,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             projectChoices.activeId,
           ),
           creationContainers: creationContainers(cockpit.value?.containers ?? []),
-          unassociated,
+          // Plus de projet « non associé » : un projet est autonome (ADR 0055).
+          unassociated: [],
           agentProfile: agentProfileLabel(
             machineValue(vscode.workspace.getConfiguration("redwidow").inspect("profile")),
           ),
@@ -4330,12 +4322,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           });
           return;
         }
-        // Conteneur du formulaire puis archive (ADR 0053) : le partage est relu côté hôte, jamais fourni par la webview.
+        // Boîte préférée facultative du formulaire, puis archive (ADR 0055) : relue côté hôte, jamais fournie par la webview.
         let imported: Awaited<ReturnType<typeof importProjectArchive>> | undefined;
         let importError: string | undefined;
         try {
-          const target = await containerShare(message.container);
-          if (target === undefined) throw new CodedError("project.containerRequired");
+          const target =
+            message.container === "" ? undefined : await containerShare(message.container);
+          if (message.container !== "" && target === undefined)
+            throw new CodedError("project.notFound", { name: message.container });
           const archive = await vscode.window.showOpenDialog({
             canSelectFiles: true,
             canSelectFolders: false,
@@ -4348,8 +4342,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             projectChanging = true;
             try {
               imported = await importProjectArchive(defaultConfigDir(), archiveFile, {
-                container: target.name,
-                share: target.share,
+                dataDir: context.globalStorageUri.fsPath,
+                ...(target !== undefined && { container: target.name }),
               });
             } finally {
               projectChanging = false;
@@ -4399,7 +4393,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           });
           return;
         }
-        // Un projet n'existe que dans un conteneur (ADR 0053) : seul le nom du conteneur vient de la webview.
+        // Un projet est autonome (ADR 0055) : seule la boîte préférée facultative vient de la webview.
         const choice: ProjectCreationChoice = {
           kind: message.type === "adoptProject" ? "adopt" : "create",
           name: message.name,
@@ -4408,13 +4402,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         let plan: Awaited<ReturnType<typeof planProjectCreation>>;
         try {
           plan = await planProjectCreation(choice, {
-            // Seul dossier proposé par défaut : le partage du conteneur, relu par docker.
-            pickExisting: async (share) => {
+            pickExisting: async () => {
               const picked = await vscode.window.showOpenDialog({
                 canSelectFolders: true,
                 canSelectFiles: false,
                 canSelectMany: false,
-                defaultUri: vscode.Uri.file(share),
                 openLabel: t("Choisir le dossier à ouvrir comme projet"),
               });
               return picked?.[0]?.fsPath;
@@ -4430,7 +4422,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               });
               return name?.trim();
             },
-            containerMount: async (container) => (await containerShare(container))?.share,
+            containerKnown: async (container) => (await containerShare(container)) !== undefined,
           });
         } catch (error) {
           await pushStudio({ projectError: formatError(error, getUiLocale()) });
@@ -4442,11 +4434,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           return;
         }
         const readyPlan = plan;
-        // Le conteneur est lié par le cœur à la création (`containers` et `primary`).
+        // La boîte éventuelle est liée par le cœur à la création (`containers` et `primary`).
         await changeProject(async () => {
           if (chatsBusy())
             throw new Error(t("Arrêtez les tours en cours avant de créer le projet."));
-          const project = await applyProjectPlan(defaultConfigDir(), readyPlan);
+          const project = await applyProjectPlan(
+            defaultConfigDir(),
+            context.globalStorageUri.fsPath,
+            readyPlan,
+          );
           await prepareMissionFolder(project.workspace);
           return project.id;
         });

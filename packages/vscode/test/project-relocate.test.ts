@@ -105,14 +105,14 @@ it("tour démarré pendant la modale : rien n'est déplacé", async () => {
 it("conteneur inconnu ou sans partage, projet absent : refus sans modale", async () => {
   const f = await fixture();
   await expect(relocateProject(f.project.id, "inconnu", f.deps)).rejects.toMatchObject({
-    code: "project.containerRequired",
+    code: "project.notFound",
   });
   await expect(
     relocateProject(f.project.id, "exegol-new", {
       ...f.deps,
       listContainers: async () => [row("exegol-new")],
     }),
-  ).rejects.toMatchObject({ code: "project.containerRequired" });
+  ).rejects.toMatchObject({ code: "project.noWorkspace" });
   await expect(
     relocateProject("11111111-1111-4111-8111-111111111111", "exegol-new", f.deps),
   ).rejects.toMatchObject({ code: "project.absent" });

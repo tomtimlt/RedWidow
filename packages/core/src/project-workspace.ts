@@ -168,6 +168,49 @@ export async function validateProjectFolder(folder: unknown): Promise<string> {
   return path;
 }
 
+/** Racine des projets autonomes du serveur : `<dataDir>/projects` (ADR 0055). */
+export function projectsRoot(dataDir: string): string {
+  return join(projectWorkspacesRoot(dataDir), PROJECTS_DIR);
+}
+
+/** Crée la racine des projets au besoin (0o700) et la valide ; renvoie son chemin. */
+export async function ensureProjectsRoot(dataDir: string): Promise<string> {
+  const root = projectsRoot(dataDir);
+  // Aucun lien symbolique ne doit être suivi avant de créer quoi que ce soit (chemins absents tolérés).
+  try {
+    await checkDirectoryChain(root, true);
+  } catch {
+    throw new CodedError("project.parentInvalid");
+  }
+  // Les données elles-mêmes ne doivent pas exposer un chemin sensible (contrôlé avant tout mkdir).
+  const data = resolve(dataDir);
+  if (
+    mountExposesSensitive(data, { cwd: data }) !== null ||
+    mountExposesSensitive(root, { cwd: root }) !== null
+  )
+    throw new CodedError("project.parentInvalid");
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  return validateProjectFolder(root);
+}
+
+/** Dossier d'un projet autonome : les sous-dossiers usuels et `outputs` (résultats rapatriés). */
+export const PROJECT_OUTPUTS_DIR = "outputs";
+
+/**
+ * Crée `<dataDir>/projects/<slug>/` (réservation exclusive, 0o700) avec les sous-dossiers usuels
+ * et `outputs`. La racine est créée au besoin ; le dossier reste soumis à `validateProjectFolder`
+ * (absolu, sans lien symbolique, sans chemin sensible).
+ */
+export async function createStandaloneProjectDirectory(
+  name: string,
+  dataDir: string,
+): Promise<string> {
+  const root = await ensureProjectsRoot(dataDir);
+  const path = await createProjectDirectory(name, root);
+  await mkdir(join(path, PROJECT_OUTPUTS_DIR), { mode: 0o700 });
+  return path;
+}
+
 /** Réservation exclusive : aucun dossier existant n’est réutilisé ni nettoyé récursivement. */
 export async function createProjectDirectory(name: string, parent: unknown): Promise<string> {
   const root = await validateProjectFolder(parent);

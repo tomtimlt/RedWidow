@@ -10,7 +10,6 @@ import {
   type AgentRunner,
   type ApprovalGate,
   type AuthMode,
-  CodedError,
   createApprovalGate,
   createApprovalQueue,
   createRecorder,
@@ -112,21 +111,6 @@ export interface EngineOptions {
 const isBypassMessage = (raw: unknown): boolean =>
   typeof raw === "object" && raw !== null && (raw as { type?: unknown }).type === "bypass";
 
-/**
- * Refus du tour : le dossier du projet n'est pas dans le partage du conteneur (ADR 0052, point 5).
- * Levée par `onPrompt` ; le moteur la rattrape, informe l'hôte et abandonne ce seul tour.
- */
-export class MountIssueError extends Error {
-  constructor(
-    readonly source: CodedError,
-    readonly projectId: string,
-    readonly projectName: string,
-  ) {
-    super(source.message);
-    this.name = "MountIssueError";
-  }
-}
-
 /** Flux de consignes d'une session multi-tours : `push` alimente, `end` clôt. */
 function createPromptStream(
   onTake: (text: string, research: boolean) => string | null | Promise<string | null>,
@@ -216,26 +200,7 @@ export function runEngine({
   const prompts = createPromptStream(async (text, research) => {
     researchTracker.begin(research);
     if (research) researchJournal?.("requested");
-    let enriched: string | void;
-    try {
-      enriched = await onPrompt?.(text);
-    } catch (error) {
-      if (!(error instanceof MountIssueError)) throw error;
-      const { params } = error.source;
-      send({
-        v: PROTOCOL_VERSION,
-        type: "mountIssue",
-        code: "project.workspaceNotMounted",
-        container: String(params?.container ?? ""),
-        mounted: String(params?.mounted ?? ""),
-        projectId: error.projectId,
-        projectName: error.projectName,
-      });
-      send({ v: PROTOCOL_VERSION, type: "error", reason: errorInfo(error.source) });
-      const status = researchTracker.cancel();
-      if (status) researchJournal?.(status);
-      return null;
-    }
+    const enriched = await onPrompt?.(text);
     await onUserMessage(text);
     const context = conversationContext;
     conversationContext = undefined;
