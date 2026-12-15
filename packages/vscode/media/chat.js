@@ -260,34 +260,6 @@
       }),
     );
   }
-  function paintMission(mission) {
-    const nav = $("mission");
-    const phases = Array.isArray(mission?.phases) ? mission.phases : [];
-    nav.hidden = phases.length === 0;
-    const STATE = {
-      done: t("terminée"),
-      current: t("en cours"),
-      wait: t("en attente d'accord"),
-      todo: t("à venir"),
-    };
-    $("mission-steps").replaceChildren(
-      ...phases.map((tactic, i) => {
-        const li = el("li", `mission-step is-${tactic.state}`);
-        if (tactic.state === "current" || tactic.state === "wait")
-          li.setAttribute("aria-current", "step");
-        const mark = el("span", "mission-mark");
-        mark.setAttribute("aria-hidden", "true");
-        if (tactic.state === "done") mark.append(svg("check", "ico"));
-        else mark.textContent = String(i + 1);
-        li.append(
-          mark,
-          el("span", "mission-label", tactic.label),
-          el("span", "sr-only", ` : ${STATE[tactic.state] ?? tactic.state}`),
-        );
-        return li;
-      }),
-    );
-  }
   const itemNodes = /* @__PURE__ */ new Map();
   const sameDisplay = (a, b) =>
     a &&
@@ -1784,7 +1756,6 @@
       resourcesFingerprint = resourceKey;
       renderCapabilities(view.capabilities, view);
     }
-    paintMission(UI.conversationActivity(view));
     const nextBefore = view.paging?.before ?? null;
     const pageChanged = nextBefore !== pageBefore;
     pageBefore = nextBefore;

@@ -31,13 +31,9 @@ describe("libellés du chat FR / EN", () => {
     };
     expect(ui.historyBadge({ current: true }, false)).toBe("actuelle");
     expect(ui.activityLabel(view)).toBe("En attente de votre accord");
-    expect(ui.conversationActivity(view).phases[2].label).toBe("2 accords en attente");
     locale = "en";
     expect(ui.historyBadge({ current: true }, false)).toBe("current");
     expect(ui.activityLabel(view)).toBe("Awaiting your approval");
-    expect(
-      ui.conversationActivity(view).phases.map((phase: { label: string }) => phase.label),
-    ).toEqual(["1 message", "1 tool · 1 running", "2 approvals pending"]);
     expect(ui.monitorRows(view)[0]).toMatchObject({
       status: "pending",
       command: "echo Sortie",

@@ -62,23 +62,6 @@ describe("contrats de la refonte", () => {
       parseStudioMessage({ type: "openReport", projectId: PROJECT, path: "/autre" }),
     ).toBeNull();
   });
-  it("les indicateurs comptent la page sans déduire une progression d’intrusion", () => {
-    const source = readFileSync(new URL("../media/ui.js", import.meta.url), "utf8");
-    const sandbox: { RedWidowUI?: { conversationActivity(view: unknown): unknown } } = {};
-    runInNewContext(source, sandbox);
-    const activity = sandbox.RedWidowUI?.conversationActivity({
-      items: [{ kind: "user" }, { kind: "tool", status: "pending" }],
-      approvals: [{}],
-      busy: true,
-    });
-    expect(activity).toEqual({
-      phases: [
-        { label: "1 message", state: "current" },
-        { label: "1 outil · 1 en cours", state: "current" },
-        { label: "1 accord en attente", state: "wait" },
-      ],
-    });
-  });
 });
 
 it("le message de palette accepte seulement les valeurs prévues et aucun champ supplémentaire", () => {
