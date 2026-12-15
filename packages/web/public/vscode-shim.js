@@ -75,7 +75,30 @@
       }
       return;
     }
+    if (type === "rw.copyText") return copyText(msg.text);
     window.dispatchEvent(new MessageEvent("message", { data: msg }));
+  };
+
+  // Copie dans le presse-papier (« Copier la commande » du cockpit) : texte borné, jamais interprété.
+  const copyText = (value) => {
+    if (typeof value !== "string" || value === "" || value.length > 1024) return;
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // Copie refusée par le navigateur.
+      }
+      area.remove();
+    };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).catch(fallback);
+    else fallback();
   };
 
   window.addEventListener("pagehide", () => {

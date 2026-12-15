@@ -6,7 +6,9 @@ import type { Host } from "@redwidow/vscode/logic/host";
 import { makeNonce } from "@redwidow/vscode/logic/html";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
 import { AuthService } from "./auth.js";
+import { ensureBoxesRoot } from "./boxes.js";
 import { attachChat } from "./chat.js";
+import { attachCockpit } from "./cockpit.js";
 import { defaultMediaDir, defaultPublicDir, type ServerConfig } from "./config.js";
 import { DialogBroker } from "./dialogs.js";
 import { ensureDataDir } from "./files.js";
@@ -17,7 +19,7 @@ import { resolveMedia, sendFile } from "./media.js";
 import { loginPage, notFoundPage, setupPage, shellPage, unavailablePage } from "./pages.js";
 import { RateLimiter } from "./rate-limit.js";
 import { ViewRegistry } from "./registry.js";
-import { renderChat, viewCsp } from "./view-html.js";
+import { renderChat, renderCockpit, viewCsp } from "./view-html.js";
 import { isView, type ViewName } from "./views.js";
 
 const COOKIE = "rw_session";
@@ -142,6 +144,7 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
   });
   const registry = new ViewRegistry();
   const chat = attachChat({ config, cwd: chatCwd, host, hub, registry, log });
+  attachCockpit({ config, host, registry, boxesRoot: await ensureBoxesRoot(config.dataDir), log });
   const sockets = new Set<Socket>();
 
   const sessionCookie = (token: string, maxAge: number): string =>
@@ -322,9 +325,10 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     if (pathname.startsWith("/view/")) {
       const name = pathname.slice("/view/".length);
       if (!isView(name)) return html(res, 404, notFoundPage());
-      if (name !== "chat") return html(res, 501, unavailablePage(name));
+      const render = name === "chat" ? renderChat : name === "cockpit" ? renderCockpit : undefined;
+      if (!render) return html(res, 501, unavailablePage(name));
       // Seules les vues sont cadrables, et seulement par la coquille de la même origine.
-      const { html: body, nonce } = renderChat();
+      const { html: body, nonce } = render();
       res.writeHead(
         200,
         securityHeaders({

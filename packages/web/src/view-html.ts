@@ -1,4 +1,4 @@
-import { chatHtml, makeNonce } from "@redwidow/vscode/logic/html";
+import { chatHtml, cockpitHtml, makeNonce } from "@redwidow/vscode/logic/html";
 
 export interface RenderedView {
   html: string;
@@ -53,4 +53,18 @@ export function renderChat(): RenderedView {
     i18nUri: "/media/i18n.js",
   });
   return { html: adapt(html, nonce, "chat"), nonce };
+}
+
+/** Page du cockpit : même HTML et même `cockpit.js` que l'extension (ADR 0054). */
+export function renderCockpit(): RenderedView {
+  const nonce = makeNonce();
+  const html = cockpitHtml({
+    nonce,
+    cspSource: "'self'",
+    scriptUri: "/media/cockpit.js",
+    styleUri: "/media/css/cockpit.css",
+    i18nUri: "/media/i18n.js",
+    iconsUri: "/media/icons.js",
+  });
+  return { html: adapt(html, nonce, "cockpit"), nonce };
 }

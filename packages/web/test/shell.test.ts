@@ -37,12 +37,12 @@ describe("coquille", () => {
     expect(html).not.toMatch(/\sstyle=|\sonclick=/);
   });
 
-  it("n'offre un lien qu'au chat et marque les autres vues « bientôt »", async () => {
+  it("n'offre un lien qu'au chat et au cockpit et marque les autres vues « bientôt »", async () => {
     const html = await (await home()).text();
-    expect(html.match(/<a [^>]*href=/g)).toHaveLength(2); // lien d'évitement + chat
+    expect(html.match(/<a [^>]*href=/g)).toHaveLength(3); // lien d'évitement + chat + cockpit
     expect(html).toContain('<a href="#chat" data-view="chat">Chat</a>');
+    expect(html).toContain('<a href="#cockpit" data-view="cockpit">Cockpit</a>');
     for (const label of [
-      "Cockpit",
       "Sessions",
       "Programme",
       "Engagement",
@@ -55,8 +55,6 @@ describe("coquille", () => {
           `<a role="link" aria-disabled="true" class="rw-soon">${label}<small>bientôt</small></a>`,
         ),
       );
-    expect(html).not.toContain('href="#cockpit"');
-    expect(html).not.toContain("/view/cockpit");
     for (const group of ["Travail", "Mission"]) expect(html).toContain(`<h2>${group}</h2>`);
     expect(html).toContain("Aller au contenu");
     expect(html).toContain('action="/logout"');
@@ -100,11 +98,12 @@ const loadLogic = (): Logic => {
 
 describe("logique de shell.js", () => {
   const logic = loadLogic();
-  const available = ["chat"];
+  const available = ["chat", "cockpit"];
 
   it("retombe sur le chat pour un fragment absent, inconnu ou « bientôt »", () => {
     expect(logic.resolveView("#chat", available, "chat")).toBe("chat");
-    for (const hash of ["", "#", "#cockpit", "#inconnue", "#constructor", "#chat/../x"])
+    expect(logic.resolveView("#cockpit", available, "chat")).toBe("cockpit");
+    for (const hash of ["", "#", "#sessions", "#inconnue", "#constructor", "#chat/../x"])
       expect(logic.resolveView(hash, available, "chat"), hash).toBe("chat");
   });
 

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { DockerClient, resolveBinary } from "@redwidow/core";
 import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
 
 export interface ServerConfig {
@@ -19,6 +20,12 @@ export interface ServerConfig {
   engine?: { path: string; args: string[] };
   /** Substitution du contrôleur du moteur (tests uniquement). */
   createController?: (options: EngineControllerOptions) => EngineController;
+  /** Substitutions de l'accès Docker et du registre de projets du cockpit (tests uniquement). */
+  cockpit?: {
+    createDocker?: () => CockpitDocker;
+    resolveBin?: typeof resolveBinary;
+    configDir?: string;
+  };
   /** Dossier `media/` du paquet vscode (résolu automatiquement par défaut). */
   mediaDir?: string;
   /** Dossier des ressources du paquet web (`vscode-shim.js`, `theme.css`). */
@@ -33,6 +40,15 @@ export interface ServerConfig {
   /** Sortie d'information destinée à l'opérateur (jeton de configuration, adresse). */
   stderr?: (text: string) => void;
 }
+
+/** Client Docker du cockpit : ce que le serveur utilise (jamais le moteur des agents, ADR 0055). */
+export type CockpitDocker = Pick<
+  DockerClient,
+  "listLabelPrefix" | "inspect" | "rm" | "start" | "stop"
+>;
+
+/** Racine des dossiers d'échange des boîtes : `<données>/boxes` (ADR 0056). Pas un réglage du navigateur. */
+export const boxesRootPath = (dataDir: string): string => join(resolve(dataDir), "boxes");
 
 export const DEFAULT_HOST = "127.0.0.1";
 export const DEFAULT_PORT = 8787;

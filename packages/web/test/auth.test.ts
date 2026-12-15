@@ -189,7 +189,7 @@ describe("routes protégées", () => {
   it("annonce une vue pas encore branchée", async () => {
     f = await startFixture();
     const cookie = await setupAccount(f);
-    const res = await fetch(`${f.server.url}/view/cockpit`, { headers: { Cookie: cookie } });
+    const res = await fetch(`${f.server.url}/view/sessions`, { headers: { Cookie: cookie } });
     expect(res.status).toBe(501);
     expect(
       (await fetch(`${f.server.url}/view/inconnue`, { headers: { Cookie: cookie } })).status,

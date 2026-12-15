@@ -111,7 +111,7 @@ describe("trames", () => {
   it("ignore une vue inconnue, une autre vue, du binaire, du non-JSON et une forme erronée", async () => {
     const { client, received, flush } = await withHandler();
     client.send({ view: "inconnue", msg: { type: "openMonitor" } });
-    client.send({ view: "cockpit", msg: { type: "openMonitor" } });
+    client.send({ view: "sessions", msg: { type: "openMonitor" } });
     client.send({ view: "chat", msg: { type: "openMonitor" }, extra: true });
     client.send({ view: "chat" });
     client.send("pas du json");
@@ -129,9 +129,9 @@ describe("trames", () => {
   it("n'accepte aucun message pour une vue sans validateur ni gestionnaire", async () => {
     f = await startFixture();
     const cookie = await setupAccount(f);
-    expect(() => f.server.registry.register("cockpit", () => undefined)).toThrow(/validateur/);
-    const client = await connectWs(f, { cookie, view: "cockpit" });
-    client.send({ view: "cockpit", msg: { type: "x" } });
+    expect(() => f.server.registry.register("sessions", () => undefined)).toThrow(/validateur/);
+    const client = await connectWs(f, { cookie, view: "sessions" });
+    client.send({ view: "sessions", msg: { type: "x" } });
     await until(() => f.logs.some((l) => l.includes("aucun gestionnaire")));
     client.ws.close();
   });
@@ -141,7 +141,7 @@ describe("trames", () => {
     const cookie = await setupAccount(f);
     const got: unknown[] = [];
     f.server.registry.register(
-      "cockpit",
+      "sessions",
       (m: { ping: number }, ctx) => {
         got.push(m);
         ctx.reply({ pong: m.ping });
@@ -153,10 +153,10 @@ describe("trames", () => {
           ? (raw as { ping: number })
           : null,
     );
-    const client = await connectWs(f, { cookie, view: "cockpit" });
-    client.send({ view: "cockpit", msg: { ping: 7 } });
+    const client = await connectWs(f, { cookie, view: "sessions" });
+    client.send({ view: "sessions", msg: { ping: 7 } });
     const reply = await client.waitFor((fr) => (fr as { msg?: { pong?: number } }).msg?.pong === 7);
-    expect(reply).toEqual({ view: "cockpit", msg: { pong: 7 } });
+    expect(reply).toEqual({ view: "sessions", msg: { pong: 7 } });
     client.ws.close();
   });
 
