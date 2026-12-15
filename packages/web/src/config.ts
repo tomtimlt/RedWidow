@@ -13,7 +13,7 @@ export interface ServerConfig {
   secureCookie: boolean;
   /** `REDWIDOW_SECRET_KEY` : base64, 32 octets. */
   secretKey?: string | undefined;
-  /** Espace de travail du moteur (`REDWIDOW_WORKSPACE`, défaut : dossier courant). */
+  /** Espace de travail du chat s'il est imposé (`REDWIDOW_WORKSPACE`) ; sinon `<données>/chat`. */
   workspaceDir?: string | undefined;
   /** Moteur du chat : chemin et arguments (défaut : celui du paquet vscode). */
   engine?: { path: string; args: string[] };
@@ -48,7 +48,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     dataDir: resolve(env.REDWIDOW_DATA?.trim() || "./data"),
     secureCookie: env.REDWIDOW_SECURE_COOKIE === "1",
     secretKey: env.REDWIDOW_SECRET_KEY,
-    workspaceDir: resolve(env.REDWIDOW_WORKSPACE?.trim() || "."),
+    ...(env.REDWIDOW_WORKSPACE?.trim() ? { workspaceDir: resolve(env.REDWIDOW_WORKSPACE) } : {}),
     ...(env.REDWIDOW_ENGINE?.trim()
       ? { engine: { path: resolve(env.REDWIDOW_ENGINE), args: [defaultVscodeDir()] } }
       : {}),

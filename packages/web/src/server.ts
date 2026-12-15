@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
+import { ensureChatWorkspace, validateProjectFolder } from "@redwidow/core";
 import type { Host } from "@redwidow/vscode/logic/host";
 import { makeNonce } from "@redwidow/vscode/logic/html";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
@@ -56,6 +57,10 @@ export interface WebServer {
   auth: AuthService;
   /** Jeton de configuration, tant qu'aucun mot de passe n'existe. */
   setupToken: string | undefined;
+  /** Dossier de travail du chat (neutre `<données>/chat` ou `REDWIDOW_WORKSPACE`). */
+  chatCwd: string;
+  /** Arrête la session du chat après un changement de projet actif ; `false` si aucune. */
+  restartChatForProject(): boolean;
   close(): Promise<void>;
 }
 
@@ -119,6 +124,11 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
   );
 
   ensureDataDir(config.dataDir);
+  // Dossier de travail du chat : `REDWIDOW_WORKSPACE` s'il est défini, sinon le dossier neutre.
+  const chatCwd =
+    config.workspaceDir === undefined
+      ? await ensureChatWorkspace(config.dataDir)
+      : await validateProjectFolder(config.workspaceDir);
   const { auth, setupToken } = AuthService.open(dataPaths(config.dataDir).auth);
   const hub = new ClientHub();
   const broker = new DialogBroker(hub, config.dialogTimeoutMs);
@@ -127,11 +137,11 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     hub,
     broker,
     secretKey: config.secretKey,
-    workspaceDir: config.workspaceDir,
+    workspaceDir: chatCwd,
     ...(config.dialogTimeoutMs === undefined ? {} : { dialogTimeoutMs: config.dialogTimeoutMs }),
   });
   const registry = new ViewRegistry();
-  const chat = attachChat({ config, host, hub, registry, log });
+  const chat = attachChat({ config, cwd: chatCwd, host, hub, registry, log });
   const sockets = new Set<Socket>();
 
   const sessionCookie = (token: string, maxAge: number): string =>
@@ -489,6 +499,8 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     broker,
     auth,
     setupToken,
+    chatCwd,
+    restartChatForProject: () => chat.restartForProject(),
     async close() {
       for (const socket of sockets) socket.ws.terminate();
       chat.dispose();

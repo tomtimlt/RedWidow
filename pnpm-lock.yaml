@@ -173,6 +173,9 @@ importers:
 
   packages/web:
     dependencies:
+      '@redwidow/core':
+        specifier: workspace:*
+        version: link:../core
       '@redwidow/vscode':
         specifier: workspace:*
         version: link:../vscode

@@ -193,6 +193,30 @@ export async function ensureProjectsRoot(dataDir: string): Promise<string> {
   return validateProjectFolder(root);
 }
 
+/** Dossier neutre du chat libre : `<dataDir>/chat` (ADR 0056, section 4), distinct de `projects`. */
+export const CHAT_WORKSPACE_DIR = "chat";
+
+/**
+ * Crée le dossier de travail neutre du chat sans projet (0o700) et le valide, comme la racine des
+ * projets : aucun lien symbolique suivi, aucun chemin sensible, rien de créé en cas de refus.
+ */
+export async function ensureChatWorkspace(dataDir: string): Promise<string> {
+  const dir = join(projectWorkspacesRoot(dataDir), CHAT_WORKSPACE_DIR);
+  try {
+    await checkDirectoryChain(dir, true);
+  } catch {
+    throw new CodedError("project.parentInvalid");
+  }
+  const data = resolve(dataDir);
+  if (
+    mountExposesSensitive(data, { cwd: data }) !== null ||
+    mountExposesSensitive(dir, { cwd: dir }) !== null
+  )
+    throw new CodedError("project.parentInvalid");
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  return validateProjectFolder(dir);
+}
+
 /** Dossier d'un projet autonome : les sous-dossiers usuels et `outputs` (résultats rapatriés). */
 export const PROJECT_OUTPUTS_DIR = "outputs";
 

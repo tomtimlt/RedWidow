@@ -1,6 +1,11 @@
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ensureChatWorkspace } from "@redwidow/core";
 import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { configFromEnv } from "../src/config.js";
+import { startWebServer } from "../src/server.js";
 import { connectWs, type Fixture, setupAccount, startFixture, until } from "./helpers.js";
 
 let f: Fixture;
@@ -161,8 +166,135 @@ describe("icône du site", () => {
 });
 
 describe("configuration", () => {
-  it("l'espace de travail par défaut est le dossier courant", () => {
-    expect(configFromEnv({}).workspaceDir).toBe(process.cwd());
+  it("sans REDWIDOW_WORKSPACE, aucun espace imposé ; explicite, il est résolu", () => {
+    expect(configFromEnv({}).workspaceDir).toBeUndefined();
     expect(configFromEnv({ REDWIDOW_WORKSPACE: "/srv/projets" }).workspaceDir).toBe("/srv/projets");
+  });
+});
+
+describe("dossier de travail du chat", () => {
+  /** Moteur factice qui retient le dossier de travail reçu. */
+  function cwdProbe() {
+    const cwds: string[] = [];
+    const engine = fakeEngine();
+    const create = (options: EngineControllerOptions) => {
+      cwds.push(options.cwd ?? "");
+      return engine.create(options);
+    };
+    return { cwds, create };
+  }
+
+  async function openChat(f2: Fixture) {
+    const cookie = await setupAccount(f2);
+    const client = await connectWs(f2, { cookie });
+    client.send({ view: "chat", msg: { type: "ready" } });
+    const view = (await client.waitFor(frameOf("view"))) as {
+      msg: { view: { conversation: string } };
+    };
+    return { client, conversation: view.msg.view.conversation };
+  }
+
+  it("par défaut : <données>/chat créé en 0o700, et c'est le dossier du moteur", async () => {
+    const probe = cwdProbe();
+    f = await startFixture({ createController: probe.create });
+    const chat = join(f.dir, "data", "chat");
+    expect(statSync(chat).mode & 0o777).toBe(0o700);
+    expect(f.server.chatCwd).toBe(chat);
+  });
+
+  it("REDWIDOW_WORKSPACE explicite l'emporte et reste validé", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rw-ws-"));
+    try {
+      f = await startFixture({ workspaceDir: dir });
+      expect(f.server.chatCwd).toBe(dir);
+      expect(existsSync(join(f.dir, "data", "chat"))).toBe(false);
+      await f.close();
+      await expect(startFixture({ workspaceDir: join(dir, "absent") })).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("un dossier neutre qui est un lien symbolique est refusé", async () => {
+    const base = mkdtempSync(join(tmpdir(), "rw-lnk-"));
+    try {
+      mkdirSync(join(base, "data"), { mode: 0o700 });
+      mkdirSync(join(base, "cible"));
+      symlinkSync(join(base, "cible"), join(base, "data", "chat"));
+      await expect(
+        startWebServer({
+          host: "127.0.0.1",
+          port: 0,
+          dataDir: join(base, "data"),
+          secureCookie: false,
+          log: () => {},
+          stderr: () => {},
+        }),
+      ).rejects.toThrow();
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it("un dataDir en lien symbolique est refusé sans rien créer", async () => {
+    const base = mkdtempSync(join(tmpdir(), "rw-lnk-"));
+    try {
+      mkdirSync(join(base, "reel"));
+      symlinkSync(join(base, "reel"), join(base, "data"));
+      await expect(
+        startWebServer({
+          host: "127.0.0.1",
+          port: 0,
+          dataDir: join(base, "data"),
+          secureCookie: false,
+          log: () => {},
+          stderr: () => {},
+        }),
+      ).rejects.toThrow();
+      expect(existsSync(join(base, "reel", "chat"))).toBe(false);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it("un dataDir sous un chemin sensible est refusé sans rien créer", async () => {
+    const home = mkdtempSync(join(tmpdir(), "rw-home-"));
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    try {
+      mkdirSync(join(home, ".ssh"));
+      await expect(ensureChatWorkspace(join(home, ".ssh", "data"))).rejects.toThrow();
+      expect(existsSync(join(home, ".ssh", "data"))).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("changement de projet : session arrêtée, recréée au tour suivant", async () => {
+    const probe = cwdProbe();
+    f = await startFixture({ createController: probe.create });
+    await f.server.host.secrets.store("redwidow.token", "sk-x");
+    const { client, conversation } = await openChat(f);
+    let conv = conversation;
+    const send = async (text: string, requestId: string) => {
+      client.send({ view: "chat", msg: { type: "send", text, requestId, conversation: conv } });
+      await client.waitFor(frameOf("sendResult"));
+    };
+    await send("un", "r-a");
+    const before = probe.cwds.length;
+    expect(f.server.restartChatForProject()).toBe(true);
+    // La vue se réinitialise (nouvelle session, nouvelle conversation) puis le tour crée un moteur neuf.
+    client.send({ view: "chat", msg: { type: "ready" } });
+    const fresh = (await client.waitFor(
+      (fr) =>
+        frameOf("view")(fr) &&
+        (fr as { msg: { view: { conversation: string } } }).msg.view.conversation !== conversation,
+    )) as { msg: { view: { conversation: string } } };
+    conv = fresh.msg.view.conversation;
+    await send("deux", "r-b");
+    await until(() => probe.cwds.length > before);
+    expect(new Set(probe.cwds)).toEqual(new Set([join(f.dir, "data", "chat")]));
+    client.ws.close();
   });
 });
