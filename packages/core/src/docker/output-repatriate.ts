@@ -79,11 +79,31 @@ function ensureDir(path: string): void {
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error("destination invalide");
 }
 
+/**
+ * Chemin réel du fichier ouvert. `O_NOFOLLOW` ne couvre que le dernier élément : une boîte peut
+ * remplacer un dossier intermédiaire par un lien entre le contrôle et l'ouverture. On relit donc le
+ * chemin du descripteur lui-même (Linux), à défaut celui du chemin.
+ */
+function openedPath(fd: number, src: string): string {
+  try {
+    return realpathSync(`/proc/self/fd/${fd}`);
+  } catch {
+    return realpathSync(src);
+  }
+}
+
 /** Copie un fichier régulier en création exclusive ; `false` si le plafond d'octets est dépassé. */
-function copyFile(src: string, dst: string, limit: number): number | "exists" | "capped" {
+function copyFile(
+  src: string,
+  dst: string,
+  limit: number,
+  sourceRoot: string,
+): number | "exists" | "capped" | "outside" {
   const rfd = openSync(src, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
     if (!fstatSync(rfd).isFile()) return "capped";
+    // Avant toute création ou lecture : le fichier réellement ouvert doit rester dans la source.
+    if (!isInside(sourceRoot, openedPath(rfd, src), process.platform)) return "outside";
     let wfd: number;
     try {
       wfd = openSync(
@@ -165,6 +185,13 @@ export function repatriateOutputs({
     report.failed = "destination inutilisable";
     return report;
   }
+  let sourceRoot: string;
+  try {
+    sourceRoot = realpathSync(source);
+  } catch {
+    report.failed = "dossier source invalide";
+    return report;
+  }
   let files = 0;
   let total = 0;
   const walk = (src: string, dst: string, rel: string, depth: number): void => {
@@ -205,9 +232,11 @@ export function repatriateOutputs({
             from,
             to,
             Math.min(REPATRIATE_MAX_FILE_BYTES, REPATRIATE_MAX_TOTAL_BYTES - total),
+            sourceRoot,
           );
           if (done === "exists") report.existing++;
           else if (done === "capped") report.notCopied++;
+          else if (done === "outside") report.ignored++;
           else {
             files++;
             total += done;
