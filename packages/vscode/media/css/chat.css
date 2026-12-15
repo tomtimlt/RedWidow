@@ -2973,11 +2973,6 @@ body.vscode-high-contrast-light .welcome-spider {
 .no-enter .msg {
   animation: none !important;
 }
-.research-request[aria-pressed="true"] {
-  border-color: var(--vscode-focusBorder);
-  background: var(--vscode-button-background);
-  color: var(--vscode-button-foreground);
-}
 
 /* Même vocabulaire visuel que les avis et cartes d’approbation. */
 .container-warning,

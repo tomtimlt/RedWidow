@@ -174,12 +174,11 @@ export function chatHtml({
 <button id="composer-menu-btn" type="button" class="ghost tool-btn" popovertarget="composer-menu" aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="Ajouter des outils et du contexte" aria-label="${localized("Ajouter des outils et du contexte", locale)}">${icon("plus")}</button>
 <span id="ctl-group" hidden><button id="model-chip" type="button" class="chip" popovertarget="model-pop" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="Modèle utilisé pour le message suivant" title="${localized("Modèle utilisé pour le message suivant", locale)}">${icon("sparkle", "ico chip-ico")}<span id="model-chip-label" class="chip-label"><span data-i18n="Modèle par défaut">${localized("Modèle par défaut", locale)}</span></span>${icon("caret", "caret")}<span class="sr-only"><span data-i18n=" (choisir le modèle)">${localized(" (choisir le modèle)", locale)}</span></span></button></span>
 
-<button id="research-next" type="button" class="chip research-request" aria-pressed="false" disabled>${icon("search", "ico chip-ico")}<span data-i18n="Rechercher pour ce message">${localized("Rechercher pour ce message", locale)}</span></button>
 <span class="spacer"></span><button id="cfg-btn" type="button" class="chip" popovertarget="cfg-pop" aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="Configurer" aria-label="${localized("Configurer", locale)}" data-i18n-title="Configurer : raisonnement et exécution" title="${localized("Configurer : raisonnement et exécution", locale)}">${icon("sliders", "ico chip-ico")}<span class="cfg-text"><span data-i18n="Configurer">${localized("Configurer", locale)}</span></span><span id="cfg-level" class="cfg-level"></span>${icon("caret", "caret")}</button>
 <button id="send" type="submit" class="primary" data-i18n-title="Envoyer (Entrée)" title="${localized("Envoyer (Entrée)", locale)}" data-i18n-aria-label="Envoyer" aria-label="${localized("Envoyer", locale)}">${icon("send")}</button>
 </div>
 </div>
-<p id="context-gauge" class="context-gauge" data-level="unknown" role="status" title="${localized("Utilisation du contexte inconnue pour ce fournisseur", locale)}">—</p>
+<p id="context-gauge" class="context-gauge" data-level="unknown" role="status" hidden></p>
 </form>
 <div id="composer-menu" class="pop composer-menu" popover="auto" data-i18n-aria-label="Outils et contexte" aria-label="${localized("Outils et contexte", locale)}">
 <p class="composer-section" data-i18n="Ajouter">${localized("Ajouter", locale)}</p>

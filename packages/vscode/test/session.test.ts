@@ -2138,6 +2138,8 @@ describe("cycle de chargement des modèles", () => {
       modelsMessage: expect.stringContaining("Connexion au fournisseur indisponible"),
     });
     expect(t.session.view().noProvider).toBe(true);
+    // Le bandeau « Connecte un fournisseur » suffit : aucune erreur en double dans le fil.
+    expect(t.session.view().items.filter((item) => item.kind === "notice")).toHaveLength(0);
     expect(t.create).not.toHaveBeenCalled();
   });
 

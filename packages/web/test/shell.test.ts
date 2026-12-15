@@ -37,7 +37,7 @@ describe("coquille", () => {
     expect(html).not.toMatch(/\sstyle=|\sonclick=/);
   });
 
-  it("n'offre un lien qu'au chat et au cockpit et marque les autres vues « bientôt »", async () => {
+  it("n'offre un lien qu'au chat et au cockpit et n'affiche aucune vue « bientôt »", async () => {
     const html = await (await home()).text();
     expect(html.match(/<a [^>]*href=/g)).toHaveLength(3); // lien d'évitement + chat + cockpit
     expect(html).toContain('<a href="#chat" data-view="chat">Chat</a>');
@@ -50,12 +50,12 @@ describe("coquille", () => {
       "Visionneuse",
       "Réglages",
     ])
-      expect(html).toMatch(
-        new RegExp(
-          `<a role="link" aria-disabled="true" class="rw-soon">${label}<small>bientôt</small></a>`,
-        ),
-      );
-    for (const group of ["Travail", "Mission"]) expect(html).toContain(`<h2>${group}</h2>`);
+      expect(html).not.toContain(label);
+    expect(html).not.toContain("bientôt");
+    expect(html).not.toContain("rw-soon");
+    // Seul le groupe qui contient une vue disponible reste, titre compris.
+    expect(html).toContain("<h2>Travail</h2>");
+    for (const group of ["Mission", "Application"]) expect(html).not.toContain(`<h2>${group}</h2>`);
     expect(html).toContain("Aller au contenu");
     expect(html).toContain('action="/logout"');
   });

@@ -372,3 +372,9 @@ body {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
 }
+
+/* Chat dans la coquille web : le menu affiche déjà RedWidow, on masque logo et nom de l'en-tête. */
+body.rw-web-chat #title .brand,
+body.rw-web-chat #title .brand-name {
+  display: none;
+}

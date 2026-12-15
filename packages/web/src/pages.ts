@@ -59,12 +59,14 @@ ${flash(message)}
 </main>`,
   );
 
-const menuItem = (view: ViewName): string => {
-  const label = escapeHtml(VIEW_LABELS[view]);
-  if (!isAvailableView(view))
-    return `<li><a role="link" aria-disabled="true" class="rw-soon">${label}<small>bientôt</small></a></li>`;
-  return `<li><a href="#${view}" data-view="${view}">${label}</a></li>`;
-};
+const menuItem = (view: ViewName): string =>
+  `<li><a href="#${view}" data-view="${view}">${escapeHtml(VIEW_LABELS[view])}</a></li>`;
+
+/** Groupes du menu limités aux vues disponibles ; un groupe sans entrée disparaît (titre compris). */
+export const visibleMenuGroups = (): { label: string; views: ViewName[] }[] =>
+  MENU_GROUPS.map((g) => ({ label: g.label, views: g.views.filter(isAvailableView) })).filter(
+    (g) => g.views.length > 0,
+  );
 
 /**
  * Coquille : menu latéral et zone de contenu où `/static/shell.js` charge les vues dans des cadres.
@@ -87,9 +89,9 @@ export const shellPage = (nonce: string): string => `<!doctype html>
 </header>
 <nav id="rw-nav" class="rw-nav" aria-label="Vues">
 <p class="rw-brand">RedWidow</p>
-${MENU_GROUPS.map(
-  (g) => `<h2>${escapeHtml(g.label)}</h2>\n<ul>\n${g.views.map(menuItem).join("\n")}\n</ul>`,
-).join("\n")}
+${visibleMenuGroups()
+  .map((g) => `<h2>${escapeHtml(g.label)}</h2>\n<ul>\n${g.views.map(menuItem).join("\n")}\n</ul>`)
+  .join("\n")}
 <form method="post" action="/logout"><button type="submit">Se déconnecter</button></form>
 </nav>
 <main id="rw-content" class="rw-content" tabindex="-1"></main>

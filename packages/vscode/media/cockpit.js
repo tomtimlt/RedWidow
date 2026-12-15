@@ -55,14 +55,6 @@
 
   const stateLabel = (s) => (s === "running" ? t("en cours") : t("arrêté"));
 
-  const linkedLine = (v) => {
-    if (v === "running") return t("en cours");
-    if (v === "stopped") return t("arrêté");
-    if (v === t("absent")) return t("absent");
-    if (v === "none") return t("non lié");
-    return "—";
-  };
-
   const daemonLine = (v) => {
     if (v === "reachable") return t("joignable");
     if (v === "unreachable") return t("injoignable");
@@ -864,22 +856,6 @@
           t("Démon"),
           daemonLine(view.daemon),
           { reachable: "ok", unreachable: "err" }[view.daemon] ?? "off",
-        ),
-      );
-    if (view.exegol !== undefined)
-      grid.append(
-        tile(
-          "Exegol",
-          view.exegol === "present" ? t("présent") : t("absent"),
-          view.exegol === "present" ? "ok" : "off",
-        ),
-      );
-    if (view.linked !== undefined)
-      grid.append(
-        tile(
-          t("Conteneur lié"),
-          linkedLine(view.linked),
-          { running: "ok", stopped: "warn", absent: "err" }[view.linked] ?? "off",
         ),
       );
     status.append(heading(t("Système")), grid);

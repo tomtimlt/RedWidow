@@ -828,10 +828,6 @@
     }
     select.value = selected ?? "";
     const learning = view?.controls?.learning === true;
-    const researchNext = $("research-next");
-    researchNext.disabled =
-      learning || !!view?.busy || !!view?.readonly || !caps.selection.webSearch;
-    if (learning || !caps.selection.webSearch) researchNext.setAttribute("aria-pressed", "false");
     const locked = !!view?.busy || !!view?.readonly || learning;
     const rows = [];
     const heading = (text) => rows.push(el("p", "composer-section", t(text)));
@@ -1731,11 +1727,12 @@
   let pageBefore = null;
   let resourcesFingerprint;
   let historyFingerprint;
-  /** Jauge de contexte : valeurs du moteur uniquement, « — » tant qu'il n'a rien annoncé. */
+  /** Jauge de contexte : valeurs du moteur uniquement, masquée tant qu'il n'a rien annoncé. */
   function paintGauge(context) {
     const gauge = $("context-gauge");
     const state = UI.contextGauge(context);
-    gauge.textContent = state.text;
+    gauge.hidden = state.level === "unknown";
+    gauge.textContent = gauge.hidden ? "" : state.text;
     gauge.dataset.level = state.level;
     if (state.title) gauge.title = state.title;
     else gauge.removeAttribute("title");
@@ -2242,10 +2239,6 @@
       }
     if (files.length) addFiles(files);
   });
-  $("research-next").addEventListener("click", () => {
-    const button = $("research-next");
-    button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
-  });
   function submit() {
     const text = input.value;
     if ((!text.trim() && !draftFiles.length) || send.disabled) return;
@@ -2270,9 +2263,7 @@
         ),
         requestId,
         conversation: lastView.conversation,
-        research: $("research-next").getAttribute("aria-pressed") === "true",
       });
-      $("research-next").setAttribute("aria-pressed", "false");
       return;
     }
     const requestId = `text-${Date.now()}-${++fileSerial}`;
@@ -2283,9 +2274,7 @@
       text,
       requestId,
       conversation: lastView.conversation,
-      research: $("research-next").getAttribute("aria-pressed") === "true",
     });
-    $("research-next").setAttribute("aria-pressed", "false");
   }
   input.addEventListener("input", () => {
     grow();

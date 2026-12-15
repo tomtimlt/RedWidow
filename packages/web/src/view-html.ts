@@ -52,7 +52,9 @@ export function renderChat(): RenderedView {
     styleUri: "/media/css/chat.css",
     i18nUri: "/media/i18n.js",
   });
-  return { html: adapt(html, nonce, "chat"), nonce };
+  // Classe propre à la coquille web : masque logo et nom, déjà affichés par le menu (theme.css).
+  const embedded = html.replace("<body ", '<body class="rw-web-chat" ');
+  return { html: adapt(embedded, nonce, "chat"), nonce };
 }
 
 /** Page du cockpit : même HTML et même `cockpit.js` que l'extension (ADR 0054). */

@@ -16,6 +16,17 @@ const opts = {
   styleUri: "https://x.vscode-cdn.net/media/chat.css",
 };
 
+describe("HTML du chat : éléments retirés", () => {
+  it("n'a ni champ « Rechercher pour ce message » ni tiret de contexte inconnu", () => {
+    const html = chatHtml(opts);
+    expect(html).not.toContain("research-next");
+    expect(html).not.toContain("Rechercher pour ce message");
+    const gauge = /<p id="context-gauge"[^>]*>([^<]*)<\/p>/.exec(html);
+    expect(gauge?.[0]).toContain(" hidden");
+    expect(gauge?.[1]).toBe("");
+  });
+});
+
 describe("HTML du chat : raccourci de terminal selon la plate-forme", () => {
   it("Alt+J T par défaut hors macOS, Ctrl+J T transmis sous macOS, valeur refusée si suspecte", () => {
     expect(

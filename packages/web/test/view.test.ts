@@ -46,6 +46,7 @@ describe("page du chat", () => {
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).not.toContain("unsafe-eval");
     const html = await res.text();
+    expect(html).toContain('<body class="rw-web-chat" ');
     expect(html).not.toContain("Content-Security-Policy");
     const scripts = [...html.matchAll(/<script nonce="([^"]+)" src="([^"]+)"/g)];
     expect(scripts.length).toBeGreaterThanOrEqual(5);

@@ -113,11 +113,14 @@ it("création repliée, brouillon préservé et actions portées par la carte", 
   receive({ data: view });
   expect(main.find((n) => n.tag === "input")).toBeUndefined();
   expect(sent).not.toContainEqual({ type: "listImages" });
-  const exegol = find(
-    (n) =>
-      n.className.includes("cockpit-tile") && n.children.some((c) => c.textContent === "Exegol"),
-  );
-  expect(exegol.className).toContain("tone-off");
+  // La carte Système ne porte plus de voyant Exegol ni de conteneur lié.
+  expect(
+    main.find(
+      (n) =>
+        n.className.includes("cockpit-tile") &&
+        n.children.some((c) => c.textContent === "Exegol" || c.textContent === "Conteneur lié"),
+    ),
+  ).toBeUndefined();
   find((n) => n.id === "cockpit-create-toggle").click();
   expect(sent).toContainEqual({ type: "listImages" });
   const name = find((n) => n.id === "cockpit-name");
@@ -613,16 +616,18 @@ it("l’état vide propose un seul appel « Nouveau conteneur »", () => {
   expect(ui.main.find((n) => n.className === "cockpit-empty")).toBeDefined();
 });
 
+it("la carte Système ne montre que Docker et Démon", () => {
+  const ui = cockpit();
+  const tiles = ui.main.findAll((n) => n.className.startsWith("cockpit-tile "));
+  expect(tiles.map((n) => n.children[1]?.textContent)).toEqual(["Docker", "Démon"]);
+});
+
 it("un champ absent de la vue n’affiche aucun voyant", () => {
   const ui = cockpit();
   const { daemon: _daemon, ...partial } = ui.view;
   ui.send(partial);
   const tiles = ui.main.findAll((n) => n.className.startsWith("cockpit-tile "));
-  expect(tiles.map((n) => n.children[1]?.textContent)).toEqual([
-    "Docker",
-    "Exegol",
-    "Conteneur lié",
-  ]);
+  expect(tiles.map((n) => n.children[1]?.textContent)).toEqual(["Docker"]);
 });
 
 it("cockpit.css : toute animation cockpit vit sous prefers-reduced-motion: no-preference", () => {

@@ -773,10 +773,10 @@ export function createChatSession(deps: ChatSessionDeps) {
     modelsStatus = "loading";
     modelsMessage = undefined;
     refresh();
-    const failed = (message: string) => {
+    const failed = (message: string, silent = false) => {
       modelsStatus = models ? "ready" : "unavailable";
       modelsMessage = message;
-      if (lastModelsNotice !== message) {
+      if (!silent && lastModelsNotice !== message) {
         state.notice(message, "error");
         lastModelsNotice = message;
       }
@@ -787,7 +787,8 @@ export function createChatSession(deps: ChatSessionDeps) {
       if (deps.requireProvider && !token) {
         state.setNoProvider(true);
         models = null;
-        failed(t("Connexion au fournisseur indisponible. Reconnectez-le puis réessayez."));
+        // Le bandeau « Connecte un fournisseur » suffit : pas d'erreur rouge en double.
+        failed(t("Connexion au fournisseur indisponible. Reconnectez-le puis réessayez."), true);
         return;
       }
       if (deps.requireProvider) state.setNoProvider(false);

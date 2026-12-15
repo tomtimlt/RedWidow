@@ -35,7 +35,6 @@ const CHAT_CONTROLS = [
   "model-chip",
   "cfg-btn",
   "composer-menu-btn",
-  "research-next",
   "reset",
   "history-btn",
   "approvals",
