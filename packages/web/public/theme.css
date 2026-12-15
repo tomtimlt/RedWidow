@@ -78,7 +78,7 @@ body {
   font-size: var(--vscode-font-size);
 }
 
-/* ---- Pages du serveur (connexion, configuration, menu) ---- */
+/* ---- Pages du serveur (connexion, configuration) ---- */
 .rw-page {
   min-height: 100vh;
   display: flex;
@@ -140,26 +140,158 @@ body {
   border-radius: 4px;
   color: var(--vscode-errorForeground);
 }
-.rw-menu {
-  width: 200px;
-  background: var(--vscode-sideBar-background);
-  border: 1px solid var(--vscode-panel-border);
-  border-radius: 8px;
-  padding: 12px;
+
+/* ---- Coquille : menu latéral et cadres des vues ---- */
+.rw-shell {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
 }
-.rw-menu ul {
+.rw-skip {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border-radius: 4px;
+}
+.rw-skip:focus {
+  top: 8px;
+}
+.rw-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100%;
+}
+.rw-topbar {
+  display: none;
+}
+.rw-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--vscode-sideBar-background);
+  border-right: 1px solid var(--vscode-panel-border);
+}
+.rw-brand {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rw-nav h2 {
+  margin: 12px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+}
+.rw-nav ul {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
 }
-.rw-menu li a {
-  display: block;
-  padding: 6px 8px;
+.rw-nav li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 8px;
   border-radius: 4px;
+  color: var(--vscode-foreground);
   text-decoration: none;
 }
-.rw-menu li a:hover {
+.rw-nav li a[href]:hover {
   background: var(--vscode-list-hoverBackground);
+}
+.rw-nav li a[aria-current="page"] {
+  background: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+.rw-nav li a[aria-disabled="true"] {
+  color: var(--vscode-descriptionForeground);
+  cursor: default;
+}
+.rw-nav small {
+  font-size: 11px;
+}
+.rw-nav form {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.rw-nav button,
+.rw-topbar button {
+  padding: 7px 14px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.rw-nav form button {
+  width: 100%;
+}
+.rw-nav button:hover,
+.rw-topbar button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+.rw-shell a:focus-visible,
+.rw-shell button:focus-visible,
+.rw-content:focus-visible,
+.rw-frame:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: -2px;
+}
+.rw-content {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.rw-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rw-frame[hidden] {
+  display: none;
+}
+@media (max-width: 719px) {
+  .rw-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .rw-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--vscode-sideBar-background);
+    border-bottom: 1px solid var(--vscode-panel-border);
+  }
+  .rw-topbar .rw-brand {
+    margin: 0;
+  }
+  .rw-nav {
+    display: none;
+    position: absolute;
+    top: 49px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    border-right: 0;
+  }
+  .rw-nav.rw-open {
+    display: flex;
+  }
+  .rw-nav > .rw-brand {
+    display: none;
+  }
 }
 
 /* ---- Dialogues affichés par vscode-shim.js ---- */

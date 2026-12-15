@@ -21,7 +21,8 @@ export const viewCsp = (nonce: string): string =>
     "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
-    "frame-ancestors 'none'",
+    // Les vues ne se cadrent que dans la coquille de la même origine (ADR 0056).
+    "frame-ancestors 'self'",
   ].join("; ");
 
 /** Insère le script de compatibilité avant les scripts de la vue et retire la `<meta>` CSP. */

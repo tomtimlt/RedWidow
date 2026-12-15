@@ -144,7 +144,12 @@ describe("routes protégées", () => {
       expect(res.status).toBe(303);
       expect(res.headers.get("location")).toBe("/login");
     }
-    for (const path of ["/media/chat.js", "/static/vscode-shim.js", "/nimporte/quoi"]) {
+    for (const path of [
+      "/media/chat.js",
+      "/static/vscode-shim.js",
+      "/static/shell.js",
+      "/nimporte/quoi",
+    ]) {
       expect((await fetch(`${f.server.url}${path}`, { redirect: "manual" })).status).toBe(401);
     }
     // Les ressources des pages publiques restent ouvertes.
@@ -166,7 +171,7 @@ describe("routes protégées", () => {
     const home = await fetch(`${f.server.url}/`, { headers: { Cookie: cookie } });
     expect(home.status).toBe(200);
     const body = await home.text();
-    expect(body).toContain('href="/view/chat"');
+    expect(body).toContain('href="#chat"');
     expect(body).toContain("Se déconnecter");
     const out = await fetch(`${f.server.url}/logout`, {
       method: "POST",

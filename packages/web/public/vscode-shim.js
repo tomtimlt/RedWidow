@@ -231,7 +231,13 @@
     const previous = document.activeElement;
     open.set(id, { backdrop, previous });
     document.body.append(backdrop);
-    (focus ?? modal.querySelector("button"))?.focus();
+    const target = focus ?? modal.querySelector("button");
+    target?.focus();
+    // Cadre masqué dans la coquille : on la prévient (rien d'autre que le nom de la vue), puis on reprend le focus.
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "rw.attention", view }, location.origin);
+      setTimeout(() => target?.focus(), 50);
+    }
   }
 
   connect();

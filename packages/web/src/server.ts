@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
 import type { Host } from "@redwidow/vscode/logic/host";
+import { makeNonce } from "@redwidow/vscode/logic/html";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
 import { AuthService } from "./auth.js";
 import { attachChat } from "./chat.js";
@@ -26,9 +27,23 @@ const DEFAULT_FRAME_BYTES = 4 * 1024 * 1024;
 const MAX_SOCKETS = 32;
 const HEARTBEAT_MS = 30_000;
 
-/** CSP des pages sans script (connexion, configuration, menu). */
+/** CSP des pages sans script (connexion, configuration). */
 const PLAIN_CSP =
   "default-src 'none'; style-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+/** CSP de la coquille : un seul script (nonce), des cadres de la même origine, jamais cadrée elle-même. */
+const shellCsp = (nonce: string): string =>
+  [
+    "default-src 'none'",
+    `script-src 'nonce-${nonce}'`,
+    "frame-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
 
 export interface WebServer {
   /** Adresse d'écoute réelle. */
@@ -248,6 +263,7 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
 
   const STATIC: Record<string, { file: string; type: string; open: boolean }> = {
     "/static/theme.css": { file: "theme.css", type: "text/css; charset=utf-8", open: true },
+    "/static/shell.js": { file: "shell.js", type: "text/javascript; charset=utf-8", open: false },
     "/static/vscode-shim.js": {
       file: "vscode-shim.js",
       type: "text/javascript; charset=utf-8",
@@ -289,11 +305,15 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     if (method !== "GET" && method !== "HEAD")
       return plain(res, 405, "Méthode non autorisée.", { Allow: "GET, HEAD" });
 
-    if (pathname === "/") return html(res, 200, shellPage());
+    if (pathname === "/") {
+      const nonce = makeNonce();
+      return html(res, 200, shellPage(nonce), { "Content-Security-Policy": shellCsp(nonce) });
+    }
     if (pathname.startsWith("/view/")) {
       const name = pathname.slice("/view/".length);
       if (!isView(name)) return html(res, 404, notFoundPage());
       if (name !== "chat") return html(res, 501, unavailablePage(name));
+      // Seules les vues sont cadrables, et seulement par la coquille de la même origine.
       const { html: body, nonce } = renderChat();
       res.writeHead(
         200,
@@ -301,6 +321,7 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",
           "Content-Security-Policy": viewCsp(nonce),
+          "X-Frame-Options": "SAMEORIGIN",
         }),
       );
       return void res.end(body);

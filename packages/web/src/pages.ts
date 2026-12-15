@@ -1,4 +1,11 @@
-import { VIEW_LABELS, VIEWS } from "./views.js";
+import {
+  AVAILABLE_VIEWS,
+  DEFAULT_VIEW,
+  isAvailableView,
+  MENU_GROUPS,
+  VIEW_LABELS,
+  type ViewName,
+} from "./views.js";
 
 export const escapeHtml = (text: string): string =>
   text.replace(
@@ -52,21 +59,45 @@ ${flash(message)}
 </main>`,
   );
 
-/** Coquille minimale : menu provisoire vers les vues (la disposition définitive relève du cadrage produit). */
-export const shellPage = (): string =>
-  page(
-    "Accueil",
-    `<nav class="rw-menu" aria-label="Vues">
-<ul>
-${VIEWS.map((v) => `<li><a href="/view/${v}">${escapeHtml(VIEW_LABELS[v])}</a></li>`).join("\n")}
-</ul>
+const menuItem = (view: ViewName): string => {
+  const label = escapeHtml(VIEW_LABELS[view]);
+  if (!isAvailableView(view))
+    return `<li><a role="link" aria-disabled="true" class="rw-soon">${label}<small>bientôt</small></a></li>`;
+  return `<li><a href="#${view}" data-view="${view}">${label}</a></li>`;
+};
+
+/**
+ * Coquille : menu latéral et zone de contenu où `/static/shell.js` charge les vues dans des cadres.
+ * Le script reçoit son nonce ; la liste des vues disponibles est portée par `data-views` (pas de script en ligne).
+ */
+export const shellPage = (nonce: string): string => `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/theme.css">
+<title>RedWidow</title>
+</head>
+<body class="rw-shell">
+<a class="rw-skip" href="#rw-content">Aller au contenu</a>
+<div id="rw-shell" class="rw-layout" data-views="${AVAILABLE_VIEWS.join(" ")}" data-default="${DEFAULT_VIEW}">
+<header class="rw-topbar">
+<button type="button" id="rw-menu-toggle" aria-expanded="false" aria-controls="rw-nav">Menu</button>
+<span class="rw-brand">RedWidow</span>
+</header>
+<nav id="rw-nav" class="rw-nav" aria-label="Vues">
+<p class="rw-brand">RedWidow</p>
+${MENU_GROUPS.map(
+  (g) => `<h2>${escapeHtml(g.label)}</h2>\n<ul>\n${g.views.map(menuItem).join("\n")}\n</ul>`,
+).join("\n")}
 <form method="post" action="/logout"><button type="submit">Se déconnecter</button></form>
 </nav>
-<main class="rw-card">
-<h1>RedWidow</h1>
-<p>Choisissez une vue dans le menu.</p>
-</main>`,
-  );
+<main id="rw-content" class="rw-content" tabindex="-1"></main>
+</div>
+<script nonce="${nonce}" src="/static/shell.js"></script>
+</body>
+</html>
+`;
 
 export const unavailablePage = (view: string): string =>
   page(
