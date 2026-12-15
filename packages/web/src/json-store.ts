@@ -31,6 +31,11 @@ export class JsonFileStore {
     return this.data.get(key) as T | undefined;
   }
 
+  /** Attend les écritures en cours (arrêt propre : plus aucun fichier temporaire après la fin). */
+  flush(): Promise<void> {
+    return this.queue;
+  }
+
   async update(key: string, value: unknown): Promise<void> {
     assertKey(key);
     if (value === undefined) this.data.delete(key);

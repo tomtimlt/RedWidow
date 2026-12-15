@@ -22,13 +22,16 @@ const EXTERNAL_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
  * Hôte web : secrets chiffrés, état et réglages en JSON atomique (0600), dialogues et messages
  * de vue par WebSocket. Aucun secret ne part vers le navigateur.
  */
-export function createWebHost(options: WebHostOptions): Host {
+export function createWebHost(options: WebHostOptions): Host & { flush(): Promise<void> } {
   const paths = dataPaths(options.dataDir);
   const vault = new SecretVault(paths.secrets, loadSecretKey(options.secretKey, paths.secretKey));
   const state = new JsonFileStore(paths.state);
   const settings = new JsonFileStore(paths.settings);
   const workspace = options.workspaceDir;
   return {
+    flush: async () => {
+      await Promise.all([vault.idle(), state.flush(), settings.flush()]);
+    },
     secrets: {
       get: (key) => vault.get(key),
       store: (key, value) => vault.store(key, value),

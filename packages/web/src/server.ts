@@ -542,6 +542,8 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
       chat.dispose();
       await tasks.close();
       wss.close();
+      // Écritures d'état lancées sans attente (chat, tasks) : terminées avant de rendre la main.
+      await host.flush();
       await new Promise<void>((done) => {
         server.close(() => done());
         server.closeAllConnections();

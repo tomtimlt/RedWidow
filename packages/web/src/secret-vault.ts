@@ -76,6 +76,11 @@ export class SecretVault {
     }
   }
 
+  /** Attend les écritures en cours (arrêt propre). */
+  idle(): Promise<void> {
+    return this.queue;
+  }
+
   async store(name: string, value: string): Promise<void> {
     assertKey(name);
     const iv = randomBytes(12);
