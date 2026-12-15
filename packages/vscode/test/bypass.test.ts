@@ -341,9 +341,11 @@ describe("Bypass : aucune persistance ni réglage", () => {
   });
 
   it("seuls le chat et la commande de désactivation demandent un changement de Bypass", () => {
-    const calls = read("../src/extension/extension.ts")
-      .split("\n")
-      .filter((l) => /getBypass\([^)]*\)\.request\(/.test(l));
+    // Le chat (logic/chat-host.ts, `deps.bypass(id).request(…)`) et la commande de désactivation.
+    const calls = [
+      ...read("../src/extension/extension.ts").split("\n"),
+      ...read("../src/logic/chat-host.ts").split("\n"),
+    ].filter((l) => /(?:getBypass|deps\.bypass)\([^)]*\)\.request\(/.test(l));
     expect(calls).toHaveLength(2);
     expect(calls.some((l) => l.includes("message.enabled"))).toBe(true);
     expect(calls.some((l) => l.includes("request(false, true)"))).toBe(true);

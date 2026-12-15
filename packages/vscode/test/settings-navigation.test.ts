@@ -45,9 +45,10 @@ describe("liens du chat vers Réglages › Fournisseurs", () => {
     );
     expect(chatJs).toMatch(/\$\("models-connect"\)[\s\S]{0,120}type: "addProvider"/);
     expect(chatJs).toMatch(/\$\("provider-connect"\)[\s\S]{0,120}type: "addProvider"/);
-    expect(extension).toMatch(
-      /message\.type === "addProvider" \|\| message\.type === "openSystem"\) \{\s+openStudio\("providers"\);/,
+    expect(read("../src/logic/chat-host.ts")).toMatch(
+      /message\.type === "addProvider" \|\| message\.type === "openSystem"\) \{\s+await deps\.openProviders\(id\);/,
     );
+    expect(extension).toMatch(/openProviders: \(\) => void openStudio\("providers"\)/);
     expect(parseWebviewMessage({ type: "openSystem" })).toEqual({ type: "openSystem" });
   });
 });
@@ -78,7 +79,12 @@ describe("aucun réglage propre au chat modifiable depuis les réglages", () => 
     expect(chatJs).toContain("caps.available.integrations");
     expect(chatJs).toContain('type: "setCapability"');
     expect(chatJs).not.toContain('type: "setSelection"');
-    expect(extension).toMatch(/await toggleCapability\(message\.toggle, current\)/);
+    expect(read("../src/logic/chat-host.ts")).toMatch(
+      /await x\.toggleCapability\(message\.toggle, current\)/,
+    );
+    expect(extension).toMatch(
+      /toggleCapability: async \(toggle, current\) => toggleCapability\(toggle, current\)/,
+    );
   });
 });
 

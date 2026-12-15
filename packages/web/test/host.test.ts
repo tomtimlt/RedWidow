@@ -230,8 +230,8 @@ describe("dialogues", () => {
     const first = await connectWs(f, { cookie });
     const second = await connectWs(f, { cookie });
     // Le second a parlé en dernier : c'est lui qu'on interroge.
-    second.send({ view: "chat", msg: { type: "openMonitor" } });
-    await until(() => f.logs.some((l) => l.includes("aucun gestionnaire")));
+    second.send({ view: "chat", msg: { type: "inconnu" } });
+    await until(() => f.logs.some((l) => l.includes("message invalide")));
     const pending = f.server.host.dialogs.confirm("?");
     const frame = (await second.waitFor(isDialog("confirm"))) as { msg: { id: string } };
     first.send({ view: "chat", msg: { type: "rw.dialogResult", id: frame.msg.id, value: true } });

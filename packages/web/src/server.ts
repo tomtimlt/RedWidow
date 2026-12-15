@@ -4,6 +4,7 @@ import type { Duplex } from "node:stream";
 import type { Host } from "@redwidow/vscode/logic/host";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
 import { AuthService } from "./auth.js";
+import { attachChat } from "./chat.js";
 import { defaultMediaDir, defaultPublicDir, type ServerConfig } from "./config.js";
 import { DialogBroker } from "./dialogs.js";
 import { ensureDataDir } from "./files.js";
@@ -89,7 +90,7 @@ async function readForm(req: IncomingMessage): Promise<URLSearchParams | "too-la
   return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
 }
 
-/** Démarre le serveur HTTP + WebSocket. Aucune vue n'est branchée sur la logique métier dans ce lot. */
+/** Démarre le serveur HTTP + WebSocket. Seul le chat est branché sur la logique métier à ce stade. */
 export async function startWebServer(config: ServerConfig): Promise<WebServer> {
   const log =
     config.log ?? ((line: string) => process.stderr.write(`${new Date().toISOString()} ${line}\n`));
@@ -115,6 +116,7 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     ...(config.dialogTimeoutMs === undefined ? {} : { dialogTimeoutMs: config.dialogTimeoutMs }),
   });
   const registry = new ViewRegistry();
+  const chat = attachChat({ config, host, hub, registry, log });
   const sockets = new Set<Socket>();
 
   const sessionCookie = (token: string, maxAge: number): string =>
@@ -257,6 +259,11 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
     const method = req.method ?? "GET";
 
+    // Pas d'icône : réponse vide (sans erreur dans la console du navigateur).
+    if (pathname === "/favicon.ico") {
+      res.writeHead(204, securityHeaders({ "Cache-Control": "max-age=86400" }));
+      return void res.end();
+    }
     if (pathname === "/setup") return handleSetup(req, res);
     if (pathname === "/login") return handleLogin(req, res);
     const asset = STATIC[pathname];
@@ -463,6 +470,7 @@ export async function startWebServer(config: ServerConfig): Promise<WebServer> {
     setupToken,
     async close() {
       for (const socket of sockets) socket.ws.terminate();
+      chat.dispose();
       wss.close();
       await new Promise<void>((done) => {
         server.close(() => done());

@@ -1,6 +1,8 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { EngineController, EngineControllerOptions } from "@redwidow/vscode/logic/controller";
 
 export interface ServerConfig {
   host: string;
@@ -11,7 +13,12 @@ export interface ServerConfig {
   secureCookie: boolean;
   /** `REDWIDOW_SECRET_KEY` : base64, 32 octets. */
   secretKey?: string | undefined;
+  /** Espace de travail du moteur (`REDWIDOW_WORKSPACE`, défaut : dossier courant). */
   workspaceDir?: string | undefined;
+  /** Moteur du chat : chemin et arguments (défaut : celui du paquet vscode). */
+  engine?: { path: string; args: string[] };
+  /** Substitution du contrôleur du moteur (tests uniquement). */
+  createController?: (options: EngineControllerOptions) => EngineController;
   /** Dossier `media/` du paquet vscode (résolu automatiquement par défaut). */
   mediaDir?: string;
   /** Dossier des ressources du paquet web (`vscode-shim.js`, `theme.css`). */
@@ -41,14 +48,34 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     dataDir: resolve(env.REDWIDOW_DATA?.trim() || "./data"),
     secureCookie: env.REDWIDOW_SECURE_COOKIE === "1",
     secretKey: env.REDWIDOW_SECRET_KEY,
-    workspaceDir: env.REDWIDOW_WORKSPACE?.trim() ? resolve(env.REDWIDOW_WORKSPACE) : undefined,
+    workspaceDir: resolve(env.REDWIDOW_WORKSPACE?.trim() || "."),
+    ...(env.REDWIDOW_ENGINE?.trim()
+      ? { engine: { path: resolve(env.REDWIDOW_ENGINE), args: [defaultVscodeDir()] } }
+      : {}),
   };
 }
 
-/** `media/` du paquet vscode, retrouvé par son `package.json` (exporté). */
+/** Dossier du paquet vscode, retrouvé par son `package.json` (exporté). */
+export function defaultVscodeDir(): string {
+  return dirname(createRequire(import.meta.url).resolve("@redwidow/vscode/package.json"));
+}
+
+/** `media/` du paquet vscode. */
 export function defaultMediaDir(): string {
-  const manifest = createRequire(import.meta.url).resolve("@redwidow/vscode/package.json");
-  return join(dirname(manifest), "media");
+  return join(defaultVscodeDir(), "media");
+}
+
+/**
+ * Moteur du chat : le paquetage `run-engine.mjs` s'il existe, sinon le moteur compilé du paquet
+ * vscode (`dist/engine/main.js`). Le premier argument est le dossier qui contient `bin/`.
+ */
+export function defaultEngine(): { path: string; args: string[] } {
+  const dir = defaultVscodeDir();
+  const bundled = join(dir, "run-engine.mjs");
+  return {
+    path: existsSync(bundled) ? bundled : join(dir, "dist", "engine", "main.js"),
+    args: [dir],
+  };
 }
 
 /** `public/` du paquet web, à côté de `src/` et de `dist/`. */

@@ -203,7 +203,10 @@
         input.value = text(isPath ? d.defaultPath : d.value, 4096);
         input.placeholder = text(d.placeHolder, 200);
         input.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") answer(input.value);
+          if (event.key !== "Enter") return;
+          // Sans cela, la touche Entrée active le bouton qui reprend le focus à la fermeture.
+          event.preventDefault();
+          answer(input.value);
         });
         modal.append(input);
         actions.append(

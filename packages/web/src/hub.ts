@@ -36,6 +36,13 @@ export class ClientHub {
     return this.clients.size;
   }
 
+  /** Nombre de connexions ouvertes sur une vue. */
+  count(view: ViewName): number {
+    let n = 0;
+    for (const client of this.clients.keys()) if (client.view === view) n++;
+    return n;
+  }
+
   /** Client le plus récemment actif (les dialogues s'affichent là où l'utilisateur travaille). */
   mostRecent(): HubClient | undefined {
     let best: HubClient | undefined;

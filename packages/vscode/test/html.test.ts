@@ -209,8 +209,10 @@ describe("composer et Configurer (lot P1)", () => {
     expect(tag("monitor-btn")).toContain('class="ghost composer-action"');
     expect(tag("monitor-btn")).toContain('aria-label="Monitor"');
     expect(js).toContain('vscode.postMessage({ type: "openMonitor" })');
-    const ext = read("../src/extension/extension.ts");
-    expect(ext).toMatch(/case "openMonitor":\s*openMonitor\(\);/);
+    expect(read("../src/logic/chat-host.ts")).toMatch(
+      /case "openMonitor":\s*return x\.openMonitor \? x\.openMonitor\(\)/,
+    );
+    expect(read("../src/extension/extension.ts")).toMatch(/openMonitor: \(\) => openMonitor\(\)/);
   });
   it("les boutons @, # et / existent, le dernier ouvre le menu", () => {
     expect(tag("mention-btn")).toContain('aria-controls="mention-pop"');
@@ -252,7 +254,10 @@ describe("composer et Configurer (lot P1)", () => {
     expect(tag("killchain-btn")).toContain('aria-label="Kill chain"');
     expect(js).toContain('vscode.postMessage({ type: "openKillchain" })');
     const ext = read("../src/extension/extension.ts");
-    expect(ext).toMatch(/case "openKillchain":\s*openKillchain\(\);/);
+    expect(read("../src/logic/chat-host.ts")).toMatch(
+      /case "openKillchain":\s*return x\.openKillchain \? x\.openKillchain\(\)/,
+    );
+    expect(ext).toMatch(/openKillchain: \(\) => openKillchain\(\)/);
     expect(ext).toContain('"redwidow.killchain"');
     const studio = read("../media/studio.js");
     // Les réglages n'ont plus de page Kill chain : le panneau autonome s'ouvre depuis l'hôte.

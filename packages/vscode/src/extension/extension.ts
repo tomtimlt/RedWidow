@@ -64,6 +64,16 @@ import {
 import { exportChat } from "../logic/chat-export.js";
 import { writeChatExports } from "../logic/chat-export-files.js";
 import {
+  type ChatExtras,
+  clearClaudeToken,
+  createChatMessageHandler,
+  OPENAI_AUTH_MODE_KEY,
+  OPENAI_TOKEN_KEY,
+  promptClaudeToken,
+  readClaudeToken,
+  readOpenAiKey,
+} from "../logic/chat-host.js";
+import {
   type CockpitMountIssue,
   containerMentions,
   controlListedContainer,
@@ -211,17 +221,13 @@ import {
   withTerminalContext,
 } from "../logic/termlog.js";
 import { parseWindows, WINDOW_CAP, type WindowEntry } from "../logic/windows.js";
+import { createVsCodeHost } from "./vscode-host.js";
 
-const TOKEN_KEY = "redwidow.token";
-const TOKEN_KIND_KEY = "redwidow.tokenKind";
-const OPENAI_TOKEN_KEY = "redwidow.openai.apiKey";
-const OPENAI_AUTH_MODE_KEY = "redwidow.openai.authMode";
 const WINDOWS_KEY = "redwidow.windows";
 // Version du SDK embarquée par le paquetage (clé du cache des modèles) ; absente en développement.
 declare const __SDK_VERSION__: string | undefined;
 declare const __OPENCODE_SHA256__: string | undefined;
 declare const __OPENCODE_VERSION__: string | undefined;
-type TokenKind = "subscription" | "api-key";
 let shutdownAudit: (() => Promise<void>) | undefined;
 
 /** Couche fine : seule autorisée à importer `vscode` (test de frontière). Toute la logique est dans `src/logic`. */
@@ -445,6 +451,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   /** Shells mémorisés non encore réconciliés avec une liste cockpit réussie. */
   let pendingTerminalRestore: string[] = [];
   let post: (message: unknown) => void = () => {};
+  // Contrat d'hôte (ADR 0054) : secrets, état, réglages et dialogues passent par lui pour le chat.
+  const host = createVsCodeHost(context, (view, message) => {
+    if (view !== "chat") return false;
+    post(message);
+    return true;
+  });
   /** Vue latérale du chat, pour son badge d'approbations et sa visibilité. */
   let sidebarView: vscode.WebviewView | undefined;
   let activeId = SIDEBAR_CHAT;
@@ -658,20 +670,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return undefined;
       }
       if (provider === "opencode") return { mode: "auto" };
-      const kind = context.globalState.get<string>(OPENAI_AUTH_MODE_KEY);
+      const kind = host.state.get<string>(OPENAI_AUTH_MODE_KEY);
       if (kind === "subscription")
         return (await openAiSubscriptionReady()) ? { mode: "subscription" } : undefined;
-      if (kind === "api-key") {
-        const value = await context.secrets.get(OPENAI_TOKEN_KEY);
-        return value ? { auth: { name: "OPENAI_API_KEY", value }, mode: "api-key" } : undefined;
-      }
-      return undefined;
+      return readOpenAiKey(host);
     }
-    const value = await context.secrets.get(TOKEN_KEY);
-    if (!value) return undefined;
-    return (await context.secrets.get(TOKEN_KIND_KEY)) === "api-key"
-      ? { auth: { name: "ANTHROPIC_API_KEY", value }, mode: "api-key" }
-      : { auth: { name: "CLAUDE_CODE_OAUTH_TOKEN", value }, mode: "subscription" };
+    return readClaudeToken(host);
   };
 
   // Réglages sensibles : valeur utilisateur/machine ou défaut, jamais celle de l'espace de travail.
@@ -810,18 +814,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             const view = slot.session?.view();
             return view?.busy && view.history.some((row) => row.current && ids.includes(row.id));
           }),
-        confirmDelete: async (text) => {
-          const action = t("Supprimer");
-          return (await vscode.window.showWarningMessage(text, { modal: true }, action)) === action;
-        },
+        confirmDelete: (text) => host.dialogs.confirm(text, { confirmLabel: t("Supprimer") }),
       },
       ...(typeof __SDK_VERSION__ === "string" && {
         sdkVersion: `${__SDK_VERSION__}/${typeof __OPENCODE_VERSION__ === "string" ? __OPENCODE_VERSION__ : "unknown"}/catalog-v4`,
       }),
-      confirmAlways: async (text) => {
-        const action = t("Toujours autoriser");
-        return (await vscode.window.showWarningMessage(text, { modal: true }, action)) === action;
-      },
+      confirmAlways: (text) =>
+        host.dialogs.confirm(text, { confirmLabel: t("Toujours autoriser") }),
       onView: (view) => {
         const message = { type: "view", view, chatId: id };
         const slot = slots.get(id);
@@ -1188,340 +1187,218 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   /**
    * Messages d'une webview de chat (barre latérale ou panneau). `reply` répond à cet émetteur.
+   * La logique est dans `logic/chat-host.ts` (ADR 0054) ; ici seulement ce qui relève de VS Code.
    */
-  const handleChatMessage = async (
-    raw: unknown,
-    id: string,
-    reply: (message: unknown) => void,
-    visible: () => boolean,
-  ) => {
-    const message = parseWebviewMessage(raw);
-    if (message === null) return;
-    if (message.type === "ready") reply(localeMessage());
-    try {
-      setActive(id);
-      // Bypass (ADR 0006) : hôte seul, avant `getSession`. `enabled: true` refusé si la vue est cachée.
-      if (message.type === "setBypass") {
-        getBypass(id).request(message.enabled, visible(), message.durationMs);
-        return;
+  const chatExtras: ChatExtras = {
+    openCockpit: async () => {
+      await vscode.commands.executeCommand("redwidow.cockpit");
+    },
+    containers: containersMessage,
+    terminals: terminalsMessage,
+    trusted: () => vscode.workspace.isTrusted,
+    generation: () => findingProjectGeneration,
+    linkMention: async (name, id, reply, visible) => {
+      if (!visible || projectChanging) return;
+      const proposal = proposedLinks.get(id);
+      const file = await readProjects(defaultConfigDir());
+      if (!proposal?.names.has(name) || file?.activeId !== proposal.projectId) return;
+      const payload = await linkForProject(name, proposal.projectId);
+      proposal.names.delete(name);
+      reply({ type: "containerLinks", items: [...proposal.names].map((n) => ({ name: n })) });
+      broadcastContainers(payload.containers);
+      await vscode.commands.executeCommand("redwidow.prepareMission");
+    },
+    ignoreLinkMention: (name, id, reply) => {
+      proposedLinks.get(id)?.names.delete(name);
+      reply({
+        type: "containerLinks",
+        items: [...(proposedLinks.get(id)?.names ?? [])].map((n) => ({ name: n })),
+      });
+    },
+    toggleCapability: async (toggle, current) => toggleCapability(toggle, current),
+    mentionFiles: async (query) => {
+      const folders = mentionFolders();
+      const files: MentionFile[] = [];
+      if (vscode.workspace.isTrusted && folders.length > 0) {
+        const found: string[] = [];
+        for (const folder of vscode.workspace.workspaceFolders ?? []) {
+          const uris = await vscode.workspace.findFiles(
+            new vscode.RelativePattern(folder, mentionGlob(query)),
+            "**/{node_modules,.git}/**",
+            MENTION_MAX_CANDIDATES,
+          );
+          found.push(...uris.map((uri) => uri.fsPath));
+        }
+        // Chemin sensible ou hors espace de travail : absent de la liste (checkPathAccess).
+        files.push(...listMentionFiles(found, folders));
       }
-      // Chat grisé sans fournisseur : ouvre la saisie du jeton (hôte seul, aucune donnée venue de la webview).
-      if (message.type === "addProvider" || message.type === "openSystem") {
-        openStudio("providers");
-        return;
+      const findings = await mentionFindings();
+      return {
+        files,
+        killchain: findings.ok
+          ? { available: true as const }
+          : { available: false as const, why: findings.why },
+      };
+    },
+    mentionAttach: async (message, s, reply) => {
+      const refuse = (reason: string) =>
+        reply({ type: "mentionRefused", requestId: message.requestId, reason });
+      if (!vscode.workspace.isTrusted) return refuse("path");
+      const resolved =
+        message.kind === "file"
+          ? await resolveMentionFile(message.path ?? "", mentionFolders())
+          : message.kind === "sortie"
+            ? lastToolOutput(s.view().items)
+            : await (async () => {
+                const findings = await mentionFindings();
+                return findings.ok ? killchainSummary(findings.findings) : findings.result;
+              })();
+      if (!resolved.ok) return refuse(resolved.reason);
+      return reply({
+        type: "mentionAttached",
+        requestId: message.requestId,
+        kind: message.kind,
+        name: resolved.attachment.name,
+        text: resolved.attachment.text,
+      });
+    },
+    prepareSend: async (message, { id, reply }) => {
+      if (projectChanging) {
+        void vscode.window.showWarningMessage(
+          t("Changement de projet en cours, réessayez ensuite."),
+        );
+        return null;
       }
-      const s = getSession(id);
-      switch (message.type) {
-        case "ready":
-          reply(getBypass(id).snapshot());
-          reply({ type: "view", view: s.view(), chatId: id });
-          reply(await containersMessage());
-          reply(await terminalsMessage());
-          return await s.loadModels();
-        case "openCockpit":
-          await vscode.commands.executeCommand("redwidow.cockpit");
-          return;
-        case "linkMention": {
-          if (!visible() || projectChanging) return;
-          const proposal = proposedLinks.get(id);
-          const file = await readProjects(defaultConfigDir());
-          if (!proposal?.names.has(message.name) || file?.activeId !== proposal.projectId) return;
-          const payload = await linkForProject(message.name, proposal.projectId);
-          proposal.names.delete(message.name);
-          reply({ type: "containerLinks", items: [...proposal.names].map((name) => ({ name })) });
-          broadcastContainers(payload.containers);
-          await vscode.commands.executeCommand("redwidow.prepareMission");
-          return;
-        }
-        case "ignoreLinkMention": {
-          proposedLinks.get(id)?.names.delete(message.name);
-          reply({
-            type: "containerLinks",
-            items: [...(proposedLinks.get(id)?.names ?? [])].map((name) => ({ name })),
-          });
-          return;
-        }
-        case "selectProvider":
-          return await s.selectProvider(message.id);
-        case "setCapability": {
-          // Bascule activer/désactiver dans le chat : l'hôte écrit l'ajout ou le retrait dans `chat.*`.
-          const current = s.view().capabilities?.selection;
-          if (s.view().busy || s.view().readonly || !current) return;
-          const next = await toggleCapability(message.toggle, current);
-          return next ? s.setSelection(next) : undefined;
-        }
-        case "setProvider": {
-          const entry = providerChoices(readSettings()).find((p) => p.backend === message.provider);
-          if (entry) return await s.selectProvider(entry.id);
-          return;
-        }
-        case "setModel":
-          return s.setModel(message.model);
-        case "setEffort":
-          return s.setEffort(message.effort);
-        case "setSupervision":
-          return s.setSupervision(message.supervision);
-        case "setVariant":
-          return s.setVariant(message.variant);
-        case "setLearning":
-          return s.setLearning(message.enabled);
-        case "refreshModels":
-          return await s.authChanged();
-        case "refreshTerminals":
-          return reply(await terminalsMessage());
-        case "mentionQuery": {
-          const folders = mentionFolders();
-          const files: MentionFile[] = [];
-          if (vscode.workspace.isTrusted && folders.length > 0) {
-            const found: string[] = [];
-            for (const folder of vscode.workspace.workspaceFolders ?? []) {
-              const uris = await vscode.workspace.findFiles(
-                new vscode.RelativePattern(folder, mentionGlob(message.query)),
-                "**/{node_modules,.git}/**",
-                MENTION_MAX_CANDIDATES,
-              );
-              found.push(...uris.map((uri) => uri.fsPath));
-            }
-            // Chemin sensible ou hors espace de travail : absent de la liste (checkPathAccess).
-            files.push(...listMentionFiles(found, folders));
-          }
-          const findings = await mentionFindings();
-          return reply({
-            type: "mentionResults",
-            query: message.query,
-            files,
-            killchain: findings.ok ? { available: true } : { available: false, why: findings.why },
-            sortie: lastToolOutput(s.view().items).ok
-              ? { available: true }
-              : { available: false, why: "empty" },
-          });
-        }
-        case "mentionAttach": {
-          const refuse = (reason: string) =>
-            reply({ type: "mentionRefused", requestId: message.requestId, reason });
-          if (!vscode.workspace.isTrusted) return refuse("path");
-          const resolved =
-            message.kind === "file"
-              ? await resolveMentionFile(message.path ?? "", mentionFolders())
-              : message.kind === "sortie"
-                ? lastToolOutput(s.view().items)
-                : await (async () => {
-                    const findings = await mentionFindings();
-                    return findings.ok ? killchainSummary(findings.findings) : findings.result;
-                  })();
-          if (!resolved.ok) return refuse(resolved.reason);
-          return reply({
-            type: "mentionAttached",
-            requestId: message.requestId,
-            kind: message.kind,
-            name: resolved.attachment.name,
-            text: resolved.attachment.text,
-          });
-        }
-        case "send": {
-          const hasFiles = message.attachments !== undefined;
-          const generation = findingProjectGeneration;
-          const validContext = () =>
-            (!hasFiles && !message.requestId) ||
-            (vscode.workspace.isTrusted &&
-              visible() &&
-              (!hasFiles || !s.view().busy) &&
-              !s.view().stopping &&
-              !s.view().readonly &&
-              !s.view().noProvider &&
-              message.conversation === s.view().conversation &&
-              generation === findingProjectGeneration);
-          const result = (accepted: boolean) => {
-            if (hasFiles)
-              reply({ type: "attachmentResult", requestId: message.requestId, accepted });
-            else if (message.requestId)
-              reply({ type: "sendResult", requestId: message.requestId, accepted });
-          };
-          if (!validContext()) {
-            result(false);
-            return;
-          }
-          try {
-            if (projectChanging) {
-              void vscode.window.showWarningMessage(
-                t("Changement de projet en cours, réessayez ensuite."),
-              );
-              result(false);
-              return;
-            }
-            const projectFile = await readProjects(defaultConfigDir());
-            const project = projectFile && activeProject(projectFile);
-            proposedLinks.delete(id);
-            reply({ type: "containerLinks", items: [] });
-            if (project && parseMentions(promptForTargets(message.text)).length > 0) {
-              const rows = await shellDocker()
-                .listLabelPrefix()
-                .catch(() => []);
-              const names = unlinkedContainerMentions(message.text, rows, project.containers);
-              proposedLinks.set(id, { projectId: project.id, names: new Set(names) });
-              reply({
-                type: "containerLinks",
-                items: names.map((name) => ({
-                  name,
-                  message: formatReason({
-                    code: "exegol.containerDenied",
-                    params: { name, unlinked: 1 },
-                  }),
-                })),
-              });
-            }
-            const hashes = parseHashes(message.text);
-            let listed: { name: string }[] = [];
-            if (hashes.some((token) => findShellByToken(token) === undefined)) {
-              try {
-                listed = await shellDocker().listLabelPrefix();
-              } catch {
-                listed = [];
-              }
-            }
-            const classified = classifyMessageHashes(
-              hashes,
-              (token) => findShellByToken(token) !== undefined,
-              listed,
-            );
-            if (classified.unknown.length > 0) {
-              const unknown = classified.unknown;
-              void vscode.window.showWarningMessage(
-                unknown.length === 1
-                  ? t`Terminal introuvable : ${unknown[0]}.`
-                  : t`Terminaux introuvables : ${unknown.join(", ")}.`,
-              );
-            }
-            const sections = [];
-            for (const token of classified.open) {
-              const shell = findShellByToken(token);
-              const raw = shell === undefined ? null : await readLogTail(shell);
-              if (raw === null) {
-                void vscode.window.showWarningMessage(
-                  t`La sortie de #${token} est illisible (conteneur arrêté, ou « script » absent de l'image).`,
-                );
-              }
-              sections.push({
-                token,
-                ...(shell !== undefined ? { container: shell.container } : {}),
-                text: raw === null ? t("Sortie illisible.") : readableTerminal(raw),
-              });
-            }
-            // Aucun terminal ouvert ici : envoyer une consigne ne doit jamais créer de fenêtre.
-            if (!(await projectWorkspaceReady()) || projectChanging || !validContext()) {
-              result(false);
-              return;
-            }
-            const raw = message.text.trim() ? message.text : "Analyse les fichiers joints.";
-            const context = withTerminalContext(raw, sections);
-            const files = message.attachments ?? [];
-            const texts = files.filter((file) => "text" in file);
-            const images = files.filter((file) => "mimeType" in file);
-            const accepted = await s.send(
-              hasFiles ? attachmentMessage(message.text, message.attachments ?? []) : message.text,
-              texts.length ? withAttachments(context, texts) : context,
-              message.research === true,
-              images,
-            );
-            result(accepted);
-          } catch (error) {
-            result(false);
-            throw error;
-          }
-          return;
-        }
-        case "stop":
-          return s.stop();
-        case "reset":
-          return s.reset();
-        case "approve":
-          return await s.approve(message.toolUseId, message.choice);
-        case "timelinePage":
-          return await s.timelinePage(message.direction);
-        case "timelineExchange":
-          return await s.timelineExchange(message.direction, message.id, message.source);
-        case "historyRefresh":
-          return await s.refreshHistoryProjects();
-        case "historyOpen":
-          return await s.openConversation(message.id);
-        case "historyResume":
-          if (projectChanging) return;
-          if (!(await projectWorkspaceReady()) || projectChanging) return;
-          {
-            const conversation = s.view().readonly?.id;
-            const existing =
-              conversation &&
-              [...slots.entries()].find(
-                ([other, slot]) =>
-                  other !== id &&
-                  slot.session
-                    ?.view()
-                    .history.some((row) => row.id === conversation && row.current),
-              );
-            if (existing) {
-              if (existing[0] === SIDEBAR_CHAT)
-                await vscode.commands.executeCommand("redwidow.chat.focus");
-              else existing[1].panel?.reveal();
-              return;
-            }
-          }
-          {
-            // ADR 0049 : une conversation d'un autre projet ne se reprend qu'après un changement de projet confirmé.
-            const conversation = s.view().history.find((row) => row.id === s.view().readonly?.id);
-            if (conversation) {
-              const file = await readProjects(defaultConfigDir());
-              const outcome = await resumeFromOtherProject({
-                conversation: {
-                  id: conversation.id,
-                  projectKey: conversation.projectKey ?? "none",
-                  projectLabel: conversation.projectLabel ?? t("Sans projet"),
-                },
-                activeProjectId: (file && activeProject(file)?.id) ?? null,
-                projectKnown: file?.projects.some((p) => p.id === conversation.projectKey) ?? false,
-                confirm: async (text, action) =>
-                  (await vscode.window.showWarningMessage(text, { modal: true }, action)) ===
-                  action,
-                inform: async (text) => {
-                  await vscode.window.showWarningMessage(text, { modal: true });
-                },
-                store: context.globalState,
-                switchProject: async (projectId, beforeOpen) => {
-                  const result = await changeProject(async () => {
-                    await activateSelectedProject(defaultConfigDir(), projectId);
-                    return undefined;
-                  }, beforeOpen);
-                  if (result.projectError !== undefined)
-                    void vscode.window.showErrorMessage(result.projectError);
-                  return result.projectSelected && result.projectError === undefined;
-                },
-              });
-              if (outcome === "cancelled" || outcome === "switched" || outcome === "failed") return;
-            }
-          }
-          return s.resumeConversation();
-        case "historyRename":
-          return s.renameConversation(message.id, message.title);
-        case "historyDelete":
-          return await s.deleteConversation(message.id);
-        case "historyClear":
-          return await s.clearHistory();
-        case "watch":
-          openWatch(message.toolUseId);
-          return;
-        case "openKillchain":
-          openKillchain();
-          return;
-        case "exportChat":
-          await exportMissionChat(id);
-          return;
-        case "openMonitor":
-          openMonitor();
-          return;
+      const projectFile = await readProjects(defaultConfigDir());
+      const project = projectFile && activeProject(projectFile);
+      proposedLinks.delete(id);
+      reply({ type: "containerLinks", items: [] });
+      if (project && parseMentions(promptForTargets(message.text)).length > 0) {
+        const rows = await shellDocker()
+          .listLabelPrefix()
+          .catch(() => []);
+        const names = unlinkedContainerMentions(message.text, rows, project.containers);
+        proposedLinks.set(id, { projectId: project.id, names: new Set(names) });
+        reply({
+          type: "containerLinks",
+          items: names.map((name) => ({
+            name,
+            message: formatReason({
+              code: "exegol.containerDenied",
+              params: { name, unlinked: 1 },
+            }),
+          })),
+        });
       }
-    } catch (error) {
-      void vscode.window.showErrorMessage(formatError(error, getUiLocale()));
-    }
+      const hashes = parseHashes(message.text);
+      let listed: { name: string }[] = [];
+      if (hashes.some((token) => findShellByToken(token) === undefined)) {
+        try {
+          listed = await shellDocker().listLabelPrefix();
+        } catch {
+          listed = [];
+        }
+      }
+      const classified = classifyMessageHashes(
+        hashes,
+        (token) => findShellByToken(token) !== undefined,
+        listed,
+      );
+      if (classified.unknown.length > 0) {
+        const unknown = classified.unknown;
+        void vscode.window.showWarningMessage(
+          unknown.length === 1
+            ? t`Terminal introuvable : ${unknown[0]}.`
+            : t`Terminaux introuvables : ${unknown.join(", ")}.`,
+        );
+      }
+      const sections = [];
+      for (const token of classified.open) {
+        const shell = findShellByToken(token);
+        const raw = shell === undefined ? null : await readLogTail(shell);
+        if (raw === null) {
+          void vscode.window.showWarningMessage(
+            t`La sortie de #${token} est illisible (conteneur arrêté, ou « script » absent de l'image).`,
+          );
+        }
+        sections.push({
+          token,
+          ...(shell !== undefined ? { container: shell.container } : {}),
+          text: raw === null ? t("Sortie illisible.") : readableTerminal(raw),
+        });
+      }
+      // Aucun terminal ouvert ici : envoyer une consigne ne doit jamais créer de fenêtre.
+      if (!(await projectWorkspaceReady()) || projectChanging) return null;
+      return sections;
+    },
+    beforeResume: async (s, id) => {
+      if (projectChanging) return false;
+      if (!(await projectWorkspaceReady()) || projectChanging) return false;
+      {
+        const conversation = s.view().readonly?.id;
+        const existing =
+          conversation &&
+          [...slots.entries()].find(
+            ([other, slot]) =>
+              other !== id &&
+              slot.session?.view().history.some((row) => row.id === conversation && row.current),
+          );
+        if (existing) {
+          if (existing[0] === SIDEBAR_CHAT)
+            await vscode.commands.executeCommand("redwidow.chat.focus");
+          else existing[1].panel?.reveal();
+          return false;
+        }
+      }
+      // ADR 0049 : une conversation d'un autre projet ne se reprend qu'après un changement de projet confirmé.
+      const conversation = s.view().history.find((row) => row.id === s.view().readonly?.id);
+      if (conversation) {
+        const file = await readProjects(defaultConfigDir());
+        const outcome = await resumeFromOtherProject({
+          conversation: {
+            id: conversation.id,
+            projectKey: conversation.projectKey ?? "none",
+            projectLabel: conversation.projectLabel ?? t("Sans projet"),
+          },
+          activeProjectId: (file && activeProject(file)?.id) ?? null,
+          projectKnown: file?.projects.some((p) => p.id === conversation.projectKey) ?? false,
+          confirm: async (text, action) =>
+            (await vscode.window.showWarningMessage(text, { modal: true }, action)) === action,
+          inform: async (text) => {
+            await vscode.window.showWarningMessage(text, { modal: true });
+          },
+          store: context.globalState,
+          switchProject: async (projectId, beforeOpen) => {
+            const result = await changeProject(async () => {
+              await activateSelectedProject(defaultConfigDir(), projectId);
+              return undefined;
+            }, beforeOpen);
+            if (result.projectError !== undefined)
+              void vscode.window.showErrorMessage(result.projectError);
+            return result.projectSelected && result.projectError === undefined;
+          },
+        });
+        if (outcome === "cancelled" || outcome === "switched" || outcome === "failed") return false;
+      }
+      return true;
+    },
+    watch: (toolUseId) => openWatch(toolUseId),
+    openKillchain: () => openKillchain(),
+    exportChat: (id) => exportMissionChat(id),
+    openMonitor: () => openMonitor(),
   };
+  const handleChatMessage = createChatMessageHandler({
+    host,
+    session: (id) => getSession(id),
+    readSettings,
+    bypass: (id) => getBypass(id),
+    locale: localeMessage,
+    activate: (id) => setActive(id),
+    // Chat grisé sans fournisseur : ouvre la saisie du jeton (aucune donnée venue de la webview).
+    openProviders: () => void openStudio("providers"),
+    reportError: (text) => void vscode.window.showErrorMessage(text),
+    extras: chatExtras,
+  });
 
   const provider: vscode.WebviewViewProvider = {
     resolveWebviewView(view) {
@@ -5303,12 +5180,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               validateInput: (text) => (text.trim() ? undefined : t("La clé est vide.")),
             });
             if (value === undefined) return;
-            await context.secrets.store(OPENAI_TOKEN_KEY, value.trim());
-            await context.globalState.update(OPENAI_AUTH_MODE_KEY, kind);
+            await host.secrets.store(OPENAI_TOKEN_KEY, value.trim());
+            await host.state.update(OPENAI_AUTH_MODE_KEY, kind);
             applyAuthChange();
             return;
           }
-          await context.globalState.update(OPENAI_AUTH_MODE_KEY, kind);
+          await host.state.update(OPENAI_AUTH_MODE_KEY, kind);
         }
         const binary = await openCodeBinary();
         const providers = provider === "opencode" ? readSettings().opencodeProviders : undefined;
@@ -5369,36 +5246,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
 
-      const kind = await vscode.window.showQuickPick(
-        [
-          {
-            label: t("Jeton d'abonnement"),
-            description: "claude setup-token",
-            value: "subscription",
-          },
-          { label: t("Clé API"), description: "ANTHROPIC_API_KEY", value: "api-key" },
-        ],
-        { title: t`${PRODUCT_NAME} : type de jeton`, ignoreFocusOut: true },
-      );
-      if (!kind) return;
-      const token = await vscode.window.showInputBox({
-        title: t`${PRODUCT_NAME} : jeton`,
-        prompt: t("Le jeton est stocké dans le stockage sécurisé de VS Code."),
-        password: true,
-        ignoreFocusOut: true,
-        validateInput: (v) => (v.trim() === "" ? t("Le jeton est vide.") : undefined),
-      });
-      if (token === undefined) return;
-      await context.secrets.store(TOKEN_KEY, token.trim());
-      await context.secrets.store(TOKEN_KIND_KEY, kind.value as TokenKind);
+      if (
+        !(await promptClaudeToken(
+          host,
+          t("Le jeton est stocké dans le stockage sécurisé de VS Code."),
+        ))
+      )
+        return;
       applyAuthChange();
       void vscode.window.showInformationMessage(t("Jeton enregistré et appliqué."));
     }),
     vscode.commands.registerCommand("redwidow.clearToken", async () => {
       const provider = slots.get(activeId)?.session?.getProvider() ?? "claude";
       if (provider === "openai") {
-        await context.secrets.delete(OPENAI_TOKEN_KEY);
-        await context.globalState.update(OPENAI_AUTH_MODE_KEY, undefined);
+        await host.secrets.delete(OPENAI_TOKEN_KEY);
+        await host.state.update(OPENAI_AUTH_MODE_KEY, undefined);
         applyAuthChange();
         void vscode.window.showInformationMessage(
           t`Connexion OpenAI désactivée dans ${PRODUCT_NAME}. Le cache OAuth d’OpenCode est conservé.`,
@@ -5412,8 +5274,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
 
-      await context.secrets.delete(TOKEN_KEY);
-      await context.secrets.delete(TOKEN_KIND_KEY);
+      await clearClaudeToken(host);
       applyAuthChange();
       void vscode.window.showInformationMessage(
         t("Jeton effacé : le chat reste grisé tant qu'aucun fournisseur n'est ajouté."),
