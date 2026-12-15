@@ -1,6 +1,6 @@
 # 0056 — Coquille web avec menu, et cockpit « projets et boîtes »
 
-- Statut : proposé
+- Statut : accepté le 2026-12-15, avec les réponses de l'utilisateur (voir « Décisions de l'utilisateur »)
 - Date : 2026-12-15
 
 ## Contexte
@@ -26,7 +26,7 @@ Faits du code :
    - En pied de menu : Réglages, puis « Se déconnecter » (formulaire POST existant).
    
    Une vue non migrée reste visible, avec la mention « bientôt ». Elle n'est ni cliquable ni chargée (`aria-disabled="true"`). Le 501 n'est plus jamais affiché dans le cadre.
-4. **État actif et adresse.** La vue active est dans le fragment (`/#cockpit`). Elle porte `aria-current="page"`. Les boutons Précédent et Suivant du navigateur changent de vue. La page d'accueil par défaut est le Cockpit tant qu'aucun projet n'existe, puis le Chat. Le serveur décide cette valeur au rendu de `/`. Un fragment valide l'emporte toujours.
+4. **État actif et adresse.** La vue active est dans le fragment (`/#cockpit`). Elle porte `aria-current="page"`. Les boutons Précédent et Suivant du navigateur changent de vue. La page d'accueil par défaut est toujours le Chat (voir « Chat libre »). Un fragment valide l'emporte toujours.
 5. **Clavier.** Le menu est une liste de liens dans `<nav>`. Il y a un lien d'évitement « Aller au contenu ». Après un changement de vue, le focus va au cadre. Pas de raccourcis globaux en V1, car les cadres captent les touches.
 6. **Écran étroit (< 720 px).** Le menu devient une barre en haut, avec un bouton « Menu » (`aria-expanded`) qui ouvre la liste par-dessus le contenu. Choisir une vue referme la liste.
 7. **Attention.** Quand un cadre masqué reçoit un dialogue (`rw.dialog`), le shim prévient la coquille par `window.parent.postMessage({type:"rw.attention", view}, location.origin)`. La coquille affiche alors cette vue. Elle n'accepte que ce message, avec l'origine identique et une source qui est l'un de ses cadres. Aucune autre donnée ne transite par la coquille.
@@ -36,11 +36,11 @@ Faits du code :
 1. **Deux listes séparées.**
    - Projets : nom, actif ou non, boîte préférée et son état (démarrée, arrêtée, absente, aucune), et les lignes programme et engagement du projet actif (déjà présentes).
    - Boîtes : nom court, famille, image, état, et état du dossier d'échange. Cet état vaut « ok », « manquant » ou « ancien montage ». « Ancien montage » signifie que le montage n'est pas sous la racine des boîtes : c'est un conteneur d'avant l'ADR 0055. Il porte le conseil « recréez la boîte ». Pour chaque boîte, on indique aussi les projets qui la préfèrent.
-2. **Actions sur les projets.** Créer (un nom seulement : le serveur choisit `<données>/projects/<slug>`). Activer, avec les mêmes règles que l'extension : refus pendant un tour, Bypass coupé. Choisir la boîte préférée (liste des boîtes, ou « aucune »). Pour la suppression, voir la question Q1.
+2. **Actions sur les projets.** Créer (un nom seulement : le serveur choisit `<données>/projects/<slug>`). Activer, avec les mêmes règles que l'extension : refus pendant un tour, Bypass coupé. Choisir la boîte préférée (liste des boîtes, ou « aucune »). Supprimer un projet efface son dossier (décision Q1, règles en 3.7).
 3. **Actions sur les boîtes.** Créer une boîte Kali (nom facultatif, image prise dans la liste proposée). Démarrer, arrêter, détruire. La destruction supprime le conteneur, puis son dossier d'échange.
 4. **Boîte du tour = boîte préférée du projet.** Le chat affiche dans son en-tête un sélecteur « Boîte : <nom> | aucune », réservé aux boîtes démarrées. Il est désactivé pendant un tour. Choisir une boîte écrit `containers = [boîte]` et `primary = boîte` sur le projet actif. Choisir « aucune » écrit `containers = []`. La boîte préférée est donc la dernière choisie, et le moteur la relit à la consigne suivante. Une boîte arrêtée ou détruite reste affichée comme préférée, marquée « arrêtée » ou « absente », mais n'est pas proposée au tour.
 5. **Terminal.** Dans le web, le bouton « Terminal » est remplacé par « Copier la commande ». Il copie `docker exec -it <nom> bash`, construit par le serveur à partir du nom listé. Le serveur ne l'exécute jamais. L'extension garde son terminal. La charge utile porte `capabilities: { terminal, copyExec, createExegol }`, ce qui permet à `cockpit.js` de n'afficher que ce que l'hôte sait faire.
-6. **Exegol dans le web.** Démarrer, arrêter, détruire et choisir une boîte Exegol existante : oui. Création : reportée (`createExegol: false`), voir Q2.
+6. **Exegol dans le web.** Démarrer, arrêter, détruire et choisir une boîte Exegol existante : oui. Création : reportée (`createExegol: false`), décision Q2.
 7. **Retiré du cockpit (code mort).** Le bandeau « conteneur non monté » (`mountIssue`, `dismissMountIssue`, `CockpitMountIssue`). L'action « déplacer dans un conteneur » (`relocateProject`, `project-relocate.ts` et son test). Le calcul « projets dans le partage » (`projects` par `projectInSharedFolder`, `compatible`, `canLink` et `linkTitle` fondés sur le partage). Le chemin de projet dans `linkedBanner`. Le bouton « Lier » au sens « le conteneur voit le projet », remplacé par le choix de boîte préférée. Le relais moteur de `project.workspaceNotMounted` (`protocol.ts`, `controller.ts`) relève de la voie moteur : il est signalé à l'orchestrateur et n'est pas retiré par `surface`. Le cas `unassociated` du studio est traité avec la vue studio.
 
 ### 3. Règles de sécurité de l'interface
@@ -50,6 +50,20 @@ Faits du code :
 4. Le dossier d'échange n'est supprimé qu'après la suppression réussie du conteneur, et seulement si trois conditions sont réunies : son `realpath` est un enfant direct du `realpath` de `<données>/boxes`, l'entrée n'est pas un lien symbolique, et aucun conteneur listé ne monte encore ce dossier. Sinon, le dossier est conservé et l'échec est affiché. Un conteneur d'ancien montage n'entraîne jamais de suppression de dossier.
 5. Une boîte ne monte jamais un dossier projet : la source de création est le dossier d'échange réservé.
 6. Les invariants restent inchangés : la gate est l'unique autorité, le Bypass n'est jamais persisté, les chemins sensibles ne sont pas mémorisables. Changer de projet coupe le Bypass.
+
+7. **Suppression d'un projet (décision Q1 : effacer le dossier).** Même confirmation que pour une boîte : saisie du nom exact, posée par le serveur. Refusée pendant un tour et pour le projet actif. Le dossier n'est effacé que si son `realpath` est un enfant direct du `realpath` de `<données>/projects`, n'est pas un lien symbolique et ne contient aucun lien sortant suivi (suppression sans suivre les liens). Un projet adopté depuis un dossier hors de `<données>/projects` n'est **jamais** effacé : il est seulement retiré de la liste. L'entrée du registre n'est retirée qu'après l'effacement réussi. Les journaux et les résultats rapatriés du projet sont dans le dossier, donc effacés avec lui, et le message de confirmation le dit.
+
+### 4. Chat libre, campagne et tâches (précision de l'utilisateur)
+1. **Le chat est libre, comme dans Artex.** Il s'ouvre sans projet et sans boîte, et l'on peut y parler de n'importe quoi. C'est la page d'accueil. Sans projet, le moteur travaille dans un espace neutre `<données>/chat/` (dossier réservé au serveur, validé comme tout dossier de travail, sans accès au dossier des projets). La gate et la politique s'appliquent comme partout. Sans boîte, les outils offensifs ne sont pas proposés.
+2. **Lancer une campagne ou des tâches depuis le chat.** C'est une action volontaire : l'utilisateur le demande depuis la conversation. Une campagne ou une tâche appartient à un projet. Si aucun projet n'est actif, l'interface propose d'en choisir un ou d'en créer un (un nom seulement), puis la conversation continue dans ce projet. Rien ne se lance sans demande humaine, et chaque action des agents reste soumise à la gate.
+3. **Faits à établir avant le lot** : comment le moteur gère aujourd'hui une conversation sans projet actif (`engine/main.ts`, `resolveCwd`) et ce que désignent exactement « campagne » (`engagement/`) et « tâche » (`tasks/`) dans le code. Cela se lit avant d'écrire le lot (voie moteur).
+
+## Décisions de l'utilisateur (2026-12-15)
+- **Q1** : supprimer un projet efface son dossier (règles en 3.7).
+- **Q2** : création de boîtes Kali seulement en V1. Les boîtes Exegol existantes restent pilotables.
+- **Q3** : une boîte préférée par projet, valable pour toutes ses conversations.
+- **Q4** : barre d'état au lot 6.
+- **Chat libre** : section 4.
 
 ## Alternatives écartées
 - **Navigation pleine page avec le menu injecté dans chaque vue** : chaque changement de vue fermerait le WebSocket du chat, ce qui arrêterait le moteur et éteindrait le Bypass.
@@ -85,9 +99,9 @@ Chaque lot fait au plus ~600 lignes de source, laisse `pnpm check` vert et garde
 - Interdits : pas de terminal ni de `pickPath`. Pas d'accès Docker depuis le moteur. Ne pas modifier `removeListedContainer` sans le signaler.
 
 ### Lot 4 — Cockpit web : création de boîte Kali et projets
-- Objectif : créer une boîte Kali (progression et annulation) dans `<données>/boxes`. Créer un projet par son nom. Activer un projet avec les règles de l'extension (refus pendant un tour, Bypass coupé).
+- Objectif : créer une boîte Kali (progression et annulation) dans `<données>/boxes`. Créer un projet par son nom. Activer un projet avec les règles de l'extension (refus pendant un tour, Bypass coupé). Supprimer un projet : effacement du dossier avec les règles du 3.7.
 - Fichiers : `web/src/cockpit.ts`, extraction de la progression d'opération d'`extension.ts` vers `vscode/src/logic/` si elle sert aux deux hôtes, `vscode/src/logic/project-controls.ts`, et les tests.
-- Critères : la source du montage est sous `<données>/boxes`. L'image est hors de la liste → refus. Le nom de projet invalide → refus sans dossier créé. Une activation pendant un tour est refusée. Le Bypass est éteint après une activation.
+- Critères : la source du montage est sous `<données>/boxes`. La suppression d'un projet : nom différent → rien ; projet actif ou tour en cours → refus ; dossier hors `<données>/projects` ou lien symbolique → entrée retirée sans effacer ; un lien sortant dans le dossier n'est pas suivi. L'image est hors de la liste → refus. Le nom de projet invalide → refus sans dossier créé. Une activation pendant un tour est refusée. Le Bypass est éteint après une activation.
 - Interdits : pas de création Exegol. Aucun chemin venu du navigateur.
 
 ### Lot 5 — Boîte du tour et boîte préférée
@@ -101,5 +115,10 @@ Chaque lot fait au plus ~600 lignes de source, laisse `pnpm check` vert et garde
 - Fichiers : `web/src/server.ts` (canal coquille en lecture seule), `web/src/chat.ts` (diffusion de l'état), `web/public/shell.js`, et les tests.
 - Critères : le canal refuse tout message entrant. Le Bypass actif reste visible depuis n'importe quelle vue. La pastille disparaît après une réponse.
 - Interdits : ne pas exposer de secret ni l'e-mail du compte. Pas d'action depuis la barre.
+
+### Lot 7 — Chat libre, campagne et tâches (voie moteur puis surface)
+- Objectif : la section 4. D'abord un lot moteur pour `dev` : conversation sans projet dans `<données>/chat/`, après lecture des faits (4.3). Ensuite un lot interface : choix ou création de projet au moment de lancer une campagne ou des tâches.
+- Critères : le chat s'ouvre sans projet ni boîte ; l'espace neutre refuse les chemins sensibles et les liens ; aucune campagne ni tâche ne démarre sans action humaine.
+- Interdits : ne pas affaiblir la gate. Ne pas donner à l'espace neutre l'accès au dossier des projets.
 
 Suite : sessions, programme et engagement, studio (avec le retrait d'`unassociated`), visionneuse, réglages. Chaque vue fait l'objet d'un cadrage court et d'un lot sur le modèle du lot 3.
