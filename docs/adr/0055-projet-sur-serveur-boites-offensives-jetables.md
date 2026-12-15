@@ -1,6 +1,6 @@
 # 0055 — Le projet vit sur le serveur ; les conteneurs sont des boîtes offensives jetables
 
-- Statut : proposé (remplacera l'ADR 0053 et, de l'ADR 0035, le partage du dossier projet avec le conteneur)
+- Statut : accepté le 2026-12-15 (remplace l'ADR 0053 et, de l'ADR 0035, le partage du dossier projet avec le conteneur)
 - Date : 2026-12-15
 
 ## Contexte
@@ -19,7 +19,7 @@ Faits du code :
 4. **Rapatriement des résultats.** Après chaque commande dans une boîte, le moteur copie dans `<projet>/outputs/<boîte>/` les fichiers nouveaux ou modifiés de `/workspace/outputs`. La copie est bornée en taille et en nombre, ne suit pas les liens symboliques et refuse les noms dangereux. C'est le moteur qui copie, pas l'agent. Un résultat ne dépend donc jamais de la survie de la boîte.
 5. **Envoi vers la boîte.** Un fichier du projet n'entre dans une boîte que par une action explicite : un outil dédié, soumis à la gate. Il est copié dans `/workspace/inputs/`.
 6. **Chemins en conteneur.** Quand le serveur tourne lui-même en conteneur et crée les boîtes via le démon de l'hôte, `<données>` est monté au même chemin absolu dans le serveur et sur l'hôte. Ainsi, la source des montages des boîtes est valide pour le démon.
-7. **Accès au démon Docker.** Il est réservé au processus serveur, donc aux actions humaines du cockpit. Le moteur des agents tourne sous un autre utilisateur, sans accès au socket. Les agents n'atteignent les boîtes que par les outils d'exécution soumis à la gate. Le montage du socket reste à confirmer par l'utilisateur.
+7. **Accès au démon Docker.** Il est réservé au processus serveur, donc aux actions humaines du cockpit. Le moteur des agents tourne sous un autre utilisateur, sans accès au socket. Les agents n'atteignent les boîtes que par les outils d'exécution soumis à la gate. Le montage du socket, réservé au serveur, a été accepté par l'utilisateur le 2026-12-15.
 8. **Invariants inchangés.** La gate, la politique, les règles `docker run`, les chemins sensibles et `mountExposesSensitive` (appliqué au dossier d'échange) sont conservés.
 
 ## Alternatives écartées

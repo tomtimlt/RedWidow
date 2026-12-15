@@ -1,6 +1,6 @@
 # 0054 — Interface web en conteneur Docker, un seul utilisateur
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-15
 
 ## Contexte
@@ -25,7 +25,7 @@ Faits du code :
 8. **Invariants inchangés.** La gate reste l'unique autorité, et la politique comme les règles `docker run` ne sont pas touchées. Le Bypass n'est jamais persisté et s'éteint avec le moteur. Les enfants sont lancés avec `safeEnv`.
 
 ## Question ouverte
-Le cockpit crée et pilote des conteneurs Kali et Exegol (ADR 0021 (création et suppression des conteneurs), ADR 0053 (projet toujours dans un conteneur)). Depuis l'image web, cela demande l'accès au démon Docker de l'hôte, ce qui donne un accès équivalent à root sur l'hôte. Ce choix revient à l'utilisateur. Le lot Docker le traite à part, et le reste ne dépend pas de ce choix.
+Le cockpit crée et pilote des conteneurs Kali et Exegol (ADR 0021 (création et suppression des conteneurs), ADR 0053 (projet toujours dans un conteneur)). Depuis l'image web, cela demande l'accès au démon Docker de l'hôte, ce qui donne un accès équivalent à root sur l'hôte. Décision de l'utilisateur (2026-12-15) : le socket est monté pour le processus serveur seul. Le moteur des agents tourne sous un autre utilisateur, sans accès au socket (ADR 0055 (projet sur le serveur, boîtes jetables), point 7).
 
 ## Alternatives écartées
 - Réécrire l'interface dans un framework (React, Next.js) : on referait ~11 000 lignes d'écrans qui marchent déjà.
