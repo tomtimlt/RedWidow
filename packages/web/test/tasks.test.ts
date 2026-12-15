@@ -743,6 +743,33 @@ describe("TaskManager : projet à créer (newProject)", () => {
     expect((await manager.graph(task.id)).nodes).toHaveLength(1);
   });
 
+  it("ne change jamais le projet actif (aucun actif, ou un actif existant)", async () => {
+    const { manager, engines, project } = await setup();
+    // (b) un projet actif : inchangé.
+    const mk = (name: string): AgentTask => {
+      const { projectId: _u, ...rest } = newTask("x");
+      return { ...rest, newProject: name };
+    };
+    await writeTaskFile(dataDir, mk("Un"));
+    await manager.start();
+    await until(() => engines.length === 1);
+    await manager.settle();
+    expect((await readProjects(configDir))?.activeId).toBe(project.id);
+    // (a) aucun projet actif : reste null.
+    const file = await readProjects(configDir);
+    writeFileSync(
+      join(configDir, "project.json"),
+      JSON.stringify({ activeId: null, projects: file?.projects }),
+    );
+    await writeTaskFile(dataDir, mk("Deux"));
+    await manager.scan();
+    await until(() => engines.length === 2);
+    await manager.settle();
+    const after = await readProjects(configDir);
+    expect(after?.projects.some((p) => p.name === "Deux")).toBe(true);
+    expect(after?.activeId).toBeNull();
+  });
+
   it("projet impossible à créer : failed avec un motif codé, aucun moteur", async () => {
     const { manager, engines } = await setup();
     // `<données>/projects` occupé par un fichier : la création du dossier du projet échoue.

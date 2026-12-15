@@ -356,7 +356,9 @@ export class TaskManager {
     let projectId: string;
     try {
       projectId = (
-        await createManagedProject(this.options.configDir, task.newProject, this.options.dataDir)
+        await createManagedProject(this.options.configDir, task.newProject, this.options.dataDir, {
+          activate: false,
+        })
       ).id;
     } catch {
       throw projectProblem("create");

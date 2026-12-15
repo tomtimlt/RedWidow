@@ -447,6 +447,8 @@ export async function createProject(
     workspace: string;
     containers?: readonly string[];
     primary?: string;
+    /** `false` : le projet créé n'est jamais activé (défaut `true` : activé s'il n'y a aucun projet actif). */
+    activate?: boolean;
   },
 ): Promise<StoredProject> {
   assertCreateName(input.name);
@@ -465,7 +467,14 @@ export async function createProject(
     containers: [...containers],
     ...(input.primary !== undefined && { primary: input.primary }),
   };
-  const activeId = file === null || activeProject(file) === null ? id : file.activeId;
+  const activeId =
+    file === null
+      ? input.activate === false
+        ? null
+        : id
+      : activeProject(file) === null && input.activate !== false
+        ? id
+        : file.activeId;
   const projects = file === null ? [project] : [...file.projects, project];
   await writeProjectFile(configDir, { activeId, projects });
   return project;
@@ -474,6 +483,8 @@ export async function createProject(
 /** Boîte préférée facultative d'un projet : liée à la fiche, sans effet sur l'exécution (ADR 0055). */
 export interface ProjectBoxOption {
   container?: string;
+  /** `false` : ne jamais activer le projet créé (voir `createProject`). */
+  activate?: boolean;
 }
 
 /**
@@ -498,6 +509,7 @@ export async function createManagedProject(
     workspace,
     containers,
     ...(containers[0] !== undefined && { primary: containers[0] }),
+    ...(box.activate === false && { activate: false }),
   });
 }
 
